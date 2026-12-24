@@ -53,7 +53,7 @@
 
          Was 5.6 as a constant, chosen so that 5.6 * 75 = 420 px/s matched the
          original's AVERAGE rise. That average was right and the profile was
-         not -- the original starts nearer 355 px/s and finishes nearer 490 --
+         not - the original starts nearer 355 px/s and finishes nearer 490 -
          so this is now the top of that ramp. -->
     <MaxJumpSpeed>6.5</MaxJumpSpeed>
     <!-- 13.33 = the original's 1000 px/s fall cap / 75. Was 14.0, i.e. 1050
@@ -67,7 +67,7 @@
          Divide px/s by METERS_TO_PIXELS (75) to get these numbers.
 
          Before this existed OpenClaw ran at a flat 4.5 (337 px/s) from the very
-         first frame of input -- i.e. permanently at the original's SPRINT
+         first frame of input - i.e. permanently at the original's SPRINT
          speed, 27% too fast from a standing start and with no acceleration at
          all. That was the main reason it felt too fast.
 
@@ -87,7 +87,7 @@
          0.70 -> 0.83 on 2026-08-16, and READ OFF THE ORIGINAL DIRECTLY rather
          than derived. 0.70 came from its rise velocity at release against the
          apex it then reached, which routes the answer through an assumed
-         gravity -- and that gravity was 10% low (see ClawGravityScale). The
+         gravity - and that gravity was 10% low (see ClawGravityScale). The
          original's own per-frame climb needs no such assumption: the frame it
          is released on, and the one after, are both in the trace.
 
@@ -103,14 +103,14 @@
     <!-- The jump ACCELERATES while held: Claw leaves the ground at
          JumpStartSpeed and gains JumpHoldAcceleration per second until
          MaxJumpSpeed caps him. MEASURED on the original, whose per-frame rise
-         over a full jump runs 6,6,5,6,6,7,7,7,8,8,8,7,9,8,8,8 px at 60 Hz --
+         over a full jump runs 6,6,5,6,6,7,7,7,8,8,8,7,9,8,8,8 px at 60 Hz -
          355 px/s building to ~490. MaxJumpSpeed is therefore the ramp's CAP
          now, not the constant it used to be. -->
     <JumpStartSpeed>5.07</JumpStartSpeed>
     <JumpHoldAcceleration>8.19</JumpHoldAcceleration>
     <!-- Apex of the shortest possible jump, in pixels: the clamp above is
          suppressed until Claw is high enough that it can still reach this.
-         MEASURED, not derived -- `claw-test.py hop-sweep` returns exactly
+         MEASURED, not derived - `claw-test.py hop-sweep` returns exactly
          45.0 px on both Windows builds for every jump-button hold from 20 to
          65 ms, and only above 65 ms does the apex track the hold. -->
     <MinJumpHeight>45.0</MinJumpHeight>
@@ -130,15 +130,15 @@
          against that pair is either inert or 40 px early at every setting. -->
     <JumpBrakeApex>136.0</JumpBrakeApex>
     <!-- Claw's Box2D body: gravity multiplier and body height in pixels. Both
-         DERIVED by calibration. Gravity governs the FALL only -- the rise is
-         velocity-clamped by MaxJumpSpeed -- but the two still interact, so
+         DERIVED by calibration. Gravity governs the FALL only - the rise is
+         velocity-clamped by MaxJumpSpeed - but the two still interact, so
          re-measure airtime after changing either.
 
          3.3 -> 3.55 on 2026-08-16 (TODO item 15b). MEASURED, by splitting the
          jump at the middle of its apex dwell and reading each phase's
          effective acceleration off its own distance and duration. The
-         original's fall is a clean 2682 px/s^2 -- one number covers both the
-         134 px jump (0.316 s) and the 45 px hop (0.183 s) -- against
+         original's fall is a clean 2682 px/s^2 - one number covers both the
+         134 px jump (0.316 s) and the 45 px hop (0.183 s) - against
          OpenClaw's 2494. 3.3 x 2682/2494 = 3.55. The ratio is what matters:
          both sides are measured the same way, so any bias in the convention
          cancels out of it. -->
@@ -152,7 +152,7 @@
          Was 155. -->
     <MaxJumpHeight>145</MaxJumpHeight>
     <!-- The original's catnip jump height (SetCatnipJumpHeight default). Was
-         205. Not independently measured -- no catnip run was recorded -- but it
+         205. Not independently measured - no catnip run was recorded - but it
          sits the same 10 units above the normal height as before. -->
     <PowerupMaxJumpHeight>195</PowerupMaxJumpHeight>
     <StartLookUpOrDownTime>1500</StartLookUpOrDownTime>
@@ -177,7 +177,7 @@
          "everything moves too fast", and that is a different bug from a
          mistuned constant, so it is worth seeing the rate on the recording.
 
-         ShowPosition: prints the CAMERA CENTRE, not Claw -- GameHUD.cpp's
+         ShowPosition: prints the CAMERA CENTRE, not Claw - GameHUD.cpp's
          UpdateCameraPosition() renders m_pCamera->GetPosition() plus half the
          camera extent over the scale. It tracks Claw only as closely as the
          camera does, which happens to be 1:1 (measured: the camera moved 155

@@ -9,6 +9,7 @@
 #include "../UserInterface/Console.h"
 #include "CommandHandler.h"
 #include "../UserInterface/Touch/TouchManager.h"
+#include "../UserInterface/KeyBindings.h"
 
 const int DEFAULT_SCREEN_WIDTH = 1280;
 const int DEFAULT_SCREEN_HEIGHT = 768;
@@ -50,6 +51,10 @@ struct GameOptions
         userDirectory = "";
 
         startupCommandsFile = "startup_commands.txt";
+
+        moviesFile = "CLAW.FEC";
+        playMovies = true;
+        skipLogoMovies = false;
     }
 
     GameOptions()
@@ -98,6 +103,11 @@ struct GameOptions
 
     // File with prewritten commands which are executed upon startup of the game
     std::string startupCommandsFile;
+
+    // Movies (cutscenes)
+    std::string moviesFile;
+    bool playMovies;
+    bool skipLogoMovies;
 };
 
 // Cheats and stuff
@@ -179,6 +189,8 @@ struct ControlOptions
         touchScreen.timeThreshold = 100;
     }
     bool useAlternateControls;
+    // Defaults depend on useAlternateControls, keys from config.xml override them
+    KeyBindings keyBindings;
     struct {
         bool enable;
         float distanceThreshold;
@@ -250,6 +262,7 @@ public:
     // HW Events
     void OnEvent(SDL_Event& event);
     void OnDisplayChange(int newWidth, int newHeight);
+    void MapWindowPointToFrame(Sint32* pX, Sint32* pY);
     void VOnRestore();
     void VOnMinimized();
 
@@ -260,6 +273,8 @@ public:
     // This is provided to be used the engine
     bool LoadStrings(std::string language);
     std::string GetString(std::string stringId);
+    // Language of the original game data (CLAW.REZ), e.g. "en" or "pl" for "Kapitan Pazur"
+    const std::string& GetGameDataLanguage() const { return m_GameDataLanguage; }
     Point GetScale();
     void SetScale(Point scale);
     uint32 GetWindowFlags();
@@ -277,6 +292,8 @@ public:
 
     SDL_Window* GetWindow() const { return m_pWindow; }
     Point GetWindowSize() { return m_WindowSize; }
+    void SetFullscreen(bool isFullscreen);
+    bool IsFullscreen() const;
     void SetWindowSize(int width, int height, double scale);
     Point GetWindowSizeScaled() { return Point(m_WindowSize.x / GetScale().x, m_WindowSize.y / GetScale().y); }
     void RequestWindowSizeChange(Point newSize, bool fullscreen);
@@ -297,6 +314,7 @@ public:
     GameOptions* GetGameConfig() { return &m_GameOptions; }
     const GlobalOptions* GetGlobalOptions() const { return &m_GlobalOptions; }
     const ControlOptions* GetControlOptions() const { return &m_ControlOptions; }
+    KeyBindings* GetKeyBindings() { return &m_ControlOptions.keyBindings; }
     const DebugOptions* GetDebugOptions() const { return &m_DebugOptions; }
 
     TiXmlElement* GetActorPrototypeElem(ActorPrototype proto);
@@ -317,6 +335,7 @@ protected:
     TouchManager *m_pTouchManager;
 
     LocalizedStringsMap m_LocalizedStringsMap;
+    std::string m_GameDataLanguage;
     FontMap m_FontMap;
 
     GameOptions m_GameOptions;
@@ -345,6 +364,7 @@ private:
 
     SDL_Window* m_pWindow;
     SDL_Renderer* m_pRenderer;
+    SDL_Texture* m_pFrameTexture;
     WapPal* m_pPalette;
 
     bool m_IsRunning;

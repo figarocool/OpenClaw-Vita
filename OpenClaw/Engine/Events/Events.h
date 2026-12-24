@@ -1274,6 +1274,58 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
+// EventData_Actor_Lift - Sent when lift / throw button is pressed.
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Actor_Lift : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Actor_Lift(void)
+    {
+        m_ActorId = INVALID_ACTOR_ID;
+    }
+
+    EventData_Actor_Lift(uint32 actorId)
+    {
+        m_ActorId = actorId;
+    }
+
+    virtual const EventType& VGetEventType(void) const
+    {
+        return sk_EventType;
+    }
+
+    virtual IEventDataPtr VCopy() const
+    {
+        return IEventDataPtr(new EventData_Actor_Lift(m_ActorId));
+    }
+
+    virtual void VSerialize(std::ostringstream& out) const
+    {
+        out << m_ActorId;
+    }
+
+    virtual void VDeserialize(std::istringstream& in)
+    {
+        in >> m_ActorId;
+    }
+
+    uint32 GetActorId(void) const
+    {
+        return m_ActorId;
+    }
+
+    virtual const char* GetName(void) const
+    {
+        return "EventData_Actor_Lift";
+    }
+
+private:
+    uint32 m_ActorId;
+};
+
+//---------------------------------------------------------------------------------------------------------------------
 // EventData_New_HUD_Element
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_New_HUD_Element : public BaseEventData
@@ -2425,6 +2477,40 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
+// EventData_Fullscreen_Changed
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Fullscreen_Changed : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Fullscreen_Changed()
+    {
+        m_bIsFullscreen = false;
+    }
+
+    EventData_Fullscreen_Changed(bool isFullscreen)
+    {
+        m_bIsFullscreen = isFullscreen;
+    }
+
+    virtual const EventType& VGetEventType(void) const { return sk_EventType; }
+    virtual IEventDataPtr VCopy() const
+    {
+        return IEventDataPtr(new EventData_Fullscreen_Changed(m_bIsFullscreen));
+    }
+    virtual void VSerialize(std::ostringstream& out) const { out << m_bIsFullscreen; }
+    virtual void VDeserialize(std::istringstream& in) { in >> m_bIsFullscreen; }
+
+    bool GetIsFullscreen() { return m_bIsFullscreen; }
+
+    virtual const char* GetName(void) const { return "EventData_Fullscreen_Changed"; }
+
+private:
+    bool m_bIsFullscreen;
+};
+
+//---------------------------------------------------------------------------------------------------------------------
 // EventData_Enter_Menu
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Enter_Menu : public BaseEventData
@@ -2443,6 +2529,84 @@ public:
     virtual void VDeserialize(std::istringstream& in) { assert(false && "Cannot be serialized"); }
 
     virtual const char* GetName(void) const { return "EventData_Enter_Menu"; }
+};
+
+//---------------------------------------------------------------------------------------------------------------------
+// EventData_Show_Message - shows a short localized message on top of the menu / game, e.g. "NotImplemented"
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Show_Message : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Show_Message() { }
+    EventData_Show_Message(const std::string& messageId) : m_MessageId(messageId) { }
+
+    virtual const EventType& VGetEventType(void) const { return sk_EventType; }
+    virtual IEventDataPtr VCopy() const
+    {
+        return IEventDataPtr(new EventData_Show_Message(m_MessageId));
+    }
+    virtual void VSerialize(std::ostringstream& out) const { out << m_MessageId; }
+    virtual void VDeserialize(std::istringstream& in) { in >> m_MessageId; }
+
+    virtual const char* GetName(void) const { return "EventData_Show_Message"; }
+
+    const std::string& GetMessageId() const { return m_MessageId; }
+
+private:
+    std::string m_MessageId;
+};
+
+//---------------------------------------------------------------------------------------------------------------------
+// EventData_Restore_Default_Key_Bindings - resets keyboard controls to the defaults and saves them
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Restore_Default_Key_Bindings : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Restore_Default_Key_Bindings() { }
+
+    virtual const EventType& VGetEventType(void) const { return sk_EventType; }
+    virtual IEventDataPtr VCopy() const
+    {
+        return IEventDataPtr(new EventData_Restore_Default_Key_Bindings());
+    }
+    virtual void VSerialize(std::ostringstream& out) const { }
+    virtual void VDeserialize(std::istringstream& in) { }
+
+    virtual const char* GetName(void) const { return "EventData_Restore_Default_Key_Bindings"; }
+};
+
+//---------------------------------------------------------------------------------------------------------------------
+// EventData_Play_Cutscene - plays given movies one after another, then queues finished event (if any)
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Play_Cutscene : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Play_Cutscene() { }
+    EventData_Play_Cutscene(const std::vector<int>& movies, IEventDataPtr pFinishedEvent)
+        : m_Movies(movies), m_pFinishedEvent(pFinishedEvent) { }
+
+    virtual const EventType& VGetEventType(void) const { return sk_EventType; }
+    virtual IEventDataPtr VCopy() const
+    {
+        return IEventDataPtr(new EventData_Play_Cutscene(m_Movies, m_pFinishedEvent));
+    }
+    virtual void VSerialize(std::ostringstream& out) const { assert(false && "Cannot be serialized"); }
+    virtual void VDeserialize(std::istringstream& in) { assert(false && "Cannot be serialized"); }
+
+    virtual const char* GetName(void) const { return "EventData_Play_Cutscene"; }
+
+    const std::vector<int>& GetMovies() const { return m_Movies; }
+    IEventDataPtr GetFinishedEvent() const { return m_pFinishedEvent; }
+
+private:
+    std::vector<int> m_Movies;
+    IEventDataPtr m_pFinishedEvent;
 };
 
 //---------------------------------------------------------------------------------------------------------------------

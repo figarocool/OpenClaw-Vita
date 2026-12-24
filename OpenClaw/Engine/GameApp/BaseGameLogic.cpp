@@ -1,5 +1,6 @@
 #include "../Actor/ActorFactory.h"
 #include "../UserInterface/HumanView.h"
+#include "../UserInterface/Cutscene.h"
 #include "../Events/Events.h"
 #include "../Resource/Loaders/XmlLoader.h"
 #include "../Resource/Loaders/PalLoader.h"
@@ -158,12 +159,15 @@ void RenderLoadingScreen(shared_ptr<Image> pBackground, SDL_Rect& renderRect, Po
     SDL_Renderer* pRenderer = g_pApp->GetRenderer();
     SDL_RenderClear(pRenderer);
 
-    SDL_RenderCopy(pRenderer, pBackground->GetTexture(), &renderRect, NULL);
+    // Explicit destination rect - a NULL one is not reliably in logical (scaled) coordinates
+    // with SDL3/sdl2-compat and would draw the background zoomed in by the render scale
+    SDL_RenderCopy(pRenderer, pBackground->GetTexture(), NULL, &renderRect);
 
     // Progress bar
     int progressFullLength = renderRect.w / 2;
     int progressCurrLength = (int)((progressFullLength * progress) / 100.0f);
-    int progressHeight = (int)(30 * scale.x);
+    // renderRect is in logical (already scaled) coordinates
+    int progressHeight = renderRect.h / 32;
     SDL_Rect totalProgressBarRect = { renderRect.w / 4, (int)(renderRect.h * 0.75), progressFullLength, progressHeight };
     SDL_Rect remainingProgressBarRect = { renderRect.w / 4, (int)(renderRect.h * 0.75), progressCurrLength, progressHeight };
 
@@ -350,10 +354,31 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         }
     }
 
-    // Load game save data
-    const CheckpointSave* pCheckpointSave = m_pGameSaveMgr->GetCheckpointSave(
-        m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
-    assert(pCheckpointSave != NULL);
+    // Load game save data. A new game starts with fresh stats on any level, only loading
+    // a game continues with the stats Claw had when he reached the level / checkpoint.
+    const CheckpointSave* pCheckpointSave = NULL;
+    if (!m_pCurrentLevel->m_bIsNewGame)
+    {
+        pCheckpointSave = m_pGameSaveMgr->GetCheckpointSave(
+            m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
+        if (pCheckpointSave == NULL)
+        {
+            // Can happen e.g. when skipping menu to a level which was not reached yet
+            LOG_WARNING("No save for level " + ToStr(m_pCurrentLevel->m_LeveNumber) + ", checkpoint " +
+                ToStr(m_pCurrentLevel->m_LoadedCheckpoint) + " - using new game stats");
+        }
+    }
+    CheckpointSave defaultCheckpointSave;
+    if (pCheckpointSave == NULL)
+    {
+        defaultCheckpointSave.checkpointIdx = m_pCurrentLevel->m_LoadedCheckpoint;
+        defaultCheckpointSave.health = 100;
+        defaultCheckpointSave.lives = 7;
+        defaultCheckpointSave.bulletCount = 10;
+        defaultCheckpointSave.magicCount = 5;
+        defaultCheckpointSave.dynamiteCount = 3;
+        pCheckpointSave = &defaultCheckpointSave;
+    }
 
     loadingProgress = 95.0f;
     RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
@@ -760,7 +785,18 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
             }
             else
             {
-                VChangeState(GameState_Menu);
+                // Play logo and intro movies, then enter menu
+                std::vector<int> startupMovies = Cutscenes::GetStartupMovies();
+                if (!startupMovies.empty())
+                {
+                    VChangeState(GameState_Cutscene);
+                    IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Play_Cutscene(
+                        startupMovies, IEventDataPtr(new EventData_Enter_Menu()))));
+                }
+                else
+                {
+                    VChangeState(GameState_Menu);
+                }
             }
 #endif
             break;
@@ -790,6 +826,11 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
         }
 
         case GameState_ScoreScreen:
+        {
+            break;
+        }
+
+        case GameState_Cutscene:
         {
             break;
         }
@@ -1258,9 +1299,17 @@ void BaseGameLogic::VResetLevel()
     // Handle all pending events before reset
     IEventMgr::Get()->VUpdate(IEventMgr::kINFINITE);
 
+    // Destroying an actor erases it from m_ActorMap, so the map cannot be iterated meanwhile
+    std::vector<uint32> actorIds;
+    actorIds.reserve(m_ActorMap.size());
     for (auto &actorIter : m_ActorMap)
     {
-        shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(actorIter.second->GetGUID()));
+        actorIds.push_back(actorIter.first);
+    }
+
+    for (uint32 actorId : actorIds)
+    {
+        shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(actorId));
         IEventMgr::Get()->VTriggerEvent(pEvent);
     }
 

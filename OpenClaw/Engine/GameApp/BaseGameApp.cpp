@@ -20,7 +20,15 @@
 #include "../Resource/Loaders/PcxLoader.h"
 #include "../Resource/Loaders/PngLoader.h"
 
+#include "../Actor/Components/PositionComponent.h"
+#include "../Actor/Components/PhysicsComponent.h"
+#include "../Actor/Components/AnimationComponent.h"
+#include "../Physics/ClawPhysics.h"
 #include "BaseGameApp.h"
+
+#ifdef VITA
+#include <psp2/power.h>
+#endif
 
 #include <cctype>
 
@@ -56,6 +64,41 @@ BaseGameApp::BaseGameApp()
 
 bool BaseGameApp::Initialize(int argc, char** argv)
 {
+    for (int i = 1; i < argc; ++i)
+    {
+        std::string arg = argv[i];
+        if (arg == "--telemetry")
+        {
+            m_DebugOptions.telemetryMode = true;
+        }
+        else if (arg == "--skip-menu")
+        {
+            m_DebugOptions.bSkipMenu = true;
+        }
+        else if (arg == "--level" && i + 1 < argc)
+        {
+            m_DebugOptions.bSkipMenu = true;
+            m_DebugOptions.skipMenuToLevel = std::atoi(argv[++i]);
+        }
+        else if (arg == "--no-enemies")
+        {
+            m_DebugOptions.noEnemies = true;
+        }
+        else if (arg == "--start-pos" && i + 1 < argc)
+        {
+            // "X,Y" in world pixels, the same frame the Proton side's
+            // ObjectA X/Y uses, so one coordinate serves all three builds.
+            std::string spec = argv[++i];
+            size_t comma = spec.find(',');
+            if (comma != std::string::npos)
+            {
+                m_DebugOptions.startPosX = std::atof(spec.substr(0, comma).c_str());
+                m_DebugOptions.startPosY = std::atof(spec.substr(comma + 1).c_str());
+                m_DebugOptions.bHasStartPos = true;
+            }
+        }
+    }
+
     RegisterEngineEvents();
     VRegisterGameEvents();
 
@@ -274,6 +317,30 @@ void BaseGameApp::StepLoop() {
                 m_pGame->VOnUpdate(elapsedTime);
             }
 
+            // --start-pos: move Claw once, on the first frame he exists.
+            //
+            // EventData_Teleport_Actor is the existing path and does all three
+            // halves of the job -- ClawGameLogic::TeleportActorDelegate sets
+            // the Box2D transform, sets the PositionComponent, and fires
+            // EventData_Move_Actor so the camera follows. Doing any of those by
+            // hand would leave one of the others behind.
+            //
+            // The flag is cleared rather than tracked separately, so this is a
+            // one-shot: Claw is placed and then behaves normally, including
+            // falling to whatever ground is under the destination.
+            if (m_DebugOptions.bHasStartPos)
+            {
+                StrongActorPtr pClaw = m_pGame->GetClawActor();
+                if (pClaw)
+                {
+                    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
+                        new EventData_Teleport_Actor(
+                            pClaw->GetGUID(),
+                            Point(m_DebugOptions.startPosX, m_DebugOptions.startPosY))));
+                    m_DebugOptions.bHasStartPos = false;
+                }
+            }
+
             // Render game
             for (auto &pGameView : m_pGame->m_GameViews)
             {
@@ -282,6 +349,56 @@ void BaseGameApp::StepLoop() {
             }
             
             //m_pGame->VRenderDiagnostics();
+
+            if (m_DebugOptions.telemetryMode)
+            {
+                StrongActorPtr pClaw = m_pGame->GetClawActor();
+                if (pClaw)
+                {
+                    auto pPos = MakeStrongPtr(pClaw->GetComponent<PositionComponent>(PositionComponent::g_Name));
+                    auto pPhys = MakeStrongPtr(pClaw->GetComponent<PhysicsComponent>(PhysicsComponent::g_Name));
+                    auto pAnim = MakeStrongPtr(pClaw->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
+                    if (pPos && pPhys)
+                    {
+                        // vx/vy are the body's real velocity. m_CurrentSpeed is the
+                        // controller's movement intent, whose x is only read for its
+                        // sign (PhysicsComponent picks +-runSpeed from it), so it is
+                        // reported separately rather than passed off as a velocity.
+                        Point velocity = pPhys->GetVelocity();
+                        Point intent = pPhys->GetCurrentSpeed();
+
+                        // The pose on screen, as an animation name and as the image
+                        // id of the frame being shown. The image id is what makes the
+                        // comparison three-way: the Proton builds have no animation
+                        // names to read, but they do hold the current image id in
+                        // ObjectA (+0x17C on the original), and all three builds draw
+                        // it from the same CLAW.REZ, so the numbers mean the same
+                        // thing on both sides.
+                        std::string animName = "-";
+                        int animImageId = -1;
+                        if (pAnim && pAnim->GetCurrentAnimation())
+                        {
+                            animName = pAnim->GetCurrentAnimationName();
+                            animImageId = (int)pAnim->GetCurrentAnimation()
+                                ->GetCurrentAnimationFrame()->imageId;
+                        }
+
+                        printf("{\"telemetry\":true,\"t\":%u,\"x\":%.1f,\"y\":%.1f,\"vx\":%.2f,\"vy\":%.2f,\"cmd_x\":%.2f,\"cmd_y\":%.2f,\"sprint_ms\":%u,\"jumping\":%s,\"falling\":%s,\"fall_h\":%.1f,\"anim\":\"%s\",\"img\":%d}\n",
+                            now, pPos->GetX(), pPos->GetY(),
+                            MetersToPixels((float)velocity.x),
+                            MetersToPixels((float)velocity.y),
+                            MetersToPixels((float)intent.x),
+                            MetersToPixels((float)intent.y),
+                            (unsigned int)pPhys->GetRunningSpeedTimerMs(),
+                            pPhys->IsJumping() ? "true" : "false",
+                            pPhys->IsFalling() ? "true" : "false",
+                            pPhys->GetFallHeight(),
+                            animName.c_str(),
+                            animImageId);
+                        fflush(stdout);
+                    }
+                }
+            }
         }
 
         // Artificially decrease fps. Configurable from console
@@ -321,216 +438,208 @@ int32 BaseGameApp::Run()
     return 0;
 }
 
-#ifdef VITA
-static SDL_Keycode MapVitaButtonToKey(uint8_t button)
+//---------------------------------------------------------------------------------------------------------------------
+// Gamepad support
+//
+// OpenClaw has no controller code of its own: SDL was initialised without
+// SDL_INIT_GAMECONTROLLER and OnEvent handles only keyboard, mouse and touch.
+// Rather than teach every game view about controller events, the pad is
+// translated into the synthetic key events the game already understands. That
+// is the same approach the Android touch controls take -- see
+// ActorController::OnTap, which calls VOnKeyDown(SDLK_LALT) directly -- and it
+// means menus, console and gameplay all work without touching them.
+//
+// SDL's button names here are LABEL-based, not positional: SDL_CONTROLLER_
+// BUTTON_A is the button physically printed A on the pad. SDL applies its
+// Nintendo button-label mapping for this controller, so do not "correct" this
+// table on the assumption that SDL A means the bottom button -- it does not.
+// Verified by testing, after the positional assumption produced swapped
+// jump/attack.
+//
+// The layout mirrors the Wine build's bindings (see ~/Games/claw.sh) so both
+// versions play the same:
+//
+//   A  -> LCTRL   attack (sword)
+//   B  -> SPACE   jump
+//   X  -> unmapped
+//   Y  -> unmapped
+//   L  -> LSHIFT  change ammo type
+//   R  -> LALT    fire projectile
+//   +  -> ESCAPE  menu
+//   D-pad and left stick -> arrow keys
+//
+// X and Y are deliberately unmapped, for different reasons:
+//   X is "throw" in the original, and OpenClaw has no throw action at all.
+//   Y would be "pistol attack", but OpenClaw cannot fire a *specific* weapon.
+//
+// TODO: per-weapon fire buttons, to match the original's separate Pistol /
+// Magic / Dynamite Attack bindings and give Y a job.
+//
+// OpenClaw only models cycle-then-fire: ActionType is just {Fire, Attack,
+// Change_Ammo_Type}, and Fire always uses whatever ammo is active. Misleadingly,
+// EventData_Request_Change_Ammo_Type already takes an ammoType argument -- but
+// ClawGameLogic::RequestChangeAmmoTypeDelegate ignores it completely and
+// unconditionally does (active + 1) % AmmoType_Max.
+//
+// Sketch:
+//   1. Honour that argument: when it is not AmmoType_Max, pass it to
+//      AmmoComponent::SetActiveAmmo instead of cycling. ~3 lines.
+//   2. Give ActorController keys for select-and-fire, the way SDLK_LSHIFT maps
+//      to ActionType_Change_Ammo_Type today. The synthetic-key approach used
+//      here cannot carry "which ammo", so the action has to exist first -- a
+//      keycode alone is not enough.
+// Then map Y to pistol, and the spare buttons to magic and dynamite.
+//---------------------------------------------------------------------------------------------------------------------
+
+static SDL_GameController* s_pGameController = NULL;
+
+static SDL_Keycode GamepadButtonToKey(Uint8 button)
 {
     switch (button)
     {
-        case 0: return SDLK_SPACE;   // Cross -> Jump
-        case 1: return SDLK_LCTRL;   // Circle -> Attack
-        case 2: return SDLK_LALT;    // Square -> Fire
-        case 3: return SDLK_LSHIFT;  // Triangle -> Change Ammo
-        case 4: return SDLK_LSHIFT;  // L1 -> Change Ammo
-        case 5: return SDLK_LCTRL;   // R1 -> Attack
-        case 6: return SDLK_DOWN;    // D-Pad Down
-        case 7: return SDLK_LEFT;    // D-Pad Left
-        case 8: return SDLK_UP;      // D-Pad Up
-        case 9: return SDLK_RIGHT;   // D-Pad Right
-        case 10: return SDLK_ESCAPE; // Select -> Menu/Pause
-        case 11: return SDLK_RETURN; // Start -> Enter/Confirm
-        default: return SDLK_UNKNOWN;
+#ifdef VITA
+        // Sulla Vita la SDL chiama A la croce, B il cerchio, X il quadrato e Y il triangolo.
+        // Nei menu la croce conferma (vedi OnEvent).
+        case SDL_CONTROLLER_BUTTON_A:             return SDLK_SPACE;   // salta
+        case SDL_CONTROLLER_BUTTON_B:             return SDLK_LCTRL;   // spada
+        case SDL_CONTROLLER_BUTTON_X:             return SDLK_LALT;    // spara
+        case SDL_CONTROLLER_BUTTON_Y:             return SDLK_z;       // solleva e lancia
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return SDLK_LSHIFT;  // cambia arma
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return SDLK_LCTRL;   // spada
+        case SDL_CONTROLLER_BUTTON_BACK:          return SDLK_ESCAPE;  // pausa
+        case SDL_CONTROLLER_BUTTON_START:         return SDLK_RETURN;  // conferma
+#else
+        case SDL_CONTROLLER_BUTTON_A:             return SDLK_LCTRL;
+        case SDL_CONTROLLER_BUTTON_B:             return SDLK_SPACE;
+        case SDL_CONTROLLER_BUTTON_X:             return SDLK_UNKNOWN;
+        case SDL_CONTROLLER_BUTTON_Y:             return SDLK_UNKNOWN;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return SDLK_LSHIFT;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return SDLK_LALT;
+        case SDL_CONTROLLER_BUTTON_START:         return SDLK_ESCAPE;
+#endif
+        case SDL_CONTROLLER_BUTTON_DPAD_UP:       return SDLK_UP;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     return SDLK_DOWN;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     return SDLK_LEFT;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    return SDLK_RIGHT;
+        default:                                  return SDLK_UNKNOWN;
     }
 }
-#endif
+
+// Push a synthetic key so it flows through the normal SDL_KEYDOWN / SDL_KEYUP
+// path below and reaches every view exactly as a real keypress would.
+static void PushSyntheticKey(SDL_Keycode key, bool pressed)
+{
+    if (key == SDLK_UNKNOWN)
+    {
+        return;
+    }
+
+    SDL_Event ev;
+    SDL_zero(ev);
+    ev.type = pressed ? SDL_KEYDOWN : SDL_KEYUP;
+    ev.key.state = pressed ? SDL_PRESSED : SDL_RELEASED;
+    ev.key.repeat = 0;
+    ev.key.keysym.sym = key;
+    ev.key.keysym.scancode = SDL_GetScancodeFromKey(key);
+    SDL_PushEvent(&ev);
+}
+
+// Analog stick -> arrow keys. The two thresholds differ deliberately: a
+// direction engages at ON and only releases once the stick falls back past the
+// lower OFF value, so a stick resting near the boundary cannot chatter out a
+// stream of press/release pairs.
+static void UpdateAxisAsKeys(Sint16 value, SDL_Keycode negKey, SDL_Keycode posKey,
+    bool& negHeld, bool& posHeld)
+{
+    static const int AXIS_ON = 16000;
+    static const int AXIS_OFF = 10000;
+
+    if (!negHeld && value < -AXIS_ON)
+    {
+        negHeld = true;
+        PushSyntheticKey(negKey, true);
+    }
+    else if (negHeld && value > -AXIS_OFF)
+    {
+        negHeld = false;
+        PushSyntheticKey(negKey, false);
+    }
+
+    if (!posHeld && value > AXIS_ON)
+    {
+        posHeld = true;
+        PushSyntheticKey(posKey, true);
+    }
+    else if (posHeld && value < AXIS_OFF)
+    {
+        posHeld = false;
+        PushSyntheticKey(posKey, false);
+    }
+}
 
 void BaseGameApp::OnEvent(SDL_Event& event)
 {
+    // Stick state has to persist between events; SDL only reports an axis when
+    // it moves, so the held flags cannot be recomputed from a single event.
+    static bool s_LeftHeld = false;
+    static bool s_RightHeld = false;
+    static bool s_UpHeld = false;
+    static bool s_DownHeld = false;
+
     switch (event.type)
     {
-#ifdef VITA
-        case SDL_JOYBUTTONDOWN:
+        case SDL_CONTROLLERDEVICEADDED:
         {
-            SDL_Keycode key = MapVitaButtonToKey(event.jbutton.button);
-            if (key != SDLK_UNKNOWN)
+            if (s_pGameController == NULL)
             {
-                SDL_Event fakeEvent;
-                fakeEvent.type = SDL_KEYDOWN;
-                fakeEvent.key.state = SDL_PRESSED;
-                fakeEvent.key.keysym.sym = key;
-                fakeEvent.key.keysym.scancode = SDL_GetScancodeFromKey(key);
-                OnEvent(fakeEvent);
+                s_pGameController = SDL_GameControllerOpen(event.cdevice.which);
+                if (s_pGameController != NULL)
+                {
+                    LOG("Gamepad connected: " + std::string(SDL_GameControllerName(s_pGameController)));
+                }
+                else
+                {
+                    LOG_ERROR("Failed to open gamepad: " + std::string(SDL_GetError()));
+                }
             }
             break;
         }
-        case SDL_JOYBUTTONUP:
-        {
-            SDL_Keycode key = MapVitaButtonToKey(event.jbutton.button);
-            if (key != SDLK_UNKNOWN)
-            {
-                SDL_Event fakeEvent;
-                fakeEvent.type = SDL_KEYUP;
-                fakeEvent.key.state = SDL_RELEASED;
-                fakeEvent.key.keysym.sym = key;
-                fakeEvent.key.keysym.scancode = SDL_GetScancodeFromKey(key);
-                OnEvent(fakeEvent);
-            }
-            break;
-        }
-        case SDL_JOYAXISMOTION:
-        {
-            const int DEADZONE = 16000;
-            static bool leftPressed = false;
-            static bool rightPressed = false;
-            static bool upPressed = false;
-            static bool downPressed = false;
 
-            if (event.jaxis.axis == 0) // Left analog X-axis
+        case SDL_CONTROLLERDEVICEREMOVED:
+        {
+            if (s_pGameController != NULL &&
+                event.cdevice.which == SDL_JoystickInstanceID(
+                    SDL_GameControllerGetJoystick(s_pGameController)))
             {
-                if (event.jaxis.value < -DEADZONE)
-                {
-                    if (!leftPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYDOWN;
-                        fakeEvent.key.state = SDL_PRESSED;
-                        fakeEvent.key.keysym.sym = SDLK_LEFT;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_LEFT;
-                        OnEvent(fakeEvent);
-                        leftPressed = true;
-                    }
-                    if (rightPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_RIGHT;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_RIGHT;
-                        OnEvent(fakeEvent);
-                        rightPressed = false;
-                    }
-                }
-                else if (event.jaxis.value > DEADZONE)
-                {
-                    if (!rightPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYDOWN;
-                        fakeEvent.key.state = SDL_PRESSED;
-                        fakeEvent.key.keysym.sym = SDLK_RIGHT;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_RIGHT;
-                        OnEvent(fakeEvent);
-                        rightPressed = true;
-                    }
-                    if (leftPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_LEFT;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_LEFT;
-                        OnEvent(fakeEvent);
-                        leftPressed = false;
-                    }
-                }
-                else
-                {
-                    if (leftPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_LEFT;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_LEFT;
-                        OnEvent(fakeEvent);
-                        leftPressed = false;
-                    }
-                    if (rightPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_RIGHT;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_RIGHT;
-                        OnEvent(fakeEvent);
-                        rightPressed = false;
-                    }
-                }
-            }
-            else if (event.jaxis.axis == 1) // Left analog Y-axis
-            {
-                if (event.jaxis.value < -DEADZONE)
-                {
-                    if (!upPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYDOWN;
-                        fakeEvent.key.state = SDL_PRESSED;
-                        fakeEvent.key.keysym.sym = SDLK_UP;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_UP;
-                        OnEvent(fakeEvent);
-                        upPressed = true;
-                    }
-                    if (downPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_DOWN;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_DOWN;
-                        OnEvent(fakeEvent);
-                        downPressed = false;
-                    }
-                }
-                else if (event.jaxis.value > DEADZONE)
-                {
-                    if (!downPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYDOWN;
-                        fakeEvent.key.state = SDL_PRESSED;
-                        fakeEvent.key.keysym.sym = SDLK_DOWN;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_DOWN;
-                        OnEvent(fakeEvent);
-                        downPressed = true;
-                    }
-                    if (upPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_UP;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_UP;
-                        OnEvent(fakeEvent);
-                        upPressed = false;
-                    }
-                }
-                else
-                {
-                    if (upPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_UP;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_UP;
-                        OnEvent(fakeEvent);
-                        upPressed = false;
-                    }
-                    if (downPressed)
-                    {
-                        SDL_Event fakeEvent;
-                        fakeEvent.type = SDL_KEYUP;
-                        fakeEvent.key.state = SDL_RELEASED;
-                        fakeEvent.key.keysym.sym = SDLK_DOWN;
-                        fakeEvent.key.keysym.scancode = SDL_SCANCODE_DOWN;
-                        OnEvent(fakeEvent);
-                        downPressed = false;
-                    }
-                }
+                SDL_GameControllerClose(s_pGameController);
+                s_pGameController = NULL;
+                LOG("Gamepad disconnected");
             }
             break;
         }
-#endif
+
+        case SDL_CONTROLLERBUTTONDOWN:
+        case SDL_CONTROLLERBUTTONUP:
+        {
+            PushSyntheticKey(GamepadButtonToKey(event.cbutton.button),
+                event.type == SDL_CONTROLLERBUTTONDOWN);
+            break;
+        }
+
+        case SDL_CONTROLLERAXISMOTION:
+        {
+            // SDL's Y axis is negative upwards, hence UP as the "negative" key.
+            if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTX)
+            {
+                UpdateAxisAsKeys(event.caxis.value, SDLK_LEFT, SDLK_RIGHT, s_LeftHeld, s_RightHeld);
+            }
+            else if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY)
+            {
+                UpdateAxisAsKeys(event.caxis.value, SDLK_UP, SDLK_DOWN, s_UpHeld, s_DownHeld);
+            }
+            break;
+        }
+
         case SDL_QUIT:
         case SDL_APP_TERMINATING:
         {
@@ -845,6 +954,8 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     m_GameOptions.assetsFolder = "ux0:data/openclaw/";
     m_GameOptions.tempDir = "ux0:data/openclaw/";
     m_GameOptions.savesFile = "SAVES.XML";
+    // La memoria del programma e' 128 MB: con i 150 della configurazione PC finirebbe
+    m_GameOptions.resourceCacheSize = std::min(m_GameOptions.resourceCacheSize, 64u);
 #endif
 
     //-------------------------------------------------------------------------
@@ -952,6 +1063,26 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
             pGlobalOptionsRootElem->FirstChildElement("PlatformSpeedModifier"));
         ParseValueFromXmlElem(&m_GlobalOptions.runSpeed,
             pGlobalOptionsRootElem->FirstChildElement("RunSpeed"));
+        ParseValueFromXmlElem(&m_GlobalOptions.runningSpeed,
+            pGlobalOptionsRootElem->FirstChildElement("RunningSpeed"));
+        ParseValueFromXmlElem(&m_GlobalOptions.runningSpeedTime,
+            pGlobalOptionsRootElem->FirstChildElement("RunningSpeedTime"));
+        ParseValueFromXmlElem(&m_GlobalOptions.earlyJumpReleaseFactor,
+            pGlobalOptionsRootElem->FirstChildElement("EarlyJumpReleaseFactor"));
+        ParseValueFromXmlElem(&m_GlobalOptions.jumpStartSpeed,
+            pGlobalOptionsRootElem->FirstChildElement("JumpStartSpeed"));
+        ParseValueFromXmlElem(&m_GlobalOptions.jumpHoldAcceleration,
+            pGlobalOptionsRootElem->FirstChildElement("JumpHoldAcceleration"));
+        ParseValueFromXmlElem(&m_GlobalOptions.minJumpHeight,
+            pGlobalOptionsRootElem->FirstChildElement("MinJumpHeight"));
+        ParseValueFromXmlElem(&m_GlobalOptions.jumpBrakeScale,
+            pGlobalOptionsRootElem->FirstChildElement("JumpBrakeScale"));
+        ParseValueFromXmlElem(&m_GlobalOptions.jumpBrakeApex,
+            pGlobalOptionsRootElem->FirstChildElement("JumpBrakeApex"));
+        ParseValueFromXmlElem(&m_GlobalOptions.clawGravityScale,
+            pGlobalOptionsRootElem->FirstChildElement("ClawGravityScale"));
+        ParseValueFromXmlElem(&m_GlobalOptions.clawBodyHeight,
+            pGlobalOptionsRootElem->FirstChildElement("ClawBodyHeight"));
         ParseValueFromXmlElem(&m_GlobalOptions.powerupRunSpeed,
             pGlobalOptionsRootElem->FirstChildElement("PowerupRunSpeed"));
         ParseValueFromXmlElem(&m_GlobalOptions.maxJumpHeight,
@@ -974,8 +1105,10 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
             pGlobalOptionsRootElem->FirstChildElement("SpringBoardSpringHeight"));*/
         ParseValueFromXmlElem(&m_GlobalOptions.springBoardSpringSpeed,
             pGlobalOptionsRootElem->FirstChildElement("SpringBoardSpringSpeed"));
-        ParseValueFromXmlElem(&m_GlobalOptions.clawMinFallHeight,
-            pGlobalOptionsRootElem->FirstChildElement("ClawMinFallHeight"));
+        ParseValueFromXmlElem(&m_GlobalOptions.clawHighFallPoseHeight,
+            pGlobalOptionsRootElem->FirstChildElement("ClawHighFallPoseHeight"));
+        ParseValueFromXmlElem(&m_GlobalOptions.clawHardLandingHeight,
+            pGlobalOptionsRootElem->FirstChildElement("ClawHardLandingHeight"));
         ParseValueFromXmlElem(&m_GlobalOptions.loadAllLevelSaves,
             pGlobalOptionsRootElem->FirstChildElement("LoadAllLevelSaves"));
         ParseValueFromXmlElem(&m_GlobalOptions.showFps,
@@ -1214,30 +1347,28 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     LOG(">>>>> Initializing display...");
 
 #ifdef VITA
-    SDL_SetHint("SDL_VITA_PVR_OPENGL", "1");
+    // Porta processore, bus e grafica alla velocita' massima permessa ai giochi
+    scePowerSetArmClockFrequency(444);
+    scePowerSetBusClockFrequency(222);
+    scePowerSetGpuClockFrequency(222);
+    scePowerSetGpuXbarClockFrequency(166);
+
+    // Disegna con la grafica nativa della console
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");
     gameOptions.windowWidth = 960;
     gameOptions.windowHeight = 544;
     gameOptions.scale = 1.5;
+    gameOptions.useVerticalSync = true;
 #endif
 
-    if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO) != 0)
+    if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
     {
         LOG_ERROR("Failed to initialize SDL2 library. Error: %s" + std::string(SDL_GetError()));
         return false;
     }
 
-#ifdef VITA
-    if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) == 0)
-    {
-        if (SDL_NumJoysticks() > 0)
-        {
-            SDL_JoystickOpen(0);
-        }
-    }
-#endif
-
     uint32 windowFlags = SDL_WINDOW_SHOWN;
-#if !defined(__EMSCRIPTEN__) && !defined(ANDROID)
+#if !defined(__EMSCRIPTEN__) && !defined(ANDROID) && !defined(VITA)
     windowFlags |= SDL_WINDOW_RESIZABLE;
 #endif
 
@@ -1275,7 +1406,8 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
         return false;
     }
 
-#if !defined(__EMSCRIPTEN__) && !defined(ANDROID)
+    // Sulla Vita lo schermo ha misura fissa: niente immagine intermedia da ricopiare
+#if !defined(__EMSCRIPTEN__) && !defined(ANDROID) && !defined(VITA)
     // Game is laid out for configured window size, so it is rendered into a frame of that size
     // which is then scaled into the (resizable) window - see Util::RenderPresent
     // Scale quality hint applies to textures created after it is set

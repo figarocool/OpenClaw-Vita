@@ -58,6 +58,7 @@ public:
 
     void OnBeginFootContact();
     void OnEndFootContact();
+    void OnCeilingHitSolid();
     void OnStartFalling();
     void OnStartJumping();
 
@@ -69,9 +70,13 @@ public:
     bool IsInAir() { return m_IsFalling || m_IsJumping; }
     bool IsFalling() { return m_IsFalling; }
     bool IsJumping() { return m_IsJumping; }
+    bool GetIgnoreJump() const { return m_IgnoreJump; }
     bool IsClimbing() { return m_IsClimbing; }
     bool IsOnLadder() { return m_OverlappingLaddersList.size() > 0; }
     Point GetClimbingSpeed() { return m_ClimbingSpeed; }
+    Point GetCurrentSpeed() const { return m_CurrentSpeed; }
+    uint32 GetRunningSpeedTimerMs() const { return m_RunningSpeedTimerMs; }
+    Direction GetRunSpeedDirection() const { return m_RunSpeedDirection; }
 
     void SetFalling(bool falling);
     void SetJumping(bool jumping);
@@ -79,6 +84,11 @@ public:
     void AddJumpHeight(float deltaHeight) { m_HeightInAir += deltaHeight; }
     float GetHeightInAir() { return m_HeightInAir; }
     void SetHeightInAir(float heightInAir) { m_HeightInAir = heightInAir; }
+
+    // Whether the current jump was released early. Stays set for the rest of
+    // the arc (it is cleared on the ground), which is what lets the animation
+    // side tell a cut hop from a full jump after the apex.
+    bool WasJumpCut() const { return m_JumpWasCut; }
 
     void AddFallHeight(float deltaFallHeight) { m_FallHeight += deltaFallHeight; }
     void SetFallHeight(float fallHeight) { m_FallHeight = fallHeight; }
@@ -137,6 +147,16 @@ private:
     bool m_IsRunning;
     Direction m_Direction;
 
+    // Two-tier movement speed, as the 1997 original does it: time spent moving
+    // continuously in one direction, and the direction that time was earned in.
+    //
+    // NOTE m_IsRunning above is NOT usable for this. It is animation state and
+    // is forced false whenever m_IsJumping || m_IsFalling -- but measurement
+    // shows a jump must PRESERVE the accumulated time, so keying off it would
+    // reset the tier on every jump. This keys off m_CurrentSpeed.x instead.
+    uint32 m_RunningSpeedTimerMs;
+    Direction m_RunSpeedDirection;
+
     bool m_IsFalling;
     bool m_IsJumping;
     float m_HeightInAir;
@@ -167,6 +187,31 @@ private:
 
     // Spring caused us to go up
     bool m_bIsForcedUp;
+    // Actor y the last time Claw was stood on the ground, so the ascent of the
+    // current jump can be measured as a plain position difference.
+    //
+    // m_HeightInAir cannot be used for that. It is accumulated in
+    // ClawPhysics::VSyncVisibleScene inside an `if (CanJump() &&
+    // !GetIgnoreJump())`, and releasing the jump button sets m_IgnoreJump, so
+    // it FREEZES at the height Claw had reached when the button came up. That
+    // is fine for its own job (capping a held jump at m_MaxJumpHeight) and
+    // useless for anything that has to keep measuring after the release --
+    // which the minimum jump height does.
+    double m_JumpStartY;
+    // How long the current jump has been driven, and whether its one
+    // proportional cut has already been spent. Both reset on the ground.
+    uint32 m_JumpHoldMs;
+    bool m_JumpWasCut;
+    // Whether the minimum-jump-height floor drove the last frame, i.e. the
+    // button was already up and the jump was only still climbing to reach
+    // minJumpHeight. Its cut is aimed AT the floor rather than taken
+    // proportionally -- see the cut branch in VOnUpdate. Resets on the ground.
+    bool m_JumpFloorDriven;
+
+    // Upward speed the jump is driven at right now: jumpStartSpeed plus
+    // jumpHoldAcceleration for as long as it has been held, capped at
+    // maxJumpSpeed.
+    double _JumpDriveSpeed() const;
     int m_ForcedUpHeight;
 
     b2Contact* m_pTopLadderContact;

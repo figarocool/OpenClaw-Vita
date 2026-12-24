@@ -169,6 +169,8 @@ b2Fixture* GetLowermostFixture(b2Body* pBody, bool discardSensors)
 //    Constructor. This only sets default values.
 //
 ClawPhysics::ClawPhysics()
+    :
+    m_PhysicsAccumulator(0.0f)
 {
 
 }
@@ -190,7 +192,7 @@ ClawPhysics::~ClawPhysics()
 //
 bool ClawPhysics::VInitialize()
 {
-    b2Vec2 gravity(0, 9.8f);
+    b2Vec2 gravity(0, WORLD_GRAVITY);
     m_pWorld.reset(new b2World(gravity));
     m_pDebugDrawer.reset(new PhysicsDebugDrawer());
 
@@ -296,7 +298,7 @@ void ClawPhysics::VSyncVisibleScene()
                     }
                     else // Jumping
                     {
-                        if (pPhysicsComponent->CanJump())
+                        if (pPhysicsComponent->CanJump() && !pPhysicsComponent->GetIgnoreJump())
                         {
                             pPhysicsComponent->SetFallHeight(0);
                             pPhysicsComponent->SetFalling(false);
@@ -395,7 +397,27 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
 {
     //PROFILE_CPU("ClawPhysics::VOnUpdate");
 
-    m_pWorld->Step(msDiff / 1000.0f, 10, 8);
+    // Fixed physics timestep: 200 Hz (dt = 0.005s / 5ms exact)
+#ifdef VITA
+    // Sulla Vita 120 passi al secondo: due per fotogramma, molto piu' leggeri di 200
+    const float fixedDt = 1.0f / 120.0f;
+#else
+    const float fixedDt = 1.0f / 200.0f;
+#endif
+    const float maxFrameTime = 0.1f;
+
+    float frameTime = msDiff / 1000.0f;
+    if (frameTime > maxFrameTime)
+    {
+        frameTime = maxFrameTime;
+    }
+    m_PhysicsAccumulator += frameTime;
+
+    while (m_PhysicsAccumulator >= fixedDt)
+    {
+        m_pWorld->Step(fixedDt, 10, 8);
+        m_PhysicsAccumulator -= fixedDt;
+    }
 
     // Remove actors form physics simulation which are scheduled to be destroyed
     for (uint32 actorId : m_ActorsToBeDestroyed)
@@ -614,12 +636,31 @@ void ClawPhysics::VAddDynamicActor(WeakActorPtr pActor)
     fixtureDef.shape = &polygonShape;
     pBody->CreateFixture(&fixtureDef);
 
-    // Add foot sensor
-    float sensorHeight = PixelsToMeters(24);
-    polygonShape.SetAsBox(b2BodySize.x / 2 - PixelsToMeters(2), sensorHeight / 2, b2Vec2(0, (b2BodySize.y / 2) + PixelsToMeters(10)), 0);
+    // Add foot sensor, centred on Claw's actual contact point: the lower body
+    // circle reaches 10 px past the nominal body bottom, so that is where the
+    // ground is, not at b2BodySize.y / 2.
+    //
+    // It used to be as wide as the body (+-18 px) and 24 px tall. Both made
+    // Claw slow to leave a ledge: walking off, the sensor went on overlapping
+    // the SIDE of the block he had just left until he had cleared it sideways,
+    // ~18 px or 0.07 s at walk speed, while he was already falling; and landing
+    // reported ground some 9 px before he reached it.
+    //
+    // Keep the reach small. Everything keyed off ground state reads it -- the
+    // sprint timer, the jump reset, the run/stand animation.
+    float sensorHeight = PixelsToMeters(12);
+    polygonShape.SetAsBox(PixelsToMeters(6), sensorHeight / 2, b2Vec2(0, (b2BodySize.y / 2) + PixelsToMeters(10)), 0);
     fixtureDef.shape = &polygonShape;
     fixtureDef.isSensor = true;
     fixtureDef.userData = (void*)FixtureType_FootSensor;
+    pBody->CreateFixture(&fixtureDef);
+
+    // Add head / ceiling sensor
+    float headSensorHeight = PixelsToMeters(20);
+    polygonShape.SetAsBox(b2BodySize.x / 2 - PixelsToMeters(4), headSensorHeight / 2, b2Vec2(0, -(b2BodySize.y / 2) + headSensorHeight / 2), 0);
+    fixtureDef.shape = &polygonShape;
+    fixtureDef.isSensor = true;
+    fixtureDef.userData = (void*)FixtureType_HeadSensor;
     pBody->CreateFixture(&fixtureDef);
 
     m_ActorToBodyMap.insert(std::make_pair(pStrongActor->GetGUID(), pBody));

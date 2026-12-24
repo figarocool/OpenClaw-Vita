@@ -83,6 +83,12 @@ private:
     void ScheduleActorForRemoval(uint32 actorId) { m_ActorsToBeDestroyed.push_back(actorId); }
     void AddActorFixtureToBody(b2Body* pBody, const ActorFixtureDef* pFixtureDef);
     
+    // Leftover time from the fixed-timestep loop in VOnUpdate. Must be a
+    // member, not a function-local static: it has to reset when the physics
+    // world is recreated (level load, restart), otherwise up to one timestep
+    // of the previous world's time leaks into the new one.
+    float m_PhysicsAccumulator;
+
     unique_ptr<b2World> m_pWorld;
     unique_ptr<PhysicsDebugDrawer> m_pDebugDrawer;
     unique_ptr<PhysicsContactListener> m_pPhysicsContactListener;
@@ -116,6 +122,11 @@ extern b2Fixture* GetLowermostFixture(b2Body* pBody, bool discardSensors = true)
 extern IGamePhysics* CreateClawPhysics();
 
 const float METERS_TO_PIXELS = 75.0f;
+
+// The b2World's gravity, in m/s^2. Named here rather than left as a literal in
+// VInitialize() because PhysicsComponent needs it to work out how far Claw
+// coasts after the jump is cut, and the two must not drift apart.
+const float WORLD_GRAVITY = 9.8f;
 
 inline b2Vec2 PixelsToMeters(const b2Vec2& pixels)
 {

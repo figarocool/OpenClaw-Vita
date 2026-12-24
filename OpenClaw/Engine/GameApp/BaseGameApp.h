@@ -141,7 +141,62 @@ struct GlobalOptions
         maxFallSpeed = 14.0;
         idleSoundQuoteIntervalMs = 15000;
         platformSpeedModifier = 0.015;
-        runSpeed = 4.5f;
+        // Two-tier movement, matching the 1997 original: Claw walks, and only
+        // after runningSpeedTime of CONTINUOUS movement does the faster
+        // running speed take over. Measured on the original (and confirmed on
+        // the 1.4.5.4 repack): 268 px/s, then 331 px/s, stepping at 1500ms to
+        // the millisecond. Divided by METERS_TO_PIXELS (75) for Box2D.
+        runSpeed = 3.57f;           // walk
+        runningSpeed = 4.41f;       // after runningSpeedTime
+        runningSpeedTime = 1500;
+        // Releasing the jump button early keeps this FRACTION of Claw's
+        // current upward velocity. MEASURED on the original: reading its rise
+        // velocity at the moment of release against the apex it then reached,
+        // over holds of 100/150/200/250 ms, the retained fraction comes out at
+        // 0.65 / 0.70 / 0.75 / 0.68.
+        //
+        // This replaces the old <EarlyJumpReleaseSpeed>, which clamped to a
+        // fixed 3.90 m/s. The two are indistinguishable while the rise is at a
+        // constant speed -- 3.90 / 5.5 is 0.709, this same fraction -- and
+        // that is exactly why the old form looked right. Once the rise
+        // accelerates (below), a fixed clamp throws away the extra speed and
+        // the hop stops tracking the original.
+        earlyJumpReleaseFactor = 0.70f;
+        // The jump ACCELERATES while the button is held: Claw leaves the
+        // ground at jumpStartSpeed and gains jumpHoldAcceleration until
+        // maxJumpSpeed caps him. MEASURED on the original, whose per-frame
+        // rise over a full jump runs 6,6,5,6,6,7,7,7,8,8,8,7,9,8,8,8 px at
+        // 60 Hz -- 355 px/s climbing to ~490, not the flat rise OpenClaw had.
+        //
+        // Its own fall over the same trace is clean ballistic (0 to 765 px/s
+        // at ~2300 px/s^2), which is what rules out a sprite-anchor artefact:
+        // the same anchor reads correctly going down.
+        jumpStartSpeed = 5.07f;         // 380 px/s
+        jumpHoldAcceleration = 8.19f;   // 614 px/s^2
+        // Apex of the shortest possible jump, in pixels. MEASURED on both
+        // Windows builds with `claw-test.py hop-sweep`: every jump-button hold
+        // from 20 to 65 ms returns exactly 45.0 px, and only above that does
+        // height track how long the button was held. See PhysicsComponent's
+        // early-release branch for how the gate is derived from this.
+        minJumpHeight = 45.0f;
+        // How hard the held rise BRAKES into its apex, in multiples of Claw's
+        // own gravity. The original does not run at full speed into its height
+        // limit: its last frames of rise read -8, -8, -8, -6, -6, -2, a
+        // deceleration of ~7200-8200 px/s^2 against a fall of 2682, and that
+        // phase is worth ~35 ms of airtime. 0 disables the brake.
+        jumpBrakeScale = 2.8f;
+        // The apex the brake above aims at, in real screen pixels measured
+        // from where the jump started. Deliberately NOT m_MaxJumpHeight, which
+        // is in ClawPhysics' own accumulated units -- 145 there is a 136 px
+        // apex here -- and so cannot place a brake against anything measured
+        // on the original.
+        jumpBrakeApex = 136.0f;
+        // Claw's Box2D body: gravity multiplier and body height in pixels.
+        // Both DERIVED by calibration, both interact with maxJumpSpeed (the
+        // rise is velocity-clamped, so changing gravity also changes the
+        // rise). Re-measure airtime after changing either.
+        clawGravityScale = 3.3;
+        clawBodyHeight = 101;
         powerupRunSpeed = 5.5f;
         maxJumpHeight = 150;
         powerupMaxJumpHeight = 200;
@@ -152,7 +207,8 @@ struct GlobalOptions
         clawRunningSpeed = 5.0;
         //springBoardSpringHeight = 450;
         springBoardSpringSpeed = 11;
-        clawMinFallHeight = 500.0f;
+        clawHighFallPoseHeight = 600.0f;
+        clawHardLandingHeight = 1000.0f;
         loadAllLevelSaves = false;
         showFps = true;
         showPosition = true;
@@ -163,6 +219,16 @@ struct GlobalOptions
     int idleSoundQuoteIntervalMs;
     double platformSpeedModifier;
     float runSpeed;
+    float runningSpeed;
+    int runningSpeedTime;
+    float earlyJumpReleaseFactor;
+    float jumpStartSpeed;
+    float jumpHoldAcceleration;
+    float minJumpHeight;
+    float jumpBrakeScale;
+    float jumpBrakeApex;
+    double clawGravityScale;
+    int clawBodyHeight;
     float powerupRunSpeed;
     float maxJumpHeight;
     float powerupMaxJumpHeight;
@@ -174,7 +240,20 @@ struct GlobalOptions
     double clawRunningSpeed;
     //int springBoardSpringHeight;
     double springBoardSpringSpeed;
-    float clawMinFallHeight;
+    // The two heights a long fall passes through, both read out of the
+    // original's own code and confirmed against the running game:
+    //
+    //   > 600 px  while still falling, Claw switches to the frozen image 401
+    //             pose (0x41a2ad: cmp [FallHeight],0x258 / jle, then the
+    //             image is set to 0x191)
+    //   >= 1000 px at the moment of landing, LAND.ANI plays: 400 ms of image
+    //             65 with the CLAW_LAND sound, and Claw cannot move for its
+    //             duration (0x41a006: cmp [FallHeight],0x3e8 / jge)
+    //
+    // One constant cannot serve both, which is what clawMinFallHeight (500)
+    // was trying to do.
+    float clawHighFallPoseHeight;
+    float clawHardLandingHeight;
     bool loadAllLevelSaves;
     bool showFps;
     bool showPosition;
@@ -207,6 +286,18 @@ struct DebugOptions
         bSkipMenu = false;
         lastImplementedLevel = 7;
         skipMenuToLevel = 9;
+        telemetryMode = false;
+        noEnemies = false;
+        // --start-pos X,Y. Level 1's start clearing has an archway that caps a
+        // full jump at 134 px against the 145 the engine schedules, so any
+        // measurement of an UNCLIPPED jump has to be taken somewhere else. The
+        // two Windows builds are moved by writing ObjectA's X/Y
+        // (claw_mem.teleport); this is the same thing for OpenClaw, so one
+        // coordinate drives all three -- their world pixel frames coincide,
+        // Level 1 starting Claw at (689, 4730) on the original and
+        // (689, 4729.8) here.
+        startPosX = startPosY = 0.0;
+        bHasStartPos = false;
     }
 
     int cpuDelayMs;
@@ -214,6 +305,11 @@ struct DebugOptions
     int lastImplementedLevel;
     int skipMenuToLevel;
     bool bSkipBossFightIntro;
+    bool telemetryMode;
+    bool noEnemies;
+    double startPosX;
+    double startPosY;
+    bool bHasStartPos;
 };
 
 struct LevelMetadata

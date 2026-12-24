@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <algorithm>
 #include <SDL2/SDL_image.h>
 #include "Image.h"
 #include "../SharedDefines.h"
@@ -42,40 +43,6 @@ SDL_Rect Image::GetPositonRect(int32_t x, int32_t y)
     return rect;
 }
 
-static void PutPixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
-{
-    int bpp = surface->format->BytesPerPixel;
-    /* Here p is the address to the pixel we want to set */
-    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
-
-    switch (bpp) {
-    case 1:
-        *p = pixel;
-        break;
-
-    case 2:
-        *(Uint16 *)p = pixel;
-        break;
-
-    case 3:
-        if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-            p[0] = (pixel >> 16) & 0xff;
-            p[1] = (pixel >> 8) & 0xff;
-            p[2] = pixel & 0xff;
-        }
-        else {
-            p[0] = pixel & 0xff;
-            p[1] = (pixel >> 8) & 0xff;
-            p[2] = (pixel >> 16) & 0xff;
-        }
-        break;
-
-    case 4:
-        *(Uint32 *)p = pixel;
-        break;
-    }
-}
-
 SDL_Texture* Image::GetTextureFromPid(WapPid* pid, SDL_Renderer* renderer)
 {
     assert(pid != NULL);
@@ -87,15 +54,20 @@ SDL_Texture* Image::GetTextureFromPid(WapPid* pid, SDL_Renderer* renderer)
     SDL_Surface* surface = Util::CreateRGBSurface(0, width, height, 32);
     assert(surface != NULL);
 
-    uint32_t colorIdx;
-    uint32_t colorsCount = pid->colorsCount;
-    for (colorIdx = 0; colorIdx < colorsCount; colorIdx++)
+    // Copia riga per riga: la superficie tiene i colori come R, G, B, A in quest'ordine
+    const uint32_t pixelsCount = std::min<uint32_t>(pid->colorsCount, width * height);
+    for (uint32_t firstPixel = 0; firstPixel < pixelsCount; firstPixel += width)
     {
-        WAP_ColorRGBA color = pid->colors[colorIdx];
-        uint32_t x = colorIdx % width;
-        uint32_t y = colorIdx / width;
-
-        PutPixel(surface, x, y, SDL_MapRGBA(surface->format, color.r, color.g, color.b, color.a));
+        const WAP_ColorRGBA* pColor = &pid->colors[firstPixel];
+        const uint32_t rowPixels = std::min(width, pixelsCount - firstPixel);
+        Uint8* pOut = (Uint8*)surface->pixels + (firstPixel / width) * surface->pitch;
+        for (uint32_t x = 0; x < rowPixels; x++, pColor++, pOut += 4)
+        {
+            pOut[0] = pColor->r;
+            pOut[1] = pColor->g;
+            pOut[2] = pColor->b;
+            pOut[3] = pColor->a;
+        }
     }
 
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);

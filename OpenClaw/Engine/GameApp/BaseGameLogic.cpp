@@ -190,6 +190,67 @@ void RenderLoadingScreen(shared_ptr<Image> pBackground, SDL_Rect& renderRect, Po
     SDL_DestroyTexture(pRemainingProgressBar);
 }
 
+//-----------------------------------------------------------------------------
+// Actor filter behind the debug-only --no-enemies flag.
+//
+// This is a NAME HEURISTIC, not a classification: it matches substrings of the
+// actor element's "Parent" (the ActorPrototype it derives from) and "Type"
+// (the imageSet name). It can both miss enemies whose imageSet is spelled
+// differently and drop harmless actors that happen to share a substring --
+// "Crab", for instance, would also match a decorative crab.
+//
+// That is tolerable only because the flag exists to clear a runway for
+// movement benchmarking and never affects a normal game. Do not build
+// anything load-bearing on it. A real fix would test for the presence of an
+// EnemyAIComponent in the actor XML instead of guessing from names.
+//
+// Kept as a table rather than the 24-clause boolean chain it used to be, so
+// adding a type is a data edit.
+static bool IsEnemyOrHazardActorElem(TiXmlElement* pActorElem)
+{
+    // Matched against the "Parent" attribute (ActorPrototype name).
+    static const char* const s_ParentFragments[] =
+    {
+        "BaseEnemy", "Boss", "Projectile"
+    };
+    // Matched against the "Type" attribute (imageSet name).
+    static const char* const s_TypeFragments[] =
+    {
+        "Enemy", "Guard", "Officer", "Soldier", "Rat", "Seagull", "Robber",
+        "CutThroat", "Chameleon", "Crab", "PegLeg", "Mercat", "Siren",
+        "Tiger", "Bear", "RedTail", "Gabriel", "Wolvington", "Marrow",
+        "Aquatis", "Cannon", "Spike", "Katherine"
+    };
+
+    const char* pParent = pActorElem->Attribute("Parent");
+    if (pParent != NULL)
+    {
+        const std::string parent(pParent);
+        for (const char* pFragment : s_ParentFragments)
+        {
+            if (parent.find(pFragment) != std::string::npos)
+            {
+                return true;
+            }
+        }
+    }
+
+    const char* pType = pActorElem->Attribute("Type");
+    if (pType != NULL)
+    {
+        const std::string type(pType);
+        for (const char* pFragment : s_TypeFragments)
+        {
+            if (type.find(pFragment) != std::string::npos)
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 {
     PROFILE_CPU("GAME LOADING");
@@ -328,6 +389,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     g_pApp->SetCurrentPalette(PalResourceLoader::LoadAndReturnPal(palettePath.c_str()));
 
     uint32 clawId = -1;
+    int numFilteredActors = 0;
     TiXmlElement* pActorElem = pXmlLevelRoot->FirstChildElement("Actor");
     while (pActorElem != NULL)
     {
@@ -335,6 +397,16 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
         //LOG("Creating actor: " + std::string(pActorElem->Attribute("Type")));
         //if (std::string(pActorElem->Attribute("Type")) != "Plane") break;
+
+        // Opzione di prova: salta nemici e trappole, liberando comunque il nodo
+        if (g_pApp->GetDebugOptions()->noEnemies && IsEnemyOrHazardActorElem(pActorElem))
+        {
+            numFilteredActors++;
+            pXmlLevelRoot->RemoveChild(pActorElem);
+            pActorElem = pNextActorElem;
+            continue;
+        }
+
         StrongActorPtr pActor = VCreateActor(pActorElem, NULL);
         if (pActor)
         {
@@ -374,6 +446,15 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         }
     }
 
+    if (g_pApp->GetDebugOptions()->noEnemies)
+    {
+        // Report the count so the flag cannot silently do nothing -- it is a
+        // name heuristic, and a level whose actors are named unexpectedly
+        // would otherwise look filtered when it was not.
+        LOG("--no-enemies filtered " + ToStr(numFilteredActors) + " of "
+            + ToStr(numActors) + " actors");
+    }
+
     /* The DOM tile elements alias the parsed WapWwd's tile arrays through
      * tinyxml userData (see WwdToXml), so the parsed level must outlive actor
      * spawning; by now every plane component has copied its tile ids into its
@@ -409,17 +490,24 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         pCheckpointSave = &defaultCheckpointSave;
     }
 
+    const int score = pCheckpointSave->score;
+    const int health = pCheckpointSave->health;
+    const int lives = pCheckpointSave->lives;
+    const int bullets = pCheckpointSave->bulletCount;
+    const int magic = pCheckpointSave->magicCount;
+    const int dynamite = pCheckpointSave->dynamiteCount;
+
     loadingProgress = 95.0f;
     RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
 
     // Load claw stats: Score, Health, Lives, Ammo: Bullets, Magic, Dynamite
     IEventMgr* pEventMgr = IEventMgr::Get();
-    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Score, pCheckpointSave->score, false)));
-    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Health, pCheckpointSave->health, false)));
-    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Lives, pCheckpointSave->lives, false)));
-    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Bullets, pCheckpointSave->bulletCount, false)));
-    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Magic, pCheckpointSave->magicCount, false)));
-    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Dynamite, pCheckpointSave->dynamiteCount, false)));
+    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Score, score, false)));
+    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Health, health, false)));
+    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Lives, lives, false)));
+    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Bullets, bullets, false)));
+    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Magic, magic, false)));
+    pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Dynamite, dynamite, false)));
 
     // Set claw to spawn location
     m_CurrentSpawnPosition = GetSpawnPosition(m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
@@ -1175,8 +1263,7 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
             // If not, create them one by one
             for (int tileNumIdx = 0; tileNumIdx < numTiles; tileNumIdx++)
             {
-                CreateSinglePhysicsTile(tileX, tileY, tileProto);
-                tileX += tileProto.width;
+                CreateSinglePhysicsTile(tileX + tileNumIdx * tileProto.width, tileY, tileProto);
             }
         }
     }

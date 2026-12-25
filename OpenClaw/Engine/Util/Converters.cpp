@@ -266,33 +266,33 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         // Here should be any objects that cant for some reason by created in that function
         if (logic.find("StackedCrates") != std::string::npos)
         {
-            if (wwdObject->height == 0)
+            // Le casse in pila sono tante quanti gli oggetti indicati: la prima c'e' sempre, "height" non conta
+            const WwdRect& r1 = wwdObject->userRect1;
+            const WwdRect& r2 = wwdObject->userRect2;
+            std::vector<int> items;
+            items.push_back(wwdObject->powerup != 0 ? wwdObject->powerup : r1.left);
+            if (wwdObject->powerup != 0 && r1.left != 0) { items.push_back(r1.left); }
+            for (int item : { (int)r1.top, (int)r1.right, (int)r1.bottom, (int)r2.left, (int)r2.top, (int)r2.right, (int)r2.bottom })
             {
-                wwdObject->height = 1;
+                if (item != 0) { items.push_back(item); }
             }
-            assert(wwdObject->height > 0 && wwdObject->height <= 8 && "Invalid stacked crate height. Should be between 1 and 8");
 
-            for (int crateIdx = 0; crateIdx < wwdObject->height; crateIdx++)
+            int zCoord = wwdObject->z;
+            if (zCoord == 0)
             {
-                std::vector<PickupType> loot;
-                // Is there a better way ?
-                if (crateIdx == 0) { loot.push_back(PickupType(wwdObject->userRect1.left)); }
-                else if (crateIdx == 1) { loot.push_back(PickupType(wwdObject->userRect1.top)); }
-                else if (crateIdx == 2) { loot.push_back(PickupType(wwdObject->userRect1.right)); }
-                else if (crateIdx == 3) { loot.push_back(PickupType(wwdObject->userRect1.bottom)); }
-                else if (crateIdx == 4) { loot.push_back(PickupType(wwdObject->userRect1.left)); }
-                else if (crateIdx == 5) { loot.push_back(PickupType(wwdObject->userRect1.top)); }
-                else if (crateIdx == 6) { loot.push_back(PickupType(wwdObject->userRect1.right)); }
-                else if (crateIdx == 7) { loot.push_back(PickupType(wwdObject->userRect1.bottom)); }
+                zCoord = logic == "FrontStackedCrates" ? 5000 : 1000;
+            }
 
-                int positionOffset = -(crateIdx * 60);
-
-                std::string crateImageSet = "/LEVEL" + ToStr(levelNumber) + "/IMAGES/CRATES/*";
+            static int s_NextStackId = 0;
+            s_NextStackId++;
+            std::string crateImageSet = "/LEVEL" + ToStr(levelNumber) + "/IMAGES/CRATES/*";
+            for (int crateIdx = 0; crateIdx < (int)items.size(); crateIdx++)
+            {
                 root->LinkEndChild(ActorTemplates::CreateXmlData_CrateActor(
                     crateImageSet,
-                    Point(wwdObject->x, wwdObject->y + positionOffset),
-                    loot,
-                    5, wwdObject->z + crateIdx));
+                    Point(wwdObject->x, wwdObject->y - crateIdx * 40),
+                    { PickupType(items[crateIdx]) },
+                    5, zCoord + 1 + crateIdx, s_NextStackId, wwdObject->y));
             }
         }
         else if (levelNumber == 3 && sound == "LEVEL_AMBIENT_ANVIL")

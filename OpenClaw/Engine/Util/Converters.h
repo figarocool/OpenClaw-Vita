@@ -548,7 +548,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         if (wwdObject->userRect2.top > 0) { loot.push_back(PickupType(wwdObject->userRect2.top)); }
 
         SAFE_DELETE(pActorElem);
-        return ActorTemplates::CreateXmlData_CrateActor(tmpImageSet, Point(wwdObject->x, wwdObject->y), loot, 5, wwdObject->z);
+        // Senza profondita' indicata l'originale ne usa una fissa
+        const int crateZ = wwdObject->z != 0 ? wwdObject->z : (logic == "FrontCrate" ? 5000 : 1100);
+        return ActorTemplates::CreateXmlData_CrateActor(tmpImageSet, Point(wwdObject->x, wwdObject->y), loot, 5, crateZ);
     }
     else if (logic.find("Statue") != std::string::npos)
     {

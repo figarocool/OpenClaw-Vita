@@ -13,6 +13,7 @@
 
 const char* TimedTrapComponent::g_Name = "TimedTrapComponent";
 const char* BombBlastComponent::g_Name = "BombBlastComponent";
+const char* CrateStackComponent::g_Name = "CrateStackComponent";
 const char* CrabNestComponent::g_Name = "CrabNestComponent";
 const char* LavaHandComponent::g_Name = "LavaHandComponent";
 const char* EarthquakeComponent::g_Name = "EarthquakeComponent";
@@ -79,6 +80,93 @@ void BombBlastComponent::VUpdate(uint32 msDiff)
         ActorTemplates::CreateAreaDamage(m_pOwner->GetPositionComponent()->GetPosition(), Point(m_Size, m_Size), m_Damage,
             CollisionFlag_Explosion, "Rectangle", DamageType_Explosion, Direction_None, m_SourceActorId);
         m_Damage = 0;
+    }
+}
+
+//=====================================================================================================================
+// CrateStackComponent
+//=====================================================================================================================
+
+// Le casse ancora intere di ogni pila, dalla piu' bassa alla piu' alta
+static std::map<int, std::vector<CrateStackComponent*> > s_CrateStacks;
+
+CrateStackComponent::CrateStackComponent()
+    :
+    m_StackId(-1),
+    m_BaseY(0.0),
+    m_SpeedY(0.0)
+{ }
+
+CrateStackComponent::~CrateStackComponent()
+{
+    LeaveStack();
+}
+
+bool CrateStackComponent::VInit(TiXmlElement* pData)
+{
+    ParseValueFromXmlElem(&m_StackId, pData->FirstChildElement("StackId"));
+    ParseValueFromXmlElem(&m_BaseY, pData->FirstChildElement("BaseY"));
+    return true;
+}
+
+void CrateStackComponent::VPostInit()
+{
+    m_Place = m_pOwner->GetPositionComponent()->GetPosition();
+    if (m_StackId >= 0)
+    {
+        s_CrateStacks[m_StackId].push_back(this);
+    }
+}
+
+void CrateStackComponent::LeaveStack()
+{
+    auto findIt = s_CrateStacks.find(m_StackId);
+    if (findIt != s_CrateStacks.end())
+    {
+        std::vector<CrateStackComponent*>& crates = findIt->second;
+        crates.erase(std::remove(crates.begin(), crates.end(), this), crates.end());
+        if (crates.empty())
+        {
+            s_CrateStacks.erase(findIt);
+        }
+    }
+    m_StackId = -1;
+}
+
+void CrateStackComponent::VUpdate(uint32 msDiff)
+{
+    if (m_pOwner->GetRawComponent<HealthComponent>(true)->GetHealth() <= 0)
+    {
+        LeaveStack();
+        return;
+    }
+
+    if (m_StackId >= 0)
+    {
+        const std::vector<CrateStackComponent*>& crates = s_CrateStacks[m_StackId];
+        double targetY = m_BaseY;
+        for (size_t i = 1; i < crates.size() && crates[i - 1] != this; i++)
+        {
+            targetY = crates[i - 1]->m_Place.y - 40.0;
+        }
+
+        if (m_Place.y < targetY || m_SpeedY != 0.0)
+        {
+            const double seconds = msDiff / 1000.0;
+            m_SpeedY += 2000.0 * seconds;
+            m_Place.y += m_SpeedY * seconds;
+            if (m_Place.y >= targetY)
+            {
+                m_Place.y = targetY;
+                m_SpeedY = m_SpeedY > 200.0 ? m_SpeedY * -0.5 : 0.0;
+            }
+        }
+    }
+
+    const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    if (fabs(position.x - m_Place.x) > 0.01 || fabs(position.y - m_Place.y) > 0.01)
+    {
+        EncounterUtil::MoveActor(m_pOwner.get(), m_Place);
     }
 }
 

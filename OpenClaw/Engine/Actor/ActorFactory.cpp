@@ -152,6 +152,7 @@ ActorFactory::ActorFactory()
     _componentFactory.Register<TimedTrapComponent>();
     _componentFactory.Register<LavaHandComponent>();
     _componentFactory.Register<CrabNestComponent>();
+    _componentFactory.Register<CrateStackComponent>();
     _componentFactory.Register<BombBlastComponent>();
     _componentFactory.Register<EarthquakeComponent>();
     _componentFactory.Register<StalactiteComponent>();

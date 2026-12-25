@@ -64,6 +64,31 @@ private:
     int m_SourceActorId;
 };
 
+// Tiene la cassa nel punto esatto indicato dal livello. Se si rompe quella sotto,
+// le altre della pila cadono di un posto con un piccolo rimbalzo
+class CrateStackComponent : public ActorComponent
+{
+public:
+    CrateStackComponent();
+    virtual ~CrateStackComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual void VPostInit() override;
+    virtual TiXmlElement* VGenerateXml() override { return NULL; }
+    virtual void VUpdate(uint32 msDiff) override;
+
+private:
+    void LeaveStack();
+
+    int m_StackId;      // -1: cassa da sola
+    Point m_Place;
+    double m_BaseY;     // Dove poggia la prima della pila
+    double m_SpeedY;
+};
+
 // Nido di granchi (livello 7): quando Claw cammina nella sua zona si apre e ne lancia fuori alcuni.
 // Meta' di loro tira bombe
 class CrabNestComponent : public ActorComponent

@@ -492,21 +492,6 @@ namespace ActorTemplates
         return "";
     }
 
-    int GetOffsetYByZCoord(int zCoord)
-    {
-        // Max Z coordinate from wwd file.
-        const int maxZCoord = (int) zIndexes::MaxIndex;
-        // Ground height in px (It's about a half tile height)
-        const int maxOffset = 32;
-        // Offset of object with middle Z Coord (maxZCoord/2)
-        // Ground already has a fixture ~8px
-        const int middleOffset = (maxOffset / 2) - 8;
-
-        const int normalized = zCoord - maxZCoord / 2;
-        const double coef = (double) maxZCoord / maxOffset;
-        return (int) -(normalized / coef + middleOffset);
-    }
-
     std::string FixtureTypeToString(FixtureType fixtureType)
     {
         std::string fixtureTypeStr;
@@ -1524,7 +1509,7 @@ namespace ActorTemplates
         return pActor;
     }
 
-    TiXmlElement* CreateXmlData_CrateActor(const std::string& imageSet, const Point& position, const std::vector<PickupType>& loot, uint32 health, int32 zCoord)
+    TiXmlElement* CreateXmlData_CrateActor(const std::string& imageSet, const Point& position, const std::vector<PickupType>& loot, uint32 health, int32 zCoord, int stackId, int baseY)
     {
         TiXmlElement* pActor = new TiXmlElement("Actor");
         pActor->SetAttribute("Type", imageSet.c_str());
@@ -1539,15 +1524,16 @@ namespace ActorTemplates
             false,       // Has sensor behaviour ?
             "Crate",    // Fixture type
             position,      // Position
-            Point(0, GetOffsetYByZCoord(zCoord)),   // Offset - where to move the body upon its placement
+            // La forma segue l'immagine, che nelle casse e' un po' piu' in alto del punto
+            Point(0, (stackId >= 0 || imageSet.find("STATUE") != std::string::npos) ? 0 : -3),
             "Rectangle",   // Body shape - "Rectangle" or "Circle"
-            Point(44, 40),   // Size - Leave blank if you want size to be determined by its default image
-            0.8f,          // Gravity scale - set to 0.0f if no gravity is desired
+            stackId >= 0 ? Point(40, 40) : Point(0, 0),   // Size - Leave blank if you want size to be determined by its default image
+            0.0f,          // Gravity scale - set to 0.0f if no gravity is desired
             true,          // Has any initial speed ?
             false,         // Has initial impulse ?
             Point(0, 0), // If it does, specify it here
             CollisionFlag_Crate,  // Collision flag - e.g. What is this actor ?
-            (CollisionFlag_Crate | CollisionFlag_Solid | CollisionFlag_Ground | CollisionFlag_Bullet | CollisionFlag_Magic | CollisionFlag_Explosion | CollisionFlag_ClawAttack | CollisionFlag_EnemyAIProjectile),  // Collision mask - e.g. With what does this actor collide with ?
+            (CollisionFlag_Bullet | CollisionFlag_Magic | CollisionFlag_Explosion | CollisionFlag_ClawAttack | CollisionFlag_EnemyAIProjectile),  // Collision mask - e.g. With what does this actor collide with ?
             0.0f,  // Density - determines if this character bounces
             0.0f,  // Friction - with floor and so
             0.0f)); // Restitution - makes object bounce
@@ -1556,6 +1542,11 @@ namespace ActorTemplates
         pActor->LinkEndChild(CreateLootComponent(loot, 33));
         pActor->LinkEndChild(CreateDestroyableComponent(true, "DEFAULT", { SOUND_GAME_CRATE_BREAK1, SOUND_GAME_CRATE_BREAK2 }));
         pActor->LinkEndChild(CreateHealthComponent(health, health));
+
+        TiXmlElement* pStack = new TiXmlElement("CrateStackComponent");
+        XML_ADD_TEXT_ELEMENT("StackId", ToStr(stackId).c_str(), pStack);
+        XML_ADD_TEXT_ELEMENT("BaseY", ToStr(baseY).c_str(), pStack);
+        pActor->LinkEndChild(pStack);
 
         return pActor;
     }
@@ -1589,7 +1580,7 @@ namespace ActorTemplates
             false,       // Has sensor behaviour ?
             "PowderKeg",    // Fixture typeactor
             position,      // Position
-            Point(0, GetOffsetYByZCoord(zCoord)),   // Offset - where to move the body upon its placement
+            Point(0, -5),   // Offset - where to move the body upon its placement
             "Rectangle",   // Body shape - "Rectangle" or "Circle"
             Point(0, 0),   // Size - Leave blank if you want size to be determined by its default image
             0.8f,          // Gravity scale - set to 0.0f if no gravity is desired

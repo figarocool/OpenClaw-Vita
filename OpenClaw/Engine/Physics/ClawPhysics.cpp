@@ -766,8 +766,9 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
     {
         assert((b2BodySize.x < b2BodySize.y) && "Making capsule shape for body with width bigger than height not yet supported.");
 
+        const float offsetY = PixelsToMeters(actorBodyDef->bodyOffsetY);
         b2CircleShape bodyShape;
-        bodyShape.m_p.Set(0, b2BodySize.x / 2 - b2BodySize.y / 2);
+        bodyShape.m_p.Set(0, offsetY + b2BodySize.x / 2 - b2BodySize.y / 2);
         bodyShape.m_radius = b2BodySize.x / 2;
 
         b2FixtureDef fixtureDef;
@@ -780,12 +781,12 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
         fixtureDef.filter.maskBits = actorBodyDef->collisionMask;
         pBody->CreateFixture(&fixtureDef);
 
-        bodyShape.m_p.Set(0, b2BodySize.y / 2 - b2BodySize.x / 2);
+        bodyShape.m_p.Set(0, offsetY + b2BodySize.y / 2 - b2BodySize.x / 2);
         fixtureDef.shape = &bodyShape;
         pBody->CreateFixture(&fixtureDef);
 
         b2PolygonShape polygonShape;
-        polygonShape.SetAsBox((b2BodySize.x / 2) - PixelsToMeters(2), (b2BodySize.y - b2BodySize.x) / 2);
+        polygonShape.SetAsBox((b2BodySize.x / 2) - PixelsToMeters(2), (b2BodySize.y - b2BodySize.x) / 2, b2Vec2(0, offsetY), 0);
         fixtureDef.shape = &polygonShape;
         pBody->CreateFixture(&fixtureDef);
     }
@@ -799,6 +800,7 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
         if (actorBodyDef->collisionShape == "Rectangle")
         {
             b2Vec2 b2Offset = PixelsToMeters(PointToB2Vec2(actorBodyDef->positionOffset));
+            b2Offset.y += PixelsToMeters(actorBodyDef->bodyOffsetY);
             rectangleShape.SetAsBox(b2BodySize.x / 2, b2BodySize.y / 2, b2Offset, 0);
             fixtureDef.shape = &rectangleShape;
         }

@@ -1,3 +1,4 @@
+#include "EnemyBrain.h"
 #include "EnemyAIStateComponent.h"
 
 #include "EnemyAIComponent.h"
@@ -356,6 +357,15 @@ bool PatrolEnemyAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
 
+    if (TiXmlElement* pBrainElem = pData->FirstChildElement("OriginalBrain"))
+    {
+        m_pBrain.reset(new EnemyBrain);
+        if (!m_pBrain->Init(pBrainElem))
+        {
+            return false;
+        }
+    }
+
     m_pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
     assert(m_pPhysics);
 
@@ -451,6 +461,10 @@ void PatrolEnemyAIStateComponent::VPostInit()
     BaseEnemyAIStateComponent::VPostInit();
 
     m_pAnimationComponent->AddObserver(this);
+    if (m_pBrain)
+    {
+        m_pBrain->PostInit(m_pOwner.get());
+    }
 
     Point noSpeed(0, 0);
     m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), noSpeed);
@@ -461,6 +475,10 @@ void PatrolEnemyAIStateComponent::VPostPostInit()
     if (m_bRecalculatePatrolBorders && !m_IsAlwaysIdle)
     {
         CalculatePatrolBorders();
+    }
+    if (m_pBrain)
+    {
+        m_pBrain->SetBorders(m_LeftPatrolBorder, m_RightPatrolBorder, m_IsAlwaysIdle);
     }
 
     if (m_bChaseEnemy)
@@ -476,6 +494,20 @@ void PatrolEnemyAIStateComponent::VUpdate(uint32 msDiff)
 {
     if (!m_IsActive)
     {
+        return;
+    }
+
+    if (m_pBrain)
+    {
+        m_pBrain->Update(msDiff);
+        if (m_pBrain->TakeNeedsBorders())
+        {
+            // Ora sta su un altro piano
+            m_LeftPatrolBorder = m_RightPatrolBorder = 0;
+            m_IsAlwaysIdle = false;
+            CalculatePatrolBorders();
+            m_pBrain->SetBorders(m_LeftPatrolBorder, m_RightPatrolBorder, m_IsAlwaysIdle);
+        }
         return;
     }
 
@@ -513,6 +545,11 @@ void PatrolEnemyAIStateComponent::VUpdate(uint32 msDiff)
 void PatrolEnemyAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
     m_IsActive = true;
+    if (m_pBrain)
+    {
+        m_pBrain->Enter();
+        return;
+    }
     //CommenceIdleBehaviour();
     TryChaseEnemy();
     ChangeDirection(m_Direction);
@@ -521,6 +558,10 @@ void PatrolEnemyAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPrev
 void PatrolEnemyAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextState)
 {
     m_IsActive = false;
+    if (m_pBrain)
+    {
+        m_pBrain->Leave();
+    }
 
     // Since this state set speed to this actor, we need to stop it moving
     if (pNextState && pNextState->VGetStateType() != EnemyAIState_Falling)
@@ -533,6 +574,11 @@ void PatrolEnemyAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_IsActive)
     { 
+        return;
+    }
+    if (m_pBrain)
+    {
+        m_pBrain->OnAnimationLooped();
         return;
     }
 

@@ -1,5 +1,6 @@
 #include "EnemyAIComponent.h"
 #include "EnemyAIStateComponent.h"
+#include "EnemyBrain.h"
 #include "../RenderComponent.h"
 #include "../PositionComponent.h"
 #include "../ControllerComponents/HealthComponent.h"
@@ -26,6 +27,7 @@ EnemyAIComponent::EnemyAIComponent()
     m_bHasStateLock(true),
     m_bLifted(false),
     m_bFallAfterDeath(true),
+    m_pBrain(NULL),
     m_TimeSinceLastSpeechSound(0),
     m_MinTimeIntervalForSpeechSound(0)
 {
@@ -205,6 +207,15 @@ void EnemyAIComponent::VOnHealthBelowZero(DamageType damageType, int sourceActor
 
 void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId)
 {
+    if (m_pBrain != NULL)
+    {
+        // L'onda della sirena vale zero ma non tocca i nemici
+        if (newHealth > 0 && newHealth < oldHealth)
+        {
+            m_pBrain->OnDamaged(damageType);
+        }
+    }
+    else
     // If he died we do not care
     if (newHealth >= 0)
     {
@@ -223,6 +234,11 @@ void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, Damage
 
 void EnemyAIComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
+    if (m_pBrain != NULL)
+    {
+        m_pBrain->OnResisted();
+        return;
+    }
     if (HasState(EnemyAIState_Parry))
     {
         AcquireStateLock(GetState(EnemyAIState_Parry));
@@ -236,6 +252,11 @@ bool EnemyAIComponent::VCanResistDamage(DamageType damageType, Point impactPoint
     if (m_bLifted)
     {
         return false;
+    }
+
+    if (m_pBrain != NULL)
+    {
+        return m_pBrain->ResistsDamage(damageType);
     }
 
     if (HasState(EnemyAIState_Parry))

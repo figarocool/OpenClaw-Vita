@@ -1,6 +1,7 @@
 #include "LiftableEnemyComponent.h"
 #include "EnemyAIComponent.h"
 #include "EnemyAIStateComponent.h"
+#include "EnemyBrain.h"
 #include "../AnimationComponent.h"
 #include "../PositionComponent.h"
 #include "../PhysicsComponent.h"
@@ -322,7 +323,14 @@ void LiftableEnemyComponent::Recover()
     m_pEnemyAIComponent->SetLifted(false);
 
     // ... and loses part of its health. Taking damage interrupts it like a regular hit, it can also die
-    m_pHealthComponent->AddHealth(-1 * m_ThrowSelfDamage, DamageType_MeleeAttack, position, m_CarrierActorId);
+    // (con il cervello originale il danno non e' una sciabolata: non si puo' parare)
+    EnemyBrain* pBrain = m_pEnemyAIComponent->GetBrain();
+    m_pHealthComponent->AddHealth(-1 * m_ThrowSelfDamage,
+        pBrain != NULL ? DamageType_None : DamageType_MeleeAttack, position, m_CarrierActorId);
+    if (pBrain != NULL)
+    {
+        pBrain->OnThrownLanded();
+    }
 }
 
 void LiftableEnemyComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
@@ -342,6 +350,11 @@ bool LiftableEnemyComponent::VCanBeLifted()
         m_pHealthComponent->GetHealth() <= 0)
     {
         return false;
+    }
+
+    if (m_pEnemyAIComponent->GetBrain() != NULL)
+    {
+        return m_pEnemyAIComponent->GetBrain()->CanBeGrabbed();
     }
 
     // Original game does not let Claw grab an enemy in the middle of its strike or jump

@@ -86,6 +86,8 @@ ClawControllableComponent::ClawControllableComponent()
     m_TakeDamageDuration = 500; // TODO: Data drive
     m_TakeDamageTimeLeftMs = 0;
     m_bIsInBossFight = false;
+    m_bHugged = false;
+    m_HugKeyPresses = 0;
     m_ThrowingTime = 0;
     m_CarriedActorId = INVALID_ACTOR_ID;
 
@@ -210,6 +212,22 @@ void ClawControllableComponent::VPostInit()
         std::shared_ptr<Animation> pHighFallAnim = Animation::CreateAnimation(highFallAnimFrames, "highfall", m_pClawAnimationComponent);
         assert(pHighFallAnim);
         DO_AND_CHECK(m_pClawAnimationComponent->AddAnimation("highfall", pHighFallAnim));
+    }
+
+    // Claw stretto dall'orso: tre immagini ferme, le sceglie l'orso
+    for (int imageId = 450; imageId <= 452; imageId++)
+    {
+        AnimationFrame frame;
+        frame.idx = 0;
+        frame.imageId = imageId;
+        frame.imageName = "frame" + ToStr(imageId);
+        frame.duration = 2000;
+        std::vector<AnimationFrame> frames = {frame};
+
+        const std::string name = "hug" + ToStr(imageId);
+        std::shared_ptr<Animation> pHugAnim = Animation::CreateAnimation(frames, name.c_str(), m_pClawAnimationComponent);
+        assert(pHugAnim);
+        DO_AND_CHECK(m_pClawAnimationComponent->AddAnimation(name, pHugAnim));
     }
 }
 
@@ -338,7 +356,10 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
 
     if (m_bFrozen)
     {
-        SetMovementAnimation("stand");
+        if (!m_bHugged)
+        {
+            SetMovementAnimation("stand");
+        }
         m_IdleTime = 0;
         m_LookingUpTime = 0;
         m_DuckingTime = 0;
@@ -1282,9 +1303,17 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         return;
     }
 
+    // L'orso stringe un po' alla volta, senza che Claw barcolli
+    if (m_bHugged && damageType == DamageType_None)
+    {
+        return;
+    }
+
     // When claw takes damage but does not actually die
     if (oldHealth > newHealth)
     {
+        SetHugged(false);
+
         // Getting hit makes Claw drop carried object
         DropCarriedObject();
 
@@ -1431,4 +1460,70 @@ void ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Act
         std::string snd = Util::PlayRandomSoundFromList(s_OnEnemyKillSoundList, 260);
         m_pExclamationMark->Activate(Util::GetSoundDurationMs(snd));
     }
+}
+
+//=====================================================================================================================
+// Quello che serve ai nemici
+//=====================================================================================================================
+
+bool ClawControllableComponent::IsAttackingWithSword() const
+{
+    return m_State == ClawState_Attacking ||
+        m_State == ClawState_JumpAttacking ||
+        (m_State == ClawState_DuckAttacking && m_pClawAnimationComponent->GetCurrentAnimationName() == "duckswipe");
+}
+
+bool ClawControllableComponent::IsOnFeet()
+{
+    return m_pPhysicsComponent->IsOnGround() && !IsDucking() && !IsDying();
+}
+
+bool ClawControllableComponent::CanBeHugged()
+{
+    return !m_bHugged && !m_bFrozen && !IsDying() && !IsCarryingObject() &&
+        m_pPhysicsComponent->IsOnGround() &&
+        m_State != ClawState_TakingDamage && m_State != ClawState_Frozen &&
+        !m_pHealthComponent->IsInvulnerable();
+}
+
+void ClawControllableComponent::SetHugged(bool bHugged)
+{
+    if (bHugged == m_bHugged)
+    {
+        return;
+    }
+    m_bHugged = bHugged;
+    m_HugKeyPresses = 0;
+    SetFrozen(bHugged);
+    if (bHugged)
+    {
+        m_pPhysicsComponent->SetVelocity(Point(0, 0));
+    }
+    else if (!IsDying() && m_State != ClawState_TakingDamage)
+    {
+        m_State = ClawState_Standing;
+        SetCurrentPhysicsState();
+    }
+}
+
+void ClawControllableComponent::MoveHugged(const Point& position, bool bFacingRight)
+{
+    m_Direction = bFacingRight ? Direction_Right : Direction_Left;
+    m_pRenderComponent->SetMirrored(!bFacingRight);
+    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetPosition(m_pOwner->GetGUID(), position);
+}
+
+void ClawControllableComponent::ShowHugImage(int imageId)
+{
+    m_pClawAnimationComponent->SetAnimation("hug" + ToStr(imageId));
+}
+
+bool ClawControllableComponent::TakeHugKeyPress()
+{
+    if (m_HugKeyPresses <= 0)
+    {
+        return false;
+    }
+    m_HugKeyPresses--;
+    return true;
 }

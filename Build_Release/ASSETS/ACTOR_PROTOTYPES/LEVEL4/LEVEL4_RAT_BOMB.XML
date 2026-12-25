@@ -8,7 +8,7 @@
 		<AnimationPath>/LEVEL3/ANIS/RATBOMB/FALLEASTWEST.ANI</AnimationPath>
 	</AnimationComponent>
 	<ProjectileAIComponent>
-		<Damage>20</Damage>
+		<Damage>15</Damage>
 		<ProjectileType>DamageType_Explosion</ProjectileType>
 		<!-- CAN BE MODIFIED IN CODE -->
 		<ProjectileSpeed x="9.00000" y="0.000000" /> 

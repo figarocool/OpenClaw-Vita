@@ -37,6 +37,7 @@ struct AnimationFrame
         eventName = "";
         hasEvent = false;
         command = ANI_FRAME_PLAIN;
+        isStrike = false;
     }
 
     uint32 imageId;
@@ -46,6 +47,8 @@ struct AnimationFrame
     std::string eventName;
     bool hasEvent;
     uint32 command;
+    // Il fotogramma in cui parte il colpo o il tiro
+    bool isStrike;
 };
 
 // AnimationComponent and Animation are tightly coupled together

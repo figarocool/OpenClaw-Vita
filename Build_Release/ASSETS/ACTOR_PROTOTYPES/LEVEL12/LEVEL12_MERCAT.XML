@@ -3,6 +3,10 @@
         <ImagePath>/LEVEL12/IMAGES/MERCAT/*</ImagePath>
         <Palette>/LEVEL12/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>
+    <HealthComponent>
+        <Health>15</Health>
+        <MaxHealth>15</MaxHealth>
+    </HealthComponent>
     <AnimationComponent>
         <AnimationPath>/LEVEL12/ANIS/MERCAT/*.ANI</AnimationPath>
         <PauseOnStart>false</PauseOnStart>

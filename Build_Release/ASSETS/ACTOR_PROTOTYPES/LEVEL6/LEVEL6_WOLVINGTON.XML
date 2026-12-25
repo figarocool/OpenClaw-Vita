@@ -7,8 +7,8 @@
         <AnimationPath>/LEVEL6/ANIS/WOLVINGTON/*.ANI</AnimationPath>
     </AnimationComponent>
     <HealthComponent>
-        <Health>150</Health>
-        <MaxHealth>150</MaxHealth>
+        <Health>100</Health>
+        <MaxHealth>100</MaxHealth>
     </HealthComponent>
     <LootComponent>
         <Item>60</Item>
@@ -106,4 +106,9 @@
         <StatePriority>100</StatePriority>
         <BossDialogAnimation>idle</BossDialogAnimation>
     </WolvingtonBossAIStateComponent>
+    <PhysicsComponent>
+        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <CollisionSize width="50" height="121" />
+        <BodyOffsetY>0.5</BodyOffsetY>
+    </PhysicsComponent>
 </Actor>

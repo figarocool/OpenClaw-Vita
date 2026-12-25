@@ -133,6 +133,7 @@ bool PhysicsComponent::VInit(TiXmlElement* data)
     {
         m_ActorBodyDef.fixtureType = FixtureTypeStringToEnum(pElem->GetText());
     }
+    ParseValueFromXmlElem(&m_ActorBodyDef.bodyOffsetY, data->FirstChildElement("BodyOffsetY"));
     if (TiXmlElement* pElem = data->FirstChildElement("PositionOffset"))
     {
         pElem->Attribute("x", &m_ActorBodyDef.positionOffset.x);
@@ -261,7 +262,7 @@ void PhysicsComponent::VPostPostInit()
             //assert(raycastDown.foundIntersection && "Did not find intersection. Enemy is too far in the air with no ground below him");
         }
 
-        double deltaY = raycastDown.deltaY - m_pPhysics->VGetAABB(m_pOwner->GetGUID(), true).h / 2;
+        double deltaY = raycastDown.deltaY - m_pPhysics->VGetAABB(m_pOwner->GetGUID(), true).h / 2 - m_ActorBodyDef.bodyOffsetY;
 
         pPositionComponent->SetY(pPositionComponent->GetY() + deltaY - 1);
         const Point newPos = pPositionComponent->GetPosition();

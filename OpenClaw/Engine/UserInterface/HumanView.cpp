@@ -11,6 +11,7 @@
 #include "../Util/PrimeSearch.h"
 #include "ScoreScreen/EndLevelScoreScreen.h"
 #include "Cutscene.h"
+#include "../Actor/Components/ControllableComponent.h"
 
 const uint32 g_InvalidGameViewId = 0xFFFFFFFF;
 
@@ -172,6 +173,11 @@ bool HumanView::VOnEvent(SDL_Event& evt)
                 {
                     m_pIngameMenu->VSetVisible(true);
                     return true;
+                }
+
+                if (StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor())
+                {
+                    pClaw->GetRawComponent<ClawControllableComponent>(true)->OnAnyKeyPressed();
                 }
 
                 return m_pKeyboardHandler->VOnKeyDown(evt.key.keysym.sym);

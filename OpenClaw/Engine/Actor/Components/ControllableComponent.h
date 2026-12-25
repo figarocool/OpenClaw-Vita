@@ -157,6 +157,21 @@ public:
     // Feels abit hacky
     virtual bool IsClimbing() override;
 
+    // Quello che i nemici guardano per decidere cosa fare
+    bool IsFacingRight() const { return m_Direction == Direction_Right; }
+    bool IsAttackingWithSword() const;
+    // In piedi per terra, ne' accucciato ne' in aria
+    bool IsOnFeet();
+
+    // Abbraccio dell'orso: Claw resta fermo finche' non lo lasciano. Ogni tasto premuto aiuta a liberarsi
+    bool CanBeHugged();
+    bool IsHugged() const { return m_bHugged; }
+    void SetHugged(bool bHugged);
+    void MoveHugged(const Point& position, bool bFacingRight);
+    void ShowHugImage(int imageId);
+    void OnAnyKeyPressed() { m_HugKeyPresses++; }
+    bool TakeHugKeyPress();
+
     bool IsHoldingRope() { return m_State == ClawState_HoldingRope; }
     bool IsCarryingObject() { return m_CarriedActorId != INVALID_ACTOR_ID; }
     // Lift / throw button: lifts powder keg / enemy in reach or throws the carried one
@@ -189,6 +204,8 @@ private:
     void SetMovementAnimation(const std::string& animName);
 
     bool m_bIsInBossFight;
+    bool m_bHugged;
+    int m_HugKeyPresses;
 
     int m_TakeDamageDuration;
     int m_TakeDamageTimeLeftMs;

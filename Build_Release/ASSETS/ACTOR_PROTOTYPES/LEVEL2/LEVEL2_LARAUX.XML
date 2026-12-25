@@ -81,4 +81,9 @@
         <StatePriority>100</StatePriority>
         <BossDialogAnimation>idle</BossDialogAnimation>
     </LaRauxBossAIStateComponent>
+    <PhysicsComponent>
+        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <CollisionSize width="50" height="112" />
+        <BodyOffsetY>-4</BodyOffsetY>
+    </PhysicsComponent>
 </Actor>

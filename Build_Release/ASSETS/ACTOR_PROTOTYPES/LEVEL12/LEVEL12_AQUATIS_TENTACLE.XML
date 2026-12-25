@@ -14,8 +14,8 @@
         <AnimationPath>/LEVEL12/ANIS/AQUATISTENTACLE/*.ANI</AnimationPath>
     </AnimationComponent>
     <HealthComponent>
-        <Health>1</Health>
-        <MaxHealth>1</MaxHealth>
+        <Health>10</Health>
+        <MaxHealth>10</MaxHealth>
     </HealthComponent>
     <LootComponent>
         <LootSoundChance>100</LootSoundChance>

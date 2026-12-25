@@ -21,12 +21,10 @@
         </Sounds>
         <MinTimeIntervalForSpeechSound>5000</MinTimeIntervalForSpeechSound>
     </EnemyAIComponent>
-    <TakeDamageAIStateComponent>
-        <StatePriority>0</StatePriority>
-        <TakeDamageAnimation>hithigh</TakeDamageAnimation>
-        <InvulnerabilityTime>0</InvulnerabilityTime>
-    </TakeDamageAIStateComponent>
     <PatrolEnemyAIStateComponent>
+        <OriginalBrain>
+            <Kind>PegLeg</Kind>
+        </OriginalBrain>
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.200000</PatrolSpeed>
@@ -44,83 +42,15 @@
             <Animation>idle3</Animation>
         </IdleAction>
     </PatrolEnemyAIStateComponent>
-    <RollEnemyAIStateComponent>
-        <StatePriority>100</StatePriority>
-        <RollSpeed>4</RollSpeed>
-        <ForwardRollAnimation>forwardroll</ForwardRollAnimation>
-        <BackwardRollAnimation>backwardroll</BackwardRollAnimation>
-        <RollSensorFixtureDef>
-            <FixtureType>Trigger_RollAreaSensor</FixtureType>
-            <CollisionShape>Rectangle</CollisionShape>
-            <IsSensor>true</IsSensor>
-            <Size width="400" height="60" />
-            <Offset x="0" y="0" />
-            <CollisionFlag>4</CollisionFlag>
-            <CollisionMask>2</CollisionMask>
-            <Friction>0.000000</Friction>
-            <Density>0.000000</Density>
-            <Restitution>0.000000</Restitution>
-        </RollSensorFixtureDef>
-    </RollEnemyAIStateComponent>
-    <RangedAttackAIStateComponent>
-        <StatePriority>10</StatePriority>
-        <AttackDelay>250</AttackDelay>
-        <Attacks>
-            <AttackAction>
-                <Animation>strike1</Animation>
-                <AttackAnimFrameIdx>2</AttackAnimFrameIdx>
-                <AttackType>1</AttackType>
-                <ProjectilePrototype>ActorPrototype_Level9_BulletProjectile</ProjectilePrototype>
-                <AttackSpawnPositionOffset x="-40" y="-17" />
-                <AttackAreaSize width="0" height="0" />
-                <Damage>10</Damage>
-                <AgroSensorFixture>
-                    <FixtureType>EnemyAIRangedSensor</FixtureType>
-                    <CollisionShape>Rectangle</CollisionShape>
-                    <IsSensor>true</IsSensor>
-                     <Size width="1000" height="60" />
-                    <Offset x="0" y="5" />
-                    <CollisionFlag>4</CollisionFlag>
-                    <CollisionMask>2</CollisionMask>
-                    <Friction>0.000000</Friction>
-                    <Density>0.000000</Density>
-                    <Restitution>0.000000</Restitution>
-                </AgroSensorFixture>
-            </AttackAction>
-            <AttackAction>
-                <Animation>strike2</Animation>
-                <AttackAnimFrameIdx>2</AttackAnimFrameIdx>
-                <AttackType>1</AttackType>
-                <ProjectilePrototype>ActorPrototype_Level9_BulletProjectile</ProjectilePrototype>
-                <AttackSpawnPositionOffset x="-45" y="15" />
-                <AttackAreaSize width="0" height="0" />
-                <Damage>10</Damage>
-                <AgroSensorFixture>
-                    <FixtureType>EnemyAIRangedSensor</FixtureType>
-                    <CollisionShape>Rectangle</CollisionShape>
-                    <IsSensor>true</IsSensor>
-                    <Size width="1000" height="60" />
-                    <Offset x="0" y="5" />
-                    <CollisionFlag>4</CollisionFlag>
-                    <CollisionMask>2</CollisionMask>
-                    <Friction>0.000000</Friction>
-                    <Density>0.000000</Density>
-                    <Restitution>0.000000</Restitution>
-                </AgroSensorFixture>
-            </AttackAction>
-        </Attacks>
-        <AttackSpeech>
-            <AttackSpeechSound>/LEVEL9/SOUNDS/PEGLEG/00410001.WAV</AttackSpeechSound>
-            <AttackSpeechSound>/LEVEL9/SOUNDS/PEGLEG/00410002.WAV</AttackSpeechSound>
-            <AttackSpeechSoundPlayChance>65</AttackSpeechSoundPlayChance>
-        </AttackSpeech>
-    </RangedAttackAIStateComponent>
     <FollowableComponent>
         <Offset x="-5" y="-82" />
         <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
         <AnimationPath></AnimationPath>
     </FollowableComponent>
     <PhysicsComponent>
+        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <CollisionSize width="50" height="111" />
+        <BodyOffsetY>-4.5</BodyOffsetY>
         <ActorFixture>
             <Size width="40" height="80" />
         </ActorFixture>

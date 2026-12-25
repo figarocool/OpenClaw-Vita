@@ -19,12 +19,10 @@
         </Sounds>
         <MinTimeIntervalForSpeechSound>5000</MinTimeIntervalForSpeechSound>
     </EnemyAIComponent>
-    <TakeDamageAIStateComponent>
-        <StatePriority>0</StatePriority>
-        <TakeDamageAnimation>hithigh</TakeDamageAnimation>
-        <InvulnerabilityTime>0</InvulnerabilityTime>
-    </TakeDamageAIStateComponent>
     <PatrolEnemyAIStateComponent>
+        <OriginalBrain>
+            <Kind>Siren</Kind>
+        </OriginalBrain>
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.200000</PatrolSpeed>
@@ -44,40 +42,15 @@
             <IdleSpeechSoundPlayChance>60</IdleSpeechSoundPlayChance>
         </IdleSpeech>
     </PatrolEnemyAIStateComponent>
-    <RangedAttackAIStateComponent>
-        <StatePriority>10</StatePriority>
-        <AttackDelay>500</AttackDelay>
-        <Attacks>
-            <AttackAction>
-                <Animation>strike1</Animation>
-                <AttackAnimFrameIdx>2</AttackAnimFrameIdx>
-                <ProjectilePrototype>ActorPrototype_Level11_SirenProjectile</ProjectilePrototype>
-                <AttackSpawnPositionOffset x="-32" y="2" />
-                <AttackAreaSize width="0" height="0" />
-                <Damage>0</Damage>
-                <AgroSensorFixture>
-                    <FixtureType>EnemyAIRangedSensor</FixtureType>
-                    <CollisionShape>Rectangle</CollisionShape>
-                    <IsSensor>true</IsSensor>
-                    <Size width="250" height="30" />
-                    <Offset x="0" y="-20" />
-                    <CollisionFlag>4</CollisionFlag>
-                    <CollisionMask>2</CollisionMask>
-                </AgroSensorFixture>
-            </AttackAction>
-        </Attacks>
-        <AttackSpeech>
-            <AttackSpeechSound>/LEVEL11/SOUNDS/SIREN/00460007.WAV</AttackSpeechSound>
-            <AttackSpeechSound>/LEVEL11/SOUNDS/SIREN/00980002.WAV</AttackSpeechSound>
-            <AttackSpeechSoundPlayChance>20</AttackSpeechSoundPlayChance>
-        </AttackSpeech>
-    </RangedAttackAIStateComponent>
     <FollowableComponent>
         <Offset x="-5" y="-82" />
         <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
         <AnimationPath></AnimationPath>
     </FollowableComponent>
     <PhysicsComponent>
+        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <CollisionSize width="50" height="111" />
+        <BodyOffsetY>-4.5</BodyOffsetY>
         <ActorFixture>
             <Size width="40" height="80" />
         </ActorFixture>

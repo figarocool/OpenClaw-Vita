@@ -10,6 +10,7 @@
 class BaseEnemyAIStateComponent;
 class PositionComponent;
 class ActorRenderComponent;
+class EnemyBrain;
 
 typedef std::map<std::string, BaseEnemyAIStateComponent*> EnemyStateMap;
 
@@ -56,6 +57,10 @@ public:
     bool IsLifted() const { return m_bLifted; }
     bool IsDead() const { return m_bDead; }
 
+    // Chi ha il cervello originale decide tutto li', danni compresi
+    void SetBrain(EnemyBrain* pBrain) { m_pBrain = pBrain; }
+    EnemyBrain* GetBrain() const { return m_pBrain; }
+
 private:
     void LeaveAllStates(BaseEnemyAIStateComponent* pNextState);
     bool HasState(const std::string &stateName);
@@ -71,6 +76,7 @@ private:
     bool m_bHasStateLock;
     bool m_bLifted;
     EnemyStateMap m_StateMap;
+    EnemyBrain* m_pBrain;
 
     int m_TimeSinceLastSpeechSound;
     int m_MinTimeIntervalForSpeechSound;

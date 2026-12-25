@@ -56,6 +56,7 @@ struct ActorBodyDef
         fixtureType = FixtureType_None;
         position = Point(0, 0);
         positionOffset = Point(0, 0);
+        bodyOffsetY = 0.0;
         collisionShape = "Rectangle";
         size = Point(0, 0);
         gravityScale = 1.0f;
@@ -82,6 +83,8 @@ struct ActorBodyDef
     FixtureType fixtureType;
     Point position;
     Point positionOffset;
+    // Di quanto il centro del corpo sta sotto la posizione: testa e piedi non sono sempre alla stessa distanza
+    double bodyOffsetY;
     std::string collisionShape;
     Point size;
     float gravityScale;

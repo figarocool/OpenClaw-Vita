@@ -37,6 +37,9 @@
         <AnimationPath></AnimationPath>
     </FollowableComponent>
     <PhysicsComponent>
+        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <CollisionSize width="40" height="108" />
+        <BodyOffsetY>7</BodyOffsetY>
         <BodyType>Dynamic</BodyType>
         <HasFootSensor>false</HasFootSensor>
         <HasCapsuleShape>false</HasCapsuleShape>
@@ -45,7 +48,6 @@
         <FixtureType>EnemyAI</FixtureType>
         <PositionOffset x="0" y="7" />
         <CollisionShape>Rectangle</CollisionShape>
-        <CollisionSize width="40" height="108" />
         <GravityScale>0</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>
         <HasInitialImpulse>false</HasInitialImpulse>

@@ -1,10 +1,13 @@
 #include "Converters.h"
 #include "../Events/Events.h"
+#include "../Actor/Components/EnemyAI/EnemyBrain.h"
 
 void FixupWwdObject(WwdObject* pObj, int levelNumber);
 
 TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 {
+    EnemyBrain::ClearJumpSwitches();
+
     PROFILE_CPU("WWD->XML");
     TiXmlDocument xmlDoc;
 
@@ -242,7 +245,13 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
             tmpImageSet = tmpImagesRootPath + tmpImageSet;
         }
 
-        if (logic == "CursePowerup" || logic == "JumpSwitch")
+        if (logic == "JumpSwitch")
+        {
+            EnemyBrain::AddJumpSwitch(Point(wwdObject->x, wwdObject->y), Point(wwdObject->minX, wwdObject->minY));
+            continue;
+        }
+
+        if (logic == "CursePowerup")
         {
             continue;
         }

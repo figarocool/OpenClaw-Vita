@@ -79,6 +79,7 @@ struct BossAction
     int timeSinceLastUse;
 };
 
+class EnemyBrain;
 class PhysicsComponent;
 class PositionComponent;
 class EnemyAIComponent;
@@ -252,6 +253,9 @@ private:
     bool m_IsAlwaysIdle;
     
     Direction m_Direction;
+
+    // Se c'e', comanda lui e questo stato serve solo a trovare i limiti del cammino
+    std::unique_ptr<EnemyBrain> m_pBrain;
 
     std::unique_ptr<EnemyAIAction> m_pWalkAction;
     std::unique_ptr<EnemyAIAction> m_pIdleAction;

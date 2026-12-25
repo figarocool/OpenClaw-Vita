@@ -1,0 +1,1741 @@
+#include "EnemyBrain.h"
+#include "EnemyAIComponent.h"
+#include "../AnimationComponent.h"
+#include "../ControllableComponent.h"
+#include "../ControllerComponents/HealthComponent.h"
+#include "../ControllerComponents/PowerupComponent.h"
+#include "../PhysicsComponent.h"
+#include "../PositionComponent.h"
+#include "../RenderComponent.h"
+
+#include "../../../GameApp/BaseGameApp.h"
+#include "../../../GameApp/BaseGameLogic.h"
+#include "../../../UserInterface/HumanView.h"
+
+#include <sstream>
+
+//=====================================================================================================================
+// Abitudini di ogni nemico, lette dal gioco originale
+//=====================================================================================================================
+
+typedef std::vector<std::string> Sounds;
+
+// Le misure sono in punti, le velocita' in punti al secondo, i tempi in millesimi.
+// I riquadri dei colpi (sinistra, sopra, destra, sotto) valgono per il nemico girato a sinistra
+struct EnemyKindData
+{
+    const char* pName;
+    EnemyKind kind;
+    int zoneX[5];
+    int zoneY[5];
+    int runSpeed;
+    int walkSpeed;
+    // Insegue Claw solo se lo vede, non gli basta averlo vicino
+    bool bNeedsSight;
+    int dodgeChance;
+
+    const char* pStrikeAnimation;
+    SDL_Rect strikeRect;
+    const char* pDuckStrikeAnimation;   // NULL: colpisce sempre allo stesso modo
+    SDL_Rect duckStrikeRect;
+
+    const char* pShotAnimation;         // NULL: non tira niente
+    const char* pDuckShotAnimation;
+    int shotX;
+    int shotY;
+    int duckShotY;
+
+    const char* pHomeAnimation;
+    const char* pIdleAnimations;
+    const char* pBlockAnimation;
+
+    const char* pSoundFolder;
+    int seeChance;
+    const char* pSeeSounds;
+    int idleChance;
+    const char* pIdleSounds;
+    const char* pHitSounds;
+    const char* pDodgeSounds;
+    const char* pBlockSounds;
+    int strikeChance;
+    const char* pStrikeSounds;
+};
+
+static const SDL_Rect NO_RECT = { 0, 0, 0, 0 };
+
+static const EnemyKindData s_Kinds[] =
+{
+    { "Officer", EnemyKind_Officer, { 100, 100, 100, 100, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 0,
+      "strike", { -137, -27, 0, -7 }, "strike1", { -137, 20, 0, 40 }, NULL, NULL, 0, 0, 0,
+      "home", "stand1;stand2;stand3;stand4;stand5", NULL,
+      "OFFICER", 0, "", 33, "EHEM1;EHEM2", "", "", "", 33, "00340024" },
+
+    { "Soldier", EnemyKind_Soldier, { 400, 300, 300, 80, 80 }, { 50, 50, 50, 50, 50 }, 120, 60, true, 0,
+      "strike1", { -77, -50, 0, -30 }, NULL, NO_RECT, "strike", "strike2", 65, -38, 10,
+      "home", "stand;stand1", NULL,
+      "SOLDIER", 100, "00320020", 0, "", "00320005", "", "", 0, "" },
+
+    { "CutThroat", EnemyKind_CutThroat, { 400, 300, 200, 75, 50 }, { 50, 50, 50, 50, 50 }, 120, 60, true, 0,
+      "strike1", { -75, 0, 0, 27 }, NULL, NO_RECT, "strike2", "strike3", 65, -15, 20,
+      "home", "stand1;stand2;stand3;stand4", NULL,
+      "CUTTHROAT", 100, "00350013", 33, "00350003;00350012", "", "", "", 0, "" },
+
+    { "RobberThief", EnemyKind_RobberThief, { 400, 300, 200, 100, 50 }, { 50, 40, 50, 50, 50 }, 120, 60, true, 0,
+      "strike1", { -75, 0, 0, 27 }, NULL, NO_RECT, "strike1", "strike2", 65, -15, 20,
+      "home", "idle", NULL,
+      "ROBBERTHIEF", 0, "", 33, "00340004;00360002;00360009;00360010", "", "", "", 0, "" },
+
+    { "TownGuard1", EnemyKind_TownGuard1, { 500, 300, 200, 110, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 90,
+      "strike2", { -88, -35, -20, 7 }, "strike1", { -90, 4, -22, 35 }, NULL, NULL, 0, 0, 0,
+      "home", "idle1", NULL,
+      "TOWNGUARD", 0, "", 20, "00390035", "OFCHITHI;00350009", "00390034;00390015", "BLOCK1;BLOCK2", 0, "" },
+
+    { "TownGuard2", EnemyKind_TownGuard2, { 500, 300, 200, 110, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 90,
+      "strike2", { -88, -14, -21, 27 }, "strike1", { -102, 7, -33, 46 }, NULL, NULL, 0, 0, 0,
+      "home", "idle1", NULL,
+      "TOWNGUARD", 0, "", 20, "00370009", "OFCHITHI;00370012", "00370013;00370014", "BLOCK1;BLOCK2", 0, "" },
+
+    { "BearSailor", EnemyKind_BearSailor, { 500, 300, 150, 100, 50 }, { 40, 40, 40, 40, 10 }, 300, 120, false, 0,
+      "strike1", { -101, -60, -41, -21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "home", "idle", NULL,
+      "BEARSAILOR", 70, "00380000;00380007", 60, "00380015;00380018;00380019", "", "", "", 0, "" },
+
+    { "RedTailPirate", EnemyKind_RedTailPirate, { 500, 200, 200, 100, 60 }, { 40, 40, 40, 40, 40 }, 240, 120, false, 90,
+      "strike1", { -96, -50, -20, 50 }, "strike2", { -96, 29, 4, 74 }, NULL, NULL, 0, 0, 0,
+      "home", "idle", "block",
+      "REDTAILPIRATE", 0, "", 0, "", "", "", "BLOCK1;BLOCK2", 25, "00490021;00490022;00490016;00490008" },
+
+    { "CrazyHook", EnemyKind_CrazyHook, { 500, 300, 200, 100, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 0,
+      "strike2", { -80, 10, -30, 34 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "idle1", "idle1", "block",
+      "CRAZYHOOK", 70, "00420000;00420021", 20, "00420002;00420003", "00420009;00420010", "", "BLOCK1;BLOCK2", 0, "" },
+
+    { "PegLeg", EnemyKind_PegLeg, { 500, 300, 200, 150, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 0,
+      "strike1", NO_RECT, NULL, NO_RECT, "strike1", "strike2", 55, -24, 15,
+      "idle", "idle", NULL,
+      "PEGLEG", 50, "00410001;00410002", 0, "", "", "", "", 25, "00410005;00410006;00410007;00410008" },
+
+    { "Mercat", EnemyKind_Mercat, { 500, 300, 200, 150, 100 }, { 40, 40, 40, 40, 40 }, 300, 150, false, 90,
+      "strike1", { -111, -5, -22, 22 }, NULL, NO_RECT, "strike1", "strike1", 28, 0, 0,
+      "home", "idle1;idle2;idle3;idle4", "block",
+      "MERCAT", 0, "", 0, "", "00440012;00440013", "00440009;00440007", "BLOCK1;BLOCK2", 20, "00440002;00440003;00440004" },
+
+    { "Siren", EnemyKind_Siren, { 500, 300, 200, 150, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 90,
+      "strike1", NO_RECT, NULL, NO_RECT, "strike1", "strike1", 28, -10, -10,
+      "idle", "idle", NULL,
+      "SIREN", 0, "", 0, "", "", "", "", 0, "" },
+
+    { "Tiger", EnemyKind_Tiger, { 500, 300, 200, 150, 100 }, { 40, 40, 40, 40, 40 }, 180, 180, false, 40,
+      "strike1", { -63, -58, 0, -1 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "idle", "idle", "block",
+      "TIGERGUARD", 50, "00510012;00510013;00510025", 0, "", "", "", "BLOCK1", 40, "00510004;00510006;00510018;00510029" },
+};
+
+// Dove si trova il punto e dove fa atterrare
+static std::vector<std::pair<Point, Point>> s_JumpSwitches;
+
+static const double TICK_MS = 1000.0 / 60.0;
+static const double PIXELS_PER_METER = 75.0;
+static const double JUMP_GRAVITY = 2000.0;
+static const int ATTACK_CHANCE = 99;
+static const int KNOCKBACK_SPEED = 200;
+
+// Numero a caso da 0 a max - 1
+static int Random(int max)
+{
+    return Util::GetRandomNumber(0, max - 1);
+}
+
+static std::vector<std::string> Split(const char* pText)
+{
+    std::vector<std::string> list;
+    std::stringstream stream(pText);
+    std::string item;
+    while (std::getline(stream, item, ';'))
+    {
+        list.push_back(item);
+    }
+    return list;
+}
+
+static std::string PickOne(const std::vector<std::string>& list)
+{
+    return list[Random((int)list.size())];
+}
+
+//=====================================================================================================================
+// Preparazione
+//=====================================================================================================================
+
+EnemyBrain::EnemyBrain()
+    :
+    m_pKind(NULL), m_Level(0), m_bAlwaysChase(false),
+    m_pOwner(NULL), m_pPhysics(NULL), m_pPosition(NULL), m_pAnimation(NULL), m_pRender(NULL), m_pEnemyAI(NULL), m_pClaw(NULL),
+    m_State(State_Home), m_bActive(false), m_bSpoke(false), m_bAngry(false), m_bShot(false), m_bCannotWalk(false),
+    m_bDucking(false), m_bHighShot(true), m_bAnimationEnded(false), m_bFacingRight(false), m_bWasOffGround(false),
+    m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false),
+    m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
+    m_NextAttack(0), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
+    m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
+    m_bCounter(false), m_Reaction(Reaction_None)
+{
+}
+
+bool EnemyBrain::Init(TiXmlElement* pData)
+{
+    std::string name;
+    DO_AND_CHECK(ParseValueFromXmlElem(&name, pData->FirstChildElement("Kind")));
+    ParseValueFromXmlElem(&m_bAlwaysChase, pData->FirstChildElement("AlwaysChase"));
+
+    for (const EnemyKindData& kind : s_Kinds)
+    {
+        if (name == kind.pName)
+        {
+            m_pKind = &kind;
+            m_DodgeChance = kind.dodgeChance;
+            return true;
+        }
+    }
+
+    LOG_ERROR("Unknown enemy kind: " + name);
+    return false;
+}
+
+void EnemyBrain::PostInit(Actor* pOwner)
+{
+    m_pOwner = pOwner;
+    m_pPhysics = pOwner->GetRawComponent<PhysicsComponent>(true);
+    m_pPosition = pOwner->GetRawComponent<PositionComponent>(true);
+    m_pAnimation = pOwner->GetRawComponent<AnimationComponent>(true);
+    m_pRender = pOwner->GetRawComponent<ActorRenderComponent>(true);
+    m_pEnemyAI = pOwner->GetRawComponent<EnemyAIComponent>(true);
+    m_pEnemyAI->SetBrain(this);
+    m_bFacingRight = m_pRender->IsMirrored();
+    m_Level = (int)g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber();
+    m_LevelPath = "/LEVEL" + ToStr(m_Level);
+}
+
+void EnemyBrain::SetBorders(int left, int right, bool bCannotWalk)
+{
+    m_Left = left;
+    m_Right = right;
+    m_bCannotWalk = bCannotWalk;
+}
+
+void EnemyBrain::ClearJumpSwitches()
+{
+    s_JumpSwitches.clear();
+}
+
+void EnemyBrain::AddJumpSwitch(const Point& position, const Point& target)
+{
+    s_JumpSwitches.push_back(std::make_pair(position, target));
+}
+
+bool EnemyBrain::TakeNeedsBorders()
+{
+    bool bNeeds = m_bNeedsBorders;
+    m_bNeedsBorders = false;
+    return bNeeds;
+}
+
+bool EnemyBrain::CanBeGrabbed() const
+{
+    switch (m_State)
+    {
+        case State_Strike: case State_Stab: case State_Fire: case State_Lunge: case State_Jump: case State_JumpBack:
+        case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug:
+            return false;
+        default:
+            return true;
+    }
+}
+
+void EnemyBrain::Enter()
+{
+    m_bActive = true;
+    Home();
+}
+
+void EnemyBrain::Leave()
+{
+    if (m_State == State_Hug || m_State == State_StartHug)
+    {
+        EndHug();
+    }
+    if (m_State == State_Jump || m_State == State_JumpBack)
+    {
+        m_pPhysics->RestoreGravityScale();
+    }
+    m_bActive = false;
+    m_State = State_Home;
+}
+
+void EnemyBrain::OnDeath()
+{
+    Leave();
+}
+
+//=====================================================================================================================
+// Piccoli aiuti
+//=====================================================================================================================
+
+double EnemyBrain::X() const { return m_pPosition->GetX(); }
+double EnemyBrain::Y() const { return m_pPosition->GetY(); }
+
+void EnemyBrain::Play(const char* pAnimation, bool bRestart)
+{
+    std::string name(pAnimation);
+    if (!m_pAnimation->HasAnimation(name))
+    {
+        name = "idle";
+        if (!m_pAnimation->HasAnimation(name))
+        {
+            return;
+        }
+    }
+    if (bRestart || m_pAnimation->GetCurrentAnimationName() != name)
+    {
+        m_pAnimation->SetAnimation(name);
+        if (bRestart)
+        {
+            m_pAnimation->ResetAnimation();
+        }
+            }
+    m_bAnimationEnded = false;
+}
+
+void EnemyBrain::Speak(int chance, const Sounds& sounds)
+{
+    if (sounds.empty() || Random(100) >= chance)
+    {
+        return;
+    }
+    Sounds paths;
+    paths.push_back(m_LevelPath + "/SOUNDS/" + m_pKind->pSoundFolder + "/" + PickOne(sounds) + ".WAV");
+    m_pEnemyAI->TryPlaySpeechSound(100, paths);
+}
+
+void EnemyBrain::Sound(const Sounds& sounds)
+{
+    if (!sounds.empty())
+    {
+        Util::PlaySimpleSound(m_LevelPath + "/SOUNDS/" + m_pKind->pSoundFolder + "/" + PickOne(sounds) + ".WAV");
+    }
+}
+
+void EnemyBrain::Face()
+{
+    m_bFacingRight = m_ClawPosition.x >= X();
+    m_pRender->SetMirrored(m_bFacingRight);
+}
+
+// La velocita' in altezza non si tocca, se no il nemico resterebbe sospeso
+void EnemyBrain::Move(double pixelsPerSecond)
+{
+    m_Speed = pixelsPerSecond;
+    Point velocity = m_pPhysics->GetVelocity();
+    m_pPhysics->SetVelocity(Point(pixelsPerSecond / PIXELS_PER_METER, velocity.y));
+}
+
+bool EnemyBrain::IsBlocked(double speed)
+{
+    return m_bCannotWalk || (speed < 0 && X() <= m_Left) || (speed > 0 && X() >= m_Right);
+}
+
+bool EnemyBrain::HasGroundAt(double x)
+{
+    if (x < m_Left || x > m_Right)
+    {
+        return false;
+    }
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    Point there(x, Y());
+    if (pPhysics->VRayCast(Point(X(), Y()), there, CollisionFlag_Solid).foundIntersection)
+    {
+        return false;
+    }
+    return pPhysics->VRayCast(there, Point(x, Y() + 100), CollisionFlag_Solid | CollisionFlag_Ground).foundIntersection;
+}
+
+// Il salto piu' leggero possibile che arriva nel punto dato
+void EnemyBrain::LaunchTo(const Point& delta)
+{
+    double distance = sqrt(delta.x * delta.x + delta.y * delta.y);
+    double time = sqrt(2.0 * distance / JUMP_GRAVITY);
+    if (time < 0.05)
+    {
+        Home();
+        return;
+    }
+    Point speed(delta.x / time, delta.y / time - JUMP_GRAVITY * time / 2.0);
+    double worldGravity = g_pApp->GetGameLogic()->VGetGamePhysics()->GetGravity().y;
+    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetGravityScale(
+        m_pOwner->GetGUID(), (float)(JUMP_GRAVITY / PIXELS_PER_METER / worldGravity));
+    m_Speed = speed.x;
+    m_bWasOffGround = false;
+    m_StillTicks = 0;
+    m_Wait = (int)(time * 1000.0);
+    m_pPhysics->SetVelocity(Point(speed.x / PIXELS_PER_METER, speed.y / PIXELS_PER_METER));
+}
+
+void EnemyBrain::AreaDamage(const SDL_Rect& rect, int damage)
+{
+    // Le quattro misure sono i lati, non la larghezza
+    Point size(rect.w - rect.x, rect.h - rect.y);
+    Point center((rect.x + rect.w) / 2.0, (rect.y + rect.h) / 2.0);
+    if (m_bFacingRight)
+    {
+        center.x = -center.x;
+    }
+    ActorTemplates::CreateAreaDamage(Point(X(), Y()) + center, size, damage, CollisionFlag_EnemyAIAttack, "Rectangle",
+        DamageType_MeleeAttack, m_bFacingRight ? Direction_Right : Direction_Left, m_pOwner->GetGUID());
+}
+
+//=====================================================================================================================
+// Dove si trova Claw
+//=====================================================================================================================
+
+void EnemyBrain::UpdateZone()
+{
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    if (!pClaw)
+    {
+        m_pClaw = NULL;
+        m_Zone = 6;
+        return;
+    }
+    m_pClaw = pClaw->GetRawComponent<ClawControllableComponent>(true);
+    m_ClawPosition = pClaw->GetPositionComponent()->GetPosition();
+    m_bDucking = m_pClaw->IsDucking();
+
+    // Con l'invisibilita' i nemici non si accorgono di niente
+    if (pClaw->GetRawComponent<PowerupComponent>(true)->HasPowerup(PowerupType_Invisibility))
+    {
+        m_Zone = 6;
+        return;
+    }
+
+    if (!m_pClaw->IsDying())
+    {
+        double dx = fabs(m_ClawPosition.x - X());
+        double dy = fabs(m_ClawPosition.y - Y());
+        for (int zone = 4; zone >= 0; zone--)
+        {
+            int width = m_pKind->zoneX[zone];
+            int height = m_pKind->zoneY[zone];
+            if (m_bAlwaysChase && zone < 2)
+            {
+                width = height = 10000;
+            }
+            if (dx < width && dy < height)
+            {
+                m_Zone = zone;
+                m_ZoneExitTime = -1;
+                return;
+            }
+        }
+    }
+
+    HumanView* pView = g_pApp->GetHumanView();
+    if (pView && pView->GetCamera())
+    {
+        SDL_Rect camera = pView->GetCamera()->GetCameraRect();
+        SDL_Rect mine = m_pRender->VGetPositionRect();
+        if (!SDL_HasIntersection(&camera, &mine))
+        {
+            m_Zone = 6;
+            m_ZoneExitTime = -1;
+            return;
+        }
+    }
+
+    // Prima di lasciar perdere aspetta mezzo secondo
+    if (m_ZoneExitTime < 0)
+    {
+        m_ZoneExitTime = m_Now + 500;
+    }
+    else if (m_Now >= m_ZoneExitTime)
+    {
+        m_Zone = 5;
+    }
+}
+
+// Claw e' alla stessa altezza, nello schermo e senza muri in mezzo
+bool EnemyBrain::SeesClaw()
+{
+    if (m_pClaw == NULL || m_pClaw->IsDying() || fabs(m_ClawPosition.y - Y()) >= 50)
+    {
+        return false;
+    }
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    if (pClaw->GetRawComponent<PowerupComponent>(true)->HasPowerup(PowerupType_Invisibility))
+    {
+        return false;
+    }
+    HumanView* pView = g_pApp->GetHumanView();
+    if (pView && pView->GetCamera())
+    {
+        SDL_Rect camera = pView->GetCamera()->GetCameraRect();
+        SDL_Rect mine = m_pRender->VGetPositionRect();
+        if (!SDL_HasIntersection(&camera, &mine))
+        {
+            return false;
+        }
+    }
+    return !g_pApp->GetGameLogic()->VGetGamePhysics()->VRayCast(
+        Point(X(), Y()), Point(m_ClawPosition.x, Y()), CollisionFlag_Solid).foundIntersection;
+}
+
+// Claw sta menando la spada verso di me
+bool EnemyBrain::IsClawAttackingMe()
+{
+    return m_pClaw != NULL && m_pClaw->IsAttackingWithSword() && m_pClaw->IsFacingRight() != m_bFacingRight;
+}
+
+// Quasi tutti saltano indietro quando vedono arrivare la spada, ma ogni volta con meno voglia
+void EnemyBrain::TryDodge()
+{
+    if (m_DodgeChance <= 0 || m_Now < m_NextDodge || m_Zone < 3 || m_Zone > 4)
+    {
+        return;
+    }
+    if ((m_pKind->kind == EnemyKind_Siren && m_Level != 12) || !IsClawAttackingMe())
+    {
+        return;
+    }
+    switch (m_State)
+    {
+        case State_Strike: case State_Hit: case State_Block: case State_Jump: case State_JumpBack:
+        case State_RollForward: case State_RollBackward: case State_Lunge:
+            return;
+        default:
+            break;
+    }
+    if (Random(100) < m_DodgeChance)
+    {
+        if (m_pKind->kind != EnemyKind_Tiger)
+        {
+            m_DodgeChance = max(0, m_DodgeChance - 30);
+            Speak(100, Split(m_pKind->pDodgeSounds));
+        }
+        m_NextDodge = m_Now + 500;
+        JumpBack();
+    }
+}
+
+//=====================================================================================================================
+// Azioni
+//=====================================================================================================================
+
+void EnemyBrain::SetState(State state)
+{
+    if ((m_State == State_Jump || m_State == State_JumpBack) && state != State_Jump && state != State_JumpBack)
+    {
+        m_pPhysics->RestoreGravityScale();
+    }
+    // DIARIO
+    static const bool s_bDiary = getenv("CLAW_DIARIO") != NULL;
+    if (s_bDiary && state != m_State) { printf("DIARIO %d %s#%d stato %d->%d zona %d x %.0f y %.1f v %d claw %.1f %.1f\n", m_Now, m_pKind->pName, (int)m_pOwner->GetGUID(), m_State, state, m_Zone, X(), Y(), m_pOwner->GetRawComponent<HealthComponent>()->GetHealth(), m_ClawPosition.x, m_ClawPosition.y); fflush(stdout); }
+    m_State = state;
+    m_StateStart = m_Now;
+    m_bShot = false;
+    m_bAnimationEnded = false;
+}
+
+void EnemyBrain::Home()
+{
+    SetState(State_Home);
+    Move(0);
+    m_bCounter = false;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Mercat:
+            Play(m_pKind->pHomeAnimation, false);
+            m_Wait = 1000 + Random(1001);
+            break;
+        case EnemyKind_Siren:
+        {
+            Play(m_pKind->pHomeAnimation, false);
+            m_Wait = 1000 + Random(1001);
+            int dice = Random(101);
+            if (dice < 25) { Speak(100, Split("00460010")); }
+            else if (dice > 75) { Speak(100, Split("00980002")); }
+            break;
+        }
+        case EnemyKind_PegLeg:
+        case EnemyKind_Tiger:
+            Play(m_pKind->pHomeAnimation, false);
+            break;
+        default:
+            break;
+    }
+}
+
+void EnemyBrain::Idle()
+{
+    SetState(State_Idle);
+    Move(0);
+    Speak(m_pKind->idleChance, Split(m_pKind->pIdleSounds));
+    Play(Split(m_pKind->pIdleAnimations)[0].c_str(), false);
+    bool bLongWait = m_pKind->kind == EnemyKind_Officer || m_pKind->kind == EnemyKind_Soldier || m_pKind->kind == EnemyKind_CutThroat;
+    m_Wait = bLongWait ? 4000 : 2000;
+    m_NextIdleAnimation = m_Now + 1000;
+}
+
+void EnemyBrain::Pace()
+{
+    if (m_bCannotWalk)
+    {
+        if (m_State != State_Idle)
+        {
+            Idle();
+        }
+        return;
+    }
+    SetState(State_Pace);
+    m_bFacingRight = X() < m_Right;
+    m_pRender->SetMirrored(m_bFacingRight);
+    Play(m_pKind->kind == EnemyKind_CutThroat ? "walk" : "fastadvance", false);
+    Move(m_bFacingRight ? 120 : -120);
+}
+
+void EnemyBrain::Run()
+{
+    SetState(State_Run);
+    Face();
+    double speed = m_bFacingRight ? m_pKind->runSpeed : -m_pKind->runSpeed;
+    bool bBlocked = IsBlocked(speed);
+    Play(bBlocked ? m_pKind->pHomeAnimation : "fastadvance", false);
+    Move(bBlocked ? 0 : speed);
+}
+
+void EnemyBrain::Walk()
+{
+    SetState(State_Walk);
+    Face();
+    double speed = m_bFacingRight ? m_pKind->walkSpeed : -m_pKind->walkSpeed;
+    bool bBlocked = IsBlocked(speed);
+    std::string advance("advance");
+    Play(bBlocked ? m_pKind->pHomeAnimation : (m_pAnimation->HasAnimation(advance) ? "advance" : "fastadvance"), false);
+    Move(bBlocked ? 0 : speed);
+}
+
+void EnemyBrain::Strike()
+{
+    SetState(State_Strike);
+    Move(0);
+    Face();
+    Speak(m_pKind->strikeChance, Split(m_pKind->pStrikeSounds));
+    if (m_bCounter)
+    {
+        Play("strike1");
+    }
+    else
+    {
+        Play(m_bDucking && m_pKind->pDuckStrikeAnimation ? m_pKind->pDuckStrikeAnimation : m_pKind->pStrikeAnimation);
+    }
+}
+
+// Falso se non e' ancora pronto a tirare di nuovo
+bool EnemyBrain::Fire()
+{
+    if (m_Now < m_NextShot)
+    {
+        return false;
+    }
+    SetState(State_Fire);
+    Move(0);
+    Face();
+
+    m_bHighShot = !m_bDucking;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Soldier:
+            m_NextShot = m_Now + 500;
+            m_bHighShot = m_Level != 2 || !m_bDucking;
+            break;
+        case EnemyKind_CutThroat:
+            m_NextShot = m_Now + (m_Level == 3 ? 2000 : 1500);
+            break;
+        case EnemyKind_RobberThief:
+            m_NextShot = m_Now + 1500;
+            break;
+        case EnemyKind_PegLeg:
+            Speak(m_pKind->strikeChance, Split(m_pKind->pStrikeSounds));
+            // Arrabbiato, o nel livello 10, spara una volta alto e una basso
+            if (m_Now < m_RageUntil || m_Level == 10)
+            {
+                m_bCounter = !m_bCounter;
+                m_bHighShot = m_bCounter;
+            }
+            break;
+        case EnemyKind_Siren:
+            m_ShotsLeft = 4;
+            m_Wait = 0;
+            break;
+        default:
+            break;
+    }
+    Play(m_bHighShot ? m_pKind->pShotAnimation : m_pKind->pDuckShotAnimation);
+    return true;
+}
+
+void EnemyBrain::Pause(int ms)
+{
+    SetState(State_Pause);
+    Move(0);
+    Play(m_pKind->pHomeAnimation, false);
+    m_Wait = ms;
+}
+
+void EnemyBrain::JumpBack()
+{
+    Face();
+    double delta = m_bFacingRight ? -100 : 100;
+    if (!HasGroundAt(X() + delta))
+    {
+        return;
+    }
+    SetState(State_JumpBack);
+    if (m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2)
+    {
+        Sound(Split("LEJUMP2"));
+    }
+    Play("jump");
+    LaunchTo(Point(delta, 0));
+}
+
+// Ogni punto vale una volta sola, finche' il nemico non se ne allontana
+void EnemyBrain::CheckJumpSwitches()
+{
+    int touched = -1;
+    for (size_t i = 0; i < s_JumpSwitches.size(); i++)
+    {
+        const Point& position = s_JumpSwitches[i].first;
+        if (fabs(position.x - X()) < 24 && fabs(position.y - Y()) < 64)
+        {
+            touched = (int)i;
+            break;
+        }
+    }
+    if (touched == m_LastSwitch)
+    {
+        return;
+    }
+    // Salta solo chi sta camminando
+    if (touched >= 0 && m_State != State_Pace && m_State != State_Run && m_State != State_Walk)
+    {
+        return;
+    }
+    m_LastSwitch = touched;
+    if (touched >= 0)
+    {
+        JumpTo(s_JumpSwitches[touched].second);
+    }
+}
+
+void EnemyBrain::JumpTo(const Point& target)
+{
+    SetState(State_Jump);
+    m_bFacingRight = target.x >= X();
+    m_pRender->SetMirrored(m_bFacingRight);
+    Play("jump");
+    // Dopo il salto i vecchi limiti del cammino non valgono piu'
+    m_Left = INT_MIN / 2;
+    m_Right = INT_MAX / 2;
+    LaunchTo(Point(target.x - X(), target.y - Y()));
+}
+
+void EnemyBrain::Block()
+{
+    SetState(State_Block);
+    Move(0);
+    Face();
+    Play(m_pKind->pBlockAnimation ? m_pKind->pBlockAnimation : "home");
+    Sound(Split(m_pKind->pBlockSounds));
+    m_Wait = m_pKind->kind == EnemyKind_Tiger ? 250 : 0;
+    if (m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2)
+    {
+        Speak(40, Split(m_pKind->pDodgeSounds));
+    }
+    else if (m_pKind->kind == EnemyKind_CrazyHook)
+    {
+        Speak(40, Split("00420015"));
+    }
+}
+
+void EnemyBrain::Hit(bool bMelee)
+{
+    SetState(State_Hit);
+    Face();
+    std::string low("hitlow");
+    Play(bMelee && !m_bDucking ? "hithigh" : (m_pAnimation->HasAnimation(low) ? "hitlow" : "hithigh"));
+    Speak(100, Split(m_pKind->pHitSounds));
+
+    // L'uncino non indietreggia, gli altri si'
+    if (m_pKind->kind == EnemyKind_CrazyHook)
+    {
+        Move(0);
+    }
+    else
+    {
+        Move(m_bFacingRight ? -KNOCKBACK_SPEED : KNOCKBACK_SPEED);
+    }
+}
+
+void EnemyBrain::Roll(bool bForward)
+{
+    const bool bTiger = m_pKind->kind == EnemyKind_Tiger;
+    Face();
+    double direction = (m_bFacingRight == bForward) ? 1 : -1;
+    if (!bForward && IsBlocked(direction))
+    {
+        // Spalle al muro
+        if (bTiger) { Roll(true); }
+        else if (!Fire()) { Home(); }
+        return;
+    }
+
+    SetState(bForward ? State_RollForward : State_RollBackward);
+    m_TargetX = X() + direction * (bTiger ? 100 : 150);
+    m_Wait = bTiger ? 1000 : 1500;
+    if (bTiger)
+    {
+        Play(bForward ? "frontflip" : "backflip");
+        Sound(Split("FLIP;FLIP2"));
+    }
+    else
+    {
+        // Nel livello 9 si ferma a fianco di Claw
+        if (bForward && m_Level == 9 && (m_ClawPosition.x - m_TargetX) * direction < 0)
+        {
+            m_TargetX = m_ClawPosition.x - direction * 35;
+            if ((m_TargetX - X()) * direction <= 0)
+            {
+                if (!Fire()) { Home(); }
+                return;
+            }
+        }
+        Play(bForward ? "forwardroll" : "backwardroll");
+        Sound(Split("ROLL1"));
+    }
+    Move(direction * 250);
+}
+
+// Balzo della tigre: rincorre il punto dove si trovava Claw
+void EnemyBrain::Lunge()
+{
+    SetState(State_Lunge);
+    Move(0);
+    Face();
+    m_TargetX = m_ClawPosition.x;
+    Sound(Split("00510009"));
+    Play("strike3");
+}
+
+void EnemyBrain::Stab(int times)
+{
+    Face();
+    if (m_Zone != 4)
+    {
+        Run();
+        return;
+    }
+    SetState(State_Stab);
+    Move(0);
+    m_StabsLeft = times;
+    Speak(m_pKind->strikeChance, Split(m_pKind->pStrikeSounds));
+    Play("strike1");
+}
+
+void EnemyBrain::StartHug()
+{
+    SetState(State_StartHug);
+    Move(0);
+    Face();
+    Sound(Split("00380024"));
+    Play("strike2");
+    m_pClaw->SetHugged(true);
+}
+
+void EnemyBrain::EndHug()
+{
+    if (m_pClaw != NULL && m_pClaw->IsHugged())
+    {
+        m_pClaw->SetHugged(false);
+    }
+}
+
+// L'orso stringe Claw per tre secondi. Dieci tasti premuti lo liberano prima
+void EnemyBrain::TickHug()
+{
+    if (m_State == State_StartHug)
+    {
+        if (m_bAnimationEnded)
+        {
+            // Claw viene tirato dentro le braccia
+            m_pClaw->MoveHugged(Point(X() + (m_bFacingRight ? 10 : -10), m_ClawPosition.y), !m_bFacingRight);
+            SetState(State_Hug);
+            Play("strike3");
+            Sound(Split("BEARHUG"));
+            m_HugKeys = 0;
+            m_NextHugDamage = m_Now;
+        }
+        return;
+    }
+
+    if (m_pClaw->TakeHugKeyPress())
+    {
+        m_HugKeys++;
+    }
+    if (!m_pClaw->IsHugged() || m_Now - m_StateStart >= 3000 || m_HugKeys >= 10)
+    {
+        EndHug();
+        m_NextAttack = m_Now + 50;
+        Home();
+        return;
+    }
+    if (m_Now >= m_NextHugDamage)
+    {
+        m_NextHugDamage = m_Now + 100;
+        StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+        HealthComponent* pHealth = pClaw->GetRawComponent<HealthComponent>(true);
+        if (!g_pApp->GetGameCheats()->clawInvincible && !pHealth->IsInvulnerable())
+        {
+            if (pHealth->GetHealth() <= 1)
+            {
+                EndHug();
+                Home();
+                pHealth->AddHealth(-1, DamageType_MeleeAttack, m_ClawPosition, m_pOwner->GetGUID());
+                return;
+            }
+            pHealth->SetCurrentHealth(pHealth->GetHealth() - 1);
+        }
+    }
+    // Le tre immagini dell'orso (302-304) vanno insieme a tre immagini di Claw (450-452)
+    int image = (int)m_pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId;
+    if (image >= 302 && image <= 304)
+    {
+        m_pClaw->ShowHugImage(image - 302 + 450);
+    }
+}
+
+//=====================================================================================================================
+// Colpi e tiri: partono quando compare il fotogramma giusto
+//=====================================================================================================================
+
+void EnemyBrain::StrikeFrame()
+{
+    AnimationFrame* pFrame = m_pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame();
+    if (m_State == State_Lunge)
+    {
+        // Resta accucciata finche' non parte
+        Move(pFrame->imageId == 800 ? 0 : (m_bFacingRight ? 300 : -300));
+        if (!m_bShot && pFrame->imageId == 402)
+        {
+            m_bShot = true;
+            static const SDL_Rect rect = { -74, -39, -1, 15 };
+            AreaDamage(rect, 20);
+        }
+        return;
+    }
+
+    bool bNow = m_State == State_Stab ? pFrame->imageId == 202 : pFrame->isStrike;
+    // Il tritone non ha il segno nei fotogrammi
+    if (m_pKind->kind == EnemyKind_Mercat)
+    {
+        bNow = pFrame->isStrike || pFrame->imageId == 203;
+    }
+    if (m_bShot || !bNow)
+    {
+        return;
+    }
+    m_bShot = true;
+
+    if (m_bCounter && m_pKind->kind == EnemyKind_CrazyHook)
+    {
+        static const SDL_Rect rect = { -67, -46, -18, 26 };
+        AreaDamage(rect, 10);
+        Sound(Split("HOOKSWING1"));
+        return;
+    }
+    bool bDuck = m_pKind->pDuckStrikeAnimation != NULL && m_pAnimation->GetCurrentAnimationName() == m_pKind->pDuckStrikeAnimation;
+    AreaDamage(bDuck ? m_pKind->duckStrikeRect : m_pKind->strikeRect, m_State == State_Stab ? 15 : 10);
+    if (m_pKind->kind == EnemyKind_CrazyHook)
+    {
+        Sound(Split("DAGGERSTAB1"));
+    }
+    else
+    {
+        Util::PlayRandomSoundFromList(m_pEnemyAI->GetMeleeAttackSounds());
+    }
+}
+
+void EnemyBrain::ShootFrame()
+{
+    AnimationFrame* pFrame = m_pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame();
+    ActorPrototype proto = ActorPrototype_None;
+    bool bNow = pFrame->isStrike;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_CutThroat:
+            proto = m_Level == 3 ? ActorPrototype_Level3_KnifeProjectile : ActorPrototype_Level4_KnifeProjectile;
+            break;
+        case EnemyKind_RobberThief:
+            proto = m_Level == 3 ? ActorPrototype_Level3_ArrowProjectile : ActorPrototype_Level4_ArrowProjectile;
+            break;
+        case EnemyKind_PegLeg:
+            proto = ActorPrototype_Level9_BulletProjectile;
+            break;
+        case EnemyKind_Mercat:
+            proto = ActorPrototype_Level11_TridentProjectile;
+            bNow = pFrame->imageId == 203;
+            break;
+        case EnemyKind_Siren:
+            proto = ActorPrototype_Level11_SirenProjectile;
+            bNow = m_bShot || pFrame->imageId == 202;
+            if (bNow && !m_bShot)
+            {
+                m_bShot = true;
+                Util::PlayRandomSoundFromList(m_pEnemyAI->GetRangedAttackSounds());
+                int duration = Util::GetSoundDurationMs(m_LevelPath + "/SOUNDS/SIREN/SIRENCALL.WAV");
+                m_Wait = m_Now + (duration > 0 ? duration : 1500);
+                m_NextShot = m_Now + 4000;
+                m_NextAttack = m_Now;
+            }
+            // Una serie di onde, una ogni tre decimi di secondo
+            if (!bNow || m_ShotsLeft <= 0 || m_Now < m_NextAttack)
+            {
+                return;
+            }
+            m_ShotsLeft--;
+            m_NextAttack = m_Now + 300;
+            break;
+        default:
+            break;
+    }
+    if (!bNow || (m_bShot && m_pKind->kind != EnemyKind_Siren))
+    {
+        return;
+    }
+    m_bShot = true;
+
+    Direction direction = m_bFacingRight ? Direction_Right : Direction_Left;
+    Point position(X() + (m_bFacingRight ? m_pKind->shotX : -m_pKind->shotX), Y() + (m_bHighShot ? m_pKind->shotY : m_pKind->duckShotY));
+    if (m_pKind->kind == EnemyKind_Soldier)
+    {
+        ActorTemplates::CreateProjectile(m_LevelPath + "/IMAGES/MUSKETBALL/*", 10, DamageType_Bullet, direction, position,
+            CollisionFlag_EnemyAIProjectile, (CollisionFlag_Controller | CollisionFlag_Solid | CollisionFlag_InvisibleController), m_pOwner->GetGUID());
+    }
+    else
+    {
+        ActorTemplates::CreateActor_Projectile(proto, position, direction, m_pOwner->GetGUID());
+    }
+
+    if (m_pKind->kind == EnemyKind_Mercat)
+    {
+        m_NextShot = m_Now + (m_Level == 11 ? 1000 : 750);
+    }
+    else if (m_pKind->kind == EnemyKind_PegLeg)
+    {
+        m_NextShot = m_Now + 1000;
+    }
+    if (m_pKind->kind != EnemyKind_Siren)
+    {
+        Util::PlayRandomSoundFromList(m_pEnemyAI->GetRangedAttackSounds());
+    }
+}
+
+//=====================================================================================================================
+// Danni
+//=====================================================================================================================
+
+bool EnemyBrain::ResistsDamage(DamageType damageType)
+{
+    m_Reaction = Reaction_None;
+    if (!m_bActive)
+    {
+        return false;
+    }
+
+    const bool bMelee = damageType == DamageType_MeleeAttack;
+    const bool bShot = damageType == DamageType_Bullet || damageType == DamageType_Magic;
+    if (!bMelee && !bShot)
+    {
+        return false;
+    }
+
+    // Per un attimo dopo un colpo di spada non sente altro
+    if (m_Now < m_InvulnerableUntil)
+    {
+        return true;
+    }
+    // Colpito mentre barcolla ancora: si riprende e basta
+    if (bMelee && m_State == State_Hit)
+    {
+        m_Reaction = Reaction_Home;
+        return true;
+    }
+
+    const bool bClawStands = m_pClaw != NULL && m_pClaw->IsOnFeet();
+    int blockChance = 0;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_TownGuard1:
+            blockChance = (bMelee && m_Level == 6 && bClawStands) ? 25 : 0;
+            break;
+        case EnemyKind_TownGuard2:
+            blockChance = (bMelee && (bClawStands || m_bDucking)) ? (m_Level == 6 ? 50 : 25) : 0;
+            break;
+        case EnemyKind_RedTailPirate:
+            if (m_Level == 8) { blockChance = 25; }
+            else if (m_Level == 13) { blockChance = bMelee ? 50 : 75; }
+            break;
+        case EnemyKind_CrazyHook:
+            // Nel livello 9 la spada lo prende solo da accucciati o in salto, gli spari solo a uncino alzato
+            if (bMelee) { blockChance = (m_Level == 9 && bClawStands) ? 100 : 0; }
+            else { blockChance = m_State == State_HoldHook ? 0 : 100; }
+            break;
+        case EnemyKind_Mercat:
+            if (bMelee) { blockChance = m_bDucking ? 100 : 0; }
+            else { blockChance = m_Level == 11 ? 25 : 50; }
+            break;
+        case EnemyKind_PegLeg:
+            if (m_State == State_RollForward || m_State == State_RollBackward)
+            {
+                return true;
+            }
+            if (bShot)
+            {
+                m_Reaction = Reaction_Roll;
+                return true;
+            }
+            // Una sciabolata su due non gli fa niente
+            return Random(101) > 49;
+        case EnemyKind_Tiger:
+            if (m_State == State_Lunge || m_State == State_RollForward || m_State == State_RollBackward)
+            {
+                return true;
+            }
+            blockChance = bShot ? 100 : 0;
+            break;
+        default:
+            break;
+    }
+    if (blockChance > 0 && Random(100) < blockChance)
+    {
+        m_Reaction = Reaction_Block;
+        return true;
+    }
+    return false;
+}
+
+void EnemyBrain::OnResisted()
+{
+    Reaction reaction = m_Reaction;
+    m_Reaction = Reaction_None;
+    if (!m_bActive)
+    {
+        return;
+    }
+    switch (reaction)
+    {
+        case Reaction_Block: Block(); break;
+        case Reaction_Roll: Roll(true); break;
+        case Reaction_Home: Home(); break;
+        default: break;
+    }
+}
+
+void EnemyBrain::OnDamaged(DamageType damageType)
+{
+    if (!m_bActive)
+    {
+        return;
+    }
+    if (m_State == State_Hug || m_State == State_StartHug)
+    {
+        EndHug();
+    }
+
+    const bool bMelee = damageType == DamageType_MeleeAttack;
+    if (bMelee)
+    {
+        m_InvulnerableUntil = m_Now + 300;
+    }
+    else if (damageType == DamageType_Explosion)
+    {
+        m_InvulnerableUntil = m_Now + 2000;
+    }
+
+    if (m_pKind->kind == EnemyKind_RedTailPirate)
+    {
+        Speak(11, Split("00490023;00490024"));
+    }
+    if (m_pKind->kind == EnemyKind_CrazyHook && bMelee)
+    {
+        // Risponde subito con l'uncino
+        Speak(100, Split(m_pKind->pHitSounds));
+        m_bCounter = true;
+        Strike();
+        return;
+    }
+    Hit(bMelee);
+}
+
+//=====================================================================================================================
+// Scelte
+//=====================================================================================================================
+
+void EnemyBrain::DecideCommon()
+{
+    switch (m_Zone)
+    {
+        case 0:
+        case 1:
+            Run();
+            break;
+        case 2:
+            Walk();
+            break;
+        case 3:
+        case 4:
+            if (Random(421) < ATTACK_CHANCE)
+            {
+                Strike();
+            }
+            else
+            {
+                Pause(300 + Random(301));
+            }
+            break;
+        default:
+            Pace();
+            break;
+    }
+}
+
+// Soldati, tagliagole e ladri: finche' vedono Claw gli tirano addosso
+void EnemyBrain::DecideShooter()
+{
+    const bool bSees = SeesClaw();
+    if (m_pKind->kind == EnemyKind_RobberThief)
+    {
+        if (!bSees) { Idle(); }
+        else if (Random(100) < ATTACK_CHANCE) { Fire(); }
+        return;
+    }
+
+    if (m_Zone <= 2)
+    {
+        if (!bSees)
+        {
+            Idle();
+        }
+        if (!m_bSpoke)
+        {
+            m_bSpoke = true;
+            Speak(m_pKind->seeChance, Split(m_pKind->pSeeSounds));
+        }
+        if (bSees)
+        {
+            Fire();
+        }
+        return;
+    }
+    if (m_Zone <= 4)
+    {
+        if (m_pKind->kind == EnemyKind_Soldier)
+        {
+            Strike();
+        }
+        else if (!(bSees && Fire()))
+        {
+            if (Random(121) < ATTACK_CHANCE) { Strike(); }
+            else if (!bSees) { DecideCommon(); }
+        }
+        return;
+    }
+    if (bSees)
+    {
+        Fire();
+    }
+    else
+    {
+        Pace();
+    }
+}
+
+void EnemyBrain::DecideCrazyHook()
+{
+    const int dice = Random(121);
+    switch (m_Zone)
+    {
+        case 0:
+            Run();
+            break;
+        case 1:
+        case 2:
+            if (m_Now >= m_NextAttack && dice < 60)
+            {
+                if (m_Level == 9 && dice < 30)
+                {
+                    // Tiene l'uncino teso davanti a se'
+                    SetState(State_HoldHook);
+                    Move(0);
+                    Play("block");
+                }
+                else
+                {
+                    m_bCounter = true;
+                    Strike();
+                }
+                m_NextAttack = m_Now + 2000;
+            }
+            else if (m_Zone == 1) { Run(); }
+            else { Walk(); }
+            break;
+        case 3:
+        case 4:
+            if (m_Now >= m_NextAttack && (m_Zone == 4 || dice < ATTACK_CHANCE))
+            {
+                Strike();
+                m_NextAttack = m_Now + 1000;
+            }
+            break;
+        default:
+            Pace();
+            break;
+    }
+}
+
+void EnemyBrain::DecidePegLeg()
+{
+    if (m_bAngry && SeesClaw())
+    {
+        m_bAngry = false;
+        Speak(100, Split("00410010;00410011"));
+        m_RageUntil = m_Now + 3000;
+        Fire();
+        return;
+    }
+    const int dice = Random(101);
+    switch (m_Zone)
+    {
+        case 0:
+        case 1:
+            if (dice < 50) { Walk(); }
+            else { Roll(true); }
+            break;
+        case 2:
+            if (dice >= 70) { Roll(false); }
+            else { m_ShotsLeft = 2; Fire(); }
+            break;
+        case 3:
+        case 4:
+            if (dice < 70) { Roll(false); }
+            break;
+        default:
+            if (!SeesClaw()) { Pace(); }
+            break;
+    }
+}
+
+void EnemyBrain::DecideMercat()
+{
+    if (m_Now - m_StateStart < m_Wait)
+    {
+        return;
+    }
+    if (m_Zone <= 4 && SeesClaw() && Fire())
+    {
+        return;
+    }
+    switch (m_Zone)
+    {
+        case 0:
+        case 1:
+        case 2:
+            if (Random(101) < 20)
+            {
+                Speak(100, Split(m_pKind->pStrikeSounds));
+                if (m_Zone == 2) { Walk(); }
+                else { Run(); }
+            }
+            break;
+        case 3:
+        case 4:
+            if (m_Now >= m_NextAttack)
+            {
+                Strike();
+                m_NextAttack = m_Now + 100;
+            }
+            break;
+        default:
+            m_DodgeChance = m_pKind->dodgeChance;
+            Pace();
+            break;
+    }
+}
+
+void EnemyBrain::DecideSiren()
+{
+    if (m_Now - m_StateStart < m_Wait)
+    {
+        return;
+    }
+    const int dice = Random(101);
+    if (m_Zone > 4)
+    {
+        m_DodgeChance = m_pKind->dodgeChance;
+        Pace();
+    }
+    else if ((m_Zone == 0 && dice < 50) || (m_Zone == 1 && dice < 25))
+    {
+        Speak(100, Split("00460007"));
+        Walk();
+    }
+    else
+    {
+        Fire();
+    }
+}
+
+void EnemyBrain::DecideTiger()
+{
+    if (m_bAngry && SeesClaw())
+    {
+        m_bAngry = false;
+        Speak(100, Split("00510028"));
+        if (Random(101) >= 50) { Stab(2 + Random(3)); }
+        else { Lunge(); }
+        return;
+    }
+
+    const int dice = Random(101);
+    switch (m_Zone)
+    {
+        case 0:
+        case 1:
+            if (dice < 80) { Run(); return; }
+            break;
+        case 2:
+            if (dice >= 70) { Run(); return; }
+            break;
+        case 3:
+        case 4:
+            if (dice < 10) { Roll(false); return; }
+            break;
+        default:
+            Pace();
+            return;
+    }
+
+    if (m_Now < m_NextAttack)
+    {
+        return;
+    }
+    m_NextAttack = m_Now + 1250 + Random(751);
+    const int attack = Random(101);
+    if (attack < 40) { Lunge(); }
+    else if (attack < 80) { Stab(2 + Random(3)); }
+    else { Roll(true); }
+}
+
+void EnemyBrain::Decide()
+{
+    Face();
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Soldier:
+        case EnemyKind_CutThroat:
+        case EnemyKind_RobberThief:
+            DecideShooter();
+            return;
+        case EnemyKind_Officer:
+            if (m_Zone <= 4) { Strike(); }
+            else { Pace(); }
+            return;
+        default:
+            break;
+    }
+
+    // La prima volta che vede Claw qualcuno dice la sua
+    if (!m_bSpoke && m_pKind->seeChance > 0 && SeesClaw())
+    {
+        m_bSpoke = true;
+        Speak(m_pKind->seeChance, Split(m_pKind->pSeeSounds));
+    }
+
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_BearSailor:
+            if (m_Zone == 4 && m_Now >= m_NextAttack && m_pClaw != NULL && m_pClaw->CanBeHugged())
+            {
+                StartHug();
+                return;
+            }
+            DecideCommon();
+            break;
+        case EnemyKind_CrazyHook: DecideCrazyHook(); break;
+        case EnemyKind_PegLeg: DecidePegLeg(); break;
+        case EnemyKind_Mercat: DecideMercat(); break;
+        case EnemyKind_Siren: DecideSiren(); break;
+        case EnemyKind_Tiger: DecideTiger(); break;
+        default: DecideCommon(); break;
+    }
+}
+
+void EnemyBrain::DecideIdle()
+{
+    std::vector<std::string> animations = Split(m_pKind->pIdleAnimations);
+    if (animations.size() > 1 && m_Now >= m_NextIdleAnimation)
+    {
+        m_NextIdleAnimation = m_Now + 1000;
+        Play(PickOne(animations).c_str());
+    }
+
+    const bool bShooter = m_pKind->bNeedsSight;
+    if (m_pKind->kind == EnemyKind_Soldier || m_pKind->kind == EnemyKind_RobberThief ? SeesClaw() : m_Zone <= 4)
+    {
+        // Chi tira da lontano senza vedere Claw tornerebbe subito fermo
+        if (!bShooter || m_Zone >= 3 || SeesClaw())
+        {
+            Home();
+        }
+        return;
+    }
+    if (m_Now - m_StateStart < m_Wait)
+    {
+        return;
+    }
+
+    int chance = 0;
+    int outOf = 100;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Officer: case EnemyKind_CutThroat: case EnemyKind_Mercat: chance = 20; break;
+        case EnemyKind_Soldier: chance = 5; break;
+        default: chance = 1; outOf = 201; break;
+    }
+    if (Random(outOf) < chance)
+    {
+        if (m_pKind->kind == EnemyKind_Mercat)
+        {
+            int dice = Random(101);
+            if (dice < 25) { Speak(100, Split("00440000")); }
+            else if (dice > 50) { Speak(100, Split("00440001")); }
+        }
+        Pace();
+    }
+}
+
+//=====================================================================================================================
+// Un sessantesimo di secondo
+//=====================================================================================================================
+
+// Alcune animazioni finiscono sull'ultima immagine e la tengono, finche' dura l'azione
+void EnemyBrain::HoldLastFrame()
+{
+    switch (m_State)
+    {
+        case State_HoldHook: case State_Lunge: case State_Jump: case State_JumpBack:
+            break;
+        case State_Block:
+            if (m_Wait > 0) { break; }
+            return;
+        case State_Fire:
+            if (m_pKind->kind == EnemyKind_Siren) { break; }
+            return;
+        default:
+            return;
+    }
+    shared_ptr<Animation> pAnimation = m_pAnimation->GetCurrentAnimation();
+    if (pAnimation->IsAtLastAnimFrame() && !pAnimation->IsPaused() &&
+        pAnimation->GetCurrentAnimationFrame()->command == ANI_FRAME_HOLD_LAST)
+    {
+        pAnimation->Pause();
+    }
+}
+
+void EnemyBrain::OnAnimationLooped()
+{
+    m_bAnimationEnded = true;
+}
+
+void EnemyBrain::Update(uint32 msDiff)
+{
+    if (!m_bActive)
+    {
+        return;
+    }
+    m_TickRest = std::min(m_TickRest + msDiff, 100.0);
+    while (m_TickRest >= TICK_MS && m_bActive)
+    {
+        m_TickRest -= TICK_MS;
+        Tick();
+    }
+}
+
+void EnemyBrain::Tick()
+{
+    m_ExactNow += TICK_MS;
+    m_Now = (int)m_ExactNow;
+    UpdateZone();
+    CheckJumpSwitches();
+    TryDodge();
+    HoldLastFrame();
+
+    switch (m_State)
+    {
+        case State_Home:
+            Decide();
+            break;
+
+        case State_Idle:
+            DecideIdle();
+            break;
+
+        case State_Pace:
+        {
+            if (m_pKind->bNeedsSight ? SeesClaw() : m_Zone <= 4)
+            {
+                Home();
+                break;
+            }
+            if ((m_Speed < 0 && X() <= m_Left) || (m_Speed > 0 && X() >= m_Right) || fabs(m_pPhysics->GetVelocity().x) < 0.1)
+            {
+                // In fondo al giro meta' delle volte si ferma un po'
+                bool bGoRight = m_Speed < 0;
+                if (Random(100) < 50)
+                {
+                    Idle();
+                    break;
+                }
+                m_bFacingRight = bGoRight;
+                m_pRender->SetMirrored(m_bFacingRight);
+                Move(m_bFacingRight ? 120 : -120);
+            }
+            break;
+        }
+
+        case State_Run:
+            if (m_Zone == 2) { Walk(); }
+            else if (m_Zone == 3 || m_Zone == 4) { Home(); }
+            else if (m_Zone == 6) { Pace(); }
+            else { Run(); }
+            break;
+
+        case State_Walk:
+            if (m_Zone == 0) { Run(); }
+            else if (m_Zone >= 3) { Home(); }
+            else { Walk(); }
+            break;
+
+        case State_Strike:
+        case State_Stab:
+        case State_Lunge:
+        {
+            StrikeFrame();
+            if (m_State == State_Lunge)
+            {
+                double side = m_bFacingRight ? 1 : -1;
+                if ((X() - m_TargetX) * side >= 0 || IsBlocked(side) || m_bAnimationEnded || m_Now - m_StateStart > 2500)
+                {
+                    Home();
+                }
+            }
+            else if (m_bAnimationEnded)
+            {
+                if (m_State == State_Stab && m_StabsLeft > 1) { Stab(m_StabsLeft - 1); }
+                else { Home(); }
+            }
+            break;
+        }
+
+        case State_Fire:
+            ShootFrame();
+            if (m_pKind->kind == EnemyKind_Siren)
+            {
+                if (m_bShot && m_Now >= m_Wait) { Home(); }
+            }
+            else if (m_pKind->kind == EnemyKind_Mercat ? m_bShot : m_bAnimationEnded)
+            {
+                // Gamba di legno continua a sparare finche' e' arrabbiato, e nel livello 10 fa sempre due colpi
+                if (m_pKind->kind == EnemyKind_PegLeg && (m_Now < m_RageUntil || (m_Level == 10 && --m_ShotsLeft > 0)))
+                {
+                    m_NextShot = m_Now;
+                    Fire();
+                }
+                else
+                {
+                    Home();
+                }
+            }
+            break;
+
+        case State_Pause:
+            if (m_Now - m_StateStart >= m_Wait) { Home(); }
+            break;
+
+        case State_Jump:
+        case State_JumpBack:
+        {
+            double speedY = m_pPhysics->GetVelocity().y;
+            if (fabs(speedY) > 0.5) { m_bWasOffGround = true; }
+            m_pPhysics->SetVelocity(Point(m_Speed / PIXELS_PER_METER, speedY));
+            // In cima al salto resta fermo un istante solo, a terra di piu'
+            m_StillTicks = fabs(speedY) < 0.05 ? m_StillTicks + 1 : 0;
+            if ((m_bWasOffGround && m_StillTicks >= 4) || m_Now - m_StateStart > m_Wait + 3000)
+            {
+                m_bNeedsBorders = m_State == State_Jump;
+                Home();
+            }
+            break;
+        }
+
+        case State_Block:
+            if (m_Wait > 0 ? m_Now - m_StateStart >= m_Wait : m_bAnimationEnded) { Home(); }
+            break;
+
+        case State_Hit:
+        {
+            // Scivola all'indietro sempre piu' piano
+            if (fabs(m_Speed) > 0)
+            {
+                double speed = m_Speed > 0 ? max(0.0, m_Speed - 25) : std::min(0.0, m_Speed + 25);
+                Move(IsBlocked(speed) ? 0 : speed);
+            }
+            if (m_bAnimationEnded) { Home(); }
+            break;
+        }
+
+        case State_HoldHook:
+            if (m_Now - m_StateStart >= 1000) { Home(); }
+            break;
+
+        case State_RollForward:
+        case State_RollBackward:
+        {
+            bool bArrived = (m_Speed > 0 && X() >= m_TargetX) || (m_Speed < 0 && X() <= m_TargetX);
+            if (bArrived || IsBlocked(m_Speed) || m_Now - m_StateStart >= m_Wait)
+            {
+                bool bForward = m_State == State_RollForward;
+                if (m_pKind->kind == EnemyKind_PegLeg)
+                {
+                    m_ShotsLeft = 2;
+                    if (!Fire()) { Home(); }
+                }
+                else if (bForward) { Stab(1); }
+                else { Home(); }
+            }
+            break;
+        }
+
+        case State_StartHug:
+        case State_Hug:
+            TickHug();
+            break;
+    }
+}

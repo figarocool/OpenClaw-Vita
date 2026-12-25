@@ -3,11 +3,12 @@
 
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
-#include "AnimationComponent.h"
+#include "TimedFrames.h"
 #include "AuraComponents/AuraComponent.h"
 
 class DamageAuraComponent;
-class FloorSpikeComponent : public ActorComponent, public AnimationObserver
+// Chiodi che escono dal pavimento a tempo
+class FloorSpikeComponent : public ActorComponent
 {
 public:
     FloorSpikeComponent();
@@ -20,18 +21,21 @@ public:
 
     virtual TiXmlElement* VGenerateXml() override { assert(false && "Unimplemented"); return NULL; }
 
-    void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
+    virtual void VUpdate(uint32 msDiff) override;
 
 private:
     // XML Data
-    int m_ActiveFrameIdx;
-    int m_StartDelay;
-    int m_TimeOn;
-    int m_TimeOff;
+    TimedCycle m_Cycle;
     std::string m_ActivateSound;
     std::string m_DeactivateSound;
 
+    enum State { State_Down, State_Rising, State_Up, State_Lowering };
+
+    void PlayMoveSound(const std::string& soundPath);
+
     // Internal state
+    State m_State;
+    FrameRunner m_Frames;
     DamageAuraComponent* m_pDamageAuraComponent;
 };
 

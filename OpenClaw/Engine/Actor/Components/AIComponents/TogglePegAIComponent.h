@@ -4,10 +4,10 @@
 #include "../../../SharedDefines.h"
 #include "../../ActorComponent.h"
 
-#include "../AnimationComponent.h"
+#include "../TimedFrames.h"
 
-class AnimationComponent;
-class TogglePegAIComponent : public ActorComponent, public AnimationObserver
+// Pioli che rientrano ed escono a tempo
+class TogglePegAIComponent : public ActorComponent
 {
 public:
     TogglePegAIComponent();
@@ -21,20 +21,20 @@ public:
     virtual bool VInit(TiXmlElement* data) override;
     virtual TiXmlElement* VGenerateXml() override;
 
-    // AnimationObserver API
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
-    virtual void VOnAnimationLooped(Animation* pAnimation) override;
-
 private:
     // XML data
     TogglePegDef m_Properties;
 
-    // Internal state
-    uint32 m_PrevAnimframeIdx;
-    int m_OnDuration;
-    int m_OffDuration;
+    enum State { State_Out, State_Hiding, State_Hidden, State_Showing };
 
-    AnimationComponent* m_pAnimationComponent;
+    void SetSolid(bool bSolid);
+    void PlayToggleSound();
+
+    State m_State;
+    bool m_bSolid;
+    TimedCycle m_Cycle;
+    FrameRunner m_Frames;
+
     shared_ptr<IGamePhysics> m_pPhysics;
 };
 

@@ -11,10 +11,8 @@ const char* SteppingGroundComponent::g_Name = "SteppingGroundComponent";
 
 SteppingGroundComponent::SteppingGroundComponent()
     :
-    m_bIsSteppedOn(false),
-    m_TimeBeforeToggleLeft(0),
-    m_TimeOffLeft(0),
-    m_pAnimationComponent(NULL)
+    m_State(State_Up),
+    m_TimeLeft(0)
 {
 
 }
@@ -27,67 +25,77 @@ bool SteppingGroundComponent::VInit(TiXmlElement* pData)
     assert(m_pPhysics != nullptr);
 
     m_Properties.LoadFromXml(pData, true);
-    assert(m_Properties.toggleSound.length() > 0);
 
     return true;
 }
 
 void SteppingGroundComponent::VPostInit()
 {
-    m_pAnimationComponent = MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>()).get();
-    assert(m_pAnimationComponent != NULL);
-
-    m_pAnimationComponent->SetReverseAnimation(true);
-    m_pAnimationComponent->PauseAnimation();
-    m_pAnimationComponent->AddObserver(this);
+    m_Frames.Init(m_pOwner.get(), 50);
 }
 
-void SteppingGroundComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
+void SteppingGroundComponent::VUpdate(uint32 msDiff)
 {
-    if (pNewFrame->idx > pLastFrame->idx)
+    bool bPassedMiddle = false;
+    switch (m_State)
     {
-        if (pNewFrame->idx == m_Properties.toggleFrameIdx)
+        case State_Up:
+            break;
+
+        case State_Waiting:
+            m_TimeLeft -= msDiff;
+            if (m_TimeLeft <= 0)
+            {
+                m_State = State_Sinking;
+                m_Frames.Forward();
+            }
+            break;
+
+        case State_Sinking:
         {
-            m_pPhysics->VDeactivate(m_pOwner->GetGUID());
+            const bool bEnded = m_Frames.Update(msDiff, bPassedMiddle);
+            if (bPassedMiddle)
+            {
+                m_pPhysics->VDeactivate(m_pOwner->GetGUID());
+            }
+            if (bEnded)
+            {
+                m_State = State_Down;
+                m_TimeLeft = m_Properties.timeOff;
+            }
+            break;
         }
-        if (pAnimation->IsAtLastAnimFrame())
+
+        case State_Down:
+            m_TimeLeft -= msDiff;
+            if (m_TimeLeft <= 0)
+            {
+                m_State = State_Rising;
+                m_Frames.Backward();
+            }
+            break;
+
+        case State_Rising:
         {
-            m_pAnimationComponent->SetDelay(m_Properties.timeOff);
+            const bool bEnded = m_Frames.Update(msDiff, bPassedMiddle);
+            if (bEnded)
+            {
+                m_State = State_Up;
+            }
+            if (bPassedMiddle)
+            {
+                m_pPhysics->VActivate(m_pOwner->GetGUID());
+            }
+            break;
         }
     }
-    else
-    {
-        if (pNewFrame->idx == pAnimation->GetAnimFramesSize() - 2)
-        {
-            SoundInfo sound(m_Properties.toggleSound);
-            sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
-            sound.setDistanceEffect = true;
-            sound.soundVolume = 50;
-            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
-        }
-
-        if (pAnimation->IsAtFirstAnimFrame())
-        {
-            m_pPhysics->VActivate(m_pOwner->GetGUID());
-            m_pAnimationComponent->PauseAnimation();
-            m_bIsSteppedOn = false;
-        }
-    }
-}
-
-void SteppingGroundComponent::VOnAnimationAtLastFrame(Animation* pAnimation)
-{
-
 }
 
 void SteppingGroundComponent::OnActorContact(Actor* pActor)
 {
-    if (m_bIsSteppedOn)
+    if (m_State == State_Up)
     {
-        return;
+        m_State = State_Waiting;
+        m_TimeLeft = m_Properties.timeOn;
     }
-
-    m_pAnimationComponent->ResumeAnimation();
-    m_pAnimationComponent->SetDelay(m_Properties.timeOn);
-    m_bIsSteppedOn = true;
 }

@@ -16,6 +16,7 @@ const char* CrumblingPegAIComponent::g_Name = "CrumblingPegAIComponent";
 
 CrumblingPegAIComponent::CrumblingPegAIComponent()
     :
+    m_bCrumbling(false),
     m_pPhysics(nullptr)
 {
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &CrumblingPegAIComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
@@ -48,6 +49,8 @@ void CrumblingPegAIComponent::VPostInit()
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     assert(pAnimationComponent && pAnimationComponent->GetCurrentAnimation());
     pAnimationComponent->AddObserver(this);
+    // Diventa vuoto all'immagine di mezzo, come nell'originale
+    m_Properties.crumbleFrameIdx = ((int)pAnimationComponent->GetCurrentAnimation()->GetAnimFramesSize() + 1) / 2 - 1;
     pAnimationComponent->SetDelay(m_Properties.crumbleDelay);
 }
 
@@ -80,6 +83,12 @@ void CrumblingPegAIComponent::VOnAnimationLooped(Animation* pAnimation)
 
 void CrumblingPegAIComponent::OnContact(b2Body* pBody)
 {
+    if (m_bCrumbling)
+    {
+        return;
+    }
+    m_bCrumbling = true;
+
     shared_ptr<AnimationComponent> pAnimationComponent =
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     assert(pAnimationComponent && pAnimationComponent->GetCurrentAnimation());
@@ -93,6 +102,7 @@ void CrumblingPegAIComponent::OnContact(b2Body* pBody)
 // After claw dies, "recreate" crumbling pegs
 void CrumblingPegAIComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
+    m_bCrumbling = false;
     shared_ptr<AnimationComponent> pAnimationComponent =
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     pAnimationComponent->GetCurrentAnimation()->Reset();

@@ -12,10 +12,8 @@ const char* FloorSpikeComponent::g_Name = "FloorSpikeComponent";
 
 FloorSpikeComponent::FloorSpikeComponent()
     :
-    m_ActiveFrameIdx(0),
-    m_StartDelay(0),
-    m_TimeOn(0),
-    m_TimeOff(0)
+    m_State(State_Down),
+    m_pDamageAuraComponent(NULL)
 {
 
 }
@@ -24,10 +22,9 @@ bool FloorSpikeComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
 
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_ActiveFrameIdx, pData->FirstChildElement("ActiveFrameIdx")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_StartDelay, pData->FirstChildElement("StartDelay")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_TimeOn, pData->FirstChildElement("TimeOn")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_TimeOff, pData->FirstChildElement("TimeOff")));
+    DO_AND_CHECK(ParseValueFromXmlElem(&m_Cycle.delay, pData->FirstChildElement("StartDelay")));
+    DO_AND_CHECK(ParseValueFromXmlElem(&m_Cycle.timeOn, pData->FirstChildElement("TimeOn")));
+    DO_AND_CHECK(ParseValueFromXmlElem(&m_Cycle.timeOff, pData->FirstChildElement("TimeOff")));
     ParseValueFromXmlElem(&m_ActivateSound, pData->FirstChildElement("ActivateSound"));
     ParseValueFromXmlElem(&m_DeactivateSound, pData->FirstChildElement("DeactivateSound"));
 
@@ -36,68 +33,64 @@ bool FloorSpikeComponent::VInit(TiXmlElement* pData)
 
 void FloorSpikeComponent::VPostInit()
 {
-    m_pDamageAuraComponent = MakeStrongPtr(m_pOwner->GetComponent<DamageAuraComponent>()).get();
-    shared_ptr<AnimationComponent> pAnimComponent = MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>());
-
-    assert(m_pDamageAuraComponent != NULL);
-    assert(pAnimComponent != nullptr);
-
-    pAnimComponent->AddObserver(this);
-    pAnimComponent->GetCurrentAnimation()->SetDelay(m_StartDelay);
-    pAnimComponent->GetCurrentAnimation()->SetReverseAnim(true);
-
-    // Correct m_TimeOn and m_TimeOff time to sync spike delays
-    // m_TimeOn + m_TimeOff is a full animation cycle
-    for (const auto &frame : pAnimComponent->GetCurrentAnimation()->GetAnimFrames())
-    {
-        m_TimeOn -= frame.duration;
-        m_TimeOff -= frame.duration;
-    }
-    m_TimeOn = m_TimeOn >= 0 ? m_TimeOn : 0;
-    m_TimeOff = m_TimeOff >= 0 ? m_TimeOff : 0;
+    m_pDamageAuraComponent = m_pOwner->GetRawComponent<DamageAuraComponent>(true);
+    m_pDamageAuraComponent->SetEnabled(false);
+    m_Frames.Init(m_pOwner.get(), 100);
 }
 
-void FloorSpikeComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
+void FloorSpikeComponent::VUpdate(uint32 msDiff)
 {
-    const bool isUpAnimation = pNewFrame->idx > pLastFrame->idx;
-    if (isUpAnimation)
+    bool bPassedMiddle = false;
+    switch (m_State)
     {
-        if (pNewFrame->idx == m_ActiveFrameIdx)
-        {
-            m_pDamageAuraComponent->SetEnabled(true);
-        }
+        case State_Down:
+            if (m_Cycle.IsOn())
+            {
+                m_State = State_Rising;
+                m_Frames.Forward();
+                PlayMoveSound(m_ActivateSound);
+            }
+            break;
+
+        case State_Rising:
+            if (m_Frames.Update(msDiff, bPassedMiddle))
+            {
+                // Fanno male solo quando sono usciti del tutto
+                m_State = State_Up;
+                m_pDamageAuraComponent->SetEnabled(true);
+            }
+            break;
+
+        case State_Up:
+            if (!m_Cycle.IsOn())
+            {
+                m_State = State_Lowering;
+                m_pDamageAuraComponent->SetEnabled(false);
+                m_Frames.Backward();
+                PlayMoveSound(m_DeactivateSound);
+            }
+            break;
+
+        case State_Lowering:
+            if (m_Frames.Update(msDiff, bPassedMiddle))
+            {
+                m_State = State_Down;
+            }
+            break;
     }
-    else
+}
+
+void FloorSpikeComponent::PlayMoveSound(const std::string& soundPath)
+{
+    if (soundPath.empty())
     {
-        if (pNewFrame->idx == m_ActiveFrameIdx - 1)
-        {
-            m_pDamageAuraComponent->SetEnabled(false);
-        }
+        return;
     }
-
-    const bool isDownAction = !isUpAnimation && pAnimation->IsAtFirstAnimFrame();
-    const bool isUpAction = isUpAnimation && pAnimation->IsAtLastAnimFrame();
-
-    if (isDownAction || isUpAction)
-    {
-        pAnimation->SetDelay(isUpAction ? m_TimeOn : m_TimeOff);
-
-        SoundInfo sound;
-        sound.soundVolume = 40;
-        sound.setPositionEffect = true;
-        sound.setDistanceEffect = true;
-        sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
-        if (isUpAction && !m_ActivateSound.empty())
-        {
-            sound.soundToPlay = m_ActivateSound;
-
-            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
-        }
-        else if (isDownAction && !m_DeactivateSound.empty())
-        {
-            sound.soundToPlay = m_DeactivateSound;
-
-            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
-        }
-    }
+    SoundInfo sound;
+    sound.soundToPlay = soundPath;
+    sound.soundVolume = 40;
+    sound.setPositionEffect = true;
+    sound.setDistanceEffect = true;
+    sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
+    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
 }

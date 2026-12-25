@@ -6,8 +6,8 @@
         <AnimationPath>/LEVEL12/ANIS/ROCKSPRING/*.ANI</AnimationPath>
 	</AnimationComponent>
 	<SpringBoardComponent>
-        <SpringFrameIdx>1</SpringFrameIdx>
-        <SpringDelay>500</SpringDelay>
+        <SpringFrameIdx>2</SpringFrameIdx>
+        <SpringDelay>250</SpringDelay>
         <IdleAnimName>idle</IdleAnimName>
         <SpringAnimName>spring</SpringAnimName>
         <SpringSound>/LEVEL12/SOUNDS/GEYSER2.WAV</SpringSound>

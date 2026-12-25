@@ -597,7 +597,8 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             return NULL;
         }
 
-        return ActorTemplates::CreateXmlData_CrumblingPeg(actorProto, actorPosition, tmpImageSet, 0);
+        return ActorTemplates::CreateXmlData_CrumblingPeg(actorProto, actorPosition, tmpImageSet,
+            wwdObject->speedX > 0 ? wwdObject->speedX : 25);
     }
     else if (logic.find("Elevator") != std::string::npos &&
              logic != "PathElevator")
@@ -697,7 +698,8 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             LOG_WARNING("Unknown TogglePeg: " + logic)
         }
 
-        if (wwdObject->speed > 0)
+        // Solo quelli senza numero leggono il ritardo dal livello
+        if (logic == "TogglePeg" && wwdObject->speed > 0)
         {
             togglePegDef.delay = wwdObject->speed;
         }
@@ -721,7 +723,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             timeOff = 1500;
         }
 
-        if (wwdObject->smarts & 0x1)
+        if (wwdObject->smarts == 1)
         {
             togglePegDef.isAlwaysOn = true;
         }
@@ -744,10 +746,13 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             }
         }
 
-        return ActorTemplates::CreateXmlData_TogglePegActor(
+        TiXmlElement* pPegElem = ActorTemplates::CreateXmlData_TogglePegActor(
             actorProto,
             actorPosition,
             togglePegDef);
+        SetTiXmlNodeValue(pPegElem, "Actor.ActorRenderComponent.ImagePath", tmpImageSet);
+        SetTiXmlNodeValue(pPegElem, "Actor.ActorRenderComponent.ZCoord", wwdObject->z > 0 ? wwdObject->z : 2000);
+        return pPegElem;
     }
     else if (logic.find("Checkpoint") != std::string::npos)
     {
@@ -1155,7 +1160,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         const int defaultFullCycleTime = 3000; // TimeOn + TimeOff from configs
         const int defaultDelay = defaultFullCycleTime / 4 * logicNumber;
 
-        const int startDelay = wwdObject->speed > 0 ? wwdObject->speed : defaultDelay;
+        const int startDelay = (logicNumber == 0 && wwdObject->speed > 0) ? wwdObject->speed : defaultDelay;
         const int timeOn = wwdObject->speedX > 0 ? wwdObject->speedX : (defaultFullCycleTime / 2);
         const int timeOff = wwdObject->speedY > 0 ? wwdObject->speedY : (defaultFullCycleTime / 2);
 
@@ -1283,10 +1288,30 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
         Point position(wwdObject->x, wwdObject->y);
 
-        // I dont know where this is defined
+        // Queste vanno su e giu' da sole, come i pioli
+        if (logic.find("Start") == std::string::npos)
+        {
+            TogglePegDef stoneDef;
+            const char number = logic[logic.size() - 1];
+            stoneDef.delay = number == '2' ? 750 : number == '3' ? 1500 : number == '4' ? 2250 : wwdObject->speed;
+            stoneDef.timeOn = wwdObject->speedX > 0 ? wwdObject->speedX : 1500;
+            stoneDef.timeOff = wwdObject->speedY > 0 ? wwdObject->speedY : 1500;
+
+            TiXmlElement* pStoneElem = ActorTemplates::CreateXmlData_TogglePegActor(
+                levelNumber == 7 ? ActorPrototype_Level8_TogglePeg : ActorPrototype_Level1_TogglePeg,
+                position,
+                stoneDef);
+            SetTiXmlNodeValue(pStoneElem, "Actor.ActorRenderComponent.ImagePath", tmpImageSet);
+            SetTiXmlNodeValue(pStoneElem, "Actor.ActorRenderComponent.ZCoord", wwdObject->z > 0 ? wwdObject->z : 2000);
+            SetTiXmlNodeValue(pStoneElem, "Actor.ActorRenderComponent.Palette", "/LEVEL" + ToStr(levelNumber) + "/PALETTES/MAIN.PAL");
+            SetTiXmlNodeValue(pStoneElem, "Actor.TogglePegAIComponent.ToggleSound", std::string("NONE"));
+            return pStoneElem;
+        }
+
+        // Queste affondano 125 ms dopo che Claw ci sale e restano sotto un secondo
         SteppingGroundDef def;
-        def.timeOn = 150;
-        def.timeOff = 500;
+        def.timeOn = 125;
+        def.timeOff = 1000;
 
         return ActorTemplates::CreateXmlData_SteppingGround(
             actorProto,

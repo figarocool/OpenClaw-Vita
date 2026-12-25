@@ -95,6 +95,9 @@ public:
 
     StrongActorPtr GetClawActor();
 
+    // Millisecondi di gioco, fermi quando il gioco e' in pausa
+    uint32 GetLevelTime() const { return m_LevelTime; }
+
     StrongActorPtr FindActorByName(const std::string& name, bool bIsUnique);
     ActorList FindActorByName(const std::string& name);
 
@@ -116,6 +119,7 @@ protected:
     void WorldFinishedLoadingDelegate(IEventDataPtr pEventData);
 
     uint32 m_Lifetime;
+    uint32 m_LevelTime;
     ProcessMgr* m_pProcessMgr;
     ActorMap m_ActorMap;
     uint32 m_LastActorId;

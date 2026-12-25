@@ -46,7 +46,7 @@ In `ux0:data/openclaw/config.xml`:
 **Levels and bosses**
 - Levels 11, 12, 13 and 14 completed, up to the ending.
 - Boss fights with Aquatis, Red Tail and Omar.
-- Le Rauxe, Katherine, Wolvington and Marrow follow the original rules: same choices, distances, damage and dodges. Marrow's parrot carries him across the pit, and the floor opens and closes.
+- Le Rauxe, Katherine, Wolvington, Gabriel and Marrow follow the original rules: same choices, distances, damage and dodges. Marrow's parrot carries him across the pit, and the floor opens and closes.
 - Chameleons, tiger guards, lasers, earthquake, stalactites, lava and geysers.
 - Points that make enemies jump from one platform to another. They follow the original's data but have not been tested in every level.
 

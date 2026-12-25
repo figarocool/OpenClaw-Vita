@@ -56,8 +56,8 @@
             <FixtureType>DamageAura</FixtureType>
             <CollisionShape>Rectangle</CollisionShape>
             <IsSensor>true</IsSensor>
-            <Size width="2" height="20" />
-            <Offset x="0" y="-5" />
+            <Size width="16" height="16" />
+            <Offset x="0" y="4" />
             <CollisionFlag>262144</CollisionFlag>
             <CollisionMask>1048578</CollisionMask>
             <Friction>0.000000</Friction>

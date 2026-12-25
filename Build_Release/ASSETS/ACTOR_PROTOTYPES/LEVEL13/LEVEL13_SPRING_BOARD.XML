@@ -7,7 +7,7 @@
 	</AnimationComponent>
 	<SpringBoardComponent>
         <SpringFrameIdx>1</SpringFrameIdx>
-        <SpringDelay>500</SpringDelay>
+        <SpringDelay>250</SpringDelay>
         <IdleAnimName>idle</IdleAnimName>
         <SpringAnimName>spring</SpringAnimName>
         <SpringSound>/LEVEL13/SOUNDS/SPRINGYFERN/SPRING.WAV</SpringSound>

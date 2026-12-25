@@ -16,11 +16,9 @@ const char* TogglePegAIComponent::g_Name = "TogglePegAIComponent";
 
 TogglePegAIComponent::TogglePegAIComponent()
     :
-    m_pAnimationComponent(NULL),
-    m_pPhysics(nullptr),
-    m_PrevAnimframeIdx(0),
-    m_OnDuration(0),
-    m_OffDuration(0)
+    m_State(State_Out),
+    m_bSolid(true),
+    m_pPhysics(nullptr)
 {
 
 }
@@ -48,118 +46,94 @@ bool TogglePegAIComponent::VInit(TiXmlElement* pData)
 
 void TogglePegAIComponent::VPostInit()
 {
-    m_pAnimationComponent =
-        MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name)).get();
-    assert(m_pAnimationComponent);
-
-    if (m_Properties.isAlwaysOn)
-    {
-        m_pAnimationComponent->PauseAnimation();
-    }
-    else
-    {
-        m_pAnimationComponent->SetReverseAnimation(true);
-        m_pAnimationComponent->SetDelay(m_Properties.delay);
-        m_pAnimationComponent->AddObserver(this);
-    }
-
-    std::shared_ptr<Animation> pCurrentAnimation = m_pAnimationComponent->GetCurrentAnimation();
-    assert(pCurrentAnimation != NULL);
-
-    int totalFrames = pCurrentAnimation->GetAnimFramesSize();
-    // Assume that toggle pegs have cyclic anim
-    int frameDuration = pCurrentAnimation->GetCurrentAnimationFrame()->duration;
-    int framesOn = m_Properties.toggleFrameIdx;
-    int framesOff = totalFrames - framesOn;
-
-    m_OnDuration = m_Properties.timeOn - (framesOn * frameDuration);
-    m_OffDuration = m_Properties.timeOff - (framesOff * frameDuration);
+    m_Frames.Init(m_pOwner.get(), 50);
+    m_Cycle.delay = m_Properties.delay;
+    m_Cycle.timeOn = m_Properties.timeOn;
+    m_Cycle.timeOff = m_Properties.timeOff;
 }
 
 TiXmlElement* TogglePegAIComponent::VGenerateXml()
 {
-    TiXmlElement* baseElement = new TiXmlElement(VGetName());
+    return new TiXmlElement(VGetName());
+}
 
-    //
+void TogglePegAIComponent::SetSolid(bool bSolid)
+{
+    if (m_bSolid == bSolid)
+    {
+        return;
+    }
+    m_bSolid = bSolid;
+    if (bSolid)
+    {
+        m_pPhysics->VActivate(m_pOwner->GetGUID());
+    }
+    else
+    {
+        m_pPhysics->VDeactivate(m_pOwner->GetGUID());
+    }
+}
 
-    return baseElement;
+void TogglePegAIComponent::PlayToggleSound()
+{
+    if (m_Properties.toggleSound.empty() || m_Properties.toggleSound == "NONE")
+    {
+        return;
+    }
+    SoundInfo sound(m_Properties.toggleSound);
+    sound.setDistanceEffect = true;
+    sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
+    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
 }
 
 void TogglePegAIComponent::VUpdate(uint32 msDiff)
 {
-    
-}
-
-//struct DelayEventInfo
-//{
-//    DelayEventInfo(IEventDataPtr pEvent, uint32 msDelay)
-//    {
-//        this->pEvent = pEvent;
-//        this->msDelay = msDelay;
-//    }
-//
-//    IEventDataPtr pEvent;
-//    uint32 msDelay;
-//};
-//
-//static int SetupPlayMusicThread(void* pData)
-//{
-//    DelayEventInfo* pEventInfo = (DelayEventInfo*)pData;
-//
-//    SDL_Delay(pEventInfo->msDelay);
-//    IEventMgr::Get()->VTriggerEvent(pEventInfo->pEvent);
-//
-//    return 0;
-//}
-//
-//static void DelayEvent(IEventDataPtr pEvent, uint32 msDelay)
-//{
-//    DelayEventInfo* pDelayEventInfo = new DelayEventInfo(pEvent, msDelay);
-//
-//    // Playing music track takes ALOT of time for some reason so play it in another thread
-//    SDL_Thread* pThread = SDL_CreateThread(SetupPlayMusicThread, "DelayedEventThread", (void*)pDelayEventInfo);
-//    SDL_DetachThread(pThread);
-//}
-
-void TogglePegAIComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
-{
-    bool didToggle = false;
-    /*LOG(ToStr(m_pOwner->GetGUID()));
-    LOG(ToStr(pLastFrame->idx) + " - " + ToStr(pNewFrame->idx));*/
-    if ((pLastFrame->idx == (m_Properties.toggleFrameIdx - 1)) && 
-        (pNewFrame->idx == m_Properties.toggleFrameIdx))
+    if (m_Properties.isAlwaysOn)
     {
-        m_pPhysics->VDeactivate(m_pOwner->GetGUID());
-        didToggle = true;
-    }
-    else if ((pLastFrame->idx == m_Properties.toggleFrameIdx) && 
-            (pNewFrame->idx == (m_Properties.toggleFrameIdx - 1)))
-    {
-        m_pPhysics->VActivate(m_pOwner->GetGUID());
-        didToggle = true;
+        return;
     }
 
-    if (pAnimation->IsAtLastAnimFrame())
+    bool bPassedMiddle = false;
+    switch (m_State)
     {
-        pAnimation->SetDelay(m_OffDuration);
-    }
-    else if (pAnimation->IsAtFirstAnimFrame())
-    {
-        pAnimation->SetDelay(m_OnDuration);
-    }
+        case State_Out:
+            if (!m_Cycle.IsOn())
+            {
+                m_State = State_Hiding;
+                m_Frames.Forward();
+                PlayToggleSound();
+            }
+            break;
 
-    if ((pNewFrame->idx == 1 && pLastFrame->idx == 0) ||
-        (pNewFrame->idx == pAnimation->GetAnimFramesSize() - 2 && pLastFrame->idx == pAnimation->GetAnimFramesSize() - 1))
-    {
-        SoundInfo sound(m_Properties.toggleSound);
-        sound.setDistanceEffect = true;
-        sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
-        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-            new EventData_Request_Play_Sound(sound)));
+        case State_Hiding:
+            if (m_Frames.Update(msDiff, bPassedMiddle))
+            {
+                m_State = State_Hidden;
+            }
+            if (bPassedMiddle)
+            {
+                SetSolid(false);
+            }
+            break;
+
+        case State_Hidden:
+            if (m_Cycle.IsOn())
+            {
+                m_State = State_Showing;
+                m_Frames.Backward();
+                PlayToggleSound();
+            }
+            break;
+
+        case State_Showing:
+            if (m_Frames.Update(msDiff, bPassedMiddle))
+            {
+                m_State = State_Out;
+            }
+            if (bPassedMiddle)
+            {
+                SetSolid(true);
+            }
+            break;
     }
-}
-
-void TogglePegAIComponent::VOnAnimationLooped(Animation* pAnimation)
-{
-
 }

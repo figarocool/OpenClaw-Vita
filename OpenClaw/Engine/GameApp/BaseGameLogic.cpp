@@ -42,6 +42,7 @@
 BaseGameLogic::BaseGameLogic()
 {
     m_Lifetime = 0;
+    m_LevelTime = 0;
     m_pProcessMgr = NULL;
     m_LastActorId = 0;
     m_GameState = GameState_Initializing;
@@ -967,6 +968,8 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
 
         case GameState_IngameRunning:
         {
+            m_LevelTime += msDiff;
+
             if (m_pProcessMgr)
             {
                 m_pProcessMgr->UpdateProcesses(msDiff);

@@ -3,9 +3,10 @@
 
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
-#include "AnimationComponent.h"
+#include "TimedFrames.h"
 
-class SteppingGroundComponent : public ActorComponent, public AnimationObserver
+// Pietre che affondano sotto i piedi e poi tornano su
+class SteppingGroundComponent : public ActorComponent
 {
 public:
     SteppingGroundComponent();
@@ -20,20 +21,19 @@ public:
 
     void OnActorContact(Actor* pActor);
 
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
-    virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
+    virtual void VUpdate(uint32 msDiff) override;
 
 private:
     // XML Data
     SteppingGroundDef m_Properties;
 
-    // Internal properties
-    bool m_bIsSteppedOn;
-    int m_TimeBeforeToggleLeft;
-    int m_TimeOffLeft;
+    enum State { State_Up, State_Waiting, State_Sinking, State_Down, State_Rising };
+
+    State m_State;
+    int m_TimeLeft;
+    FrameRunner m_Frames;
 
     shared_ptr<IGamePhysics> m_pPhysics;
-    AnimationComponent* m_pAnimationComponent;
 };
 
 #endif

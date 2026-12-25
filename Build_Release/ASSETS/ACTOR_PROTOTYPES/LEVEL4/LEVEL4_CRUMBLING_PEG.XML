@@ -5,7 +5,7 @@
 	</ActorRenderComponent>
 	<AnimationComponent>
 		<SpecialAnimation>
-			<FrameDuration>75</FrameDuration>
+			<FrameDuration>50</FrameDuration>
 		</SpecialAnimation>
 	</AnimationComponent>
 	<CrumblingPegAIComponent>

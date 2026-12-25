@@ -29,9 +29,10 @@
         <GravityScale>0.000000</GravityScale>
         <ClampToGround>false</ClampToGround>
     </PhysicsComponent>
+    <!-- Fa male solo in picchiata, non quando lo si tocca -->
     <DamageAuraComponent>
         <ActorFixture>
-            <Size width="40" height="40" />
+            <CollisionMask>0</CollisionMask>
         </ActorFixture>
     </DamageAuraComponent>
 </Actor>

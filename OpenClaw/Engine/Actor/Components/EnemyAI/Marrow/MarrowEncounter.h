@@ -4,6 +4,8 @@
 #include "../EnemyAIStateComponent.h"
 #include "../../TriggerComponents/TriggerComponent.h"
 
+class EnemyBrain;
+
 enum MarrowActionType
 {
     MarrowActionType_None,
@@ -26,8 +28,6 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
-
-    virtual void VOnWorldFinishedLoading() override;
 
     // EnemyAIStateComponent API
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
@@ -66,24 +66,24 @@ private:
 
     AnimationComponent* m_pAnimationComponent;
     FollowableComponent* m_pQuestionMark;
-    MarrowParrotAIStateComponent* m_pParrot;
-    ActorList m_MarrowFloorActorList;
 
     MarrowActionList m_GabrielActionList;
 };
 
-class MarrowFloorComponent;
-class MarrowParrotAIStateComponent : public BaseEnemyAIStateComponent, public AnimationObserver, public HealthObserver
+// Il pappagallo porta Marrow da una parte all'altra, poi vola in giro e scende in picchiata su Claw.
+// Dopo tre colpi torna sul trespolo, e il pavimento si richiude
+class MarrowParrotAIStateComponent : public BaseEnemyAIStateComponent, public HealthObserver
 {
-    enum MarrowParrotState
+    enum ParrotState
     {
-        MarrowParrotState_None,
-        MarrowParrotState_Charging,
-        MarrowParrotState_SittingOnShoulder,
-        MarrowParrotState_SittingOnPerch,
-        MarrowParrotState_FlyingUp,
-        MarrowParrotState_FlyingDown,
-        MarrowParrotState_FlyingBack,
+        ParrotState_Idle,
+        ParrotState_FlyToMarrow,
+        ParrotState_CarryMarrow,
+        ParrotState_FlyAbout,
+        ParrotState_Dive,
+        ParrotState_Strike,
+        ParrotState_Hit,
+        ParrotState_FlyToIdle,
     };
 
 public:
@@ -97,43 +97,60 @@ public:
     virtual void VPostInit() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    virtual void VOnWorldFinishedLoading() override;
-
     // EnemyAIStateComponent API
-    virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
-    virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
+    virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override { m_IsActive = true; }
+    virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override { m_IsActive = false; }
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainMarrowParrot; }
-    virtual bool VCanEnter() override;
+    virtual bool VCanEnter() override { return true; }
 
-    // AnimationObserver API
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
-    virtual void VOnAnimationLooped(Animation* pAnimation) override;
-    virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
-    virtual void VOnAnimationChanged(Animation* pOldAnimation, Animation* pNewAnimation) override;
+    // HealthObserver API: non muore mai, i colpi si contano e basta
+    virtual bool VCanResistDamage(DamageType damageType, Point impactPoint) override { return true; }
+    virtual void VOnResistDamage(DamageType damageType, Point impactPoint) override;
 
-    void SitOnPerch();
-    void SitOnShoulder(const Point& shoulderLocation);
-    void DoAttack();
+    // Vero da quando solleva Marrow a quando torna sul trespolo
+    bool IsFloorOpen() const { return m_bFloorOpen; }
 
 private:
-    // XML Data
-    std::string m_ChargeAnim;
-    std::string m_IdleAnim;
-    std::string m_FlyAnim;
+    void BossFightStartedDelegate(IEventDataPtr pEvent);
+    void BossFightEndedDelegate(IEventDataPtr pEvent);
 
-    double m_ChargeSpeed;
-    double m_FlyUpDownSpeed;
-    double m_FlyBackSpeed;
-    Point m_PerchLocation;
+    void SetState(ParrotState state, const char* pAnimation);
+    void SitOnPerch();
+    void FlyToMarrow();
+    void CarryMarrow();
+    void FlyAbout();
+    void Dive();
+    void Strike();
+    void FlyToIdle();
+    void MoveAt(const Point& target, double speed);
+    void Throw(const Point& target, double gravity);
+    bool HasPassed(double x) const;
+    void Look(bool bRight);
+    void Sound(const char* pName);
 
-    // Internal
-    void ActivateMarrowFloors();
-    void OnGotHit(DamageType damageType);
+    // Dai dati del livello
+    Point m_Min;
+    Point m_Max;
 
-    MarrowAIStateComponent* m_pMarrow;
-    AnimationComponent* m_pAnimationComponent;
+    Point m_Perch;
+    Point m_Position;
+    Point m_Speed;
+    Point m_Target;
+    Point m_MarrowDelta;
+    double m_Gravity;
+    ParrotState m_State;
+    int m_StateTime;
+    int m_VoiceTime;
+    int m_Hits;
+    bool m_bFighting;
+    bool m_bFloorOpen;
+    bool m_bHasHitClaw;
+
+    EnemyBrain* m_pMarrow;
+    ActorRenderComponent* m_pRender;
 };
 
+// Una delle due meta' del pavimento
 class MarrowFloorComponent : public ActorComponent
 {
 public:
@@ -147,20 +164,16 @@ public:
     virtual void VPostInit() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    virtual void VOnWorldFinishedLoading() override;
-
-    void Activate();
-    void Deactivate();
-
 private:
-    // XML Data
-    Direction m_ActivateDirection;
-    double m_Speed;
-    int m_ActivatedBorderX;
-    int m_DeactivatedBorderX;
+    void BossFightEndedDelegate(IEventDataPtr pEvent);
 
-    // Internal
-    bool m_bActive;
+    int m_MinX;
+    int m_MaxX;
+    int m_Speed;
+    bool m_bOpensRight;
+    Point m_Start;
+    bool m_bOpen;
+    bool m_bMoving;
 };
 
 #endif

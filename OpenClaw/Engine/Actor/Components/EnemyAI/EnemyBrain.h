@@ -28,6 +28,11 @@ enum EnemyKind
     EnemyKind_Mercat,
     EnemyKind_Siren,
     EnemyKind_Tiger,
+    // Da qui in poi i capi
+    EnemyKind_LaRaux,
+    EnemyKind_Katherine,
+    EnemyKind_Wolvington,
+    EnemyKind_Marrow,
 };
 
 struct EnemyKindData;
@@ -68,12 +73,22 @@ public:
     static void ClearJumpSwitches();
     static void AddJumpSwitch(const Point& position, const Point& target);
 
+    // Marrow: fischia al pappagallo, che lo solleva e lo porta dall'altra parte
+    bool IsCallingParrot() const { return m_bActive && m_State == State_WaitParrot && m_bCalling; }
+    double GetCallOffset() const { return m_CallOffset; }
+    void PickUp();
+    void CarryTo(const Point& position);
+    void PutDown();
+    // Da qui in poi deve perdere altri 25 punti prima di richiamarlo
+    void RememberHealth();
+
 private:
     enum State
     {
         State_Home, State_Idle, State_Pace, State_Run, State_Walk, State_Strike, State_Fire,
         State_Pause, State_JumpBack, State_Jump, State_Block, State_Hit, State_HoldHook,
         State_RollForward, State_RollBackward, State_Lunge, State_Stab, State_StartHug, State_Hug,
+        State_StepTo, State_Flip, State_Land, State_RunUppercut, State_WaitParrot, State_Carried,
     };
     enum Reaction { Reaction_None, Reaction_Block, Reaction_Roll, Reaction_Home };
 
@@ -95,6 +110,26 @@ private:
     void DecideSiren();
     void DecideTiger();
     void DecideCommon();
+
+    // I capi
+    bool IsBoss() const;
+    void ReactToSword();
+    void DecideLaRaux();
+    void DecideKatherine();
+    void DecideWolvington();
+    void DecideMarrow();
+    bool FireMarrow();
+    void StrikeWith(const char* pAnimation, const SDL_Rect& rect, int damage);
+    void StepBack();
+    void StepAhead();
+    void Hop();
+    void JumpOver();
+    void Flip();
+    void Magic();
+    void Uppercut();
+    void RunUppercut();
+    void EndHit();
+    void CallParrot();
 
     void SetState(State state);
     void Home();
@@ -179,6 +214,14 @@ private:
     int m_StabsLeft;
     int m_HugKeys;
     int m_NextHugDamage;
+    int m_Dice;             // Tirato a ogni scatto, da 0 a 1000
+    SDL_Rect m_BossRect;
+    int m_BossDamage;
+    int m_HealthMark;
+    double m_StartY;
+    double m_CallOffset;
+    bool m_bCalling;
+    int m_SettleTicks;      // Quando si ferma a terra ricontrolla fin dove puo' camminare
     double m_TargetX;
     double m_Speed;
     bool m_bCounter;

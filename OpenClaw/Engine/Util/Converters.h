@@ -869,17 +869,19 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     }
     else if (logic == "MarrowFloor")
     {
-        double floorSpeed = wwdObject->speedX;
-        Direction floorActiveDirection = wwdObject->direction == 0 ? Direction_Left : Direction_Right;
-
-        // todo
         SAFE_DELETE(pActorElem);
         if (actorProto == ActorPrototype_None)
         {
             return NULL;
         }
 
-        return ActorTemplates::CreateXmlData_Actor(actorProto, xmlOverrideList);
+        TiXmlElement* pFloorElem = ActorTemplates::CreateXmlData_Actor(actorProto, xmlOverrideList);
+        TiXmlElement* pFloorComponent = pFloorElem->FirstChildElement("MarrowFloorComponent");
+        XML_ADD_TEXT_ELEMENT("MinX", ToStr(wwdObject->minX).c_str(), pFloorComponent);
+        XML_ADD_TEXT_ELEMENT("MaxX", ToStr(wwdObject->maxX).c_str(), pFloorComponent);
+        XML_ADD_TEXT_ELEMENT("Speed", ToStr(wwdObject->speedX).c_str(), pFloorComponent);
+        XML_ADD_TEXT_ELEMENT("OpensRight", wwdObject->direction < 0 ? "true" : "false", pFloorComponent);
+        return pFloorElem;
     }
     else if (logic == "Parrot")
     {
@@ -889,7 +891,11 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             return NULL;
         }
 
-        return ActorTemplates::CreateXmlData_Actor(actorProto, xmlOverrideList);
+        TiXmlElement* pParrotElem = ActorTemplates::CreateXmlData_Actor(actorProto, xmlOverrideList);
+        TiXmlElement* pParrotComponent = pParrotElem->FirstChildElement("MarrowParrotAIStateComponent");
+        XML_ADD_2_PARAM_ELEMENT("MinPosition", "x", ToStr(wwdObject->minX).c_str(), "y", ToStr(wwdObject->minY).c_str(), pParrotComponent);
+        XML_ADD_2_PARAM_ELEMENT("MaxPosition", "x", ToStr(wwdObject->maxX).c_str(), "y", ToStr(wwdObject->maxY).c_str(), pParrotComponent);
+        return pParrotElem;
     }
     else if (logic.find("CannonButton") != std::string::npos)
     {

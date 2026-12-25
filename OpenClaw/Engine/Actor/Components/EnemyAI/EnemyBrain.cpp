@@ -129,6 +129,25 @@ static const EnemyKindData s_Kinds[] =
       "strike1", { -63, -58, 0, -1 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
       "idle", "idle", "block",
       "TIGERGUARD", 50, "00510012;00510013;00510025", 0, "", "", "", "BLOCK1", 40, "00510004;00510006;00510018;00510029" },
+    { "LaRaux", EnemyKind_LaRaux, { 500, 300, 300, 150, 100 }, { 20, 20, 20, 20, 20 }, 120, 60, false, 0,
+      "strike", { -117, -4, -30, 21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "home", "idle", "blockhigh",
+      "RAUX", 0, "", 50, "00840003", "", "", "BLOCK1;BLOCK2", 0, "" },
+
+    { "Katherine", EnemyKind_Katherine, { 500, 200, 200, 100, 50 }, { 40, 40, 40, 40, 40 }, 200, 200, false, 0,
+      "strike1", { -175, -22, -13, 9 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "home", "idle", "blockhigh",
+      "KATHERINE", 0, "", 100, "00470018", "", "", "BLOCK1;BLOCK2", 0, "" },
+
+    { "Wolvington", EnemyKind_Wolvington, { 500, 300, 200, 56, 56 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 0,
+      "strike2", { -59, -63, -36, -8 }, NULL, NO_RECT, "strike3", "strike4", 65, -20, 10,
+      "home", "idle", "block",
+      "WOLVINGTON", 0, "", 0, "", "", "", "", 0, "" },
+
+    { "Marrow", EnemyKind_Marrow, { 500, 300, 300, 150, 100 }, { 20, 20, 20, 20, 20 }, 120, 60, false, 0,
+      "strike2", { -117, -4, -30, 21 }, NULL, NO_RECT, "strike1", "strike1", 65, -24, -24,
+      "home", "home", "block",
+      "MARROW", 0, "", 0, "", "", "", "BLOCK1;BLOCK2", 0, "" },
 };
 
 // Dove si trova il punto e dove fa atterrare
@@ -176,7 +195,8 @@ EnemyBrain::EnemyBrain()
     m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false),
     m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
     m_NextAttack(0), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
-    m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
+    m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
+    m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
     m_bCounter(false), m_Reaction(Reaction_None)
 {
 }
@@ -211,6 +231,7 @@ void EnemyBrain::PostInit(Actor* pOwner)
     m_pEnemyAI = pOwner->GetRawComponent<EnemyAIComponent>(true);
     m_pEnemyAI->SetBrain(this);
     m_bFacingRight = m_pRender->IsMirrored();
+    m_StartY = m_pPosition->GetY();
     m_Level = (int)g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber();
     m_LevelPath = "/LEVEL" + ToStr(m_Level);
 }
@@ -244,7 +265,7 @@ bool EnemyBrain::CanBeGrabbed() const
     switch (m_State)
     {
         case State_Strike: case State_Stab: case State_Fire: case State_Lunge: case State_Jump: case State_JumpBack:
-        case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug:
+        case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug: case State_Flip:
             return false;
         default:
             return true;
@@ -254,6 +275,7 @@ bool EnemyBrain::CanBeGrabbed() const
 void EnemyBrain::Enter()
 {
     m_bActive = true;
+    RememberHealth();
     Home();
 }
 
@@ -263,7 +285,7 @@ void EnemyBrain::Leave()
     {
         EndHug();
     }
-    if (m_State == State_Jump || m_State == State_JumpBack)
+    if (m_State == State_Jump || m_State == State_JumpBack || m_State == State_Flip || m_State == State_Carried)
     {
         m_pPhysics->RestoreGravityScale();
     }
@@ -530,7 +552,8 @@ void EnemyBrain::TryDodge()
 
 void EnemyBrain::SetState(State state)
 {
-    if ((m_State == State_Jump || m_State == State_JumpBack) && state != State_Jump && state != State_JumpBack)
+    if ((m_State == State_Jump || m_State == State_JumpBack || m_State == State_Flip) &&
+        state != State_Jump && state != State_JumpBack && state != State_Flip)
     {
         m_pPhysics->RestoreGravityScale();
     }
@@ -620,6 +643,11 @@ void EnemyBrain::Walk()
 
 void EnemyBrain::Strike()
 {
+    if (IsBoss())
+    {
+        StrikeWith(m_pKind->pStrikeAnimation, m_pKind->strikeRect, m_pKind->kind == EnemyKind_Wolvington ? 30 : 10);
+        return;
+    }
     SetState(State_Strike);
     Move(0);
     Face();
@@ -699,7 +727,11 @@ void EnemyBrain::JumpBack()
     {
         Sound(Split("LEJUMP2"));
     }
-    Play("jump");
+    Play(m_pKind->kind == EnemyKind_LaRaux ? "jumpback" : "jump");
+    if (m_pKind->kind == EnemyKind_Wolvington)
+    {
+        Speak(100, Split("00880005"));
+    }
     LaunchTo(Point(delta, 0));
 }
 
@@ -750,6 +782,10 @@ void EnemyBrain::Block()
     Move(0);
     Face();
     Play(m_pKind->pBlockAnimation ? m_pKind->pBlockAnimation : "home");
+    if (m_pKind->kind == EnemyKind_Wolvington)
+    {
+        Util::PlaySimpleSound(m_LevelPath + "/SOUNDS/BLOCK2.WAV");
+    }
     Sound(Split(m_pKind->pBlockSounds));
     m_Wait = m_pKind->kind == EnemyKind_Tiger ? 250 : 0;
     if (m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2)
@@ -950,6 +986,24 @@ void EnemyBrain::StrikeFrame()
     }
     m_bShot = true;
 
+    if (IsBoss())
+    {
+        AreaDamage(m_BossRect, m_BossDamage);
+        if (m_pKind->kind == EnemyKind_Katherine && m_BossRect.x == m_pKind->strikeRect.x)
+        {
+            Sound(Split("WHIP1"));
+        }
+        else if (m_pKind->kind == EnemyKind_Katherine || m_pKind->kind == EnemyKind_LaRaux)
+        {
+            Util::PlaySimpleSound(m_LevelPath + "/SOUNDS/" + PickOne(Split(m_Level == 2 ? "STAB;STAB2;STAB3" : "STAB2;STAB3")) + ".WAV");
+        }
+        else if (m_pKind->kind == EnemyKind_Marrow)
+        {
+            Sound(Split("STAB2"));
+        }
+        return;
+    }
+
     if (m_bCounter && m_pKind->kind == EnemyKind_CrazyHook)
     {
         static const SDL_Rect rect = { -67, -46, -18, 26 };
@@ -1009,6 +1063,9 @@ void EnemyBrain::ShootFrame()
             m_ShotsLeft--;
             m_NextAttack = m_Now + 300;
             break;
+        case EnemyKind_Wolvington:
+            proto = ActorPrototype_Level6_WolvingtonMagic;
+            break;
         default:
             break;
     }
@@ -1025,6 +1082,11 @@ void EnemyBrain::ShootFrame()
         ActorTemplates::CreateProjectile(m_LevelPath + "/IMAGES/MUSKETBALL/*", 10, DamageType_Bullet, direction, position,
             CollisionFlag_EnemyAIProjectile, (CollisionFlag_Controller | CollisionFlag_Solid | CollisionFlag_InvisibleController), m_pOwner->GetGUID());
     }
+    else if (m_pKind->kind == EnemyKind_Marrow)
+    {
+        ActorTemplates::CreateProjectile("GAME_BULLETS", 20, DamageType_Bullet, direction, position,
+            CollisionFlag_EnemyAIProjectile, (CollisionFlag_Controller | CollisionFlag_Solid | CollisionFlag_InvisibleController), m_pOwner->GetGUID(), 600);
+    }
     else
     {
         ActorTemplates::CreateActor_Projectile(proto, position, direction, m_pOwner->GetGUID());
@@ -1038,7 +1100,7 @@ void EnemyBrain::ShootFrame()
     {
         m_NextShot = m_Now + 1000;
     }
-    if (m_pKind->kind != EnemyKind_Siren)
+    if (m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Wolvington)
     {
         Util::PlayRandomSoundFromList(m_pEnemyAI->GetRangedAttackSounds());
     }
@@ -1058,6 +1120,16 @@ bool EnemyBrain::ResistsDamage(DamageType damageType)
 
     const bool bMelee = damageType == DamageType_MeleeAttack;
     const bool bShot = damageType == DamageType_Bullet || damageType == DamageType_Magic;
+    if (m_State == State_WaitParrot || m_State == State_Carried)
+    {
+        return true;
+    }
+    // I capi parano tutto quello che gli si tira
+    if (IsBoss() && !bMelee && damageType != DamageType_None)
+    {
+        m_Reaction = Reaction_Block;
+        return true;
+    }
     if (!bMelee && !bShot)
     {
         return false;
@@ -1117,6 +1189,16 @@ bool EnemyBrain::ResistsDamage(DamageType damageType)
             }
             blockChance = bShot ? 100 : 0;
             break;
+        case EnemyKind_LaRaux:
+            blockChance = m_Dice < 100 ? 100 : 0;
+            break;
+        case EnemyKind_Katherine:
+            blockChance = m_Dice < 600 ? 100 : 0;
+            break;
+        case EnemyKind_Marrow:
+            blockChance = m_Dice < 400 ? 100 : 0;
+            if (m_Dice >= 300 && m_Dice < 400) { Sound(Split("00430015")); }
+            break;
         default:
             break;
     }
@@ -1140,7 +1222,7 @@ void EnemyBrain::OnResisted()
     {
         case Reaction_Block: Block(); break;
         case Reaction_Roll: Roll(true); break;
-        case Reaction_Home: Home(); break;
+        case Reaction_Home: EndHit(); break;
         default: break;
     }
 }
@@ -1159,7 +1241,12 @@ void EnemyBrain::OnDamaged(DamageType damageType)
     const bool bMelee = damageType == DamageType_MeleeAttack;
     if (bMelee)
     {
-        m_InvulnerableUntil = m_Now + 300;
+        switch (m_pKind->kind)
+        {
+            case EnemyKind_LaRaux: m_InvulnerableUntil = m_Now + 350; break;
+            case EnemyKind_Katherine: m_InvulnerableUntil = m_Now + 500; break;
+            default: m_InvulnerableUntil = m_Now + 300; break;
+        }
     }
     else if (damageType == DamageType_Explosion)
     {
@@ -1170,6 +1257,11 @@ void EnemyBrain::OnDamaged(DamageType damageType)
     {
         Speak(11, Split("00490023;00490024"));
     }
+    if (m_pKind->kind == EnemyKind_Marrow && bMelee && m_bDucking)
+    {
+        StrikeWith("strike2", m_pKind->strikeRect, 10);
+        return;
+    }
     if (m_pKind->kind == EnemyKind_CrazyHook && bMelee)
     {
         // Risponde subito con l'uncino
@@ -1179,6 +1271,360 @@ void EnemyBrain::OnDamaged(DamageType damageType)
         return;
     }
     Hit(bMelee);
+}
+
+//=====================================================================================================================
+// I capi: Le Rauxe, Katherine, Wolvington e Marrow
+//=====================================================================================================================
+
+bool EnemyBrain::IsBoss() const
+{
+    return m_pKind->kind >= EnemyKind_LaRaux;
+}
+
+void EnemyBrain::PickUp()
+{
+    if (!m_bActive)
+    {
+        return;
+    }
+    SetState(State_Carried);
+    m_bCalling = false;
+    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
+    Speak(100, Split("00430006"));
+}
+
+void EnemyBrain::CarryTo(const Point& position)
+{
+    if (m_State != State_Carried)
+    {
+        return;
+    }
+    m_pPhysics->SetVelocity(Point(0, 0));
+    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetPosition(m_pOwner->GetGUID(), position);
+    m_pPosition->SetPosition(position);
+}
+
+void EnemyBrain::PutDown()
+{
+    if (m_State == State_Carried)
+    {
+        m_pPhysics->RestoreGravityScale();
+        RememberHealth();
+        Home();
+    }
+}
+
+void EnemyBrain::RememberHealth()
+{
+    if (m_pOwner)
+    {
+        m_HealthMark = m_pOwner->GetRawComponent<HealthComponent>(true)->GetHealth();
+        m_SettleTicks = 3;
+    }
+}
+
+void EnemyBrain::StrikeWith(const char* pAnimation, const SDL_Rect& rect, int damage)
+{
+    SetState(State_Strike);
+    Move(0);
+    Face();
+    m_BossRect = rect;
+    m_BossDamage = damage;
+    Play(pAnimation);
+}
+
+// Indietreggia camminando, sempre girato verso Claw
+void EnemyBrain::StepBack()
+{
+    double side = m_ClawPosition.x >= X() ? -1 : 1;
+    double target = X() + side * (75 + Random(51));
+    if (HasGroundAt(target))
+    {
+        SetState(State_StepTo);
+        Face();
+        m_TargetX = target;
+        Play("advance");
+        Move(side * 150);
+    }
+}
+
+// Si avvicina fin quasi addosso a Claw
+void EnemyBrain::StepAhead()
+{
+    double side = m_ClawPosition.x >= X() ? 1 : -1;
+    double target = m_ClawPosition.x - side * (40 + Random(41));
+    if ((target - X()) * side > 0 && HasGroundAt(target))
+    {
+        SetState(State_StepTo);
+        Face();
+        m_TargetX = target;
+        Play("advance");
+        Move(side * 150);
+    }
+}
+
+// Salto sul posto
+void EnemyBrain::Hop()
+{
+    SetState(State_JumpBack);
+    Face();
+    Play("jump");
+    double worldGravity = g_pApp->GetGameLogic()->VGetGamePhysics()->GetGravity().y;
+    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetGravityScale(
+        m_pOwner->GetGUID(), (float)(JUMP_GRAVITY / PIXELS_PER_METER / worldGravity));
+    m_Speed = 0;
+    m_bWasOffGround = false;
+    m_StillTicks = 0;
+    m_Wait = 600;
+    m_pPhysics->SetVelocity(Point(0, -600 / PIXELS_PER_METER));
+}
+
+// Le Rauxe salta dall'altra parte, scavalcando Claw
+void EnemyBrain::JumpOver()
+{
+    double target = m_ClawPosition.x < X() ? m_Left + 20 : m_Right - 20;
+    if (HasGroundAt(target))
+    {
+        SetState(State_JumpBack);
+        Face();
+        Play("jump");
+        LaunchTo(Point(target - X(), 0));
+    }
+}
+
+// La capriola di Katherine: atterra alle spalle di Claw
+void EnemyBrain::Flip()
+{
+    double side = m_ClawPosition.x >= X() ? 1 : -1;
+    double target = m_ClawPosition.x + side * (200 + Random(201));
+    if (HasGroundAt(target))
+    {
+        SetState(State_Flip);
+        Face();
+        Play("flip1");
+        Sound(Split("FLIP1"));
+        LaunchTo(Point(target - X(), 0));
+    }
+}
+
+// Wolvington lancia magie una dopo l'altra, alte o basse. Una volta su undici quella che parte e' l'ultima
+void EnemyBrain::Magic()
+{
+    const int dice = Random(11);
+    SetState(State_Fire);
+    Move(0);
+    Face();
+    m_ShotsLeft = dice == 10 ? 0 : 1;
+    m_bHighShot = (dice & 1) == 0;
+    Play(m_bHighShot ? "strike3" : "strike4");
+    Sound(Split(m_bHighShot ? "WMAGIC" : "WMAGICLOW"));
+}
+
+void EnemyBrain::Uppercut()
+{
+    Sound(Split("UPPERCUT"));
+    static const SDL_Rect rect = { -59, -63, -36, -8 };
+    StrikeWith("strike2", rect, 30);
+}
+
+void EnemyBrain::RunUppercut()
+{
+    if (m_State != State_RunUppercut)
+    {
+        SetState(State_RunUppercut);
+        Play("fastadvance");
+    }
+    Face();
+    double speed = m_pKind->runSpeed * (m_bFacingRight ? 4 : -4);
+    Move(IsBlocked(speed) ? 0 : speed);
+}
+
+// Si riprende dal colpo. Wolvington risponde subito con una rincorsa
+void EnemyBrain::EndHit()
+{
+    if (m_pKind->kind == EnemyKind_Wolvington)
+    {
+        m_InvulnerableUntil = m_Now + 500;
+        RunUppercut();
+    }
+    else
+    {
+        Home();
+    }
+}
+
+void EnemyBrain::CallParrot()
+{
+    SetState(State_WaitParrot);
+    Move(0);
+    m_bCalling = false;
+    m_bFacingRight = X() <= 40808;
+    m_pRender->SetMirrored(m_bFacingRight);
+    m_CallOffset = m_bFacingRight ? 58 : -58;
+    Play("idle1");
+    Sound(Split("WHISTLE"));
+}
+
+// Spara solo se ha gia' ricaricato, ogni volta dopo un tempo diverso
+bool EnemyBrain::FireMarrow()
+{
+    if (m_Now < m_NextShot)
+    {
+        return false;
+    }
+    SetState(State_Fire);
+    Move(0);
+    Face();
+    m_bHighShot = true;
+    Play("strike1");
+    m_NextShot = m_Now + (1 + Random(4)) * 1000;
+    if (m_Dice < 100)
+    {
+        Sound(Split("00430010"));
+    }
+    return true;
+}
+
+// Cosa fa un capo quando vede arrivare la spada
+void EnemyBrain::ReactToSword()
+{
+    if (m_Zone < 3 || m_Zone > 4 || !IsClawAttackingMe())
+    {
+        return;
+    }
+    switch (m_State)
+    {
+        case State_Home: case State_Idle: case State_Pace: case State_Run: case State_Walk: case State_Pause:
+        case State_StepTo: case State_Fire: case State_RunUppercut:
+            break;
+        case State_Strike:
+            if (m_pKind->kind != EnemyKind_Wolvington) { return; }
+            break;
+        default:
+            return;
+    }
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_LaRaux:
+            if (m_Dice < 100) { JumpBack(); }
+            else if (m_Dice < 200) { Hop(); }
+            else if (m_Dice < 500) { JumpOver(); }
+            break;
+        case EnemyKind_Katherine:
+            if (m_Dice < 200) { Flip(); }
+            break;
+        case EnemyKind_Wolvington:
+            if (Random(100) < 50) { JumpBack(); }
+            break;
+        case EnemyKind_Marrow:
+            if (m_Dice < 200) { JumpBack(); }
+            else if (m_Dice < 600) { Hop(); }
+            break;
+        default:
+            break;
+    }
+}
+
+void EnemyBrain::DecideLaRaux()
+{
+    const int dice = Random(121);
+    if (m_Zone == 2 && dice < 20) { JumpOver(); }
+    else if (m_Zone == 3 && dice < 100) { StrikeWith("strike", m_pKind->strikeRect, 10); }
+    else if (m_Zone == 3) { StepAhead(); }
+    else if (m_Zone == 4 && Random(100) < 50) { StepBack(); }
+    else if (m_Zone == 4) { StrikeWith("strike", m_pKind->strikeRect, 10); }
+
+    if (m_State == State_Home)
+    {
+        DecideCommon();
+    }
+}
+
+void EnemyBrain::DecideKatherine()
+{
+    if (m_Zone >= 1 && m_Zone <= 3)
+    {
+        if (m_Dice < 400)
+        {
+            Speak(100, Split(Random(100) < 50 ? "00470000" : "00470003"));
+            StrikeWith("strike1", m_pKind->strikeRect, 10);
+        }
+        else if (m_Dice < 600)
+        {
+            Flip();
+        }
+    }
+    else if (m_Zone == 4)
+    {
+        if (Random(100) > 49)
+        {
+            static const SDL_Rect rect = { -48, -45, 1, -7 };
+            StrikeWith("strike2", rect, 10);
+        }
+        else
+        {
+            StepBack();
+        }
+    }
+    else
+    {
+        DecideCommon();
+    }
+}
+
+void EnemyBrain::DecideWolvington()
+{
+    if (m_Zone <= 2)
+    {
+        if (m_Dice < 300) { Magic(); }
+        else if (m_Dice < 400) { RunUppercut(); }
+        else { Walk(); }
+    }
+    else if (m_Zone <= 4)
+    {
+        if (m_Dice >= 500)
+        {
+            StepBack();
+        }
+        else if (m_bDucking)
+        {
+            static const SDL_Rect rect = { -95, 1, -24, 42 };
+            StrikeWith("strike1", rect, 30);
+        }
+        else
+        {
+            Uppercut();
+        }
+    }
+    else
+    {
+        Pace();
+    }
+}
+
+void EnemyBrain::DecideMarrow()
+{
+    const int dice = Random(121);
+    if (m_Zone == 2 || m_Zone == 3)
+    {
+        if (dice < 100) { StrikeWith("strike2", m_pKind->strikeRect, 10); }
+        else if (dice < 120) { StepAhead(); }
+    }
+    else if (m_Zone == 4)
+    {
+        if (Random(100) > 39) { StrikeWith("strike2", m_pKind->strikeRect, 10); }
+        else { StepBack(); }
+    }
+
+    if (m_Zone == 6 || SeesClaw())
+    {
+        FireMarrow();
+    }
+    else if (m_State == State_Home)
+    {
+        DecideCommon();
+    }
 }
 
 //=====================================================================================================================
@@ -1480,6 +1926,10 @@ void EnemyBrain::Decide()
         case EnemyKind_Mercat: DecideMercat(); break;
         case EnemyKind_Siren: DecideSiren(); break;
         case EnemyKind_Tiger: DecideTiger(); break;
+        case EnemyKind_LaRaux: DecideLaRaux(); break;
+        case EnemyKind_Katherine: DecideKatherine(); break;
+        case EnemyKind_Wolvington: DecideWolvington(); break;
+        case EnemyKind_Marrow: DecideMarrow(); break;
         default: DecideCommon(); break;
     }
 }
@@ -1513,7 +1963,7 @@ void EnemyBrain::DecideIdle()
     switch (m_pKind->kind)
     {
         case EnemyKind_Officer: case EnemyKind_CutThroat: case EnemyKind_Mercat: chance = 20; break;
-        case EnemyKind_Soldier: chance = 5; break;
+        case EnemyKind_Soldier: case EnemyKind_LaRaux: case EnemyKind_Katherine: case EnemyKind_Marrow: chance = 5; break;
         default: chance = 1; outOf = 201; break;
     }
     if (Random(outOf) < chance)
@@ -1537,8 +1987,11 @@ void EnemyBrain::HoldLastFrame()
 {
     switch (m_State)
     {
-        case State_HoldHook: case State_Lunge: case State_Jump: case State_JumpBack:
+        case State_HoldHook: case State_Lunge: case State_Jump: case State_JumpBack: case State_Flip: case State_Carried:
             break;
+        case State_WaitParrot:
+            if (m_bCalling) { break; }
+            return;
         case State_Block:
             if (m_Wait > 0) { break; }
             return;
@@ -1579,9 +2032,38 @@ void EnemyBrain::Tick()
 {
     m_ExactNow += TICK_MS;
     m_Now = (int)m_ExactNow;
+    m_Dice = Random(1001);
     UpdateZone();
     CheckJumpSwitches();
     TryDodge();
+    if (IsBoss())
+    {
+        ReactToSword();
+    }
+    if (m_pKind->kind == EnemyKind_Marrow)
+    {
+        // Ogni 25 punti persi chiama il pappagallo
+        bool bBusy = m_State == State_WaitParrot || m_State == State_Carried || m_State == State_Hit || m_State == State_Strike ||
+            m_State == State_JumpBack || m_State == State_Block;
+        if (!bBusy && m_pOwner->GetRawComponent<HealthComponent>(true)->GetHealth() <= m_HealthMark - 25)
+        {
+            CallParrot();
+        }
+        if (m_SettleTicks > 0 && m_State != State_Carried && fabs(m_pPhysics->GetVelocity().y) < 0.1 && --m_SettleTicks == 0)
+        {
+            m_bNeedsBorders = true;
+        }
+        // Se cade nella botola torna su
+        if (m_State != State_Carried && Y() > m_StartY + 60)
+        {
+            Point back(X() < 40808 ? 40553 : 41063, m_StartY - 10);
+            m_pPhysics->SetVelocity(Point(0, 0));
+            g_pApp->GetGameLogic()->VGetGamePhysics()->VSetPosition(m_pOwner->GetGUID(), back);
+            m_pPosition->SetPosition(back);
+            m_SettleTicks = 3;
+            Home();
+        }
+    }
     HoldLastFrame();
 
     switch (m_State)
@@ -1618,14 +2100,20 @@ void EnemyBrain::Tick()
         }
 
         case State_Run:
-            if (m_Zone == 2) { Walk(); }
+            if (m_pKind->kind == EnemyKind_Katherine && m_Zone >= 1 && m_Zone <= 4) { Home(); }
+            else if (m_Zone == 2) { Walk(); }
             else if (m_Zone == 3 || m_Zone == 4) { Home(); }
             else if (m_Zone == 6) { Pace(); }
             else { Run(); }
             break;
 
         case State_Walk:
-            if (m_Zone == 0) { Run(); }
+            if (m_pKind->kind == EnemyKind_Wolvington && (m_Zone == 1 || m_Zone == 2) && m_Dice < 20)
+            {
+                if (m_Dice < 10) { Magic(); }
+                else { RunUppercut(); }
+            }
+            else if (m_Zone == 0) { Run(); }
             else if (m_Zone >= 3) { Home(); }
             else { Walk(); }
             break;
@@ -1657,6 +2145,14 @@ void EnemyBrain::Tick()
             {
                 if (m_bShot && m_Now >= m_Wait) { Home(); }
             }
+            else if (m_pKind->kind == EnemyKind_Wolvington)
+            {
+                if (m_bAnimationEnded)
+                {
+                    if (m_ShotsLeft > 0) { Magic(); }
+                    else { Home(); }
+                }
+            }
             else if (m_pKind->kind == EnemyKind_Mercat ? m_bShot : m_bAnimationEnded)
             {
                 // Gamba di legno continua a sparare finche' e' arrabbiato, e nel livello 10 fa sempre due colpi
@@ -1678,6 +2174,7 @@ void EnemyBrain::Tick()
 
         case State_Jump:
         case State_JumpBack:
+        case State_Flip:
         {
             double speedY = m_pPhysics->GetVelocity().y;
             if (fabs(speedY) > 0.5) { m_bWasOffGround = true; }
@@ -1687,7 +2184,16 @@ void EnemyBrain::Tick()
             if ((m_bWasOffGround && m_StillTicks >= 4) || m_Now - m_StateStart > m_Wait + 3000)
             {
                 m_bNeedsBorders = m_State == State_Jump;
-                Home();
+                if (m_State == State_Flip)
+                {
+                    SetState(State_Land);
+                    Move(0);
+                    Play("flip3");
+                }
+                else
+                {
+                    Home();
+                }
             }
             break;
         }
@@ -1704,7 +2210,7 @@ void EnemyBrain::Tick()
                 double speed = m_Speed > 0 ? max(0.0, m_Speed - 25) : std::min(0.0, m_Speed + 25);
                 Move(IsBlocked(speed) ? 0 : speed);
             }
-            if (m_bAnimationEnded) { Home(); }
+            if (m_bAnimationEnded) { EndHit(); }
             break;
         }
 
@@ -1729,6 +2235,45 @@ void EnemyBrain::Tick()
             }
             break;
         }
+
+        case State_StepTo:
+        {
+            bool bArrived = (m_Speed > 0 && X() >= m_TargetX) || (m_Speed < 0 && X() <= m_TargetX);
+            if (bArrived || IsBlocked(m_Speed) || m_Now - m_StateStart > 1500) { Home(); }
+            break;
+        }
+
+        case State_Land:
+            if (m_bAnimationEnded)
+            {
+                if (Random(100) < 10) { Speak(100, Split("00470015")); }
+                Home();
+            }
+            break;
+
+        case State_RunUppercut:
+            // I passi vanno quattro volte piu' in fretta
+            m_pAnimation->GetCurrentAnimation()->Update((uint32)(TICK_MS * 3));
+            if (m_Zone == 3 || m_Zone == 4) { Uppercut(); }
+            else if (m_Zone != 6) { RunUppercut(); }
+            break;
+
+        case State_WaitParrot:
+            if (!m_bCalling && m_bAnimationEnded)
+            {
+                m_bCalling = true;
+                Sound(Split("WHISTLE"));
+            }
+            if (m_Now - m_StateStart >= 5000)
+            {
+                m_bCalling = false;
+                RememberHealth();
+                Home();
+            }
+            break;
+
+        case State_Carried:
+            break;
 
         case State_StartHug:
         case State_Hug:

@@ -69,8 +69,6 @@ In `ux0:data/openclaw/config.xml`:
 
 ## Cosa è ancora diverso
 
-- **Le Rauxe, Katherine e Wolvington** si possono combattere, ma hanno ancora un comportamento semplificato.
-- **Marrow (livello 10)**: il pappagallo e il pavimento che si apre non funzionano ancora.
 - **Aquatis**: non ci si libera dai tentacoli premendo i tasti.
 - **Omar**: gli scudi non fermano i colpi.
 - **Gabriel (livello 8)**: manca l'interruttore del cannone.

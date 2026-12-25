@@ -1,4 +1,5 @@
 #include "ActorTemplates.h"
+#include "../Physics/ClawPhysics.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
 #include "../Events/EventMgr.h"
@@ -368,7 +369,7 @@ namespace ActorTemplates
         uint32 points = 0;
         if (imageSet == "GAME_TREASURE_COINS") points = 100;
         else if (imageSet == "GAME_TREASURE_GOLDBARS") points = 500;
-        else if (imageSet == "GAME_TREASURE_NECKLACE") points = 10000;
+        else if (imageSet == "GAME_TREASURE_NECKLACE") points = 2500;
         else if (imageSet.find("GAME_TREASURE_RINGS") != std::string::npos) points = 1500;
         else if (imageSet.find("GAME_TREASURE_CHALICES") != std::string::npos) points = 2500;
         else if (imageSet.find("GAME_TREASURE_CROSSES") != std::string::npos) points = 5000;
@@ -405,12 +406,12 @@ namespace ActorTemplates
 
     std::pair<std::string, uint32> GetAmmoCountAndTypeFromImageset(const std::string& imageSet)
     {
-        if (imageSet == "GAME_AMMO_SHOT") return std::make_pair("Pistol", 10);
-        else if (imageSet == "GAME_AMMO_SHOTBAG") return std::make_pair("Pistol", 15);
+        if (imageSet == "GAME_AMMO_SHOT") return std::make_pair("Pistol", 5);
+        else if (imageSet == "GAME_AMMO_SHOTBAG") return std::make_pair("Pistol", 10);
         else if (imageSet == "GAME_AMMO_DEATHBAG") return std::make_pair("Pistol", 25);
         else if (imageSet == "GAME_MAGIC_GLOW") return std::make_pair("Magic", 5);
         else if (imageSet == "GAME_MAGIC_STARGLOW") return std::make_pair("Magic", 10);
-        else if (imageSet == "GAME_MAGIC_MAGICCLAW") return std::make_pair("Magic", 25);
+        else if (imageSet == "GAME_MAGIC_MAGICCLAW") return std::make_pair("Magic", 35);
         else if (imageSet == "GAME_DYNAMITE") return std::make_pair("Dynamite", 5);
         else
         {
@@ -1220,13 +1221,13 @@ namespace ActorTemplates
         
         bodyDef.fixtureType = FixtureType_Pickup;
         bodyDef.position = position;
-        bodyDef.gravityScale = 0.8f;
+        bodyDef.gravityScale = 800.0f / METERS_TO_PIXELS / WORLD_GRAVITY;
         bodyDef.setInitialSpeed = true;
         bodyDef.initialSpeed = Point(speedX, speedY);
         bodyDef.collisionFlag = CollisionFlag_Pickup;
         bodyDef.collisionMask = (CollisionFlag_Death | CollisionFlag_Ground | CollisionFlag_Solid);
         bodyDef.density = 10.0f;
-        bodyDef.friction = 0.18f;
+        bodyDef.friction = 0.0f;
         bodyDef.restitution = 0.5f;
 
         ActorFixtureDef fixtureDef;
@@ -1245,6 +1246,8 @@ namespace ActorTemplates
 
         if (!isStatic)
         {
+            pActorElem->LinkEndChild(new TiXmlElement("BouncingPickupComponent"));
+
             DestroyableComponentDef destroyableDef;
             destroyableDef.blinkOnDestruction = true;
             destroyableDef.deleteDelay = 3149;
@@ -1284,6 +1287,10 @@ namespace ActorTemplates
         TiXmlElement* pAmmoPickupComponent = new TiXmlElement("AmmoPickupComponent");
         AddXmlTextElement("PickupType", (int)pickupType, pAmmoPickupComponent);
         std::pair<std::string, uint32> ammoPair = GetAmmoCountAndTypeFromImageset(imageSet);
+        if (IsKeyInMap(std::string("AmmoCount"), paramMap))
+        {
+            ammoPair.second = std::stoul(StrictFindValueInMap(std::string("AmmoCount"), paramMap));
+        }
         XML_ADD_2_PARAM_ELEMENT("Ammo", "ammoType", ammoPair.first.c_str(), "ammoCount", ammoPair.second, pAmmoPickupComponent);
         XML_ADD_TEXT_ELEMENT("PickupSound", pickupSound.c_str(), pAmmoPickupComponent);
         pActor->LinkEndChild(pAmmoPickupComponent);
@@ -1352,6 +1359,7 @@ namespace ActorTemplates
         TiXmlElement* pWarpPickupComponent = new TiXmlElement("TeleportPickupComponent");
         AddXmlTextElement("PickupType", (int)pickupType, pWarpPickupComponent);
         AddXmlTextElement("IsBossWarp", pickupType == PickupType_BossWarp, pWarpPickupComponent);
+        AddXmlTextElement("IsPermanent", IsKeyInMap(std::string("IsPermanent"), paramMap), pWarpPickupComponent);
         XML_ADD_2_PARAM_ELEMENT("Destination", "x", destinationX.c_str(), "y", destinationY.c_str(), pWarpPickupComponent);
         XML_ADD_TEXT_ELEMENT("PickupSound", pickupSound.c_str(), pWarpPickupComponent);
         pActor->LinkEndChild(pWarpPickupComponent);
@@ -1924,7 +1932,7 @@ namespace ActorTemplates
         return pActorElem;
     }
 
-    TiXmlElement* CreateXmlData_CrumblingPeg(ActorPrototype proto, const Point& position, const std::string& imagePath, int crumbleDelay)
+    TiXmlElement* CreateXmlData_CrumblingPeg(ActorPrototype proto, const Point& position, const std::string& imagePath, int crumbleDelay, int rowId, int rowIdx)
     {
         TiXmlElement* pActorElem = g_pApp->GetActorPrototypeElem(proto);
         assert(pActorElem != NULL);
@@ -1938,6 +1946,14 @@ namespace ActorTemplates
 
         //----------- TogglePeg properties
         DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.CrumblingPegAIComponent.CrumbleDelay", crumbleDelay));
+
+        // Le assi in fila si rompono una dopo l'altra: ognuna sa in che fila sta e a che posto
+        if (rowId >= 0)
+        {
+            TiXmlElement* pPegElem = pActorElem->FirstChildElement("CrumblingPegAIComponent");
+            XML_ADD_TEXT_ELEMENT("RowId", ToStr(rowId).c_str(), pPegElem);
+            XML_ADD_TEXT_ELEMENT("RowIdx", ToStr(rowIdx).c_str(), pPegElem);
+        }
 
         return pActorElem;
     }
@@ -2118,11 +2134,9 @@ namespace ActorTemplates
         //----------- ActorRenderComponent
         DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.ActorRenderComponent.ImagePath", imagePath));
 
-        //----------- AnimationComponent
-
-        // All ropes have 120 animation frames
-        int cycleDuration = def.timeToFlayBackAndForth / 120;
-        DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.AnimationComponent.SpecialAnimation.FrameDuration", cycleDuration));
+        //----------- RopeComponent
+        DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.RopeComponent.SwingTime", def.swingTime));
+        DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.RopeComponent.StartOffset", def.startOffset));
 
         return pActorElem;
     }

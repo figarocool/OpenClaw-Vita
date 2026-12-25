@@ -18,5 +18,7 @@
 		</SpecialAnimation>
 	</AnimationComponent>
 	<RopeComponent>
+		<SwingTime>1500</SwingTime> <!-- DEFINED IN CODE -->
+		<StartOffset>0</StartOffset> <!-- DEFINED IN CODE -->
 	</RopeComponent>
 </Actor>

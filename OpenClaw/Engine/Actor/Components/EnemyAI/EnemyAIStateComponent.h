@@ -510,11 +510,12 @@ public:
 // DiveAttackAIStateComponent
 //=====================================================================================================================
 // Lots of duplicated code here, should have better design
+// Il gabbiano: va e viene tra i suoi due limiti, si butta su Claw e risale
 class DiveAttackAIStateComponent : public BaseEnemyAIStateComponent
 {
     enum DiveState
     {
-        DiveState_None,
+        DiveState_Flying,
         DiveState_DivingIn,
         DiveState_DivingOut
     };
@@ -535,25 +536,27 @@ public:
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_DiveAttacking; }
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
-    virtual bool VCanEnter() override;
-
-    void OnEnemyEnterAgroRange(Actor* pActor);
-    void OnEnemyLeftAgroRange(Actor* pActor);
+    virtual bool VCanEnter() override { return true; }
 
 private:
+    void StartFlying();
+    void TryToDive(const Point& position);
+    void SetSpeedTowards(const Point& from, const Point& to);
+
     // XML
     std::string m_DiveSound;
     std::string m_DiveInAnimation;
     std::string m_DiveOutAnimation;
+    float m_FlySpeed;   // Punti al secondo
     float m_DiveSpeed;
-    std::vector<ActorFixtureDef> m_DiveAreaSensorFixtureList;
 
     // Internal state
     DiveState m_DiveState;
     Point m_InitialPosition;
-    Point m_Destination;
-
-    ActorList m_EnemyAgroList;
+    Point m_Speed;
+    double m_DiveEndY;
+    double m_LeftBorder;
+    double m_RightBorder;
 };
 
 //=====================================================================================================================

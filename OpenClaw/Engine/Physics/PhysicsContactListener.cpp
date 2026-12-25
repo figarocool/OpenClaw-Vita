@@ -598,7 +598,6 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
     }
     // Enemy dive area agro range contact
     {
-        TryCallActorEnteredAgroRange<DiveAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIDiveAreaSensor);
     }
     // Damage aura
     {
@@ -794,7 +793,6 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
     }
     // Enemy dive area agro range contact
     {
-        TryCallActorLeftAgroRange<DiveAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIDiveAreaSensor);
     }
     // Damage aura
     {

@@ -318,7 +318,8 @@ bool HealthPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
 TeleportPickupComponent::TeleportPickupComponent()
     :
     m_Destination(Point(0, 0)),
-    m_bIsBossWarp(false)
+    m_bIsBossWarp(false),
+    m_bIsPermanent(false)
 { }
 
 bool TeleportPickupComponent::VDelegateInit(TiXmlElement* data)
@@ -337,6 +338,7 @@ bool TeleportPickupComponent::VDelegateInit(TiXmlElement* data)
     }
 
     ParseValueFromXmlElem(&m_bIsBossWarp, data->FirstChildElement("IsBossWarp"));
+    ParseValueFromXmlElem(&m_bIsPermanent, data->FirstChildElement("IsPermanent"));
     if (m_bIsBossWarp)
     {
         s_pBossWarp = this;
@@ -394,6 +396,18 @@ bool TeleportPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
             false,
             0));
         IEventMgr::Get()->VTriggerEvent(pEvent);
+    }
+
+    if (m_bIsPermanent)
+    {
+        // Falso: per il gioco non e' stato raccolto, quindi il suono lo fa qui
+        if (!m_bIsBossWarp && !m_PickupSound.empty())
+        {
+            SoundInfo soundInfo(m_PickupSound);
+            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
+                new EventData_Request_Play_Sound(soundInfo)));
+        }
+        return false;
     }
 
     shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));

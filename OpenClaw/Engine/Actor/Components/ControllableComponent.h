@@ -50,6 +50,8 @@ public:
 
     virtual bool IsDying() = 0;
     virtual bool InPhysicsCapableState() = 0;
+    // Spinta all'indietro dopo un colpo, in metri al secondo
+    virtual double GetKnockbackSpeed() { return 0.0; }
 
     virtual bool IsClimbing() = 0;
 
@@ -153,6 +155,7 @@ public:
 
     virtual bool IsDying() override { return m_State == ClawState_Dying; }
     virtual bool InPhysicsCapableState() override { return (m_State != ClawState_Dying && m_State != ClawState_TakingDamage); }
+    virtual double GetKnockbackSpeed() override;
 
     // Feels abit hacky
     virtual bool IsClimbing() override;
@@ -209,6 +212,7 @@ private:
 
     int m_TakeDamageDuration;
     int m_TakeDamageTimeLeftMs;
+    double m_KnockbackSpeed;
 
     int m_ThrowingTime;
     int m_CarriedActorId;

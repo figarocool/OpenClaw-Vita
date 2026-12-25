@@ -97,6 +97,7 @@ ActorFactory::ActorFactory()
     _componentFactory.Register<PowerupSparkleAIComponent>(PowerupSparkleAIComponent::GetIdFromName(PowerupSparkleAIComponent::g_Name));
     _componentFactory.Register<ProjectileAIComponent>(ProjectileAIComponent::GetIdFromName(ProjectileAIComponent::g_Name));
     _componentFactory.Register<LootComponent>(LootComponent::GetIdFromName(LootComponent::g_Name));
+    _componentFactory.Register<BouncingPickupComponent>(BouncingPickupComponent::GetIdFromName(BouncingPickupComponent::g_Name));
     _componentFactory.Register<DestroyableComponent>(DestroyableComponent::GetIdFromName(DestroyableComponent::g_Name));
     _componentFactory.Register<ExplodeableComponent>(ExplodeableComponent::GetIdFromName(ExplodeableComponent::g_Name));
     _componentFactory.Register<PowderKegComponent>(PowderKegComponent::GetIdFromName(PowderKegComponent::g_Name));

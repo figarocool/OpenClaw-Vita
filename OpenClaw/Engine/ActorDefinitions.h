@@ -229,6 +229,8 @@ struct CrumblingPegDef
     {
         crumbleDelay = 0;
         crumbleFrameIdx = 0;
+        rowId = -1;
+        rowIdx = 0;
     }
 
     TiXmlElement* ToXml()
@@ -254,11 +256,15 @@ struct CrumblingPegDef
         cond_assert(strict, ParseValueFromXmlElem(&crumbleDelay, pElem->FirstChildElement("CrumbleDelay")));
         cond_assert(strict, ParseValueFromXmlElem(&crumbleFrameIdx, pElem->FirstChildElement("CrumbleFrameIdx")));
         cond_assert(strict, ParseValueFromXmlElem(&crumbleSound, pElem->FirstChildElement("CrumbleSound")));
+        ParseValueFromXmlElem(&rowId, pElem->FirstChildElement("RowId"));
+        ParseValueFromXmlElem(&rowIdx, pElem->FirstChildElement("RowIdx"));
     }
 
     int crumbleDelay;
     int crumbleFrameIdx;
     std::string crumbleSound;
+    int rowId;   // Fila di assi (-1 = da solo)
+    int rowIdx;  // Posto nella fila
 };
 
 //-------------------------------------------------------------------------------------------------
@@ -558,7 +564,8 @@ struct RopeDef
 {
     RopeDef()
     {
-        timeToFlayBackAndForth = 0;
+        swingTime = 1500;
+        startOffset = 0;
     }
 
     static RopeDef CreateFromXml(TiXmlElement* pElem, bool strict)
@@ -578,10 +585,12 @@ struct RopeDef
     {
         assert(pElem != NULL);
 
-        cond_assert(strict, ParseValueFromXmlElem(&timeToFlayBackAndForth, pElem->FirstChildElement("TimeToFlayBackAndForth")));
+        cond_assert(strict, ParseValueFromXmlElem(&swingTime, pElem->FirstChildElement("SwingTime")));
+        cond_assert(strict, ParseValueFromXmlElem(&startOffset, pElem->FirstChildElement("StartOffset")));
     }
 
-    int timeToFlayBackAndForth;
+    int swingTime;      // Durata in un solo verso
+    int startOffset;    // Punto di partenza
 };
 
 //-------------------------------------------------------------------------------------------------

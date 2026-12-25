@@ -6,7 +6,7 @@
 #include "TriggerComponents/TriggerComponent.h"
 #include "AnimationComponent.h"
 
-class RopeComponent : public ActorComponent, public TriggerObserver, public AnimationObserver
+class RopeComponent : public ActorComponent, public TriggerObserver
 {
 public:
     RopeComponent();
@@ -25,13 +25,15 @@ public:
     virtual void VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType) override;
     virtual void VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType) override;
 
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
-
 private:
+    void ShowFrame(int idx);
     void UpdateAttachedActorPosition(const Point& newPosition);
     void DetachActor();
 
     // Internal state
+    int m_SwingTime;    // Durata di un'oscillazione in un verso, in millisecondi
+    int m_StartOffset;  // Punto di partenza, in millisecondi
+    int m_FrameIdx;
     int m_TimeStanceAttach;
     Actor* m_pAttachedActor;
     Actor* m_pRopeEndTriggerActor;

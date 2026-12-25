@@ -78,6 +78,16 @@ public:
     bool IsDelayed() const { return _delay > 0; }
 
     void SetReverseAnim(bool reverse) { _reversed = reverse; }
+    // Mette le immagini in ordine contrario: l'animazione gira all'indietro
+    void ReverseFrames()
+    {
+        std::reverse(_animationFrames.begin(), _animationFrames.end());
+        for (size_t i = 0; i < _animationFrames.size(); i++)
+        {
+            _animationFrames[i].idx = (int)i;
+        }
+        SetAnimationFrame(0);
+    }
 
     const std::vector<AnimationFrame>& GetAnimFrames() const { return _animationFrames; }
     uint32 GetAnimFramesSize() const { return _animationFrames.size(); }

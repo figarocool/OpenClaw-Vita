@@ -924,11 +924,21 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             paramMap["IsGlitter"] = "false";
             paramMap["DestinationX"] = ToStr(wwdObject->speedX);
             paramMap["DestinationY"] = ToStr(wwdObject->speedY);
+            if (wwdObject->smarts != 0)
+            {
+                // Il portale resta anche dopo l'uso
+                paramMap["IsPermanent"] = "true";
+            }
         }
 
         if (imageSet == "GAME_TREASURE_COINS")
         {
             paramMap["IsGlitter"] = "false";
+        }
+
+        if (imageSet == "GAME_DYNAMITE" && wwdObject->smarts > 0)
+        {
+            paramMap["AmmoCount"] = ToStr((std::min)(99, (int)wwdObject->smarts));
         }
 
         if ((imageSet.find("_CATNIP") != std::string::npos) ||
@@ -1198,9 +1208,15 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             return NULL;
         }
 
-        double speed = (double)wwdObject->speed * g_pApp->GetGlobalOptions()->platformSpeedModifier;
+        // Mai oltre 300 punti al secondo. Le immagini girano piu' in fretta sui nastri veloci
+        const int beltSpeed = (std::max)(-300, (std::min)(300, (int)wwdObject->speed));
+        const int absSpeed = abs(beltSpeed);
+        const int frameDuration = absSpeed >= 300 ? 50 : absSpeed >= 150 ? 100 : absSpeed >= 75 ? 200 : 500;
 
-        xmlOverrideList.push_back(XmlNodeOverride("Actor.ConveyorBeltComponent.Speed", speed));
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.ConveyorBeltComponent.Speed", (double)beltSpeed));
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.ConveyorBeltComponent.IsRightEnd",
+            std::string(tmpImageSet.find("CONVEYRIGHT") != std::string::npos ? "true" : "false")));
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.AnimationComponent.SpecialAnimation.FrameDuration", frameDuration));
 
         return ActorTemplates::CreateXmlData_Actor(actorProto, xmlOverrideList);
     }
@@ -1245,15 +1261,8 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         Point position(wwdObject->x, wwdObject->y);
 
         RopeDef def;
-        def.timeToFlayBackAndForth = wwdObject->speedX;
-        if (def.timeToFlayBackAndForth == 0)
-        {
-            def.timeToFlayBackAndForth = 1500;
-        }
-        assert(def.timeToFlayBackAndForth != 0);
-
-        // Specified value in WWD is only the time to flay in 1 direction
-        def.timeToFlayBackAndForth *= 2;
+        def.swingTime = wwdObject->speedX > 0 ? wwdObject->speedX : 1500;
+        def.startOffset = wwdObject->speed;
 
         SAFE_DELETE(pActorElem);
 

@@ -2,6 +2,10 @@
 #include "PositionComponent.h"
 #include "ControllableComponent.h"
 #include "PhysicsComponent.h"
+#include "RenderComponent.h"
+
+#include "../../GameApp/BaseGameApp.h"
+#include "../../GameApp/BaseGameLogic.h"
 
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
@@ -152,6 +156,9 @@ static Point GetRopeEndFramePosition(const Point& initialPosition, int frameIdx)
 
 RopeComponent::RopeComponent()
     :
+    m_SwingTime(1500),
+    m_StartOffset(0),
+    m_FrameIdx(-1),
     m_TimeStanceAttach(0),
     m_pAttachedActor(NULL),
     m_pRopeEndTriggerActor(NULL)
@@ -163,24 +170,21 @@ bool RopeComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);
 
+    DO_AND_CHECK(ParseValueFromXmlElem(&m_SwingTime, data->FirstChildElement("SwingTime")));
+    DO_AND_CHECK(ParseValueFromXmlElem(&m_StartOffset, data->FirstChildElement("StartOffset")));
+    assert(m_SwingTime > 0);
+
     return true;
 }
 
 void RopeComponent::VPostInit()
 {
-    shared_ptr<AnimationComponent>pAnimationComponent =
-        MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>());
-    assert(pAnimationComponent);
-
-    pAnimationComponent->AddObserver(this);
+    // Le immagini le sceglie questo componente seguendo l'orologio del livello
+    m_pOwner->GetRawComponent<AnimationComponent>(true)->PauseAnimation();
 }
 
 void RopeComponent::VPostPostInit()
 {
-    shared_ptr<AnimationComponent>pAnimationComponent =
-        MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>());
-    //pAnimationComponent->SetDelay(1000000);
-
     ActorBodyDef triggerDef;
     triggerDef.bodyType = b2_dynamicBody;
     triggerDef.makeSensor = false;
@@ -204,23 +208,33 @@ void RopeComponent::VPostPostInit()
 void RopeComponent::VUpdate(uint32 msDiff)
 {
     m_TimeStanceAttach += msDiff;
+
+    // Come nell'originale: un numero intero di immagini al secondo
+    const int framesPerSecond = 60000 / m_SwingTime;
+    const int64_t startFrame = (int64_t)m_StartOffset * framesPerSecond / 1000;
+    const int64_t elapsed = (int64_t)g_pApp->GetGameLogic()->GetLevelTime() * framesPerSecond / 1000;
+    const int idx = (int)((startFrame + elapsed) % 120);
+    if (idx != m_FrameIdx)
+    {
+        ShowFrame(idx);
+    }
 }
 
-void RopeComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
+void RopeComponent::ShowFrame(int idx)
 {
-    Point newPosition = GetRopeEndFramePosition(m_pOwner->GetPositionComponent()->GetPosition(), pNewFrame->idx);
-    if (pNewFrame->idx > 60)
+    m_FrameIdx = idx;
+
+    const std::vector<AnimationFrame>& frames =
+        m_pOwner->GetRawComponent<AnimationComponent>(true)->GetCurrentAnimation()->GetAnimFrames();
+    if (idx < (int)frames.size())
     {
-        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Teleport_Actor(
-            m_pRopeEndTriggerActor->GetGUID(),
-            newPosition)));
+        m_pOwner->GetRawComponent<ActorRenderComponent>(true)->SetImage(frames[idx].imageName);
     }
-    else
-    {
-        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Teleport_Actor(
-            m_pRopeEndTriggerActor->GetGUID(),
-            newPosition)));
-    }
+
+    Point newPosition = GetRopeEndFramePosition(m_pOwner->GetPositionComponent()->GetPosition(), idx);
+    IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Teleport_Actor(
+        m_pRopeEndTriggerActor->GetGUID(),
+        newPosition)));
 
     if (m_pAttachedActor != NULL)
     {
@@ -240,7 +254,7 @@ void RopeComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFra
         shared_ptr<PhysicsComponent> pRopeActorPhysicsComponent = m_pAttachedActor->GetPhysicsComponent();
         assert(pRopeActorPhysicsComponent != nullptr);
 
-        if (pNewFrame->idx > 60)
+        if (idx > 60)
         {
             pRopeActorPhysicsComponent->SetDirection(Direction_Left);
         }
@@ -299,7 +313,11 @@ void RopeComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType trigge
         MakeStrongPtr(pActorWhoLeft->GetComponent<ClawControllableComponent>());
     assert(pClawComponent != nullptr);
 
-    pClawComponent->VDetachFromRope();
+    // Se e' stato colpito l'ha gia' lasciata da solo
+    if (pClawComponent->VIsAttachedToRope())
+    {
+        pClawComponent->VDetachFromRope();
+    }
 }
 
 void RopeComponent::UpdateAttachedActorPosition(const Point& newPosition)

@@ -6,6 +6,8 @@
 #include "../RenderComponent.h"
 #include "../PositionComponent.h"
 #include "../AnimationComponent.h"
+#include "../PhysicsComponent.h"
+#include "../EncounterUtil.h"
 #include "../Animation.h"
 #include "../../../Physics/ClawPhysics.h"
 
@@ -13,17 +15,21 @@
 #include "../../../Events/Events.h"
 
 const char* CrumblingPegAIComponent::g_Name = "CrumblingPegAIComponent";
+std::vector<CrumblingPegAIComponent*> CrumblingPegAIComponent::s_RowPlanks;
 
 CrumblingPegAIComponent::CrumblingPegAIComponent()
     :
+    m_pPhysics(nullptr),
     m_bCrumbling(false),
-    m_pPhysics(nullptr)
+    m_bWaiting(false),
+    m_WaitTime(0)
 {
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &CrumblingPegAIComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
 }
 
 CrumblingPegAIComponent::~CrumblingPegAIComponent()
 {
+    s_RowPlanks.erase(std::remove(s_RowPlanks.begin(), s_RowPlanks.end(), this), s_RowPlanks.end());
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &CrumblingPegAIComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
 }
 
@@ -39,6 +45,10 @@ bool CrumblingPegAIComponent::VInit(TiXmlElement* data)
     }
 
     m_Properties.LoadFromXml(data, true);
+    if (IsInRow())
+    {
+        s_RowPlanks.push_back(this);
+    }
 
     return true;
 }
@@ -51,7 +61,7 @@ void CrumblingPegAIComponent::VPostInit()
     pAnimationComponent->AddObserver(this);
     // Diventa vuoto all'immagine di mezzo, come nell'originale
     m_Properties.crumbleFrameIdx = ((int)pAnimationComponent->GetCurrentAnimation()->GetAnimFramesSize() + 1) / 2 - 1;
-    pAnimationComponent->SetDelay(m_Properties.crumbleDelay);
+    pAnimationComponent->SetDelay(IsInRow() ? 0 : m_Properties.crumbleDelay);
 }
 
 TiXmlElement* CrumblingPegAIComponent::VGenerateXml()
@@ -83,10 +93,74 @@ void CrumblingPegAIComponent::VOnAnimationLooped(Animation* pAnimation)
 
 void CrumblingPegAIComponent::OnContact(b2Body* pBody)
 {
-    if (m_bCrumbling)
+    // Le assi in fila guardano da sole dove poggia Claw
+    if (!IsInRow() && !m_bCrumbling)
+    {
+        Crumble();
+    }
+}
+
+bool CrumblingPegAIComponent::IsClawStandingInside() const
+{
+    StrongActorPtr pClaw = EncounterUtil::GetClaw();
+    if (!pClaw || !EncounterUtil::IsClawAlive())
+    {
+        return false;
+    }
+
+    // Tutto dentro l'asse: larga 64 punti, Claw 32
+    const Point claw = pClaw->GetPositionComponent()->GetPosition();
+    const Point plank = m_pOwner->GetPositionComponent()->GetPosition();
+    const double feet = claw.y + 60.0;
+    PhysicsComponent* pPhysics = pClaw->GetRawComponent<PhysicsComponent>();
+    return fabs(claw.x - plank.x) < 16.0 && feet > plank.y - 64.0 && feet < plank.y + 32.0 &&
+        pPhysics && pPhysics->IsOnGround() && !pPhysics->IsInAir();
+}
+
+void CrumblingPegAIComponent::StartWaiting()
+{
+    if (!m_bWaiting && !m_bCrumbling)
+    {
+        m_bWaiting = true;
+        m_WaitTime = 0;
+    }
+}
+
+void CrumblingPegAIComponent::VUpdate(uint32 msDiff)
+{
+    if (!IsInRow() || m_bCrumbling)
     {
         return;
     }
+
+    if (!m_bWaiting)
+    {
+        if (IsClawStandingInside())
+        {
+            StartWaiting();
+        }
+        return;
+    }
+
+    m_WaitTime += msDiff;
+    if (m_WaitTime >= m_Properties.crumbleDelay)
+    {
+        // Questa si rompe e le due accanto cominciano ad aspettare
+        for (CrumblingPegAIComponent* pPlank : s_RowPlanks)
+        {
+            if (pPlank->m_Properties.rowId == m_Properties.rowId &&
+                abs(pPlank->m_Properties.rowIdx - m_Properties.rowIdx) == 1)
+            {
+                pPlank->StartWaiting();
+            }
+        }
+        Crumble();
+    }
+}
+
+void CrumblingPegAIComponent::Crumble()
+{
+    m_bWaiting = false;
     m_bCrumbling = true;
 
     shared_ptr<AnimationComponent> pAnimationComponent =
@@ -103,11 +177,12 @@ void CrumblingPegAIComponent::OnContact(b2Body* pBody)
 void CrumblingPegAIComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
     m_bCrumbling = false;
+    m_bWaiting = false;
     shared_ptr<AnimationComponent> pAnimationComponent =
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     pAnimationComponent->GetCurrentAnimation()->Reset();
     pAnimationComponent->GetCurrentAnimation()->Pause();
-    pAnimationComponent->SetDelay(m_Properties.crumbleDelay);
+    pAnimationComponent->SetDelay(IsInRow() ? 0 : m_Properties.crumbleDelay);
 
     auto pARC = MakeStrongPtr(m_pOwner->GetComponent<ActorRenderComponent>(ActorRenderComponent::g_Name));
     pARC->SetVisible(true);

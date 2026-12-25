@@ -3,6 +3,7 @@
 #include "../../Events/EventMgr.h"
 #include "AnimationComponent.h"
 #include "PhysicsComponent.h"
+#include "../../Physics/ClawPhysics.h"
 #include "RenderComponent.h"
 #include "PositionComponent.h"
 #include "../ActorTemplates.h"
@@ -83,8 +84,10 @@ ClawControllableComponent::ClawControllableComponent()
     m_LastState = ClawState_None;
     m_Direction = Direction_Right;
     m_IdleTime = 0;
-    m_TakeDamageDuration = 500; // TODO: Data drive
+    // Come nell'originale, dopo un colpo Claw non puo' essere ferito per un po'
+    m_TakeDamageDuration = 850;
     m_TakeDamageTimeLeftMs = 0;
+    m_KnockbackSpeed = 0.0;
     m_bIsInBossFight = false;
     m_bHugged = false;
     m_HugKeyPresses = 0;
@@ -1325,19 +1328,6 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         // Getting hit makes Claw drop carried object
         DropCarriedObject();
 
-        // When Claw is holding rope his animation does not change
-        if (m_State != ClawState_HoldingRope)
-        {
-            if (Util::GetRandomNumber(0, 1) == 0)
-            {
-                m_pClawAnimationComponent->SetAnimation("damage1");
-            }
-            else
-            {
-                m_pClawAnimationComponent->SetAnimation("damage2");
-            }
-        }
-
         if (damageType == DamageType_Trident) {
             Point explosionPoint(m_pPositionComponent->GetX() + 50, m_pPositionComponent->GetY());
             ActorTemplates::CreateSingleAnimation(explosionPoint, AnimationType_TridentExplosion);
@@ -1349,32 +1339,46 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));
 
-        Point knockback(-10, 0);
-        if (m_pRenderComponent->IsMirrored())
+        // A terra il colpo lo spinge via da chi lo ha ferito
+        m_KnockbackSpeed = 0.0;
+        if (m_pPhysicsComponent->IsOnGround() && m_State != ClawState_HoldingRope)
         {
-            knockback = Point(knockback.x * -1.0, knockback.y);
+            StrongActorPtr pSource = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(sourceActorId));
+            const double sourceX = pSource && pSource->GetPositionComponent() ?
+                pSource->GetPositionComponent()->GetX() : impactPoint.x;
+            const double speed = 200.0 / METERS_TO_PIXELS;
+            m_KnockbackSpeed = sourceX < m_pPositionComponent->GetX() ? speed : -speed;
         }
 
-        // TODO: How to make this work well with enemy damage auras ?
-        /*m_pPositionComponent->SetPosition(m_pPositionComponent->GetX() + knockback.x, m_pPositionComponent->GetY() + knockback.y);
-
-        shared_ptr<EventData_Teleport_Actor> pEvent(new EventData_Teleport_Actor
-            (m_pOwner->GetGUID(), m_pPositionComponent->GetPosition()));
-        IEventMgr::Get()->VQueueEvent(pEvent);*/
+        // Chi e' appeso alla corda la lascia
+        if (m_State == ClawState_HoldingRope)
+        {
+            VDetachFromRope();
+        }
 
         m_pHealthComponent->SetInvulnerable(true);
         m_TakeDamageTimeLeftMs = m_TakeDamageDuration;
         m_pPhysicsComponent->SetGravityScale(0.0f);
         
-        if (m_State != ClawState_HoldingRope)
-        {
-            m_State = ClawState_TakingDamage;
-        }
+        m_State = ClawState_TakingDamage;
+        m_pClawAnimationComponent->SetAnimation(Util::GetRandomNumber(0, 1) == 0 ? "damage1" : "damage2");
 
         // Spawn graphics in the hit point
         ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_BlueHitPoint);
         Util::PlayRandomHitSound();
     }
+}
+
+double ClawControllableComponent::GetKnockbackSpeed()
+{
+    // Scivola solo durante la prima immagine del colpo
+    const std::string animName = m_pClawAnimationComponent->GetCurrentAnimationName();
+    if (m_State != ClawState_TakingDamage || (animName != "damage1" && animName != "damage2") ||
+        !m_pClawAnimationComponent->GetCurrentAnimation()->IsAtFirstAnimFrame())
+    {
+        return 0.0;
+    }
+    return m_KnockbackSpeed;
 }
 
 bool ClawControllableComponent::IsDucking()
@@ -1432,15 +1436,11 @@ void ClawControllableComponent::VDetachFromRope()
 
 void ClawControllableComponent::BossFightStartedDelegate(IEventDataPtr pEvent)
 {
-    m_TakeDamageDuration = 500;
-
     m_bIsInBossFight = true;
 }
 
 void ClawControllableComponent::BossFightEndedDelegate(IEventDataPtr pEvent)
 {
-    m_TakeDamageDuration = 500;
-
     m_bIsInBossFight = false;
 }
 

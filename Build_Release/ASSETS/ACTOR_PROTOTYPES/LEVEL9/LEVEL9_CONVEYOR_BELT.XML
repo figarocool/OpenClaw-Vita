@@ -18,6 +18,7 @@
 	</AnimationComponent>
 	<ConveyorBeltComponent>
         <Speed>OVERRIDEN_IN_CODE</Speed>
+        <IsRightEnd>OVERRIDEN_IN_CODE</IsRightEnd>
 	</ConveyorBeltComponent>
     <PhysicsComponent>
         <BodyType>Static</BodyType>

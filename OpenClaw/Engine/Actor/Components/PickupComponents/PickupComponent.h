@@ -132,6 +132,7 @@ private:
     static TeleportPickupComponent* s_pBossWarp;
 
     bool m_bIsBossWarp;
+    bool m_bIsPermanent;    // Resta anche dopo l'uso
     Point m_Destination;
 };
 

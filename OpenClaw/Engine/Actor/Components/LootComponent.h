@@ -26,4 +26,22 @@ private:
     int m_LootSoundChance;
 };
 
+// Il bottino appena uscito: rimbalza quattro volte e poi resta fermo
+class BouncingPickupComponent : public ActorComponent
+{
+public:
+    BouncingPickupComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override { return true; }
+    virtual TiXmlElement* VGenerateXml() override { return NULL; }
+    virtual void VUpdate(uint32 msDiff) override;
+
+private:
+    bool m_bFalling;
+    int m_BouncesLeft;
+};
+
 #endif

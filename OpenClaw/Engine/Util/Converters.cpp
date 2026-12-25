@@ -212,6 +212,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 
         // Get image set of actor, e.g. /LEVEL1/IMAGES/SOLDIER/*.PID
         // TODO: This is code duplication. Fix it
+        static int nextPlankRowId = 0;
         std::string tmpImagesRootPath = imagesRootPath;
         std::string tmpImageSet = wwdObject->imageSet;
         bool imageSetValid = false;
@@ -319,12 +320,13 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
             );
 
             int crumbleDelay = wwdObject->counter;
-            int width = wwdObject->width;
+            int width = (std::max)(1, (int)wwdObject->width);
+            const int rowId = nextPlankRowId++;
 
             for (int pegIdx = 0; pegIdx < width; pegIdx++)
             {
                 root->LinkEndChild(
-                    ActorTemplates::CreateXmlData_CrumblingPeg(proto, position, tmpImageSet, crumbleDelay));
+                    ActorTemplates::CreateXmlData_CrumblingPeg(proto, position, tmpImageSet, crumbleDelay, rowId, pegIdx));
 
                 position.x += 64;
             }

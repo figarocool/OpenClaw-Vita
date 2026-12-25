@@ -127,6 +127,7 @@ struct GameCheats
         clawWimpMode = false;
         clawSuperJump = false;
         clawInfiniteLives = false;
+        moonGoodies = false;
     }
 
     // Environment
@@ -143,6 +144,7 @@ struct GameCheats
     bool clawWimpMode;
     bool clawSuperJump;
     bool clawInfiniteLives;
+    bool moonGoodies;
 };
 
 // Put everything you want to be configurable here without

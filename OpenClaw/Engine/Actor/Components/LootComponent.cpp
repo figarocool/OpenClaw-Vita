@@ -2,11 +2,52 @@
 #include "../ActorTemplates.h"
 #include "PositionComponent.h"
 #include "PhysicsComponent.h"
+#include "EnemyAI/EnemyAIComponent.h"
+
+#include "../../GameApp/BaseGameApp.h"
+#include "../../GameApp/BaseGameLogic.h"
+#include "../../Physics/ClawPhysics.h"
+#include "../../Util/Util.h"
 
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
 
 const char* LootComponent::g_Name = "LootComponent";
+const char* BouncingPickupComponent::g_Name = "BouncingPickupComponent";
+
+BouncingPickupComponent::BouncingPickupComponent()
+    :
+    m_bFalling(false),
+    m_BouncesLeft(4)
+{
+
+}
+
+void BouncingPickupComponent::VUpdate(uint32 msDiff)
+{
+    if (m_BouncesLeft <= 0)
+    {
+        return;
+    }
+
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    const uint32 id = m_pOwner->GetGUID();
+    const double speedY = pPhysics->VGetVelocity(id).y;
+    if (speedY > 0.1)
+    {
+        m_bFalling = true;
+    }
+    else if (m_bFalling)
+    {
+        // Ha toccato terra
+        m_bFalling = false;
+        if (--m_BouncesLeft == 0)
+        {
+            pPhysics->VSetGravityScale(id, 0.0f);
+            pPhysics->VSetLinearSpeed(id, Point(0, 0));
+        }
+    }
+}
 
 LootComponent::LootComponent()
     : 
@@ -62,13 +103,25 @@ TiXmlElement* LootComponent::VGenerateXml()
 
 void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
 {
-    bool hadRareTreasure = false;
+    // Gli oggetti si aprono a ventaglio. Da una cassa con una cosa sola, la direzione e' a caso
+    const bool bIsEnemy = m_pOwner->GetRawComponent<EnemyAIComponent>() != NULL;
+    int speedX = -25 * (int)m_Loot.size() / 2;
+    if (!bIsEnemy && m_Loot.size() == 1)
+    {
+        speedX = Util::GetRandomNumber(-200, 200);
+    }
+
     for (PickupType item : m_Loot)
     {
         shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
         assert(pPositionComponent);
 
         StrongActorPtr pLoot = ActorTemplates::CreateActorPickup(item, pPositionComponent->GetPosition(), false);
+        const bool bMoon = g_pApp->GetGameCheats()->moonGoodies;
+        const int speedY = bMoon ? Util::GetRandomNumber(500, 1500) : Util::GetRandomNumber(200, 500);
+        g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(
+            pLoot->GetGUID(), Point(speedX / METERS_TO_PIXELS, -speedY / METERS_TO_PIXELS));
+        speedX += 25;
     }
 
     int randChance = Util::GetRandomNumber(1, 100);

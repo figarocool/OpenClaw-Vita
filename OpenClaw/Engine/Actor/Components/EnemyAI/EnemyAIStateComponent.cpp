@@ -6,6 +6,8 @@
 #include "../PhysicsComponent.h"
 #include "../PositionComponent.h"
 #include "../RenderComponent.h"
+#include "../EncounterUtil.h"
+#include "../AuraComponents/AuraComponent.h"
 
 #include "../../../GameApp/BaseGameLogic.h"
 #include "../../../GameApp/BaseGameApp.h"
@@ -1513,12 +1515,15 @@ bool DuckRangedAttackAIStateComponent::VCanEnter()
 // DiveAttackAIStateComponent
 //=====================================================================================================================
 
-// --- This is a bit hacked together - serves only for Seagull enemies
-
 DiveAttackAIStateComponent::DiveAttackAIStateComponent()
 :
     BaseEnemyAIStateComponent("DiveAttackAIStateComponent"),
-    m_DiveState(DiveState_None)
+    m_FlySpeed(0),
+    m_DiveSpeed(0),
+    m_DiveState(DiveState_Flying),
+    m_DiveEndY(0),
+    m_LeftBorder(0),
+    m_RightBorder(0)
 {
 
 }
@@ -1535,30 +1540,69 @@ bool DiveAttackAIStateComponent::VDelegateInit(TiXmlElement* pData)
     DO_AND_CHECK(ParseValueFromXmlElem(&m_DiveSound, pData->FirstChildElement("DiveSound")));
     DO_AND_CHECK(ParseValueFromXmlElem(&m_DiveInAnimation, pData->FirstChildElement("DiveInAnimation")));
     DO_AND_CHECK(ParseValueFromXmlElem(&m_DiveOutAnimation, pData->FirstChildElement("DiveOutAnimation")));
+    DO_AND_CHECK(ParseValueFromXmlElem(&m_FlySpeed, pData->FirstChildElement("FlySpeed")));
     DO_AND_CHECK(ParseValueFromXmlElem(&m_DiveSpeed, pData->FirstChildElement("DiveSpeed")));
-
-    for (TiXmlElement* pElem = pData->FirstChildElement("DiveAreaSensorFixture");
-        pElem != NULL;
-        pElem = pElem->NextSiblingElement("DiveAreaSensorFixture"))
-    {
-        m_DiveAreaSensorFixtureList.push_back(ActorTemplates::XmlToActorFixtureDef(pElem));
-    }
-
-    assert(m_DiveAreaSensorFixtureList.size() > 0);
 
     return true;
 }
 
 void DiveAttackAIStateComponent::VPostPostInit()
 {
-    for (const ActorFixtureDef& diveFixture : m_DiveAreaSensorFixtureList)
+    m_InitialPosition = m_pOwner->GetPositionComponent()->GetPosition();
+
+    m_LeftBorder = m_RightBorder = m_InitialPosition.x;
+    if (PatrolEnemyAIStateComponent* pPatrol = m_pOwner->GetRawComponent<PatrolEnemyAIStateComponent>())
     {
-        g_pApp->GetGameLogic()->VGetGamePhysics()->VAddActorFixtureToBody(
-            m_pOwner->GetGUID(),
-            &diveFixture);
+        m_LeftBorder = pPatrol->GetLeftPatrolBorder();
+        m_RightBorder = pPatrol->GetRightPatrolBorder();
     }
 
-    m_InitialPosition = m_pOwner->GetPositionComponent()->GetPosition();
+    // Mentre vola normale non fa male a nessuno
+    if (DamageAuraComponent* pAura = m_pOwner->GetRawComponent<DamageAuraComponent>())
+    {
+        pAura->SetEnabled(false);
+    }
+}
+
+void DiveAttackAIStateComponent::StartFlying()
+{
+    m_DiveState = DiveState_Flying;
+    const bool bGoRight = m_pOwner->GetPositionComponent()->GetX() < m_RightBorder;
+    m_Speed.Set(bGoRight ? m_FlySpeed : -m_FlySpeed, 0);
+    m_pRenderComponent->SetMirrored(bGoRight);
+    m_pAnimationComponent->SetAnimation(m_DiveOutAnimation);
+}
+
+void DiveAttackAIStateComponent::SetSpeedTowards(const Point& from, const Point& to)
+{
+    const Point way(to.x - from.x, to.y - from.y);
+    const double length = (std::max)(1.0, sqrt(way.x * way.x + way.y * way.y));
+    m_Speed.Set(way.x / length * m_DiveSpeed, way.y / length * m_DiveSpeed);
+}
+
+void DiveAttackAIStateComponent::TryToDive(const Point& position)
+{
+    if (!EncounterUtil::IsClawAlive() || !EncounterUtil::IsNearCamera(position, 1.0f))
+    {
+        return;
+    }
+
+    // Claw deve stare tra i due limiti, piu' in basso, davanti al becco e non troppo di lato
+    const Point claw = EncounterUtil::GetClawPosition();
+    const double distanceX = fabs(claw.x - position.x);
+    const double distanceY = claw.y - position.y;
+    if (claw.x <= m_LeftBorder || claw.x >= m_RightBorder ||
+        distanceY <= 100.0 || distanceY >= 240.0 || distanceX <= distanceY ||
+        (claw.x > position.x) != (m_Speed.x > 0.0))
+    {
+        return;
+    }
+
+    m_DiveState = DiveState_DivingIn;
+    m_DiveEndY = claw.y;
+    SetSpeedTowards(position, Point(claw.x, claw.y - 40.0));
+    m_pAnimationComponent->SetAnimation(m_DiveInAnimation);
+    EncounterUtil::PlaySoundAt(m_DiveSound, position);
 }
 
 void DiveAttackAIStateComponent::VUpdate(uint32 msDiff)
@@ -1568,112 +1612,56 @@ void DiveAttackAIStateComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    assert(m_DiveState != DiveState_None);
+    const double seconds = msDiff / 1000.0;
+    Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    position.x = (std::min)((std::max)(position.x + m_Speed.x * seconds, m_LeftBorder), m_RightBorder);
+    position.y += m_Speed.y * seconds;
+    const bool bAtBorder = position.x <= m_LeftBorder || position.x >= m_RightBorder;
 
-    Point currentPosition = m_pOwner->GetPositionComponent()->GetPosition();
-    if (m_DiveState == DiveState_DivingIn)
+    if (m_DiveState == DiveState_Flying)
     {
-        if ((currentPosition.y > m_Destination.y) || fabs(m_pPhysicsComponent->GetVelocity().y) < DBL_EPSILON)
+        if (bAtBorder)
         {
-            g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(m_pOwner->GetGUID(), Point(0, -1.0f * m_DiveSpeed));
-            m_pAnimationComponent->SetAnimation(m_DiveOutAnimation);
+            const bool bGoRight = position.x <= m_LeftBorder;
+            m_Speed.x = bGoRight ? m_FlySpeed : -m_FlySpeed;
+            m_pRenderComponent->SetMirrored(bGoRight);
+        }
+        TryToDive(position);
+    }
+    else if (m_DiveState == DiveState_DivingIn)
+    {
+        const bool bRight = m_pRenderComponent->IsMirrored();
+        EncounterUtil::HitClaw(
+            EncounterUtil::MakeArea(position, bRight ? 5 : -26, -5, bRight ? 26 : -5, 22), 10, m_pOwner->GetGUID());
+
+        if (position.y > m_DiveEndY || bAtBorder)
+        {
+            // Risale verso il limite che ha davanti
             m_DiveState = DiveState_DivingOut;
+            SetSpeedTowards(position, Point(m_Speed.x >= 0.0 ? m_RightBorder : m_LeftBorder, m_InitialPosition.y));
+            m_pAnimationComponent->SetAnimation(m_DiveOutAnimation);
         }
     }
-    else
+    else if (position.y <= m_InitialPosition.y)
     {
-        // On its way up - if already surpassed initial position, leave state
-        if (currentPosition.y < m_InitialPosition.y)
-        {
-            g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(m_pOwner->GetGUID(), Point(0, 0));
-            m_EnemyAgroList.clear();
-            m_pEnemyAIComponent->EnterBestState(true);
-        }
+        position.y = m_InitialPosition.y;
+        EncounterUtil::MoveActor(m_pOwner.get(), position);
+        StartFlying();
+        return;
     }
+
+    EncounterUtil::MoveActor(m_pOwner.get(), position);
 }
 
 void DiveAttackAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
-    assert(!m_EnemyAgroList.empty());
-
-    m_DiveState = DiveState_DivingIn;
-    m_Destination = m_EnemyAgroList[0]->GetPositionComponent()->GetPosition();
-
-    Point currentPosition = m_pOwner->GetPositionComponent()->GetPosition();
-    Point positionDiff = currentPosition - m_Destination;
-    positionDiff.Set(abs(positionDiff.x), abs(positionDiff.y));
-
-    // Y speed is preset - this is the diving speed.
-    // X speed is calculated so that the dive ends up in defined location
-    float xyDistanceRatio = positionDiff.x / positionDiff.y;
-    float xSpeed = xyDistanceRatio * m_DiveSpeed;
-
-    if ((currentPosition.x - m_Destination.x) < 0)
-    {
-        m_pRenderComponent->SetMirrored(true);
-    }
-    else
-    {
-        m_pRenderComponent->SetMirrored(false);
-        xSpeed *= -1.0f;
-    }
-
-    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(m_pOwner->GetGUID(), Point(xSpeed, m_DiveSpeed));
-
-    m_pAnimationComponent->SetAnimation(m_DiveInAnimation);
-
-    SoundInfo soundInfo(m_DiveSound);
-    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-        new EventData_Request_Play_Sound(soundInfo)));
-
     m_IsActive = true;
+    StartFlying();
 }
 
 void DiveAttackAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextState)
 {
     m_IsActive = false;
-    m_DiveState = DiveState_None;
-}
-
-bool DiveAttackAIStateComponent::VCanEnter()
-{
-    if (m_EnemyAgroList.size() > 0)
-    {
-        Point currentPosition = m_pOwner->GetPositionComponent()->GetPosition();
-        Point destPosition = m_EnemyAgroList[0]->GetPositionComponent()->GetPosition();
-
-        // Can attack only in the direction where the enemy is looking
-        if (m_pRenderComponent->IsMirrored())
-        {
-            return (currentPosition.x - destPosition.x) < 0;
-        }
-        else
-        {
-            return (currentPosition.x - destPosition.x) > 0;
-        }
-    }
-
-    return false;
-}
-
-void DiveAttackAIStateComponent::OnEnemyEnterAgroRange(Actor* pActor)
-{
-    m_EnemyAgroList.push_back(pActor);
-    m_pEnemyAIComponent->EnterBestState(false);
-}
-
-void DiveAttackAIStateComponent::OnEnemyLeftAgroRange(Actor* pActor)
-{
-    for (auto iter = m_EnemyAgroList.begin(); iter != m_EnemyAgroList.end(); ++iter)
-    {
-        if ((*iter) == pActor)
-        {
-            m_EnemyAgroList.erase(iter);
-            return;
-        }
-    }
-
-    //LOG_WARNING("Could not remove enemy - no such actor found");
 }
 
 //=====================================================================================================================

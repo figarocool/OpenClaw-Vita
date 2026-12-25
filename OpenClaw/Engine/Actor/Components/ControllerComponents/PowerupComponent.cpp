@@ -102,7 +102,12 @@ void PowerupComponent::ApplyPowerup(PowerupType powerupType, int32 msDuration)
 {
     if (msDuration > 0 && powerupType != PowerupType_None)
     {
-        if (m_ActivePowerup != PowerupType_None)
+        // Lo stesso potere preso due volte si somma, fino a 999 secondi
+        if (m_ActivePowerup == powerupType)
+        {
+            msDuration = (std::min)(999000, msDuration + (int32)m_RemainingPowerupTime);
+        }
+        else if (m_ActivePowerup != PowerupType_None)
         {
             // Clear internal state
             SetPowerupSparklesVisibility(false);

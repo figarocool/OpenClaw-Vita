@@ -409,7 +409,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
 
     if (m_pControllableComponent && !m_pControllableComponent->InPhysicsCapableState())
     {
-        SetVelocity(Point(0, 0));
+        SetVelocity(Point(m_pControllableComponent->GetKnockbackSpeed(), 0));
         m_CurrentSpeed = Point(0, 0);
         m_ClimbingSpeed = Point(0, 0);
         m_IsClimbing = false;

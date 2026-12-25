@@ -62,7 +62,6 @@
 #include "Components/EnemyAI/Aquatis/AquatisEncounter.h"
 #include "Components/EnemyAI/RedTail/RedTailEncounter.h"
 #include "Components/EnemyAI/Omar/OmarEncounter.h"
-#include "Components/EnemyAI/ChameleonAIStateComponent.h"
 #include "Components/HazardComponents.h"
 
 ActorFactory::ActorFactory()
@@ -150,10 +149,10 @@ ActorFactory::ActorFactory()
     _componentFactory.Register<AquatisDynamiteComponent>();
     _componentFactory.Register<AquatisTentacleStateComponent>();
     _componentFactory.Register<OmarAIStateComponent>();
-    _componentFactory.Register<ChameleonAIStateComponent>();
     _componentFactory.Register<TimedTrapComponent>();
     _componentFactory.Register<LavaHandComponent>();
     _componentFactory.Register<CrabNestComponent>();
+    _componentFactory.Register<BombBlastComponent>();
     _componentFactory.Register<EarthquakeComponent>();
     _componentFactory.Register<StalactiteComponent>();
 }

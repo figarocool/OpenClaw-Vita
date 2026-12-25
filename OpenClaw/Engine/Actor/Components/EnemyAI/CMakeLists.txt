@@ -12,8 +12,6 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/PunkRatAIStateComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/LiftableEnemyComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/LiftableEnemyComponent.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/ChameleonAIStateComponent.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/ChameleonAIStateComponent.h
 )
 
 add_subdirectory(Gabriel)

@@ -2511,6 +2511,15 @@ namespace ActorTemplates
         TiXmlElement* pSingleAnimComponentElem = new TiXmlElement("SingleAnimationComponent");
         pActorElem->LinkEndChild(pSingleAnimComponentElem);
 
+        if (animType == AnimationType_Explosion)
+        {
+            // La dinamite ferisce alla terza immagine
+            TiXmlElement* pBlast = new TiXmlElement("BombBlastComponent");
+            XML_ADD_TEXT_ELEMENT("Delay", "120", pBlast);
+            XML_ADD_TEXT_ELEMENT("Size", "100", pBlast);
+            pActorElem->LinkEndChild(pBlast);
+        }
+
         return CreateAndReturnActor(pActorElem);
     }
 

@@ -15,15 +15,25 @@
         <DeathAnimation>killfall</DeathAnimation>
         <Sounds>
             <Sound SoundType="Death" SoundName="/LEVEL13/SOUNDS/CHAMELEON/CHAMELEONDEATH.WAV" />
+            <Sound SoundType="MeleeAttack" SoundName="/LEVEL13/SOUNDS/CHAMELEON/TONGUESTRIKE.WAV" />
         </Sounds>
     </EnemyAIComponent>
-    <TakeDamageAIStateComponent>
-        <TakeDamageAnimation>hit</TakeDamageAnimation>
-    </TakeDamageAIStateComponent>
-    <ChameleonAIStateComponent>
-        <StatePriority>50</StatePriority>
-        <LeftBorder>0</LeftBorder>
-        <RightBorder>0</RightBorder>
-        <SoundsPath>/LEVEL13/SOUNDS/CHAMELEON/</SoundsPath>
-    </ChameleonAIStateComponent>
+    <PatrolEnemyAIStateComponent>
+        <OriginalBrain>
+            <Kind>Chameleon</Kind>
+        </OriginalBrain>
+        <IsAlwaysIdle>false</IsAlwaysIdle>
+        <StatePriority>0</StatePriority>
+        <PatrolSpeed>1.200000</PatrolSpeed>
+        <LeftPatrolBorder>0</LeftPatrolBorder>   <!-- DEFINED IN CODE -->
+        <RightPatrolBorder>0</RightPatrolBorder> <!-- DEFINED IN CODE -->
+        <RetainDirection>false</RetainDirection> 
+        <WalkAction>
+            <Animation>fastadvance</Animation>
+        </WalkAction>
+        <IdleAction>
+            <AnimationDelay>750</AnimationDelay>
+            <Animation>idle</Animation>
+        </IdleAction>
+    </PatrolEnemyAIStateComponent>
 </Actor>

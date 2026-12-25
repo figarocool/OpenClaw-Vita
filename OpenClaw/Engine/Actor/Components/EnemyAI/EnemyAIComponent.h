@@ -73,6 +73,7 @@ private:
 
     bool m_bInitialized;
     bool m_bDead;
+    Point m_DeathSpeed;     // Punti al secondo
     bool m_bHasStateLock;
     bool m_bLifted;
     EnemyStateMap m_StateMap;

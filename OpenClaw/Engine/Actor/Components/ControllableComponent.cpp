@@ -1495,7 +1495,7 @@ void ClawControllableComponent::BossFightEndedDelegate(IEventDataPtr pEvent)
     m_bIsInBossFight = false;
 }
 
-void ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor)
+bool ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor)
 {
     assert(pKilledEnemyActor != NULL);
 
@@ -1508,17 +1508,21 @@ void ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Act
         SOUND_CLAW_KILL_MELEE5,
         SOUND_CLAW_KILL_MELEE6,
         SOUND_CLAW_LAND_LOVER1_SHORT,
-        SOUND_CLAW_LAND_LOVER2_LONG
+        SOUND_CLAW_LAND_LOVER2_LONG,
+        "/CLAW/SOUNDS/1110033.WAV",
+        "/CLAW/SOUNDS/1110063.WAV"
     };
 
-    int soundPlayChance = 36;
-    if ((killDamageType == DamageType_MeleeAttack) && 
+    const int soundPlayChance = 25;
+    if ((killDamageType == DamageType_MeleeAttack || killDamageType == DamageType_Bullet || killDamageType == DamageType_Magic) &&
         !m_pExclamationMark->IsActive() &&
         Util::RollDice(soundPlayChance))
     {
         std::string snd = Util::PlayRandomSoundFromList(s_OnEnemyKillSoundList, 260);
         m_pExclamationMark->Activate(Util::GetSoundDurationMs(snd));
+        return true;
     }
+    return false;
 }
 
 //=====================================================================================================================

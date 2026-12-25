@@ -8,10 +8,13 @@
         <AnimationPath>/LEVEL1/ANIS/RATBOMB/FALLEASTWEST.ANI</AnimationPath>
     </AnimationComponent>
     <ProjectileAIComponent>
-        <Damage>15</Damage>
+        <Damage>0</Damage>
+        <ExplosionDamage>15</ExplosionDamage>
         <ProjectileType>DamageType_Explosion</ProjectileType>
         <!-- CAN BE MODIFIED IN CODE -->
-        <ProjectileSpeed x="9.00000" y="0.000000" />
+        <ProjectileSpeed x="6.66667" y="0.000000" />
+        <ImpactPrototype>ActorPrototype_Level1_RatBombExplosion</ImpactPrototype>
+        <ImpactSound>/GAME/SOUNDS/BOMBEXP.WAV</ImpactSound>
     </ProjectileAIComponent>
     <PhysicsComponent>
         <CollisionFlag>262144</CollisionFlag>

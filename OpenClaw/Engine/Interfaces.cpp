@@ -65,15 +65,18 @@ std::string EnumToString_ActorPrototype(ActorPrototype actorProto)
 
         // Projectiles
         { ActorPrototype_Level1_RatBomb, "ActorPrototype_Level1_RatBomb" },
+        { ActorPrototype_Level1_RatBombExplosion, "ActorPrototype_Level1_RatBombExplosion" },
 
         { ActorPrototype_Level2_CannonBall, "ActorPrototype_Level2_CannonBall" },
         { ActorPrototype_Level2_RatProjectile, "ActorPrototype_Level2_RatProjectile" },
 
         { ActorPrototype_Level3_RatBomb, "ActorPrototype_Level3_RatBomb" },
+        { ActorPrototype_Level3_RatBombExplosion, "ActorPrototype_Level3_RatBombExplosion" },
         { ActorPrototype_Level3_ArrowProjectile, "ActorPrototype_Level3_ArrowProjectile" },
         { ActorPrototype_Level3_KnifeProjectile, "ActorPrototype_Level3_KnifeProjectile" },
 
         { ActorPrototype_Level4_RatBomb, "ActorPrototype_Level4_RatBomb" },
+        { ActorPrototype_Level4_RatBombExplosion, "ActorPrototype_Level4_RatBombExplosion" },
         { ActorPrototype_Level4_ArrowProjectile, "ActorPrototype_Level4_ArrowProjectile" },
         { ActorPrototype_Level4_KnifeProjectile, "ActorPrototype_Level4_KnifeProjectile" },
 
@@ -357,15 +360,18 @@ ActorPrototype StringToEnum_ActorPrototype(const std::string& actorProtoStr)
 
         // Projectiles
         { "ActorPrototype_Level1_RatBomb", ActorPrototype_Level1_RatBomb },
+        { "ActorPrototype_Level1_RatBombExplosion", ActorPrototype_Level1_RatBombExplosion },
 
         { "ActorPrototype_Level2_CannonBall", ActorPrototype_Level2_CannonBall },
         { "ActorPrototype_Level2_RatProjectile", ActorPrototype_Level2_RatProjectile },
 
         { "ActorPrototype_Level3_RatBomb", ActorPrototype_Level3_RatBomb },
+        { "ActorPrototype_Level3_RatBombExplosion", ActorPrototype_Level3_RatBombExplosion },
         { "ActorPrototype_Level3_ArrowProjectile", ActorPrototype_Level3_ArrowProjectile },
         { "ActorPrototype_Level3_KnifeProjectile", ActorPrototype_Level3_KnifeProjectile },
 
         { "ActorPrototype_Level4_RatBomb", ActorPrototype_Level4_RatBomb },
+        { "ActorPrototype_Level4_RatBombExplosion", ActorPrototype_Level4_RatBombExplosion },
         { "ActorPrototype_Level4_ArrowProjectile", ActorPrototype_Level4_ArrowProjectile },
         { "ActorPrototype_Level4_KnifeProjectile", ActorPrototype_Level4_KnifeProjectile },
 

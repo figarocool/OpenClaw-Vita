@@ -181,7 +181,8 @@ public:
     void OnLift();
     void SetThrowButtonDown(bool bDown) { m_bThrowButtonDown = bDown; }
 
-    void OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor);
+    // Vero se Claw commenta: allora il nemico non grida
+    bool OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor);
 
     // AnimationObserver API
     virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;

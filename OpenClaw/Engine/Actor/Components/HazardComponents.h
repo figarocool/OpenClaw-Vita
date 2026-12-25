@@ -42,6 +42,28 @@ private:
     ActorRenderComponent* m_pRenderComponent;
 };
 
+// Scoppio di una bomba: poco dopo l'inizio dell'animazione ferisce chi sta nel quadrato attorno
+class BombBlastComponent : public ActorComponent
+{
+public:
+    BombBlastComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual TiXmlElement* VGenerateXml() override { return NULL; }
+    virtual void VUpdate(uint32 msDiff) override;
+
+    void Start(int damage, int sourceActorId);
+
+private:
+    int m_Delay;
+    int m_Size;
+    int m_Damage;
+    int m_SourceActorId;
+};
+
 // Nido di granchi (livello 7): quando Claw cammina nella sua zona si apre e ne lancia fuori alcuni.
 // Meta' di loro tira bombe
 class CrabNestComponent : public ActorComponent

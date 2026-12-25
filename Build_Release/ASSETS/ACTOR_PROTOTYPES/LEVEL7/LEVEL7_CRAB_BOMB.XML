@@ -14,7 +14,7 @@
         <!-- Rimbalza due volte e scoppia un secondo dopo il lancio -->
         <DetonationTime>1000</DetonationTime>
         <ImpactPrototype>ActorPrototype_Level7_CrabBombExplosion</ImpactPrototype>
-        <ImpactSound>/GAME/SOUNDS/KEGBOOM.WAV</ImpactSound>
+        <ImpactSound>/GAME/SOUNDS/BOMBEXP.WAV</ImpactSound>
     </ProjectileAIComponent>
     <PhysicsComponent>
         <HasBulletBehaviour>true</HasBulletBehaviour>

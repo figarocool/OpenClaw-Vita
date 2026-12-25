@@ -127,9 +127,12 @@ void EnemyAIComponent::VUpdate(uint32 msDiff)
     }
     else if (m_bDead)
     {
-        // I want it to disappear after ~900ms
-        Point moveDelta((600 / 900.0 * msDiff), (600 / 900.0f * msDiff));
-        m_pPositionComponent->SetPosition(m_pPositionComponent->GetX() + moveDelta.x, m_pPositionComponent->GetY() + moveDelta.y);
+        // Salta in aria e ricade fuori dallo schermo
+        const double seconds = msDiff / 1000.0;
+        m_DeathSpeed.y += 2000.0 * seconds;
+        m_pPositionComponent->SetPosition(
+            m_pPositionComponent->GetX() + m_DeathSpeed.x * seconds,
+            m_pPositionComponent->GetY() + m_DeathSpeed.y * seconds);
 
         // This feels like a hack
         if (HumanView* pHumanView = g_pApp->GetHumanView())
@@ -184,25 +187,30 @@ void EnemyAIComponent::VOnHealthBelowZero(DamageType damageType, int sourceActor
         }
     }
 
-    // Play death sound
-    Util::PlayRandomSoundFromList(m_DeathSounds);
-
     shared_ptr<PhysicsComponent> pPhysicsComponent = m_pOwner->GetPhysicsComponent();
     assert(pPhysicsComponent);
 
     pPhysicsComponent->Destroy();
 
-    // HACK: This should be general like Subject/Observer but this is the only place so far
-    // that the killed-by information is used
+    // Una volta su quattro Claw commenta e il nemico non grida
+    bool bClawSpeaks = false;
     StrongActorPtr pKiller = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(sourceActorId));
     if (pKiller != nullptr)
     {
-        shared_ptr<ClawControllableComponent> pClaw = MakeStrongPtr(pKiller->GetComponent<ClawControllableComponent>());
-        if (pClaw)
+        if (ClawControllableComponent* pClaw = pKiller->GetRawComponent<ClawControllableComponent>())
         {
-            pClaw->OnClawKilledEnemy(damageType, m_pOwner.get());
+            bClawSpeaks = pClaw->OnClawKilledEnemy(damageType, m_pOwner.get());
         }
     }
+    if (!bClawSpeaks)
+    {
+        Util::PlayRandomSoundFromList(m_DeathSounds);
+    }
+
+    // Vola dalla parte opposta a Claw, davanti a tutto
+    StrongActorPtr pClawActor = g_pApp->GetGameLogic()->GetClawActor();
+    const bool bClawIsLeft = !pClawActor || pClawActor->GetPositionComponent()->GetX() < m_pPositionComponent->GetX();
+    m_DeathSpeed = Point(bClawIsLeft ? 150 : -150, -700);
 }
 
 void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId)

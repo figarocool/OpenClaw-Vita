@@ -3,6 +3,8 @@
 
 #include "EnemyAIStateComponent.h"
 
+// Topo cannoniere (livelli 2 e 8): va avanti e indietro dietro al cannone. Ogni volta che arriva
+// dalla parte della miccia la accende, il cannone spara e il contraccolpo lo fa saltare
 class PunkRatAIStateComponent : public BaseEnemyAIStateComponent, public AnimationObserver
 {
 public:
@@ -14,41 +16,32 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
-
-    // EnemyAIStateComponent API
+    virtual void VUpdate(uint32 msDiff) override;
 
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
-    virtual EnemyAIState VGetStateType() const override { return EnemyAIState_PunkRat; }
+    // Vale come pattuglia: toccarlo non fa male
+    virtual EnemyAIState VGetStateType() const override { return EnemyAIState_Patrolling; }
+    virtual bool VCanEnter() override { return true; }
 
-    // Can enemy enter this state ?
-    virtual bool VCanEnter() override;
-
-    //virtual int VGetPriority() override;
-
-    // AnimationObserver API
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
 private:
+    enum Phase { Phase_WalkLeft, Phase_WalkRight, Phase_Strike, Phase_Recoil };
+
+    void Walk(bool bGoRight);
+    void FireCannon();
+    bool IsClawInvisible() const;
+
     ActorPrototype m_CannonActorProto;
-    Point m_CannonSpawnOffset;
-    std::string m_RatFireAnim;
-    std::string m_RatRecoilAnim;
-    int m_RatFireAnimFrameIdx;
-
-    std::string m_CannonFireAnim;
-    std::string m_CannonIdleAnim;
-    int m_CannonFireAnimFrameIdx;
-
-    bool m_bIsMirrored;
     ActorPrototype m_ProjectileActorPrototype;
-    Point m_ProjectileSpawnOffset;
 
-    AnimationComponent* m_pAnimationComponent;
+    Phase m_Phase;
+    bool m_bAnimationEnded;
+    bool m_bFiresLeft;
+    Point m_Start;
 
-    Actor* m_pCannonActor;
-    AnimationComponent* m_pCannonAnimationComponent;
+    WeakActorPtr m_pCannon;
 };
 
 #endif

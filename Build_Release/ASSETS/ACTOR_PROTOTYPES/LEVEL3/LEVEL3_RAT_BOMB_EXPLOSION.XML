@@ -1,0 +1,22 @@
+<Actor Type="Level3_RatBombExplosion" ActorPrototypeName="ActorPrototype_Level3_RatBombExplosion">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>6000</ZCoord>
+        <ImagePath>/LEVEL3/IMAGES/RATBOMB/*</ImagePath>
+        <Palette>/LEVEL3/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL3/ANIS/RATBOMB/EXPLODE.ANI</AnimationPath>
+    </AnimationComponent>
+    <SingleAnimationComponent>
+    </SingleAnimationComponent>
+    <BombBlastComponent>
+        <Delay>100</Delay>
+        <Size>104</Size>
+    </BombBlastComponent>
+</Actor>

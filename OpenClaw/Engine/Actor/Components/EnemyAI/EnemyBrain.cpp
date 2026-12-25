@@ -137,6 +137,16 @@ static const EnemyKindData s_Kinds[] =
       "idle", "idle", NULL,
       "HERMITCRAB", 0, "", 0, "", "", "", "", 0, "" },
 
+    { "Chameleon", EnemyKind_Chameleon, { 500, 300, 200, 150, 100 }, { 40, 40, 40, 40, 40 }, 180, 60, false, 0,
+      "strike1", { -127, -32, -16, -8 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "idle", "idle", NULL,
+      "CHAMELEON", 0, "", 0, "", "", "", "", 0, "" },
+
+    { "Rat", EnemyKind_Rat, { 500, 300, 200, 150, 100 }, { 50, 50, 50, 50, 50 }, 60, 60, true, 0,
+      "throweastwest", NO_RECT, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "idle", "idle", NULL,
+      "RAT", 0, "", 0, "", "", "", "", 0, "" },
+
     { "LaRaux", EnemyKind_LaRaux, { 500, 300, 300, 150, 100 }, { 20, 20, 20, 20, 20 }, 120, 60, false, 0,
       "strike", { -117, -4, -30, 21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
       "home", "idle", "blockhigh",
@@ -202,7 +212,7 @@ EnemyBrain::EnemyBrain()
     m_bDucking(false), m_bHighShot(true), m_bAnimationEnded(false), m_bFacingRight(false), m_bWasOffGround(false),
     m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false),
     m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
-    m_NextAttack(0), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
+    m_NextAttack(0), m_NextPhase(0), m_Alpha(255), m_bHidden(false), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
     m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
     m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
     m_bCounter(false), m_Reaction(Reaction_None)
@@ -275,7 +285,7 @@ bool EnemyBrain::CanBeGrabbed() const
     {
         case State_Strike: case State_Stab: case State_Fire: case State_Lunge: case State_Jump: case State_JumpBack:
         case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug: case State_Flip:
-        case State_CrabFall:
+        case State_CrabFall: case State_PhaseOut: case State_PhaseIn:
             return false;
         default:
             return true;
@@ -299,6 +309,15 @@ void EnemyBrain::Leave()
         m_State == State_CrabFall)
     {
         m_pPhysics->RestoreGravityScale();
+    }
+    if (m_State == State_PhaseOut || m_State == State_PhaseIn)
+    {
+        m_pRender->SetAlpha(255);
+        if (m_bHidden)
+        {
+            m_bHidden = false;
+            g_pApp->GetGameLogic()->VGetGamePhysics()->VActivate(m_pOwner->GetGUID());
+        }
     }
     m_bActive = false;
     m_State = State_Home;
@@ -627,8 +646,10 @@ void EnemyBrain::Pace()
     SetState(State_Pace);
     m_bFacingRight = X() < m_Right;
     m_pRender->SetMirrored(m_bFacingRight);
-    Play(m_pKind->kind == EnemyKind_CutThroat ? "walk" : "fastadvance", false);
-    Move(m_bFacingRight ? 120 : -120);
+    const bool bRat = m_pKind->kind == EnemyKind_Rat;
+    const int speed = bRat ? m_pKind->walkSpeed : 120;
+    Play(m_pKind->kind == EnemyKind_CutThroat || bRat ? "walk" : "fastadvance", false);
+    Move(m_bFacingRight ? speed : -speed);
 }
 
 void EnemyBrain::Run()
@@ -985,6 +1006,18 @@ void EnemyBrain::StrikeFrame()
         return;
     }
 
+    if (m_pKind->kind == EnemyKind_Rat)
+    {
+        if (!m_bShot && pFrame->isStrike)
+        {
+            m_bShot = true;
+            ActorPrototype proto = m_Level == 1 ? ActorPrototype_Level1_RatBomb :
+                (m_Level == 4 ? ActorPrototype_Level4_RatBomb : ActorPrototype_Level3_RatBomb);
+            ActorTemplates::CreateActor_Projectile(proto, Point(X() + (m_bFacingRight ? 13 : -13), Y() - 22),
+                m_bFacingRight ? Direction_Right : Direction_Left, m_pOwner->GetGUID());
+        }
+        return;
+    }
     if (m_pKind->kind == EnemyKind_HermitCrab)
     {
         if (!m_bShot && pFrame->imageId == 203)
@@ -1150,6 +1183,11 @@ bool EnemyBrain::ResistsDamage(DamageType damageType)
     if (IsBoss() && !bMelee && damageType != DamageType_None)
     {
         m_Reaction = Reaction_Block;
+        return true;
+    }
+    // Mentre sparisce e ricompare non si puo' colpire
+    if (m_State == State_PhaseOut || m_State == State_PhaseIn)
+    {
         return true;
     }
     if (m_pKind->kind == EnemyKind_HermitCrab)
@@ -1951,6 +1989,12 @@ void EnemyBrain::Decide()
                 Play("crouch4");
             }
             return;
+        case EnemyKind_Chameleon:
+            DecideChameleon();
+            return;
+        case EnemyKind_Rat:
+            DecideRat();
+            return;
         case EnemyKind_Officer:
             if (m_Zone <= 4) { Strike(); }
             else { Pace(); }
@@ -2067,6 +2111,114 @@ void EnemyBrain::HoldLastFrame()
 void EnemyBrain::OnAnimationLooped()
 {
     m_bAnimationEnded = true;
+}
+
+//=====================================================================================================================
+// Il camaleonte: sparisce piano piano, ricompare in un punto a caso della sua zona e colpisce con la lingua
+//=====================================================================================================================
+
+void EnemyBrain::DecideChameleon()
+{
+    Play("idle", false);
+    if (m_Zone >= 5)
+    {
+        if (Random(100) < 3) { Sound(Split("CHAMELEONROAM2")); }
+        Pace();
+        return;
+    }
+    const int dice = Random(101);
+    if (m_Zone <= 1)
+    {
+        if (dice < 66) { Run(); }
+        else { PhaseOut(); }
+    }
+    else if (dice < 40)
+    {
+        if (m_Now >= m_NextAttack)
+        {
+            m_NextAttack = m_Now + 500 + Random(501);
+            Strike();
+        }
+    }
+    else if (dice < 80)
+    {
+        PhaseOut();
+    }
+}
+
+void EnemyBrain::PhaseOut()
+{
+    if (m_Now < m_NextPhase)
+    {
+        return;
+    }
+    SetState(State_PhaseOut);
+    Move(0);
+    m_Alpha = 255;
+}
+
+void EnemyBrain::TickPhase()
+{
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    if (m_State == State_PhaseOut)
+    {
+        m_Alpha -= 10;
+        m_pRender->SetAlpha(max(0, m_Alpha));
+        if (m_Alpha >= 0)
+        {
+            return;
+        }
+        SetState(State_PhaseIn);
+        m_Alpha = 0;
+        m_Wait = Random(1501);
+        m_bHidden = true;
+        pPhysics->VDeactivate(m_pOwner->GetGUID());
+        // Mai dentro Claw: in quel caso resta dov'e'
+        const int x = m_bCannotWalk || m_Right <= m_Left ? (int)X() : m_Left + Random(m_Right - m_Left + 1);
+        if (fabs(x - m_ClawPosition.x) > 20)
+        {
+            const Point position(x, Y());
+            pPhysics->VSetPosition(m_pOwner->GetGUID(), position);
+            m_pPosition->SetPosition(position);
+        }
+        return;
+    }
+
+    if (m_Now - m_StateStart < m_Wait)
+    {
+        return;
+    }
+    if (m_bHidden)
+    {
+        m_bHidden = false;
+        pPhysics->VActivate(m_pOwner->GetGUID());
+    }
+    m_Alpha += 10;
+    m_pRender->SetAlpha(std::min(255, m_Alpha));
+    if (m_Alpha > 255)
+    {
+        m_NextPhase = m_Now + 1000;
+        Home();
+    }
+}
+
+//=====================================================================================================================
+// Il topo: cammina avanti e indietro e, se vede Claw, gli tira una bomba
+//=====================================================================================================================
+
+void EnemyBrain::DecideRat()
+{
+    if (Random(100) < 10) { Util::PlaySimpleSound("/GAME/SOUNDS/EEHH.WAV"); }
+    Pace();
+}
+
+void EnemyBrain::ThrowRatBomb()
+{
+    m_NextAttack = m_Now + 1000;
+    SetState(State_Strike);
+    Move(0);
+    Face();
+    Play("throweastwest");
 }
 
 //=====================================================================================================================
@@ -2257,6 +2409,18 @@ void EnemyBrain::Tick()
         TickCrab();
         return;
     }
+    if (m_State == State_PhaseOut || m_State == State_PhaseIn)
+    {
+        TickPhase();
+        return;
+    }
+    if (m_pKind->kind == EnemyKind_Rat && (m_State == State_Pace || m_State == State_Idle))
+    {
+        if (SeesClaw() && m_Now >= m_NextAttack)
+        {
+            ThrowRatBomb();
+        }
+    }
     if (IsBoss())
     {
         ReactToSword();
@@ -2299,7 +2463,7 @@ void EnemyBrain::Tick()
 
         case State_Pace:
         {
-            if (m_pKind->bNeedsSight ? SeesClaw() : m_Zone <= 4)
+            if (m_pKind->kind != EnemyKind_Rat && (m_pKind->bNeedsSight ? SeesClaw() : m_Zone <= 4))
             {
                 Home();
                 break;
@@ -2308,14 +2472,15 @@ void EnemyBrain::Tick()
             {
                 // In fondo al giro meta' delle volte si ferma un po'
                 bool bGoRight = m_Speed < 0;
-                if (Random(100) < 50)
+                if (m_pKind->kind != EnemyKind_Rat && Random(100) < 50)
                 {
                     Idle();
                     break;
                 }
                 m_bFacingRight = bGoRight;
                 m_pRender->SetMirrored(m_bFacingRight);
-                Move(m_bFacingRight ? 120 : -120);
+                const int speed = m_pKind->kind == EnemyKind_Rat ? m_pKind->walkSpeed : 120;
+                Move(m_bFacingRight ? speed : -speed);
             }
             break;
         }

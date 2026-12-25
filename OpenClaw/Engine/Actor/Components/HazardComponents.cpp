@@ -12,6 +12,7 @@
 #include "../../GameApp/BaseGameLogic.h"
 
 const char* TimedTrapComponent::g_Name = "TimedTrapComponent";
+const char* BombBlastComponent::g_Name = "BombBlastComponent";
 const char* CrabNestComponent::g_Name = "CrabNestComponent";
 const char* LavaHandComponent::g_Name = "LavaHandComponent";
 const char* EarthquakeComponent::g_Name = "EarthquakeComponent";
@@ -39,6 +40,46 @@ static bool IsClawCenterIn(const SDL_Rect& area)
     Point claw = EncounterUtil::GetClawPosition();
     SDL_Point point = { (int)claw.x, (int)claw.y };
     return EncounterUtil::IsClawAlive() && SDL_PointInRect(&point, &area);
+}
+
+//=====================================================================================================================
+// BombBlastComponent
+//=====================================================================================================================
+
+BombBlastComponent::BombBlastComponent()
+    :
+    m_Delay(0),
+    m_Size(100),
+    m_Damage(0),
+    m_SourceActorId(-1)
+{ }
+
+bool BombBlastComponent::VInit(TiXmlElement* pData)
+{
+    ParseValueFromXmlElem(&m_Delay, pData->FirstChildElement("Delay"));
+    ParseValueFromXmlElem(&m_Size, pData->FirstChildElement("Size"));
+    return true;
+}
+
+void BombBlastComponent::Start(int damage, int sourceActorId)
+{
+    m_Damage = damage;
+    m_SourceActorId = sourceActorId;
+}
+
+void BombBlastComponent::VUpdate(uint32 msDiff)
+{
+    if (m_Damage <= 0)
+    {
+        return;
+    }
+    m_Delay -= msDiff;
+    if (m_Delay <= 0)
+    {
+        ActorTemplates::CreateAreaDamage(m_pOwner->GetPositionComponent()->GetPosition(), Point(m_Size, m_Size), m_Damage,
+            CollisionFlag_Explosion, "Rectangle", DamageType_Explosion, Direction_None, m_SourceActorId);
+        m_Damage = 0;
+    }
 }
 
 //=====================================================================================================================

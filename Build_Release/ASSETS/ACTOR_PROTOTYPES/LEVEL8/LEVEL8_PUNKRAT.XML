@@ -7,8 +7,8 @@
         <AnimationPath>/LEVEL8/ANIS/PUNKRAT/*</AnimationPath>
     </AnimationComponent>
     <PunkRatAIStateComponent>
+        <StatePriority>10</StatePriority>
         <CannonActorPrototype>ActorPrototype_Level8_PunkRatCannon</CannonActorPrototype>
         <ProjectileActorPrototype>ActorPrototype_Level8_CannonBall</ProjectileActorPrototype>
-        <ProjectileSpawnOffset x="45" y="-40" />
     </PunkRatAIStateComponent>
 </Actor>

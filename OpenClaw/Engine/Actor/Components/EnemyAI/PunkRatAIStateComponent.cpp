@@ -1,57 +1,37 @@
 #include "PunkRatAIStateComponent.h"
 #include "../../Actor.h"
+#include "../ControllerComponents/PowerupComponent.h"
+#include "../EncounterUtil.h"
 #include "../PositionComponent.h"
 #include "../RenderComponent.h"
 
 #include "../../../GameApp/BaseGameLogic.h"
 #include "../../../GameApp/BaseGameApp.h"
-#include "../../../UserInterface/HumanView.h"
 
 const char* PunkRatAIStateComponent::g_Name = "PunkRatAIStateComponent";
 
+static const double WALK_SPEED = 60.0 / 75.0;
+
 PunkRatAIStateComponent::PunkRatAIStateComponent()
     :
-    m_pAnimationComponent(NULL),
-    m_pCannonActor(NULL),
-    m_pCannonAnimationComponent(NULL),
-    m_RatFireAnimFrameIdx(-1),
-    m_CannonFireAnimFrameIdx(-1),
-    m_bIsMirrored(false),
+    BaseEnemyAIStateComponent("PunkRatAI"),
     m_CannonActorProto(ActorPrototype_None),
     m_ProjectileActorPrototype(ActorPrototype_None),
-    BaseEnemyAIStateComponent("PunkRatAI")
-{
-
-}
+    m_Phase(Phase_WalkRight),
+    m_bAnimationEnded(false),
+    m_bFiresLeft(false)
+{ }
 
 PunkRatAIStateComponent::~PunkRatAIStateComponent()
-{
-    if (m_pCannonAnimationComponent) {
-        m_pCannonAnimationComponent->RemoveObserver(this);
-        m_pCannonAnimationComponent->SetAnimation(m_CannonIdleAnim);
-    }
-}
+{ }
 
 bool PunkRatAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
-    std::string cannonActorProtoStr;
-    DO_AND_CHECK(ParseValueFromXmlElem(&cannonActorProtoStr, pData->FirstChildElement("CannonActorPrototype")));
-    m_CannonActorProto = StringToEnum_ActorPrototype(cannonActorProtoStr);
-
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_CannonSpawnOffset, pData->FirstChildElement("CannonSpawnOffset"), "x", "y"));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_RatFireAnim, pData->FirstChildElement("RatFireAnim")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_RatRecoilAnim, pData->FirstChildElement("RatRecoilAnim")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_RatFireAnimFrameIdx, pData->FirstChildElement("RatFireAnimFrameIdx")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_CannonFireAnim, pData->FirstChildElement("CannonFireAnim")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_CannonIdleAnim, pData->FirstChildElement("CannonIdleAnim")));
-
-    std::string projectileActorProtoStr;
-    DO_AND_CHECK(ParseValueFromXmlElem(&projectileActorProtoStr, pData->FirstChildElement("ProjectileActorPrototype")));
-    m_ProjectileActorPrototype = StringToEnum_ActorPrototype(projectileActorProtoStr);
-
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_CannonFireAnimFrameIdx, pData->FirstChildElement("CannonFireAnimFrameIdx")));
-    DO_AND_CHECK(ParseValueFromXmlElem(&m_ProjectileSpawnOffset, pData->FirstChildElement("ProjectileSpawnOffset"), "x", "y"));
-
+    std::string proto;
+    DO_AND_CHECK(ParseValueFromXmlElem(&proto, pData->FirstChildElement("CannonActorPrototype")));
+    m_CannonActorProto = StringToEnum_ActorPrototype(proto);
+    DO_AND_CHECK(ParseValueFromXmlElem(&proto, pData->FirstChildElement("ProjectileActorPrototype")));
+    m_ProjectileActorPrototype = StringToEnum_ActorPrototype(proto);
     return true;
 }
 
@@ -59,51 +39,22 @@ void PunkRatAIStateComponent::VPostInit()
 {
     BaseEnemyAIStateComponent::VPostInit();
 
-    shared_ptr<ActorRenderComponent> pARC = MakeStrongPtr(m_pOwner->GetComponent<ActorRenderComponent>());
-    assert(pARC != nullptr);
-    m_bIsMirrored = pARC->IsMirrored();
+    m_bFiresLeft = m_pRenderComponent->IsMirrored();
+    m_Start = m_pPositionComponent->GetPosition();
 
-    if (m_bIsMirrored)
-    {
-        m_CannonSpawnOffset.x *= -1.0;
-    }
-
-    // Create the cannon
-    Point cannonSpawn = m_pOwner->GetPositionComponent()->GetPosition() + m_CannonSpawnOffset;
-    StrongActorPtr pCannonActor = ActorTemplates::CreateActor(
-        m_CannonActorProto,
-        cannonSpawn);
-    m_pCannonActor = pCannonActor.get();
-
-    m_pAnimationComponent = MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>()).get();
-    m_pCannonAnimationComponent = MakeStrongPtr(m_pCannonActor->GetComponent<AnimationComponent>()).get();
-    assert(m_pAnimationComponent != nullptr);
-    assert(m_pCannonAnimationComponent != nullptr);
+    StrongActorPtr pCannon = ActorTemplates::CreateActor(m_CannonActorProto, m_Start + Point(m_bFiresLeft ? -20 : 0, 15));
+    pCannon->GetRawComponent<ActorRenderComponent>(true)->SetMirrored(m_bFiresLeft);
+    pCannon->GetRawComponent<AnimationComponent>(true)->SetAnimation("home");
+    m_pCannon = pCannon;
 
     m_pAnimationComponent->AddObserver(this);
-    m_pCannonAnimationComponent->AddObserver(this);
-
-    m_pCannonAnimationComponent->SetAnimation(m_CannonIdleAnim);
-
-    
-    shared_ptr<ActorRenderComponent> pCannonARC = MakeStrongPtr(m_pCannonActor->GetComponent<ActorRenderComponent>());
-    assert(pCannonARC != nullptr);
-    pCannonARC->SetMirrored(m_bIsMirrored);
-
-    if (m_bIsMirrored)
-    {
-        m_ProjectileSpawnOffset.x *= -1.0;
-    }
 }
 
 void PunkRatAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
-    Point zeroSpeed(0, 0);
-    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(m_pOwner->GetGUID(), zeroSpeed);
-
-    m_pAnimationComponent->SetAnimation(m_RatFireAnim);
-
     m_IsActive = true;
+    m_Start.y = m_pPositionComponent->GetY();
+    Walk(!m_bFiresLeft);
 }
 
 void PunkRatAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextState)
@@ -111,64 +62,95 @@ void PunkRatAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextStat
     m_IsActive = false;
 }
 
-bool PunkRatAIStateComponent::VCanEnter()
+void PunkRatAIStateComponent::Walk(bool bGoRight)
 {
-    return true;
+    m_Phase = bGoRight ? Phase_WalkRight : Phase_WalkLeft;
+    m_pAnimationComponent->SetAnimation("walk");
 }
 
-void PunkRatAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
+bool PunkRatAIStateComponent::IsClawInvisible() const
 {
-    if (pAnimation->GetOwnerComponent() == m_pAnimationComponent)
-    {
-        if ((pAnimation->GetName() == m_RatFireAnim) && (pNewFrame->idx == m_RatFireAnimFrameIdx))
-        {
-            m_pCannonAnimationComponent->SetAnimation(m_CannonFireAnim);
-            m_pCannonAnimationComponent->ResumeAnimation();
-        }
-    }
-    else // Cannon
-    {
-        if ((pAnimation->GetName() == m_CannonFireAnim) && (pNewFrame->idx == m_CannonFireAnimFrameIdx))
-        {
-            // Spawn is relative to the cannon, no the rat
-            Point projectilePos = m_pCannonActor->GetPositionComponent()->GetPosition() + m_ProjectileSpawnOffset;
-            if (g_pApp->GetHumanView()->GetCamera()->IntersectsWithPoint(projectilePos, 1.25f))
-            {
-                Direction dir = Direction_Right;
-                if (m_bIsMirrored)
-                {
-                    dir = Direction_Left;
-                }
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    return pClaw && pClaw->GetRawComponent<PowerupComponent>(true)->HasPowerup(PowerupType_Invisibility);
+}
 
-                ActorTemplates::CreateActor_Projectile(
-                    m_ProjectileActorPrototype,
-                    projectilePos,
-                    dir,
-                    m_pOwner->GetGUID());
-            }
+void PunkRatAIStateComponent::VUpdate(uint32 msDiff)
+{
+    if (!m_IsActive)
+    {
+        return;
+    }
+
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    const uint32 id = m_pOwner->GetGUID();
+    const double x = m_pPositionComponent->GetX();
+
+    if (m_Phase == Phase_WalkLeft || m_Phase == Phase_WalkRight)
+    {
+        const bool bGoRight = m_Phase == Phase_WalkRight;
+        pPhysics->VSetLinearSpeed(id, Point(bGoRight ? WALK_SPEED : -WALK_SPEED, pPhysics->VGetVelocity(id).y));
+
+        if (bGoRight ? x < m_Start.x + 15 : x > m_Start.x - 30)
+        {
+            return;
         }
+        // Con Claw invisibile continua a camminare senza sparare
+        if (bGoRight == m_bFiresLeft && !IsClawInvisible())
+        {
+            m_Phase = Phase_Strike;
+            m_bAnimationEnded = false;
+            EncounterUtil::PlayAnimation(m_pAnimationComponent, "strike");
+        }
+        else
+        {
+            Walk(!bGoRight);
+        }
+        return;
+    }
+
+    if (m_Phase == Phase_Strike)
+    {
+        pPhysics->VSetLinearSpeed(id, Point(0, pPhysics->VGetVelocity(id).y));
+        if (m_bAnimationEnded)
+        {
+            m_Start.y = m_pPositionComponent->GetY();
+            m_Phase = Phase_Recoil;
+            m_bAnimationEnded = false;
+            FireCannon();
+            EncounterUtil::PlayAnimation(m_pAnimationComponent, "recoil");
+        }
+        return;
+    }
+
+    // Il contraccolpo: su di 40 punti, poi di 20, poi di nuovo a terra
+    static const int s_Hop[3] = { -40, -20, 0 };
+    const uint32 frame = m_pAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->idx;
+    pPhysics->VSetLinearSpeed(id, Point(0, 0));
+    EncounterUtil::MoveActor(m_pOwner.get(), Point(x, m_Start.y + (m_bAnimationEnded ? 0 : s_Hop[(std::min)(frame, 2u)])));
+    if (m_bAnimationEnded)
+    {
+        Walk(!m_bFiresLeft);
+    }
+}
+
+void PunkRatAIStateComponent::FireCannon()
+{
+    if (StrongActorPtr pCannon = m_pCannon.lock())
+    {
+        AnimationComponent* pAnimation = pCannon->GetRawComponent<AnimationComponent>(true);
+        EncounterUtil::PlayAnimation(pAnimation, "firing");
+        pAnimation->ResumeAnimation();
+    }
+
+    const Point position(m_Start.x + (m_bFiresLeft ? -70 : 50), m_Start.y + 25);
+    if (EncounterUtil::IsNearCamera(position))
+    {
+        ActorTemplates::CreateActor_Projectile(
+            m_ProjectileActorPrototype, position, m_bFiresLeft ? Direction_Left : Direction_Right, m_pOwner->GetGUID());
     }
 }
 
 void PunkRatAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
-    if (pAnimation->GetOwnerComponent() == m_pAnimationComponent)
-    {
-        if (pAnimation->GetName() == m_RatFireAnim)
-        {
-            m_pAnimationComponent->SetAnimation(m_RatRecoilAnim);
-        }
-        else if (pAnimation->GetName() == m_RatRecoilAnim)
-        {
-            m_pAnimationComponent->SetAnimation(m_RatFireAnim);
-            m_pAnimationComponent->SetDelay(Util::GetRandomNumber(300, 1000));
-        }
-    }
-    else // Cannon
-    {
-        if (pAnimation->GetName() == m_CannonFireAnim)
-        {
-            m_pCannonAnimationComponent->SetAnimation(m_CannonIdleAnim);
-        }
-    }
+    m_bAnimationEnded = true;
 }

@@ -6,14 +6,14 @@
         <AnimationPath>/LEVEL13/ANIS/WATERROCK/*.ANI</AnimationPath>
 	</AnimationComponent>
 	<SpringBoardComponent>
-        <SpringFrameIdx>1</SpringFrameIdx>
-        <SpringDelay>250</SpringDelay>
+        <SpringFrameIdx>2</SpringFrameIdx>
+        <SpringDelay>0</SpringDelay>
         <IdleAnimName>idle</IdleAnimName>
         <SpringAnimName>spring</SpringAnimName>
         <SpringSound>/LEVEL7/SOUNDS/GEYSER2.WAV</SpringSound>
 	</SpringBoardComponent>
     <PhysicsComponent>
-        <PositionOffset x="0" y="50" />
-        <CollisionSize width="60" height="35" />
+        <PositionOffset x="0" y="54" />
+        <CollisionSize width="50" height="36" />
     </PhysicsComponent>
 </Actor>

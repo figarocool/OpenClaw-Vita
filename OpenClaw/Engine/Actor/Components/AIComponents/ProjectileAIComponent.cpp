@@ -17,6 +17,7 @@
 #include "../ControllableComponent.h"
 #include "../AnimationComponent.h"
 #include "../EncounterUtil.h"
+#include "../HazardComponents.h"
 
 #include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
@@ -225,10 +226,11 @@ void ProjectileAIComponent::Detonate()
     m_IsActive = false;
 
     // Esplosione e suono propri di alcuni proiettili
+    const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    StrongActorPtr pExplosion;
     if (!m_ImpactPrototype.empty())
     {
-        ActorTemplates::CreateActor(
-            StringToEnum_ActorPrototype(m_ImpactPrototype), m_pOwner->GetPositionComponent()->GetPosition());
+        pExplosion = ActorTemplates::CreateActor(StringToEnum_ActorPrototype(m_ImpactPrototype), position);
     }
     if (!m_ImpactSound.empty())
     {
@@ -237,23 +239,18 @@ void ProjectileAIComponent::Detonate()
 
     if (m_DamageType == DamageType_Explosion)
     {
-        AquatisCrackComponent::NotifyExplosion(m_pOwner->GetPositionComponent()->GetPosition());
-        // Le bombe dei granchi hanno la loro esplosione e non scuotono lo schermo
-        if (m_ImpactPrototype.empty())
+        // Le bombe di topi e granchi hanno la loro esplosione e non scuotono lo schermo
+        if (!pExplosion)
         {
-            ActorTemplates::CreateSingleAnimation(m_pOwner->GetPositionComponent()->GetPosition(), AnimationType_Explosion);
+            AquatisCrackComponent::NotifyExplosion(position);
+            pExplosion = ActorTemplates::CreateSingleAnimation(position, AnimationType_Explosion);
             EncounterUtil::ShakeCamera(500);
             Util::PlaySimpleSound("/GAME/SOUNDS/KEGBOOM.WAV");
         }
-        ActorTemplates::CreateAreaDamage(
-            m_pOwner->GetPositionComponent()->GetPosition(),
-            Point(100, 100),
-            m_ExplosionDamage,
-            CollisionFlag_Explosion,
-            "Rectangle",
-            DamageType_Explosion,
-            Direction_None,
-            m_SourceActorId);
+        if (BombBlastComponent* pBlast = pExplosion->GetRawComponent<BombBlastComponent>())
+        {
+            pBlast->Start(m_ExplosionDamage, m_SourceActorId);
+        }
     }
 }
 

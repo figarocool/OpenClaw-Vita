@@ -15,4 +15,8 @@
     </AnimationComponent>
     <SingleAnimationComponent>
     </SingleAnimationComponent>
+    <BombBlastComponent>
+        <Delay>50</Delay>
+        <Size>100</Size>
+    </BombBlastComponent>
 </Actor>

@@ -29,6 +29,8 @@ enum EnemyKind
     EnemyKind_Siren,
     EnemyKind_Tiger,
     EnemyKind_HermitCrab,
+    EnemyKind_Chameleon,
+    EnemyKind_Rat,
     // Da qui in poi i capi
     EnemyKind_LaRaux,
     EnemyKind_Katherine,
@@ -94,6 +96,8 @@ private:
         State_StepTo, State_Flip, State_Land, State_RunUppercut, State_WaitParrot, State_Carried,
         // Il granchio
         State_Hide, State_Peek, State_CrabAttack, State_CrabRun, State_CrabBack, State_CrabThrow, State_CrabFall,
+        // Il camaleonte
+        State_PhaseOut, State_PhaseIn,
     };
     enum Reaction { Reaction_None, Reaction_Block, Reaction_Roll, Reaction_Home, Reaction_Shell };
 
@@ -117,6 +121,11 @@ private:
     void DecideCommon();
     void TickCrab();
     void CrabHide();
+    void DecideChameleon();
+    void PhaseOut();
+    void TickPhase();
+    void DecideRat();
+    void ThrowRatBomb();
     void CrabAttack();
     void CrabMove(State state, double targetX, int speed);
     void CrabThrow();
@@ -215,6 +224,9 @@ private:
     int m_StateStart;
     int m_Wait;         // Quanto dura lo stato, dove serve
     int m_NextAttack;
+    int m_NextPhase;
+    int m_Alpha;
+    bool m_bHidden;
     int m_NextShot;
     int m_NextDodge;
     int m_NextIdleAnimation;

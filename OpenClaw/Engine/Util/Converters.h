@@ -171,7 +171,7 @@ inline bool IsHazardLogic(const std::string& logic)
     static const std::set<std::string> HAZARD_LOGICS =
     {
         "Laser", "Shake", "Stalactite", "AquatisStalactite", "AquatisCrack", "AquatisDynamite", "Tentacle", "Aquatis",
-        "Chameleon", "RedTail", "RedTailWind", "RedTailSpikes",
+        "RedTail", "RedTailWind", "RedTailSpikes",
         "LavaGeyser", "LavaMouth", "LavaHand", "Omar"
     };
     return HAZARD_LOGICS.count(logic) > 0;
@@ -229,11 +229,6 @@ inline TiXmlElement* HazardToXml(WwdObject* wwdObject, const std::string& logic,
     else if (logic == "AquatisStalactite")
     {
         overrides.push_back(XmlNodeOverride("Actor.StalactiteComponent.Order", wwdObject->smarts));
-    }
-    else if (logic == "Chameleon")
-    {
-        overrides.push_back(XmlNodeOverride("Actor.ChameleonAIStateComponent.LeftBorder", wwdObject->minX));
-        overrides.push_back(XmlNodeOverride("Actor.ChameleonAIStateComponent.RightBorder", wwdObject->maxX));
     }
 
     return ActorTemplates::CreateXmlData_Actor(actorProto, overrides);
@@ -796,6 +791,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
              logic == "RedTailPirate" ||
              logic == "BearSailor" ||
              logic == "HermitCrab" ||
+             logic == "Chameleon" ||
              logic == "Raux" ||
              logic == "Katherine" ||
              logic == "Wolvington" ||

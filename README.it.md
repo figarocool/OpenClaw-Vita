@@ -92,6 +92,11 @@ In `ux0:data/openclaw/config.xml`:
 - Zone dei colpi, danni e misure del corpo originali, e velocità originale di quasi tutti i loro proiettili.
 - L'abbraccio dell'orso: toglie vita, e premendo i tasti in fretta ci si libera.
 
+**Colpi di Claw**
+- Come nell'originale, appena partito un colpo o uno sparo, premendo una direzione o il salto Claw si muove subito, e la pistola può sparare di nuovo durante il rinculo. Misurato fotogramma per fotogramma con spada, pistola, magia e dinamite, in piedi, accovacciato e in salto.
+- La dinamite da accovacciato funziona di nuovo, e Claw non scivola più mentre carica il lancio.
+- La spada non fa scoppiare i barili: ci riescono solo pallottole, dinamite ed esplosioni.
+
 **Oggetti**
 - Casse, statue e barili al posto esatto dell'originale. Le pile di casse cadono come nell'originale e contengono tutti i loro tesori.
 - Bombe, dinamite e barili feriscono un attimo dopo lo scoppio, come nell'originale.

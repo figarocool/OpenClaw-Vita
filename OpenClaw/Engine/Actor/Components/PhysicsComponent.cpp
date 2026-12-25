@@ -936,6 +936,15 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     m_bJumpPressed = bJumpHeld && !m_bJumpHeld;
     m_bJumpHeld = bJumpHeld;
 
+    // Direzione o salto premuti proprio adesso
+    const int wantedSide = m_CurrentSpeed.x > DBL_EPSILON ? 1 : (m_CurrentSpeed.x < -DBL_EPSILON ? -1 : 0);
+    const bool bNewSide = wantedSide != 0 && wantedSide != m_LastWantedSide;
+    m_LastWantedSide = wantedSide;
+    // Giu' vale dal fotogramma dopo, lasciarlo vale subito
+    m_bDownHeldBefore = m_bDownHeld;
+    m_bDownHeld = m_ClimbingSpeed.y > DBL_EPSILON;
+    m_pControllableComponent->InterruptAttack(bNewSide || m_bJumpPressed, m_bDownHeld && m_bDownHeldBefore);
+
     /*LOG("Jumping: " + ToStr((m_IsJumping)) + ", Falling: " + ToStr(m_IsFalling) + ", JumpHeight: " + ToStr(m_HeightInAir) + ", NumFootContacts: " + ToStr(m_NumFootContacts));
     LOG("Movement: " + m_CurrentSpeed.ToString());
     LOG(ToStr(m_OverlappingLaddersList.size()));
@@ -1179,7 +1188,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     
     if (m_pControllableComponent)
     {
-        if (!m_IsClimbing && !IsInAir() && m_ClimbingSpeed.y > DBL_EPSILON &&
+        if (!m_IsClimbing && !IsInAir() && m_ClimbingSpeed.y > DBL_EPSILON && m_bDownHeldBefore &&
             (GetVelocity().y < 0.1 || IsOnGround()))
         {
             m_pControllableComponent->OnDuck();

@@ -417,6 +417,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
                 if (IsDucking())
                 {
                     m_pClawAnimationComponent->SetAnimation("duckpostdynamite");
+                    Shoot("duckpostdynamite");
                 }
                 else
                 {
@@ -428,6 +429,11 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
     else
     {
         m_ThrowingTime = 0;
+    }
+
+    if (m_FramesSinceAttack >= 0)
+    {
+        m_FramesSinceAttack++;
     }
 
     UpdateThrowCharge(msDiff);
@@ -794,6 +800,8 @@ void ClawControllableComponent::OnAttack()
         m_State = ClawState_Attacking;
     }
 
+    m_FramesSinceAttack = -1;
+
     // If its one of the magic swords, play its corresponding sound
 
     if (m_pPowerupComponent->HasPowerup(PowerupType_FireSword))
@@ -836,6 +844,19 @@ void ClawControllableComponent::OnLift()
 void ClawControllableComponent::OnFire(bool outOfAmmo)
 {
     m_bThrowWhenReady = false;
+
+    // Durante il rinculo della pistola si puo' sparare ancora: riparte dalla terza immagine
+    const std::string currentAnim = m_pClawAnimationComponent->GetCurrentAnimationName();
+    if ((currentAnim == "pistol" || currentAnim == "duckpistol") && !m_bFrozen &&
+        (m_State == ClawState_Shooting || m_State == ClawState_DuckAttacking) &&
+        m_pClawAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->signal == 3 &&
+        m_pAmmoComponent->CanFire())
+    {
+        m_bHasShot = false;
+        m_pClawAnimationComponent->GetCurrentAnimation()->RestartFrom(2);
+        return;
+    }
+
     if (IsAttackingOrShooting() ||
         IsCarryingObject() ||
         m_State == ClawState_Climbing ||
@@ -848,6 +869,8 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
         return;
     }
 
+    m_bHasShot = false;
+    m_FramesSinceAttack = -1;
     AmmoType activeAmmoType = m_pAmmoComponent->GetActiveAmmoType();
     if (m_State == ClawState_Falling ||
         m_State == ClawState_Jumping)
@@ -879,6 +902,7 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
             if (m_pAmmoComponent->CanFire())
             {
                 m_pClawAnimationComponent->SetAnimation("jumpdynamite");
+                Shoot("jumpdynamite");
             }
             else
             {
@@ -916,6 +940,8 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
             if (m_pAmmoComponent->CanFire())
             {
                 m_pClawAnimationComponent->SetAnimation("duckpredynamite");
+                m_FramesSinceAttack = 0;
+                Say(35, SOUND_CLAW_SCREW_ALL_THIS);
             }
             else
             {
@@ -931,6 +957,7 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
             if (m_pAmmoComponent->CanFire())
             {
                 m_pClawAnimationComponent->SetAnimation("pistol");
+                Say(30, SOUND_CLAW_KILL_PISTOL1);
             }
             else
             {
@@ -953,6 +980,8 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
             if (m_pAmmoComponent->CanFire())
             {
                 m_pClawAnimationComponent->SetAnimation("predynamite");
+                m_FramesSinceAttack = 0;
+                Say(25, SOUND_CLAW_SCREW_ALL_THIS);
             }
             else
             {
@@ -968,9 +997,22 @@ void ClawControllableComponent::OnFireEnded()
     m_bThrowWhenReady = m_pClawAnimationComponent->GetCurrentAnimationName().find("predynamite") != std::string::npos;
 }
 
+// Come nell'originale: partito il colpo, una direzione o il salto premuti adesso lo tagliano, e cosi'
+// giu' tenuto premuto. I tasti gia' premuti prima aspettano la fine. Da accovacciato basta lasciare giu'
+void ClawControllableComponent::InterruptAttack(bool bNewKey, bool bDown)
+{
+    const bool bStanding = m_State == ClawState_Shooting || m_State == ClawState_Attacking;
+    const bool bDucking = m_State == ClawState_DuckAttacking || m_State == ClawState_DuckShooting;
+    if ((bStanding && ((bNewKey && m_FramesSinceAttack >= 2) || (bDown && m_FramesSinceAttack >= 2))) ||
+        (bDucking && !bDown && m_FramesSinceAttack >= 1))
+    {
+        SetCurrentPhysicsState();
+    }
+}
+
 bool ClawControllableComponent::CanMove()
 {
-    if ((m_State == ClawState_Shooting && m_pClawAnimationComponent->GetCurrentAnimationName() != "predynamite") ||
+    if (m_State == ClawState_Shooting ||
         m_State == ClawState_Attacking ||
         m_State == ClawState_Dying ||
         m_State == ClawState_DuckAttacking ||
@@ -1042,6 +1084,63 @@ void ClawControllableComponent::SetCurrentPhysicsState()
     m_pPhysicsComponent->RestoreGravityScale();
 }
 
+// Fa partire il proiettile dell'arma scelta, una volta sola per animazione
+void ClawControllableComponent::Shoot(const std::string& animName)
+{
+    if (m_bHasShot)
+    {
+        return;
+    }
+    m_bHasShot = true;
+    if (m_FramesSinceAttack < 0)
+    {
+        m_FramesSinceAttack = 0;
+    }
+
+    if (m_pAmmoComponent->CanFire())
+    {
+        AmmoType projectileType = m_pAmmoComponent->GetActiveAmmoType();
+        const bool bInAir = animName.find("jump") != std::string::npos;
+        int32 offsetX = 71;
+        int32 offsetY = IsDucking() ? 23 : -21;
+        if (animName.find("magic") != std::string::npos)
+        {
+            offsetX = IsDucking() ? 68 : (bInAir ? 75 : 54);
+            offsetY = IsDucking() ? 24 : -8;
+        }
+        if (m_Direction == Direction_Left) { offsetX *= -1; }
+
+        // Dinamite: velocita' come nell'originale, secondo quanto si e' tenuto premuto
+        // (da 50 a 2000 ms, forza da 0 a 200). In salto vale sempre 500 ms.
+        Point initialImpulse(0, 0);
+        if (animName.find("dynamite") != std::string::npos)
+        {
+            offsetX = m_Direction == Direction_Left ? -60 : 60;
+            offsetY = animName == "jumpdynamite" ? -16 : (IsDucking() ? 12 : -8);
+
+            const int heldTime = animName == "jumpdynamite" ? 500 : m_ThrowingTime;
+            const int power = (std::max)(0, (std::min)(200, (heldTime - 50) * 200 / 1950));
+            // Lancio a 45 gradi che ricade a "power" punti, con una spinta in piu' verso l'alto
+            const double speed = sqrt(2000.0 * power / 2.0);
+            initialImpulse.Set(speed / METERS_TO_PIXELS, -(speed + 2 * power) / METERS_TO_PIXELS);
+        }
+
+        ActorTemplates::CreateClawProjectile(
+            projectileType, 
+            m_Direction, 
+            Point(m_pPositionComponent->GetX() + offsetX, 
+            m_pPositionComponent->GetY() + offsetY),
+            m_pOwner->GetGUID(),
+            initialImpulse);
+
+        if (!g_pApp->GetGameCheats()->clawInfiniteAmmo)
+        {
+            // TODO: Better name of this method ? 
+            m_pAmmoComponent->OnFired();
+        }
+    }
+}
+
 void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     const std::string animName = pAnimation->GetName();
@@ -1064,78 +1163,19 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
         return;
     }
 
-    // Shooting, only magic and pistol supported at the moment
-    if (((animName.find("pistol") != std::string::npos) && pNewFrame->hasEvent) ||
-        ((animName.find("magic") != std::string::npos) && pNewFrame->hasEvent) ||
-        ((animName.find("dynamite") != std::string::npos) && pNewFrame->hasEvent))
+    if (bShot && pNewFrame->signal == 2)
     {
-        if (m_pAmmoComponent->CanFire())
-        {
-            AmmoType projectileType = m_pAmmoComponent->GetActiveAmmoType();
-            const bool bInAir = animName.find("jump") != std::string::npos;
-            int32 offsetX = 71;
-            int32 offsetY = IsDucking() ? 23 : -21;
-            if (animName.find("magic") != std::string::npos)
-            {
-                offsetX = IsDucking() ? 68 : (bInAir ? 75 : 54);
-                offsetY = IsDucking() ? 24 : -8;
-            }
-            if (m_Direction == Direction_Left) { offsetX *= -1; }
-
-            // Dinamite: velocita' come nell'originale, secondo quanto si e' tenuto premuto
-            // (da 50 a 2000 ms, forza da 0 a 200). In salto vale sempre 500 ms.
-            Point initialImpulse(0, 0);
-            if (animName.find("dynamite") != std::string::npos)
-            {
-                offsetX = m_Direction == Direction_Left ? -60 : 60;
-                offsetY = animName == "jumpdynamite" ? -16 : (IsDucking() ? 12 : -8);
-
-                const int heldTime = animName == "jumpdynamite" ? 500 : m_ThrowingTime;
-                const int power = (std::max)(0, (std::min)(200, (heldTime - 50) * 200 / 1950));
-                // Lancio a 45 gradi che ricade a "power" punti, con una spinta in piu' verso l'alto
-                const double speed = sqrt(2000.0 * power / 2.0);
-                initialImpulse.Set(speed / METERS_TO_PIXELS, -(speed + 2 * power) / METERS_TO_PIXELS);
-            }
-
-            ActorTemplates::CreateClawProjectile(
-                projectileType, 
-                m_Direction, 
-                Point(m_pPositionComponent->GetX() + offsetX, 
-                m_pPositionComponent->GetY() + offsetY),
-                m_pOwner->GetGUID(),
-                initialImpulse);
-
-            // In aria sta zitto
-            if (animName.find("jump") == std::string::npos)
-            {
-                const bool bDuck = animName.find("duck") != std::string::npos;
-                if (projectileType == AmmoType_Pistol && !bDuck)
-                {
-                    Say(30, SOUND_CLAW_KILL_PISTOL1);
-                }
-                else if (projectileType == AmmoType_Dynamite)
-                {
-                    Say(bDuck ? 35 : 25, SOUND_CLAW_SCREW_ALL_THIS);
-                }
-            }
-
-            if (IsDucking())
-            {
-                SetCurrentPhysicsState();
-            }
-
-            if (!g_pApp->GetGameCheats()->clawInfiniteAmmo)
-            {
-                // TODO: Better name of this method ? 
-                m_pAmmoComponent->OnFired();
-            }
-        }
+        Shoot(animName);
     }
 
     if (bAttack)
     {
         if (pNewFrame->isStrike)
         {
+            if (m_FramesSinceAttack < 0)
+            {
+                m_FramesSinceAttack = 0;
+            }
             Point position = m_pPositionComponent->GetPosition();
             // Da dove parte il colpo delle spade magiche
             Point positionOffset(95, 15);

@@ -45,6 +45,8 @@ public:
     virtual bool VIsAttachedToRope() = 0;
 
     virtual bool CanMove() = 0;
+    // Un tasto nuovo interrompe il colpo, se e' gia' partito
+    virtual void InterruptAttack(bool bNewKey, bool bDown) { }
     virtual bool IsActorFrozen() = 0;
     virtual bool IsDucking() = 0;
 
@@ -149,6 +151,7 @@ public:
     virtual bool VIsAttachedToRope() override { return m_State == ClawState_HoldingRope; }
 
     virtual bool CanMove() override;
+    virtual void InterruptAttack(bool bNewKey, bool bDown) override;
     virtual bool IsActorFrozen() override;
     virtual bool IsDucking() override;
     virtual void OnStand() override;
@@ -227,6 +230,12 @@ private:
     int m_ThrowingTime;
     // Tasto gia' lasciato: il lancio parte appena il braccio e' alzato
     bool m_bThrowWhenReady = false;
+
+    // Il colpo di questa animazione e' gia' partito
+    bool m_bHasShot = false;
+    // Fotogrammi passati da quando il colpo e' partito, -1 se deve ancora partire
+    int m_FramesSinceAttack = -1;
+    void Shoot(const std::string& animName);
     bool m_bThrowButtonDown;
     bool m_bChargingThrow;
     int m_ThrowCharge;

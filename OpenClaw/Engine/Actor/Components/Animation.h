@@ -38,6 +38,7 @@ struct AnimationFrame
         hasEvent = false;
         command = ANI_FRAME_PLAIN;
         isStrike = false;
+        signal = 0;
     }
 
     uint32 imageId;
@@ -49,6 +50,8 @@ struct AnimationFrame
     uint32 command;
     // Il fotogramma in cui parte il colpo o il tiro
     bool isStrike;
+    // Segno dell'originale: 1 colpo, 2 sparo, 3 si puo' sparare di nuovo, 4 carica della dinamite
+    int signal;
 };
 
 // AnimationComponent and Animation are tightly coupled together
@@ -73,6 +76,9 @@ public:
     void Reset();
     void SetNextFrame();
     void SetAnimationFrame(int idx) { assert(idx < (int)_animationFrames.size()); _currentAnimationFrame = _animationFrames[idx]; }
+
+    // Riparte da un'immagine a meta', che si vede dal prossimo fotogramma
+    void RestartFrom(int idx) { SetAnimationFrame(idx); _currentTime = 0; _justStarted = true; _extraFrame = true; }
 
     void SetMuted(bool muted) { _muted = muted; }
     void Pause() { _paused = true; }
@@ -118,6 +124,7 @@ private:
     int32 _delay;
     bool _paused;
     bool _justStarted = true;
+    bool _extraFrame = false;
     bool _firstFrameSound = true;
     bool _muted = false;
 

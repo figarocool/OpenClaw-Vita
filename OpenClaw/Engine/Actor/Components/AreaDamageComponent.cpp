@@ -78,16 +78,10 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
         SDL_Rect areaDamageAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(m_pOwner->GetGUID(), false);
         SDL_Rect actorAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pActorWhoPickedThis->GetGUID(), true);
 
-        // Il corpo del barile e' piu' basso della sua immagine: la spadata in piedi gli passa sopra,
-        // come nell'originale, e per colpirlo bisogna abbassarsi
+        // Nell'originale i barili sentono solo proiettili ed esplosioni: la spada non li fa scoppiare
         if (m_DamageType == DamageType_MeleeAttack && MakeStrongPtr(pActorWhoPickedThis->GetComponent<PowderKegComponent>()))
         {
-            const Point kegPosition = pActorWhoPickedThis->GetPositionComponent()->GetPosition();
-            const SDL_Rect kegBody = { (int)kegPosition.x - 20, (int)kegPosition.y - 18, 39, 47 };
-            if (!SDL_HasIntersection(&areaDamageAABB, &kegBody))
-            {
-                return false;
-            }
+            return false;
         }
 
         SDL_Rect impactRect;

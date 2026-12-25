@@ -242,6 +242,9 @@ private:
     bool m_bHitCeiling = true;
     bool m_bLeaveLadder = false;
     bool m_bJumpHeld = false;
+    int m_LastWantedSide = 0;
+    bool m_bDownHeld = false;
+    bool m_bDownHeldBefore = false;
     bool m_bJumpPressed = false;
     int m_ForcedUpHeight;
 

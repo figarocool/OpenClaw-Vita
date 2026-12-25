@@ -92,6 +92,11 @@ In `ux0:data/openclaw/config.xml`:
 - Original attack areas, damage, body sizes and speeds of most of their projectiles.
 - The bear sailor's hug: it drains health, and pressing keys quickly breaks free.
 
+**Claw's attacks**
+- As in the original, once a blow or a shot has left, pressing a direction or jump moves Claw at once, and the pistol can be fired again during its recoil. This was measured frame by frame for sword, pistol, magic and dynamite, standing, crouching and jumping.
+- Crouching dynamite works again, and Claw no longer slides while charging a throw.
+- The sword does not set off powder kegs: only bullets, dynamite and explosions do.
+
 **Objects**
 - Crates, statues and kegs stand exactly where the original puts them. Crate stacks fall as in the original and hold all their treasures.
 - Bombs, dynamite and kegs do damage a moment after the blast, as in the original.

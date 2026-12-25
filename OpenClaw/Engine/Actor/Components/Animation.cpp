@@ -74,6 +74,7 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
         animFrame.duration = aniAnimFrames[frameIdx].duration;
         animFrame.command = aniAnimFrames[frameIdx].unk1;
         animFrame.isStrike = aniAnimFrames[frameIdx].unk3 == 1;
+        animFrame.signal = aniAnimFrames[frameIdx].unk3;
          
         // if pWapAni->unk0 == 1, then skip all sounds in this animation
         if (aniAnimFrames[frameIdx].eventFilePath != NULL &&
@@ -117,11 +118,6 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
             animFrame.eventName = "";
         }
 
-        // HACK: For specific reason, dynamite jump throw takes too long
-        if (_name == "jumpdynamite")
-        {
-            animFrame.duration = 60;
-        }
 
         _animationFrames.push_back(animFrame);
     }
@@ -230,7 +226,8 @@ void Animation::Advance(uint32 msDiff)
     // La prima immagine si vede adesso, il suo tempo parte dal prossimo fotogramma
     if (_justStarted)
     {
-        _justStarted = false;
+        _justStarted = _extraFrame;
+        _extraFrame = false;
         return;
     }
 
@@ -262,6 +259,7 @@ void Animation::Reset()
     _currentTime = 0;
     _paused = false;
     _justStarted = true;
+    _extraFrame = false;
     _firstFrameSound = true;
 }
 

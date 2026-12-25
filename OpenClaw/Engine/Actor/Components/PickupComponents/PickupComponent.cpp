@@ -228,38 +228,41 @@ bool TreasurePickupComponent::VOnApply(Actor* pActorWhoPickedThis)
     return false;
 }
 
+// Il tesoro raccolto vola al forziere in alto a sinistra e ci arriva sempre in 400 ms, come nell'originale
 void TreasurePickupComponent::VUpdate(uint32 msDiff)
 {
-    PickupComponent::VUpdate(msDiff);
-
-    if (m_IsPickedUp)
+    if (!m_IsPickedUp)
     {
-        // I want it to disappear after ~900ms
-        Point moveDelta(-(800 / 900.0 * msDiff), -(800 / 900.0f * msDiff));
-        m_pPositionComponent->SetPosition(m_pPositionComponent->GetX() + moveDelta.x, m_pPositionComponent->GetY() + moveDelta.y);
+        PickupComponent::VUpdate(msDiff);
+        return;
+    }
 
-        // This feels like a hack
-        if (HumanView* pHumanView = g_pApp->GetHumanView())
+    static const int FLY_TIME = 400;
+    m_FlyFrame++;
+    if (m_FlyFrame == 1)
+    {
+        HumanView* pHumanView = g_pApp->GetHumanView();
+        shared_ptr<CameraNode> pCamera = pHumanView ? pHumanView->GetCamera() : nullptr;
+        if (!pCamera)
         {
-            shared_ptr<CameraNode> pCamera = pHumanView->GetCamera();
-            if (pCamera)
-            {
-                shared_ptr<EventData_Move_Actor> pEvent(new EventData_Move_Actor(m_pOwner->GetGUID(), m_pPositionComponent->GetPosition()));
-                IEventMgr::Get()->VTriggerEvent(pEvent);
-
-                SDL_Rect renderRect = m_pRenderComponent->VGetPositionRect();
-                SDL_Rect cameraRect = pCamera->GetCameraRect();
-                if (!SDL_HasIntersection(&renderRect, &cameraRect))
-                {
-                    shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
-                    IEventMgr::Get()->VQueueEvent(pEvent);
-                }
-            }
-            else
-            {
-                LOG_ERROR("Could not retrieve camera");
-            }
+            LOG_ERROR("Could not retrieve camera");
+            return;
         }
+        const SDL_Rect camera = pCamera->GetCameraRect();
+        m_FlySpeedX = ((int)m_pPositionComponent->GetX() - camera.x - 20) * 1000 / FLY_TIME;
+        m_FlySpeedY = ((int)m_pPositionComponent->GetY() - camera.y + 40) * 1000 / FLY_TIME;
+        m_FlyTime = FLY_TIME;
+        return;
+    }
+
+    m_FlyTime -= (int)msDiff;
+    m_pPositionComponent->SetPosition(
+        m_pPositionComponent->GetX() - (int)msDiff * m_FlySpeedX / 1000,
+        m_pPositionComponent->GetY() - (int)msDiff * m_FlySpeedY / 1000);
+    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Move_Actor(m_pOwner->GetGUID(), m_pPositionComponent->GetPosition())));
+    if (m_FlyTime <= 0)
+    {
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(m_pOwner->GetGUID())));
     }
 }
 

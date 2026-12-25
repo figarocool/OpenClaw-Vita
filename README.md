@@ -137,7 +137,9 @@ Type them during the game, on a keyboard, as in the original:
 ## What is still different
 
 - **Cheat codes**: only the ones that change the video mode are missing (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`); they have no use here. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
-- Levels have been tested in parts, not yet played in full from start to finish.
+- Levels have been compared with the original in parts, side by side. They have not been played in full from start to finish.
+- Known differences: some enemies (hermit crabs and bear sailors in level 7, a thief in level 4, red tail pirates, a peg leg in level 10) move or attack differently; some floor spikes differ in damage or timing; Claw can be hit near some crates in levels 5 and 10 where the original does not hit him; some wide treasures are picked up from a slightly shorter distance.
+- Sounds have not been compared with the original one by one during play.
 - Some object timings and item values have not been compared with the original yet.
 
 ## Building

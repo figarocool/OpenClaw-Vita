@@ -69,6 +69,10 @@ protected:
 private:
     int32 m_ScorePoints;
     bool m_IsPickedUp;
+    int m_FlyFrame = 0;
+    int m_FlyTime = 0;
+    int m_FlySpeedX = 0;    // Punti al secondo
+    int m_FlySpeedY = 0;
 
     shared_ptr<PositionComponent> m_pPositionComponent;
     shared_ptr<ActorRenderComponent> m_pRenderComponent;

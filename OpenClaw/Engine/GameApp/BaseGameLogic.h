@@ -97,6 +97,7 @@ public:
 
     // Millisecondi di gioco, fermi quando il gioco e' in pausa
     uint32 GetLevelTime() const { return m_LevelTime; }
+    void SetLevelTime(uint32 levelTime) { m_LevelTime = levelTime; }
     int GetActorCount() const { return (int)m_ActorMap.size(); }
     const ActorMap& GetActors() const { return m_ActorMap; }
 

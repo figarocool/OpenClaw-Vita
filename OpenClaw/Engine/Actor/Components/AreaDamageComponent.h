@@ -8,6 +8,9 @@
 
 class AreaDamageComponent : public PickupComponent
 {
+protected:
+    virtual bool VUsesPickupArea() const override { return false; }
+
 public:
     AreaDamageComponent();
 

@@ -8,6 +8,8 @@
 #include "../ControllableComponent.h"
 #include "../RenderComponent.h"
 #include "../PositionComponent.h"
+#include "../EncounterUtil.h"
+#include "../../../Graphics2D/Image.h"
 #include "../GlitterComponent.h"
 
 #include "../../../GameApp/BaseGameApp.h"
@@ -69,7 +71,52 @@ void PickupComponent::VPostInit()
         MakeStrongPtr(m_pOwner->GetComponent<TriggerComponent>(TriggerComponent::g_Name));
     assert(pTriggerComponent);
 
-    pTriggerComponent->AddObserver(this);
+    if (!VUsesPickupArea())
+    {
+        pTriggerComponent->AddObserver(this);
+        return;
+    }
+
+    ActorRenderComponent* pRender = m_pOwner->GetRawComponent<ActorRenderComponent>();
+    shared_ptr<Image> pImage = pRender ? MakeStrongPtr(pRender->GetCurrentImage()) : nullptr;
+    if (pImage)
+    {
+        m_PickupArea = { pImage->GetOffsetX() - pImage->GetWidth() / 2, pImage->GetOffsetY() - pImage->GetHeight() / 2,
+            pImage->GetWidth(), pImage->GetHeight() };
+    }
+}
+
+// Come nell'originale: il corpo di Claw, allargato di 6 punti ai lati, 2 sopra e 10 sotto, contro l'immagine
+bool PickupComponent::IsClawTouching()
+{
+    if (m_PickupArea.w <= 0 || !EncounterUtil::IsClawAlive())
+    {
+        return false;
+    }
+    SDL_Rect claw = EncounterUtil::GetClawRect();
+    claw.x -= 6;
+    claw.w += 12;
+    claw.y -= 2;
+    claw.h += 12;
+    const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    SDL_Rect area = m_PickupArea;
+    area.x += (int)position.x;
+    area.y += (int)position.y;
+    return SDL_HasIntersection(&claw, &area) == SDL_TRUE;
+}
+
+void PickupComponent::VUpdate(uint32 msDiff)
+{
+    if (m_bPicked || !VUsesPickupArea())
+    {
+        return;
+    }
+    const bool bWasInside = m_bClawInside;
+    m_bClawInside = IsClawTouching();
+    if (m_bClawInside && (!bWasInside || VRetriesWhileInside()))
+    {
+        VOnActorEnteredTrigger(EncounterUtil::GetClaw().get(), FixtureType_Trigger);
+    }
 }
 
 TiXmlElement* PickupComponent::VGenerateXml()
@@ -84,6 +131,7 @@ void PickupComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureTyp
     // Note: Actor is not destroyed here. subclasses need to handle it.
     if (VOnApply(pActorWhoEntered))
     {
+        m_bPicked = true;
         if (m_PickupType != PickupType_None)
         {
             IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Item_Picked_Up(m_PickupType)));
@@ -182,6 +230,8 @@ bool TreasurePickupComponent::VOnApply(Actor* pActorWhoPickedThis)
 
 void TreasurePickupComponent::VUpdate(uint32 msDiff)
 {
+    PickupComponent::VUpdate(msDiff);
+
     if (m_IsPickedUp)
     {
         // I want it to disappear after ~900ms

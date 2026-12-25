@@ -101,6 +101,8 @@ void TogglePegAIComponent::VUpdate(uint32 msDiff)
             {
                 m_State = State_Hiding;
                 m_Frames.Forward();
+                // Appena comincia a rientrare non regge piu'. Quando esce regge da meta' strada
+                SetSolid(false);
                 PlayToggleSound();
             }
             break;
@@ -109,10 +111,6 @@ void TogglePegAIComponent::VUpdate(uint32 msDiff)
             if (m_Frames.Update(msDiff, bPassedMiddle))
             {
                 m_State = State_Hidden;
-            }
-            if (bPassedMiddle)
-            {
-                SetSolid(false);
             }
             break;
 

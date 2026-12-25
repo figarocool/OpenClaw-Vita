@@ -23,6 +23,7 @@
 #include "../Actor/Components/PositionComponent.h"
 #include "../Actor/Components/PhysicsComponent.h"
 #include "../Actor/Components/AnimationComponent.h"
+#include "../Actor/Components/RenderComponent.h"
 #include "../Physics/ClawPhysics.h"
 #include "../Actor/Components/ControllerComponents/HealthComponent.h"
 #include "../Actor/Components/ControllerComponents/ScoreComponent.h"
@@ -187,9 +188,6 @@ void BaseGameApp::Terminate()
     RemoveAllDelegates();
 
     SAFE_DELETE(m_pGame);
-    SDL_DestroyTexture(m_pFrameTexture);
-    SDL_DestroyRenderer(m_pRenderer);
-    SDL_DestroyWindow(m_pWindow);
     SAFE_DELETE(m_pAudio);
     SAFE_DELETE(m_pTouchManager);
     SAFE_DELETE(m_pEventMgr);
@@ -198,6 +196,10 @@ void BaseGameApp::Terminate()
         TTF_CloseFont(m_pConsoleFont);
         m_pConsoleFont = nullptr;
     }
+    // Le immagini vanno liberate prima di chi le ha create, altrimenti il gioco puo' chiudersi con un errore
+    SDL_DestroyTexture(m_pFrameTexture);
+    SDL_DestroyRenderer(m_pRenderer);
+    SDL_DestroyWindow(m_pWindow);
 
     for (auto &actorProto : m_ActorXmlPrototypeMap) {
         delete actorProto.second;
@@ -477,6 +479,10 @@ bool BaseGameApp::WaitForStep()
         {
             pClaw->GetRawComponent<HealthComponent>(true)->SetCurrentHealth(number);
         }
+        else if (sscanf(line, "orologio %d", &number) == 1)
+        {
+            m_pGame->SetLevelTime(number);
+        }
         else if (pClaw && sscanf(line, "vite %d", &number) == 1)
         {
             pClaw->GetRawComponent<LifeComponent>(true)->SetCurrentLives(number);
@@ -519,6 +525,16 @@ void BaseGameApp::ReportObjects()
         {
             image = (int)pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId;
             animation = pAnimation->GetCurrentAnimationName();
+            // Gli oggetti a tempo cambiano immagine senza passare dall'animazione
+            ActorRenderComponent* pRender = pActor->GetRawComponent<ActorRenderComponent>();
+            for (const AnimationFrame& frame : pAnimation->GetCurrentAnimation()->GetAnimFrames())
+            {
+                if (pRender && frame.imageName == pRender->GetImageName())
+                {
+                    image = (int)frame.imageId;
+                    break;
+                }
+            }
         }
         HealthComponent* pHealth = pActor->GetRawComponent<HealthComponent>();
         line += (bFirst ? "[" : ",[") + ToStr(entry.first) + ",\"" + pActor->GetName() + "\"," + ToStr((int)position.x) + "," +

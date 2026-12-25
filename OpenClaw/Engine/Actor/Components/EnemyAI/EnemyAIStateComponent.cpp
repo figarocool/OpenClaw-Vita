@@ -1570,6 +1570,12 @@ void DiveAttackAIStateComponent::VPostPostInit()
         m_RightBorder = pPatrol->GetRightPatrolBorder();
     }
 
+    // Era gia' partito senza conoscere i limiti: ora puo' scegliere da che parte andare
+    if (m_IsActive)
+    {
+        StartFlying();
+    }
+
     // Mentre vola normale non fa male a nessuno
     if (DamageAuraComponent* pAura = m_pOwner->GetRawComponent<DamageAuraComponent>())
     {

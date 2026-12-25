@@ -90,6 +90,11 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
 
     int32 oldHealth = m_CurrentHealth;
     m_CurrentHealth += health;
+    if (m_IsController && m_CurrentHealth < 0)
+    {
+        // La vita di Claw si ferma a zero, come nell'originale
+        m_CurrentHealth = 0;
+    }
     if (m_CurrentHealth > m_MaxHealth)
     {
         m_CurrentHealth = m_MaxHealth;

@@ -5,6 +5,7 @@
 #include "ControllerComponents/HealthComponent.h"
 #include "PhysicsComponent.h"
 #include "PositionComponent.h"
+#include "RenderComponent.h"
 
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
@@ -41,21 +42,23 @@ namespace EncounterUtil
 
     SDL_Rect GetClawRect()
     {
-        Point position = GetClawPosition();
-        SDL_Rect rect = { (int)position.x - 18, (int)position.y - 48, 36, 100 };
+        // Misure prese dall'originale: 22 punti dietro e 15 davanti, al contrario quando e' abbassato
+        const Point position = GetClawPosition();
+        bool bWideLeft = true;
+        bool bDucking = false;
 
         StrongActorPtr pClaw = GetClaw();
         if (pClaw)
         {
             shared_ptr<ClawControllableComponent> pControl = MakeStrongPtr(pClaw->GetComponent<ClawControllableComponent>());
-            if (pControl && pControl->IsDucking())
-            {
-                // Quando e' abbassato i colpi alti gli passano sopra
-                rect.y += 48;
-                rect.h -= 48;
-            }
+            // Quando e' abbassato i colpi alti gli passano sopra
+            bDucking = pControl && pControl->IsDucking();
+            ActorRenderComponent* pRender = pClaw->GetRawComponent<ActorRenderComponent>();
+            bWideLeft = (pRender && pRender->IsMirrored()) == bDucking;
         }
 
+        const int top = bDucking ? 10 : -45;
+        SDL_Rect rect = { (int)position.x - (bWideLeft ? 22 : 15), (int)position.y + top, 38, 53 - top };
         return rect;
     }
 

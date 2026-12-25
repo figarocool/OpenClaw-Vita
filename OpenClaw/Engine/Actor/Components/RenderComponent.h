@@ -76,6 +76,7 @@ public:
     // Now it is lazy functions. It does not update image until a GetCurrentImage call.
     weak_ptr<Image> GetCurrentImage();
     void SetImage(std::string imageName);
+    const std::string& GetImageName() const { return m_CurrentImageName; }
 
     void SetMirrored(bool mirrored) { m_IsMirrored = mirrored; }
 

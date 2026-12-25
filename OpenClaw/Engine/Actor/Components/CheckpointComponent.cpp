@@ -48,6 +48,12 @@ void CheckpointComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseElement
 
 bool CheckpointComponent::VOnApply(Actor* pActorWhoPickedThis)
 {
+    if (m_bReached)
+    {
+        return false;
+    }
+    m_bReached = true;
+
     shared_ptr<AnimationComponent> pAnimationComponent =
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     assert(pAnimationComponent);

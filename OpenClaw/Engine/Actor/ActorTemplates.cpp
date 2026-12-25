@@ -1774,7 +1774,7 @@ namespace ActorTemplates
             false,      // Has foot sensor ?
             false,      // Has capsule shape ?
             false,       // Has bullet behaviour ?
-            false,       // Has sensor behaviour ?
+            true,       // Has sensor behaviour ?
             "Trigger",    // Fixture type
             position,      // Position
             Point(0, 0),   // Offset - where to move the body upon its placement

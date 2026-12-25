@@ -23,14 +23,27 @@ public:
     virtual bool VOnApply(Actor* pActorWhoPickedThis) = 0;
     virtual void VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType) override;
 
+    virtual void VUpdate(uint32 msDiff) override;
+
     PickupType GetPickupType() { return m_PickupType; }
 
 protected:
     virtual bool VDelegateInit(TiXmlElement* data) { return true; }
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) = 0;
 
+    // Vero se si prende con l'area dell'originale invece che con la fisica
+    virtual bool VUsesPickupArea() const { return true; }
+    // Vero se ci riprova finche' Claw resta sopra (la vita, quando e' gia' piena)
+    virtual bool VRetriesWhileInside() const { return false; }
+    bool IsClawTouching();
+
     PickupType m_PickupType;
     std::string m_PickupSound;
+
+private:
+    SDL_Rect m_PickupArea = { 0, 0, 0, 0 };   // La prima immagine, attorno al punto dell'oggetto
+    bool m_bPicked = false;
+    bool m_bClawInside = false;
 };
 
 //=====================================================================================================================
@@ -89,6 +102,9 @@ private:
 
 class HealthPickupComponent : public PickupComponent
 {
+protected:
+    virtual bool VRetriesWhileInside() const override { return true; }
+
 public:
     HealthPickupComponent();
 

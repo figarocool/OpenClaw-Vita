@@ -1,0 +1,61 @@
+<Actor Type="Level14_Omar" ActorPrototypeName="ActorPrototype_Level14_Omar">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>4000</ZCoord>
+        <ImagePath>/LEVEL14/IMAGES/OMAR/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL14/ANIS/OMAR/*.ANI</AnimationPath>
+    </AnimationComponent>
+    <HealthComponent>
+        <Health>100</Health>
+        <MaxHealth>100</MaxHealth>
+    </HealthComponent>
+    <LootComponent>
+        <LootSoundChance>100</LootSoundChance>
+    </LootComponent>
+    <EnemyAIComponent>
+        <DeathAnimation>killfall3</DeathAnimation>
+        <FallAfterDeath>false</FallAfterDeath>
+        <Sounds>
+        </Sounds>
+    </EnemyAIComponent>
+    <OmarAIStateComponent>
+        <StatePriority>100</StatePriority>
+        <BossDialogAnimation>home</BossDialogAnimation>
+        <GemPosition x="41825" y="930" />
+    </OmarAIStateComponent>
+    <FollowableComponent>
+        <Offset x="-5" y="-92" />
+        <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
+        <AnimationPath></AnimationPath>
+    </FollowableComponent>
+    <PhysicsComponent>
+        <BodyType>Dynamic</BodyType>
+        <HasFootSensor>false</HasFootSensor>
+        <HasCapsuleShape>false</HasCapsuleShape>
+        <HasBulletBehaviour>false</HasBulletBehaviour>
+        <HasSensorBehaviour>true</HasSensorBehaviour>
+        <FixtureType>EnemyAI</FixtureType>
+        <PositionOffset x="0" y="7" />
+        <CollisionShape>Rectangle</CollisionShape>
+        <CollisionSize width="40" height="108" />
+        <GravityScale>0</GravityScale>
+        <HasInitialSpeed>false</HasInitialSpeed>
+        <HasInitialImpulse>false</HasInitialImpulse>
+        <InitialSpeed x="0" y="0" />
+        <CollisionFlag>4</CollisionFlag>
+        <CollisionMask>66618</CollisionMask>
+        <Friction>0.000000</Friction>
+        <Density>0.000000</Density>
+        <Restitution>0.000000</Restitution>
+        <PrefabType></PrefabType>
+        <ClampToGround>false</ClampToGround>
+    </PhysicsComponent>
+</Actor>

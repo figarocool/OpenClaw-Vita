@@ -1,0 +1,45 @@
+<Actor Type="Level14_LavaMouth" ActorPrototypeName="ActorPrototype_Level14_LavaMouth">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>5000</ZCoord>
+        <ImagePath>/LEVEL14/IMAGES/LAVAMOUTH/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <SpecialAnimation>
+            <Type>cycle</Type>
+            <FrameDuration>50</FrameDuration>
+            <HasPositionDelay>false</HasPositionDelay>
+        </SpecialAnimation>
+    </AnimationComponent>
+    <TimedTrapComponent>
+        <StartDelay>0</StartDelay>
+        <RepeatDelay>-1</RepeatDelay>
+        <Damage>10</Damage>
+        <DamageArea frame="2" left="-14" top="-136" right="13" bottom="-128" />
+        <DamageArea frame="3" left="-14" top="-136" right="13" bottom="-121" />
+        <DamageArea frame="4" left="-14" top="-136" right="14" bottom="-114" />
+        <DamageArea frame="5" left="-14" top="-136" right="13" bottom="-106" />
+        <DamageArea frame="6" left="-14" top="-136" right="13" bottom="-102" />
+        <DamageArea frame="7" left="-14" top="-136" right="13" bottom="-97" />
+        <DamageArea frame="8" left="-14" top="-136" right="13" bottom="-91" />
+        <DamageArea frame="9" left="-14" top="-136" right="13" bottom="-84" />
+        <DamageArea frame="10" left="-14" top="-136" right="13" bottom="-76" />
+        <DamageArea frame="11" left="-14" top="-136" right="13" bottom="-70" />
+        <DamageArea frame="12" left="-14" top="-136" right="13" bottom="-65" />
+        <DamageArea frame="13" left="-14" top="-129" right="13" bottom="-57" />
+        <DamageArea frame="14" left="-14" top="-123" right="14" bottom="-54" />
+        <DamageArea frame="15" left="-14" top="-104" right="13" bottom="-34" />
+        <DamageArea frame="16" left="-14" top="-51" right="13" bottom="17" />
+        <DamageArea frame="17" left="-14" top="4" right="13" bottom="70" />
+        <DamageArea frame="18" left="-14" top="54" right="13" bottom="121" />
+        <DamageArea frame="19" left="-14" top="105" right="13" bottom="122" />
+        <FrameSound frame="2" sound="/LEVEL14/SOUNDS/LAVAMOUTH2.WAV" />
+        <FrameSound frame="19" sound="/LEVEL14/SOUNDS/LAVAMOUTH1.WAV" />
+    </TimedTrapComponent>
+</Actor>

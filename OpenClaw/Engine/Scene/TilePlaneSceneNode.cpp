@@ -41,8 +41,12 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     float movementRatioX = pProperties->movementPercentX / 100.0f;
     float movementRatioY = pProperties->movementPercentY / 100.0f;
 
-    float parallaxCameraPosX = (float) cameraRect.x * movementRatioX;
-    float parallaxCameraPosY = (float) cameraRect.y * movementRatioY;
+    // Come nel gioco originale la percentuale si applica al centro dello schermo, non all'angolo:
+    // altrimenti nell'arena del livello 13 si vede il nero sotto lo sfondo
+    float halfWidth = cameraRect.w / 2;
+    float halfHeight = cameraRect.h / 2;
+    float parallaxCameraPosX = (cameraRect.x + halfWidth) * movementRatioX - halfWidth;
+    float parallaxCameraPosY = (cameraRect.y + halfHeight) * movementRatioY - halfHeight;
 
     // floor, so that a camera left of / above the plane origin starts at a negative tile
     int32_t startCol = (int32_t)std::floor(parallaxCameraPosX / tilePixelWidth) - numTilesPadding;

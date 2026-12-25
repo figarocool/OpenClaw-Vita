@@ -172,6 +172,8 @@ public:
     Point GetPosition() { return m_Properties.GetPosition() + m_CameraOffset; }
 
     void SetViewPosition(Scene* pScene);
+    // Fa tremare l'immagine per il tempo dato
+    void Shake(uint32 durationMs) { m_ShakeEndTime = SDL_GetTicks() + durationMs; }
     void SetTarget(shared_ptr<SceneNode> pTarget) { m_pTarget = pTarget; }
     shared_ptr<SceneNode> GetTarget() { return m_pTarget; }
     void ClearTarget() { m_pTarget = shared_ptr<SceneNode>(); }
@@ -222,6 +224,7 @@ protected:
     Point       m_CameraOffset;
     bool        m_Active;
     bool        m_DebugCamera;
+    uint32      m_ShakeEndTime;
 
     float m_ScaleX;
     float m_ScaleY;

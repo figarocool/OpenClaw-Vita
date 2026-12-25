@@ -2,6 +2,7 @@
 #define __CONVERTERS_H__
 
 #include <algorithm>
+#include <set>
 #include <libwap.h>
 #include "../SharedDefines.h"
 #include "../Actor/ActorTemplates.h"
@@ -164,6 +165,80 @@ inline ElevatorStepDef GetElevatorStepDef(int moveType, int value)
     return def; 
 }
 
+// Trappole, camaleonti e boss degli ultimi livelli
+inline bool IsHazardLogic(const std::string& logic)
+{
+    static const std::set<std::string> HAZARD_LOGICS =
+    {
+        "Laser", "Shake", "Stalactite", "AquatisStalactite", "AquatisCrack", "AquatisDynamite", "Tentacle", "Aquatis",
+        "Chameleon", "RedTail", "RedTailWind", "RedTailSpikes",
+        "LavaGeyser", "LavaMouth", "LavaHand", "Omar"
+    };
+    return HAZARD_LOGICS.count(logic) > 0;
+}
+
+inline XmlNodeOverride RectToXmlOverride(const std::string& path, int left, int top, int right, int bottom)
+{
+    XmlNodeOverride rectOverride(path, "left", left, "top", top);
+    rectOverride.AddValue("right", right);
+    rectOverride.AddValue("bottom", bottom);
+    return rectOverride;
+}
+
+inline TiXmlElement* HazardToXml(WwdObject* wwdObject, const std::string& logic, ActorPrototype actorProto, const std::string& imagePath)
+{
+    std::vector<XmlNodeOverride> overrides;
+    overrides.push_back(XmlNodeOverride("Actor.PositionComponent.Position", "x", wwdObject->x, "y", wwdObject->y));
+    overrides.push_back(XmlNodeOverride("Actor.ActorRenderComponent.Mirrored", (wwdObject->drawFlags & WAP_OBJECT_DRAW_FLAG_MIRROR) != 0));
+    if (logic != "Shake" && logic != "RedTailWind")
+    {
+        overrides.push_back(XmlNodeOverride("Actor.ActorRenderComponent.ImagePath", imagePath));
+        if (wwdObject->z != 0 && logic != "RedTail")
+        {
+            overrides.push_back(XmlNodeOverride("Actor.ActorRenderComponent.ZCoord", wwdObject->z));
+        }
+    }
+
+    if (logic == "Laser")
+    {
+        overrides.push_back(XmlNodeOverride("Actor.TimedTrapComponent.StartDelay", wwdObject->counter));
+        overrides.push_back(XmlNodeOverride("Actor.TimedTrapComponent.RepeatDelay", wwdObject->counter));
+    }
+    else if (logic == "LavaGeyser" || logic == "LavaMouth")
+    {
+        overrides.push_back(XmlNodeOverride("Actor.TimedTrapComponent.StartDelay", wwdObject->speed));
+    }
+    else if (logic == "LavaHand")
+    {
+        overrides.push_back(RectToXmlOverride("Actor.LavaHandComponent.TriggerArea",
+            wwdObject->minX, wwdObject->minY, wwdObject->maxX, wwdObject->maxY));
+        overrides.push_back(XmlNodeOverride("Actor.LavaHandComponent.Interval", wwdObject->speed));
+        overrides.push_back(XmlNodeOverride("Actor.LavaHandComponent.ThrowCount", wwdObject->smarts));
+    }
+    else if (logic == "Shake")
+    {
+        const WwdRect& area = wwdObject->attackRect;
+        overrides.push_back(RectToXmlOverride("Actor.EarthquakeComponent.TriggerArea", area.left, area.top, area.right, area.bottom));
+    }
+    else if (logic == "Stalactite")
+    {
+        const WwdRect& area = wwdObject->userRect1;
+        overrides.push_back(RectToXmlOverride("Actor.StalactiteComponent.TriggerArea", area.left, area.top, area.right, area.bottom));
+        overrides.push_back(XmlNodeOverride("Actor.StalactiteComponent.FallDelay", wwdObject->speed));
+    }
+    else if (logic == "AquatisStalactite")
+    {
+        overrides.push_back(XmlNodeOverride("Actor.StalactiteComponent.Order", wwdObject->smarts));
+    }
+    else if (logic == "Chameleon")
+    {
+        overrides.push_back(XmlNodeOverride("Actor.ChameleonAIStateComponent.LeftBorder", wwdObject->minX));
+        overrides.push_back(XmlNodeOverride("Actor.ChameleonAIStateComponent.RightBorder", wwdObject->maxX));
+    }
+
+    return ActorTemplates::CreateXmlData_Actor(actorProto, overrides);
+}
+
 inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRootPath, int levelNumber)
 {
     TiXmlElement* pActorElem = new TiXmlElement("Actor");
@@ -243,8 +318,14 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     }
 
     // Level 9 and 10 SHOOTERS_PUFFDARTLEFT is screwed
-    if ((levelNumber == 9 || levelNumber == 10 || levelNumber == 13) &&
+    if ((levelNumber == 9 || levelNumber == 10 || levelNumber == 13 || levelNumber == 14) &&
             tmpImageSet.find("SHOOTERS") != std::string::npos)
+    {
+        std::replace(tmpImageSet.begin(), tmpImageSet.end(), '_', '/');
+    }
+
+    // Livello 12: LEVEL_PROJECTILES_STALACTITE
+    if (tmpImageSet.find("PROJECTILES_") != std::string::npos)
     {
         std::replace(tmpImageSet.begin(), tmpImageSet.end(), '_', '/');
     }
@@ -280,6 +361,12 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     {
         xmlOverrideList.push_back(XmlNodeOverride("Actor.ActorRenderComponent.Visible", false));
         return ActorTemplates::CreateXmlData_Actor(actorProto, xmlOverrideList);
+    }
+
+    if (IsHazardLogic(logic))
+    {
+        SAFE_DELETE(pActorElem);
+        return actorProto != ActorPrototype_None ? HazardToXml(wwdObject, logic, actorProto, tmpImageSet) : NULL;
     }
 
     //LOG("Logic: " + logic);
@@ -748,8 +835,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
              logic == "Mercat" ||
              logic == "Siren" ||
              logic == "Fish" ||
-             logic == "Aquatis" ||
-             logic == "RedTail")
+             logic == "TigerGuard")
     {
         SAFE_DELETE(pActorElem);
         if (actorProto == ActorPrototype_None)
@@ -764,7 +850,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         if (wwdObject->userRect1.bottom > 0) { loot.push_back(PickupType(wwdObject->userRect1.bottom)); }
         if (wwdObject->userRect1.top > 0) { loot.push_back(PickupType(wwdObject->userRect1.top)); }
 
-        return ActorTemplates::CreateXmlData_EnemyAIActor(
+        TiXmlElement* pEnemyElem = ActorTemplates::CreateXmlData_EnemyAIActor(
             actorProto,
             Point(wwdObject->x, wwdObject->y), 
             loot, 
@@ -772,6 +858,14 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             wwdObject->maxX,
             wwdObject->userValue1,
             wwdObject->drawFlags & WAP_OBJECT_DRAW_FLAG_MIRROR);
+
+        // Livello 14: la guardia bianca
+        if (logic == "TigerGuard" && wwdObject->smarts == 1)
+        {
+            SetTiXmlNodeValue(pEnemyElem, "Actor.ActorRenderComponent.ImagePath", std::string("/LEVEL14/IMAGES/TIGERWHITE/*"));
+        }
+
+        return pEnemyElem;
     }
     else if (logic == "MarrowFloor")
     {
@@ -807,20 +901,10 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         SAFE_DELETE(pActorElem);
         return ActorTemplates::CreateXmlData_Actor(ActorPrototype_Level8_GabrielCannon, actorPosition);
     }
-    else if (logic.find("Laser") != std::string::npos)
-    {
-        SAFE_DELETE(pActorElem);
-        return NULL; // TODO
-    }
     else if (logic.find("Gabriel") != std::string::npos)
     {
         SAFE_DELETE(pActorElem);
         return ActorTemplates::CreateXmlData_Actor(ActorPrototype_Level8_Gabriel, actorPosition);
-    }
-    else if (logic.find("AquatisCrack") != std::string::npos)
-    {
-        SAFE_DELETE(pActorElem);
-        return NULL; // TODO
     }
     else if (logic.find("Rat") != std::string::npos)
     {
@@ -926,6 +1010,19 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             shootAnim = "puffdartleft";
             projectileProto = ActorPrototype_Level9_DartProjectile_Left;
             projectileSpawnOffset.Set(60, 0);
+        }
+
+        if (levelNumber == 14)
+        {
+            // Teste di pietra che sputano fuoco
+            bool bLeft = imageSet.find("LEFT") != std::string::npos;
+            shootAnim = bLeft ? "launchleft" : "launchright";
+            projectileProto = bLeft ? ActorPrototype_Level14_FireProjectile_Left : ActorPrototype_Level14_FireProjectile_Right;
+            projectileSpawnOffset.Set(bLeft ? -40 : 40, 0);
+            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.StartSpawnDelay", wwdObject->smarts));
+            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.MinSpawnDelay", wwdObject->speed));
+            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.MaxSpawnDelay", wwdObject->speed));
+            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpeed", wwdObject->speedX));
         }
 
         assert(!shootAnim.empty());

@@ -1,0 +1,21 @@
+<Actor Type="Level14_LavaHand" ActorPrototypeName="ActorPrototype_Level14_LavaHand">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>1010</ZCoord>
+        <ImagePath>/LEVEL14/IMAGES/LAVAHAND/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL14/ANIS/LAVAHAND.ANI</AnimationPath>
+    </AnimationComponent>
+    <LavaHandComponent>
+        <TriggerArea left="0" top="0" right="0" bottom="0" />
+        <Interval>2000</Interval>
+        <ThrowCount>1</ThrowCount>
+    </LavaHandComponent>
+</Actor>

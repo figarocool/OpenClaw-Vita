@@ -82,6 +82,12 @@ TiXmlElement* BossStagerTriggerComponent::VGenerateXml()
 
 void BossStagerTriggerComponent::VUpdate(uint32 msDiff)
 {
+    if (m_bStartFight)
+    {
+        m_bStartFight = false;
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Boss_Fight_Started(m_ActorWhoEnteredId, INVALID_ACTOR_ID)));
+    }
+
     if (!m_bActivated || (m_State == BossStagerState_Done))
     {
         return;
@@ -249,7 +255,7 @@ void BossStagerTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedTh
     // We already died to the boss at least once
     if (m_State == BossStagerState_Done)
     {
-        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Boss_Fight_Started(m_ActorWhoEnteredId, INVALID_ACTOR_ID)));
+        m_bStartFight = true;
     }
 
     m_bActivated = true;

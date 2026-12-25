@@ -1,6 +1,7 @@
 #include "HumanView.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
+#include "../GameApp/GameSaves.h"
 #include "../Events/EventMgr.h"
 #include "../Events/Events.h"
 #include "../Audio/Audio.h"
@@ -715,7 +716,11 @@ void HumanView::LoadGameDelegate(IEventDataPtr pEventData)
         if (levelNumber > g_pApp->GetDebugOptions()->lastImplementedLevel)
         {
             IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
-            IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Show_Message("LevelNotImplemented")));
+            // Dopo il livello 14 il gioco e' finito: nessun avviso
+            if (levelNumber <= (int)LEVELS_COUNT)
+            {
+                IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Show_Message("LevelNotImplemented")));
+            }
         }
         else
         {

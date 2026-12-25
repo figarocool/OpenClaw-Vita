@@ -26,6 +26,7 @@ struct GameOptions
         windowHeight = 780;
         scale = 1.0f;
         useVerticalSync = true;
+        wideScreen = false;
         isFullscreen = false;
         isFullscreenDesktop = false;
 
@@ -69,6 +70,7 @@ struct GameOptions
     int windowHeight;
     double scale;
     bool useVerticalSync;
+    bool wideScreen;   // solo Vita: riempie lo schermo largo invece del 4:3 originale
     bool isFullscreen;
     bool isFullscreenDesktop;
 

@@ -413,7 +413,8 @@ shared_ptr<ISceneNode> GridNode::RemoveFromGrid(int x, int y, uint32 actorId) {
 CameraNode::CameraNode(Point position, uint32 width, uint32 height)
     : SceneNode(INVALID_ACTOR_ID, NULL, RenderPass_0, position),
     m_Active(true),
-    m_DebugCamera(false)
+    m_DebugCamera(false),
+    m_ShakeEndTime(0)
 {
     m_Width = width;
     m_Height = height;
@@ -440,6 +441,11 @@ void CameraNode::SetViewPosition(Scene* pScene)
         // Center camera
         Point scale = g_pApp->GetScale();
         Point cameraPos = targetPos - Point((m_Width / 2) / scale.x, (m_Height / 2) / scale.y);
+        if (SDL_GetTicks() < m_ShakeEndTime)
+        {
+            // Terremoto: l'immagine trema di qualche pixel
+            cameraPos = cameraPos + Point(rand() % 7 - 3, rand() % 7 - 3);
+        }
         VSetPosition(cameraPos);
     }
 }

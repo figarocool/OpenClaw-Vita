@@ -1,0 +1,26 @@
+<Actor Type="Level13_RedTailSpikes" ActorPrototypeName="ActorPrototype_Level13_RedTailSpikes">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>1000</ZCoord>
+        <ImagePath>/LEVEL13/IMAGES/BOSSPIKES/*</ImagePath>
+        <Palette>/LEVEL13/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <SpecialAnimation>
+            <Type>cycle</Type>
+            <FrameDuration>1000</FrameDuration>
+            <HasPositionDelay>false</HasPositionDelay>
+        </SpecialAnimation>
+    </AnimationComponent>
+    <TimedTrapComponent>
+        <StartDelay>0</StartDelay>
+        <RepeatDelay>-1</RepeatDelay>
+        <Damage>10</Damage>
+        <DamageArea frame="-1" left="-20" top="-60" right="20" bottom="60" />
+    </TimedTrapComponent>
+</Actor>

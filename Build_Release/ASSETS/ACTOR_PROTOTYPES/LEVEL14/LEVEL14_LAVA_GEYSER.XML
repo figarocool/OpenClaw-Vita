@@ -1,0 +1,40 @@
+<Actor Type="Level14_LavaGeyser" ActorPrototypeName="ActorPrototype_Level14_LavaGeyser">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>5000</ZCoord>
+        <ImagePath>/LEVEL14/IMAGES/LAVAGEYSER/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL14/ANIS/LAVAGEYSER.ANI</AnimationPath>
+    </AnimationComponent>
+    <TimedTrapComponent>
+        <StartDelay>0</StartDelay>
+        <RepeatDelay>-1</RepeatDelay>
+        <Damage>10</Damage>
+        <DamageArea frame="1" left="-11" top="90" right="6" bottom="97" />
+        <DamageArea frame="2" left="-12" top="65" right="13" bottom="96" />
+        <DamageArea frame="3" left="-14" top="45" right="11" bottom="97" />
+        <DamageArea frame="4" left="-18" top="17" right="12" bottom="98" />
+        <DamageArea frame="5" left="-15" top="-10" right="12" bottom="98" />
+        <DamageArea frame="6" left="-15" top="-33" right="12" bottom="98" />
+        <DamageArea frame="7" left="-18" top="-59" right="12" bottom="98" />
+        <DamageArea frame="8" left="-17" top="-76" right="12" bottom="98" />
+        <DamageArea frame="9" left="-17" top="-81" right="12" bottom="98" />
+        <DamageArea frame="10" left="-17" top="-81" right="12" bottom="98" />
+        <DamageArea frame="11" left="-17" top="-81" right="12" bottom="98" />
+        <DamageArea frame="12" left="-17" top="-81" right="12" bottom="98" />
+        <DamageArea frame="13" left="-16" top="-53" right="12" bottom="98" />
+        <DamageArea frame="14" left="-17" top="-31" right="12" bottom="98" />
+        <DamageArea frame="15" left="-18" top="-9" right="12" bottom="98" />
+        <DamageArea frame="16" left="-16" top="18" right="12" bottom="98" />
+        <DamageArea frame="17" left="-14" top="41" right="12" bottom="98" />
+        <DamageArea frame="18" left="-15" top="71" right="12" bottom="98" />
+        <DamageArea frame="19" left="-13" top="90" right="12" bottom="98" />
+    </TimedTrapComponent>
+</Actor>

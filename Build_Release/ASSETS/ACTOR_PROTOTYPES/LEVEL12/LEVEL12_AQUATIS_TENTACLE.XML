@@ -1,0 +1,59 @@
+<Actor Type="Level12_AquatisTentacle" ActorPrototypeName="ActorPrototype_Level12_AquatisTentacle">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>2500</ZCoord>
+        <ImagePath>/LEVEL12/IMAGES/AQUATISTENTACLE/*</ImagePath>
+        <Palette>/LEVEL12/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL12/ANIS/AQUATISTENTACLE/*.ANI</AnimationPath>
+    </AnimationComponent>
+    <HealthComponent>
+        <Health>1</Health>
+        <MaxHealth>1</MaxHealth>
+    </HealthComponent>
+    <LootComponent>
+        <LootSoundChance>100</LootSoundChance>
+    </LootComponent>
+    <EnemyAIComponent>
+        <DeathAnimation>killfall</DeathAnimation>
+        <FallAfterDeath>false</FallAfterDeath>
+        <Sounds>
+        </Sounds>
+    </EnemyAIComponent>
+    <AquatisTentacleStateComponent>
+        <StatePriority>100</StatePriority>
+    </AquatisTentacleStateComponent>
+    <FollowableComponent>
+        <Offset x="-5" y="-92" />
+        <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
+        <AnimationPath></AnimationPath>
+    </FollowableComponent>
+    <PhysicsComponent>
+        <BodyType>Dynamic</BodyType>
+        <HasFootSensor>false</HasFootSensor>
+        <HasCapsuleShape>false</HasCapsuleShape>
+        <HasBulletBehaviour>false</HasBulletBehaviour>
+        <HasSensorBehaviour>true</HasSensorBehaviour>
+        <FixtureType>EnemyAI</FixtureType>
+        <PositionOffset x="0" y="0" />
+        <CollisionShape>Rectangle</CollisionShape>
+        <CollisionSize width="50" height="90" />
+        <GravityScale>0</GravityScale>
+        <HasInitialSpeed>false</HasInitialSpeed>
+        <HasInitialImpulse>false</HasInitialImpulse>
+        <InitialSpeed x="0" y="0" />
+        <CollisionFlag>4</CollisionFlag>
+        <CollisionMask>66618</CollisionMask>
+        <Friction>0.000000</Friction>
+        <Density>0.000000</Density>
+        <Restitution>0.000000</Restitution>
+        <PrefabType></PrefabType>
+        <ClampToGround>false</ClampToGround>
+    </PhysicsComponent>
+</Actor>

@@ -12,7 +12,12 @@
         <LogicToActorPrototype logic="Elevator" actorPrototype="ActorPrototype_BaseElevator" />
         <LogicToActorPrototype logic="TriggerElevator" actorPrototype="ActorPrototype_BaseElevator" />
         
-        <LogicToActorPrototype logic="AquatisCrack" actorPrototype="ActorPrototype_BaseEnemy" />
+        <LogicToActorPrototype logic="AquatisCrack" actorPrototype="ActorPrototype_Level12_AquatisCrack" />
+        <LogicToActorPrototype logic="AquatisDynamite" actorPrototype="ActorPrototype_Level12_AquatisDynamite" />
+        <LogicToActorPrototype logic="Tentacle" actorPrototype="ActorPrototype_Level12_AquatisTentacle" />
+        <LogicToActorPrototype logic="AquatisStalactite" actorPrototype="ActorPrototype_Level12_Stalactite" />
+        <LogicToActorPrototype logic="Stalactite" actorPrototype="ActorPrototype_Level12_Stalactite" />
+        <LogicToActorPrototype logic="Shake" actorPrototype="ActorPrototype_Level12_Earthquake" />
 		<LogicToActorPrototype logic="Aquatis" actorPrototype="ActorPrototype_Level12_Aquatis" />
         <LogicToActorPrototype logic="TogglePeg" actorPrototype="ActorPrototype_Level12_TogglePeg" />
         <LogicToActorPrototype logic="TogglePeg2" actorPrototype="ActorPrototype_Level12_TogglePeg" />

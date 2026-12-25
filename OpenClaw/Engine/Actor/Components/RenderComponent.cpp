@@ -59,6 +59,7 @@ bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
         std::string imageDirLowercase(imagesPath);
         std::transform(imageDirLowercase.begin(), imageDirLowercase.end(), imageDirLowercase.begin(), (int(*)(int)) std::tolower);
         //LOG("ImageDir: " + imageDir);
+        const std::vector<std::string> allPathNames = matchingPathNames;
         for (auto iter = matchingPathNames.begin(); iter != matchingPathNames.end(); /*++iter*/)
         {
             if (!WildcardMatch(imageDirLowercase.c_str(), (*iter).c_str()))
@@ -68,6 +69,20 @@ bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
             else
             {
                 iter++;
+            }
+        }
+
+        // Alcune decorazioni hanno una sola immagine senza numero (es. GONG/GONG.PID)
+        if (matchingPathNames.empty() &&
+            imageDirLowercase.size() > 6 && imageDirLowercase.compare(imageDirLowercase.size() - 6, 6, "*1.pid") == 0)
+        {
+            for (const std::string& imagePath : allPathNames)
+            {
+                if (WildcardMatch("*.pid", imagePath.c_str()))
+                {
+                    matchingPathNames.push_back(imagePath);
+                    break;
+                }
             }
         }
 
@@ -666,7 +681,8 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
         }
         else if (m_PlaneProperties.name == "Action") // Fill image ?. First occurance on level 8
         {
-            m_TileImageList.push_back(m_pFillImage.get());
+            // Il colore di fondo va solo sui riquadri "pieni"; quelli senza immagine non si disegnano
+            m_TileImageList.push_back(tileId == (int32)0xEEEEEEEE ? m_pFillImage.get() : NULL);
         }
         else
         {

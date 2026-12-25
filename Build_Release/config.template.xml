@@ -3,6 +3,9 @@
     <Size width="1280" height="960" />
     <Scale>2</Scale>
     <UseVerticalSync>false</UseVerticalSync>
+    <!-- Solo Vita: false = immagine 4:3 come il gioco originale,
+         true = riempie tutto lo schermo mostrando piu' livello ai lati -->
+    <WideScreen>false</WideScreen>
     <IsFullscreen>false</IsFullscreen>
     <IsFullscreenDesktop>false</IsFullscreenDesktop>
   </Display>
@@ -183,8 +186,8 @@
          camera does, which happens to be 1:1 (measured: the camera moved 155
          world px while a fixed landmark moved 385 screen px, a ratio of 2.48
          against the expected 2.50). -->
-    <ShowFps>true</ShowFps>
-    <ShowPosition>true</ShowPosition>
+    <ShowFps>false</ShowFps>
+    <ShowPosition>false</ShowPosition>
   </GlobalOptions>
   <ControlOptions>
     <UseAlternateControls>false</UseAlternateControls>
@@ -200,7 +203,7 @@
   <DebugOptions>
     <SkipMenu>false</SkipMenu>
     <SkipMenuToLevel>13</SkipMenuToLevel>
-    <LastImplementedLevel>13</LastImplementedLevel>
+    <LastImplementedLevel>14</LastImplementedLevel>
     <SkipBossFightIntro>false</SkipBossFightIntro>
     <CpuDelay>0</CpuDelay>
   </DebugOptions>

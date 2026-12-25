@@ -69,6 +69,10 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/SawBladeComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ConveyorBeltComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ConveyorBeltComponent.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/EncounterUtil.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/EncounterUtil.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/HazardComponents.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/HazardComponents.h
 )
 
 add_subdirectory(AIComponents)

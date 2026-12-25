@@ -1,0 +1,164 @@
+#include "EncounterUtil.h"
+
+#include "AnimationComponent.h"
+#include "ControllableComponent.h"
+#include "ControllerComponents/HealthComponent.h"
+#include "PhysicsComponent.h"
+#include "PositionComponent.h"
+
+#include "../../Events/EventMgr.h"
+#include "../../Events/Events.h"
+#include "../../GameApp/BaseGameApp.h"
+#include "../../GameApp/BaseGameLogic.h"
+#include "../../Scene/SceneNodes.h"
+#include "../../UserInterface/HumanView.h"
+
+namespace EncounterUtil
+{
+    StrongActorPtr GetClaw()
+    {
+        return g_pApp->GetGameLogic()->GetClawActor();
+    }
+
+    bool IsClawAlive()
+    {
+        StrongActorPtr pClaw = GetClaw();
+        if (!pClaw)
+        {
+            return false;
+        }
+
+        shared_ptr<HealthComponent> pHealth = MakeStrongPtr(pClaw->GetComponent<HealthComponent>());
+        shared_ptr<ClawControllableComponent> pControl = MakeStrongPtr(pClaw->GetComponent<ClawControllableComponent>());
+        return pHealth && pHealth->GetHealth() > 0 && (!pControl || !pControl->IsDying());
+    }
+
+    Point GetClawPosition()
+    {
+        StrongActorPtr pClaw = GetClaw();
+        return pClaw ? pClaw->GetPositionComponent()->GetPosition() : Point(-100000, -100000);
+    }
+
+    SDL_Rect GetClawRect()
+    {
+        Point position = GetClawPosition();
+        SDL_Rect rect = { (int)position.x - 18, (int)position.y - 48, 36, 100 };
+
+        StrongActorPtr pClaw = GetClaw();
+        if (pClaw)
+        {
+            shared_ptr<ClawControllableComponent> pControl = MakeStrongPtr(pClaw->GetComponent<ClawControllableComponent>());
+            if (pControl && pControl->IsDucking())
+            {
+                // Quando e' abbassato i colpi alti gli passano sopra
+                rect.y += 48;
+                rect.h -= 48;
+            }
+        }
+
+        return rect;
+    }
+
+    SDL_Rect MakeArea(const Point& center, int left, int top, int right, int bottom, bool isMirrored)
+    {
+        if (isMirrored)
+        {
+            int oldLeft = left;
+            left = -right;
+            right = -oldLeft;
+        }
+
+        SDL_Rect area = { (int)center.x + left, (int)center.y + top, right - left, bottom - top };
+        return area;
+    }
+
+    bool IsClawInArea(const SDL_Rect& area)
+    {
+        if (!IsClawAlive())
+        {
+            return false;
+        }
+
+        SDL_Rect clawRect = GetClawRect();
+        return SDL_HasIntersection(&clawRect, &area) == SDL_TRUE;
+    }
+
+    bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId)
+    {
+        if (!IsClawInArea(area))
+        {
+            return false;
+        }
+
+        shared_ptr<HealthComponent> pHealth = MakeStrongPtr(GetClaw()->GetComponent<HealthComponent>());
+        pHealth->AddHealth(-damage, DamageType_EnemyAura, GetClawPosition(), sourceActorId);
+        return true;
+    }
+
+    void PlaySoundAt(const std::string& sound, const Point& position)
+    {
+        SoundInfo soundInfo(sound);
+        soundInfo.setDistanceEffect = true;
+        soundInfo.soundSourcePosition = position;
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
+    }
+
+    static shared_ptr<CameraNode> GetCamera()
+    {
+        HumanView* pHumanView = g_pApp->GetHumanView();
+        return pHumanView ? pHumanView->GetCamera() : nullptr;
+    }
+
+    void ShakeCamera(int durationMs)
+    {
+        if (shared_ptr<CameraNode> pCamera = GetCamera())
+        {
+            pCamera->Shake(durationMs);
+        }
+    }
+
+    bool IsNearCamera(const Point& position, float scale)
+    {
+        shared_ptr<CameraNode> pCamera = GetCamera();
+        return pCamera && pCamera->IntersectsWithPoint(position, scale);
+    }
+
+    void MoveActor(Actor* pActor, const Point& position)
+    {
+        if (pActor->GetPhysicsComponent())
+        {
+            shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+            pPhysics->VSetPosition(pActor->GetGUID(), position);
+            pPhysics->VSetLinearSpeed(pActor->GetGUID(), Point(0, 0));
+        }
+
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Move_Actor(pActor->GetGUID(), position)));
+    }
+
+    void DestroyActor(uint32 actorId)
+    {
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(actorId)));
+    }
+
+    void PlayAnimation(AnimationComponent* pAnimationComponent, const std::string& name)
+    {
+        if (pAnimationComponent->GetCurrentAnimationName() == name)
+        {
+            pAnimationComponent->ResetAnimation();
+        }
+        else
+        {
+            pAnimationComponent->SetAnimation(name);
+        }
+        pAnimationComponent->ResumeAnimation();
+    }
+
+    double FindGroundY(const Point& from, double maxDistance)
+    {
+        RaycastResult result = g_pApp->GetGameLogic()->VGetGamePhysics()->VRayCast(
+            from,
+            Point(from.x, from.y + maxDistance),
+            CollisionFlag_Solid | CollisionFlag_Ground);
+        return from.y + (result.foundIntersection ? fabs(result.deltaY) : maxDistance);
+    }
+}

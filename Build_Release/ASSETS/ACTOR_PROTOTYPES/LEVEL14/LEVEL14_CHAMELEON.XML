@@ -1,0 +1,29 @@
+<Actor Type="Level14_Chameleon" Parent="ActorPrototype_BaseEnemy" ActorPrototypeName="ActorPrototype_Level14_Chameleon">
+    <ActorRenderComponent>
+        <ZCoord>4000</ZCoord>
+        <ImagePath>/LEVEL14/IMAGES/CHAMELEON/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL14/ANIS/CHAMELEON/*.ANI</AnimationPath>
+    </AnimationComponent>
+    <HealthComponent>
+        <Health>1</Health>
+        <MaxHealth>1</MaxHealth>
+    </HealthComponent>
+    <EnemyAIComponent>
+        <DeathAnimation>killfall</DeathAnimation>
+        <Sounds>
+            <Sound SoundType="Death" SoundName="/LEVEL14/SOUNDS/CHAMELEON/CHAMELEONDEATH.WAV" />
+        </Sounds>
+    </EnemyAIComponent>
+    <TakeDamageAIStateComponent>
+        <TakeDamageAnimation>hit</TakeDamageAnimation>
+    </TakeDamageAIStateComponent>
+    <ChameleonAIStateComponent>
+        <StatePriority>50</StatePriority>
+        <LeftBorder>0</LeftBorder>
+        <RightBorder>0</RightBorder>
+        <SoundsPath>/LEVEL14/SOUNDS/CHAMELEON/</SoundsPath>
+    </ChameleonAIStateComponent>
+</Actor>

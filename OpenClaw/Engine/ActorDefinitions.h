@@ -352,6 +352,9 @@ struct ProjectileSpawnerDef
         projectileDirection = StringToEnum_Direction(directionStr);
 
         cond_assert(strict, ParseValueFromXmlElem(&projectileSpawnOffset, pElem->FirstChildElement("ProjectileSpawnOffset"), "x", "y"));
+
+        // Facoltativa: pixel al secondo, al posto della velocita' del prototipo
+        ParseValueFromXmlElem(&projectileSpeed, pElem->FirstChildElement("ProjectileSpeed"));
     }
 
     std::string idleAnim;
@@ -367,6 +370,7 @@ struct ProjectileSpawnerDef
     ActorPrototype projectileProto;
     Direction projectileDirection;
     Point projectileSpawnOffset;
+    int projectileSpeed {0};
 };
 
 struct LocalAmbientSoundDef

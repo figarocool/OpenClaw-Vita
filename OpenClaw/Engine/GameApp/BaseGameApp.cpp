@@ -121,13 +121,8 @@ bool BaseGameApp::Initialize(int argc, char** argv)
             SDL_Texture* texture = SDL_CreateTextureFromSurface(m_pRenderer, surface);
             if (texture)
             {
-                int w = 0;
-                int h = 0;
-                SDL_RenderGetLogicalSize(m_pRenderer, &w, &h);
-                if (w == 0 || h == 0)
-                {
-                    SDL_GetRendererOutputSize(m_pRenderer, &w, &h);
-                }
+                int w = (int)m_WindowSize.x;
+                int h = (int)m_WindowSize.y;
                 int texW = 0;
                 int texH = 0;
                 SDL_QueryTexture(texture, NULL, NULL, &texW, &texH);
@@ -137,7 +132,7 @@ bool BaseGameApp::Initialize(int argc, char** argv)
             }
             SDL_FreeSurface(surface);
         }
-        SDL_RenderPresent(m_pRenderer);
+        Util::RenderPresent(m_pRenderer);
     }
 #endif
 
@@ -854,6 +849,8 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
             displayElem->FirstChildElement("Scale"));
         ParseValueFromXmlElem(&m_GameOptions.useVerticalSync,
             displayElem->FirstChildElement("UseVerticalSync"));
+        ParseValueFromXmlElem(&m_GameOptions.wideScreen,
+            displayElem->FirstChildElement("WideScreen"));
         ParseValueFromXmlElem(&m_GameOptions.isFullscreen,
             displayElem->FirstChildElement("IsFullscreen"));
         ParseValueFromXmlElem(&m_GameOptions.isFullscreenDesktop,
@@ -1355,9 +1352,12 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 
     // Disegna con la grafica nativa della console
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");
-    gameOptions.windowWidth = 960;
-    gameOptions.windowHeight = 544;
-    gameOptions.scale = 1.5;
+    // Stessa inquadratura del gioco originale: 640x480 punti, poi ingranditi sullo
+    // schermo senza deformarli (vedi Util::RenderPresent). Con WideScreen si vede
+    // la stessa altezza ma piu' livello ai lati, senza bande nere.
+    gameOptions.windowWidth = gameOptions.wideScreen ? 848 : 640;
+    gameOptions.windowHeight = 480;
+    gameOptions.scale = 1.0;
     gameOptions.useVerticalSync = true;
 #endif
 
@@ -1373,7 +1373,11 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 #endif
 
     m_pWindow = SDL_CreateWindow(VGetGameTitle(), SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+#ifdef VITA
+        960, 544, windowFlags);
+#else
         gameOptions.windowWidth, gameOptions.windowHeight, windowFlags);
+#endif
     if (m_pWindow == NULL)
     {
         LOG_ERROR("Failed to create main window");
@@ -1406,8 +1410,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
         return false;
     }
 
-    // Sulla Vita lo schermo ha misura fissa: niente immagine intermedia da ricopiare
-#if !defined(__EMSCRIPTEN__) && !defined(ANDROID) && !defined(VITA)
+#if !defined(__EMSCRIPTEN__) && !defined(ANDROID)
     // Game is laid out for configured window size, so it is rendered into a frame of that size
     // which is then scaled into the (resizable) window - see Util::RenderPresent
     // Scale quality hint applies to textures created after it is set

@@ -40,6 +40,8 @@ private:
     int m_DetonationTime;
     int m_NumSparkles;
     bool m_bDestroyAfterAnimLoop {false};
+    std::string m_ImpactPrototype;
+    std::string m_ImpactSound;
 
     // Internal state
     shared_ptr<IGamePhysics> m_pPhysics;

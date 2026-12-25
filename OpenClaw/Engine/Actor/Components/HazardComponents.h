@@ -1,0 +1,140 @@
+#ifndef __HAZARD_COMPONENTS_H__
+#define __HAZARD_COMPONENTS_H__
+
+#include "../ActorComponent.h"
+#include "AnimationComponent.h"
+
+class ActorRenderComponent;
+
+// Trappola che aspetta, esegue la sua animazione e ferisce Claw nell'area del fotogramma in corso.
+// Usata per laser (livello 11), geyser e bocche di lava (livello 14).
+class TimedTrapComponent : public ActorComponent, public AnimationObserver
+{
+public:
+    TimedTrapComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual void VPostInit() override;
+    virtual void VUpdate(uint32 msDiff) override;
+
+    virtual void VOnAnimationLooped(Animation* pAnimation) override;
+    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
+
+private:
+    struct DamageArea { int left, top, right, bottom; };
+
+    void StartWaiting(int delay);
+
+    int m_StartDelay;
+    int m_RepeatDelay;  // Minore di zero: l'animazione gira senza pause
+    int m_Damage;
+    std::map<int, DamageArea> m_DamageAreas; // Chiave: numero dell'immagine, -1 vale per tutte
+    std::map<int, std::string> m_FrameSounds;
+
+    bool m_bWaiting;
+    int m_TimeLeft;
+
+    AnimationComponent* m_pAnimationComponent;
+    ActorRenderComponent* m_pRenderComponent;
+};
+
+// Mano che esce dalla lava e lancia una palla di fuoco quando Claw e' vicino (livello 14)
+class LavaHandComponent : public ActorComponent, public AnimationObserver
+{
+public:
+    LavaHandComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual void VPostInit() override;
+    virtual void VUpdate(uint32 msDiff) override;
+
+    virtual void VOnAnimationLooped(Animation* pAnimation) override;
+    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
+
+private:
+    void StartThrow();
+    void Hide();
+
+    SDL_Rect m_TriggerArea;
+    int m_Interval;
+    int m_ThrowCount;
+
+    bool m_bThrowing;
+    int m_ThrowsLeft;
+    int m_TimeSinceHidden;
+
+    AnimationComponent* m_pAnimationComponent;
+    ActorRenderComponent* m_pRenderComponent;
+};
+
+// Zona che fa tremare lo schermo quando Claw ci entra (livello 12)
+class EarthquakeComponent : public ActorComponent
+{
+public:
+    EarthquakeComponent() : m_CooldownLeft(0) { m_TriggerArea = { 0, 0, 0, 0 }; }
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual void VUpdate(uint32 msDiff) override;
+
+    static void PlayRandomSound();
+
+private:
+    SDL_Rect m_TriggerArea;
+    int m_CooldownLeft;
+};
+
+// Stalattite. Quelle normali cadono quando Claw entra nella loro zona e tornano quando muore.
+// Quelle sopra Re Aquatis (Order > 0) le fa cadere la crepa, una alla volta.
+class StalactiteComponent : public ActorComponent, public AnimationObserver
+{
+public:
+    StalactiteComponent();
+    virtual ~StalactiteComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual void VPostInit() override;
+    virtual void VUpdate(uint32 msDiff) override;
+
+    virtual void VOnAnimationLooped(Animation* pAnimation) override;
+
+    void Fall();
+    void ResetStalactite();
+    bool IsHanging() const { return m_State == State_Hanging; }
+
+    // Stalattite di Re Aquatis con quel numero, NULL se non c'e'
+    static StalactiteComponent* FindBossStalactite(int order);
+
+private:
+    enum State { State_Hanging, State_Delay, State_Falling, State_Crumbling, State_Gone };
+
+    SDL_Rect m_TriggerArea;
+    int m_FallDelay;
+    int m_Order;
+    int m_Damage;
+
+    State m_State;
+    int m_TimeLeft;
+    double m_Speed;
+    double m_StopY;
+    bool m_bClawWasDead;
+    Point m_StartPosition;
+
+    AnimationComponent* m_pAnimationComponent;
+    ActorRenderComponent* m_pRenderComponent;
+
+    static std::vector<StalactiteComponent*> s_BossStalactites;
+};
+
+#endif

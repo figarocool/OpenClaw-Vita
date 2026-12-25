@@ -56,6 +56,8 @@ private:
 
     // Internal state
     bool m_bActivated;
+    // Lo scontro parte al prossimo aggiornamento: durante un contatto la fisica e' bloccata
+    bool m_bStartFight {false};
     bool m_bDone;
     Actor* m_pPopupTitleActor;
     BossStagerState m_State;

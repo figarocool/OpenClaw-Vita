@@ -25,6 +25,7 @@ EnemyAIComponent::EnemyAIComponent()
     m_bDead(false),
     m_bHasStateLock(true),
     m_bLifted(false),
+    m_bFallAfterDeath(true),
     m_TimeSinceLastSpeechSound(0),
     m_MinTimeIntervalForSpeechSound(0)
 {
@@ -82,6 +83,7 @@ bool EnemyAIComponent::VInit(TiXmlElement* pData)
         }
     }
 
+    ParseValueFromXmlElem(&m_bFallAfterDeath, pData->FirstChildElement("FallAfterDeath"));
     ParseValueFromXmlElem(&m_MinTimeIntervalForSpeechSound, pData->FirstChildElement("MinTimeIntervalForSpeechSound"));
 
     return true;
@@ -109,7 +111,19 @@ void EnemyAIComponent::VPostPostInit()
 
 void EnemyAIComponent::VUpdate(uint32 msDiff)
 {
-    if (m_bDead)
+    if (m_bDead && !m_bFallAfterDeath)
+    {
+        AnimationComponent* pAnimation = m_pOwner->GetRawComponent<AnimationComponent>(true);
+        if (pAnimation->GetCurrentAnimationName() != m_DeathAnimation)
+        {
+            pAnimation->SetAnimation(m_DeathAnimation);
+        }
+        else if (pAnimation->GetCurrentAnimation()->IsAtLastAnimFrame())
+        {
+            pAnimation->PauseAnimation();
+        }
+    }
+    else if (m_bDead)
     {
         // I want it to disappear after ~900ms
         Point moveDelta((600 / 900.0 * msDiff), (600 / 900.0f * msDiff));

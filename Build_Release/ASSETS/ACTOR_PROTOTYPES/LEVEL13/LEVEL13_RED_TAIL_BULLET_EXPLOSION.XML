@@ -1,0 +1,22 @@
+<Actor Type="Level13_RedTailBulletExplosion" ActorPrototypeName="ActorPrototype_Level13_RedTailBulletExplosion">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>6000</ZCoord>
+        <ImagePath>/LEVEL13/IMAGES/REDTAILBULLET/EXPLOSION/*</ImagePath>
+        <Palette>/LEVEL13/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <SpecialAnimation>
+            <Type>cycle</Type>
+            <FrameDuration>50</FrameDuration>
+            <HasPositionDelay>false</HasPositionDelay>
+        </SpecialAnimation>
+    </AnimationComponent>
+    <SingleAnimationComponent>
+    </SingleAnimationComponent>
+</Actor>

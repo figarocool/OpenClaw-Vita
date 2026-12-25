@@ -1,0 +1,15 @@
+<Actor Type="Level13_RedTailWind" ActorPrototypeName="ActorPrototype_Level13_RedTailWind">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>false</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>0</ZCoord>
+        <ImagePath>/GAME/IMAGES/SOUNDICON/*</ImagePath>
+        <Palette>/LEVEL13/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <RedTailWindComponent>
+    </RedTailWindComponent>
+</Actor>

@@ -1,0 +1,456 @@
+#include "HazardComponents.h"
+
+#include "EncounterUtil.h"
+#include "EnemyAI/Aquatis/AquatisEncounter.h"
+#include "PositionComponent.h"
+#include "RenderComponent.h"
+
+#include "../../GameApp/BaseGameApp.h"
+#include "../../GameApp/BaseGameLogic.h"
+
+const char* TimedTrapComponent::g_Name = "TimedTrapComponent";
+const char* LavaHandComponent::g_Name = "LavaHandComponent";
+const char* EarthquakeComponent::g_Name = "EarthquakeComponent";
+const char* StalactiteComponent::g_Name = "StalactiteComponent";
+
+static const double GRAVITY = 2000.0; // Pixel al secondo per secondo, come nell'originale
+
+static void ParseArea(TiXmlElement* pElem, SDL_Rect& area)
+{
+    if (pElem == NULL)
+    {
+        return;
+    }
+
+    int left = 0, top = 0, right = 0, bottom = 0;
+    pElem->Attribute("left", &left);
+    pElem->Attribute("top", &top);
+    pElem->Attribute("right", &right);
+    pElem->Attribute("bottom", &bottom);
+    area = { left, top, right - left, bottom - top };
+}
+
+static bool IsClawCenterIn(const SDL_Rect& area)
+{
+    Point claw = EncounterUtil::GetClawPosition();
+    SDL_Point point = { (int)claw.x, (int)claw.y };
+    return EncounterUtil::IsClawAlive() && SDL_PointInRect(&point, &area);
+}
+
+//=====================================================================================================================
+// TimedTrapComponent
+//=====================================================================================================================
+
+TimedTrapComponent::TimedTrapComponent()
+    :
+    m_StartDelay(0),
+    m_RepeatDelay(-1),
+    m_Damage(10),
+    m_bWaiting(true),
+    m_TimeLeft(0),
+    m_pAnimationComponent(NULL),
+    m_pRenderComponent(NULL)
+{ }
+
+bool TimedTrapComponent::VInit(TiXmlElement* pData)
+{
+    ParseValueFromXmlElem(&m_StartDelay, pData->FirstChildElement("StartDelay"));
+    ParseValueFromXmlElem(&m_RepeatDelay, pData->FirstChildElement("RepeatDelay"));
+    ParseValueFromXmlElem(&m_Damage, pData->FirstChildElement("Damage"));
+
+    for (TiXmlElement* pElem = pData->FirstChildElement("DamageArea"); pElem; pElem = pElem->NextSiblingElement("DamageArea"))
+    {
+        int frame = -1;
+        DamageArea area = { 0, 0, 0, 0 };
+        pElem->Attribute("frame", &frame);
+        pElem->Attribute("left", &area.left);
+        pElem->Attribute("top", &area.top);
+        pElem->Attribute("right", &area.right);
+        pElem->Attribute("bottom", &area.bottom);
+        m_DamageAreas[frame] = area;
+    }
+
+    for (TiXmlElement* pElem = pData->FirstChildElement("FrameSound"); pElem; pElem = pElem->NextSiblingElement("FrameSound"))
+    {
+        int frame = 0;
+        pElem->Attribute("frame", &frame);
+        m_FrameSounds[frame] = pElem->Attribute("sound");
+    }
+
+    return true;
+}
+
+void TimedTrapComponent::VPostInit()
+{
+    m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
+    m_pRenderComponent = m_pOwner->GetRawComponent<ActorRenderComponent>(true);
+    m_pAnimationComponent->AddObserver(this);
+
+    StartWaiting(m_StartDelay);
+}
+
+void TimedTrapComponent::StartWaiting(int delay)
+{
+    m_bWaiting = true;
+    m_TimeLeft = delay;
+    m_pRenderComponent->SetVisible(false);
+    m_pAnimationComponent->PauseAnimation();
+}
+
+void TimedTrapComponent::VUpdate(uint32 msDiff)
+{
+    if (m_bWaiting)
+    {
+        m_TimeLeft -= msDiff;
+        if (m_TimeLeft <= 0)
+        {
+            m_bWaiting = false;
+            m_pRenderComponent->SetVisible(true);
+            m_pAnimationComponent->ResetAnimation();
+            m_pAnimationComponent->ResumeAnimation();
+        }
+        return;
+    }
+
+    Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    if (!EncounterUtil::IsNearCamera(position))
+    {
+        return;
+    }
+
+    // Le trappole fatte di una sola immagine non hanno animazione
+    std::shared_ptr<Animation> pAnimation = m_pAnimationComponent->GetCurrentAnimation();
+    int imageId = pAnimation ? pAnimation->GetCurrentAnimationFrame()->imageId : -1;
+    auto findIt = m_DamageAreas.find(imageId);
+    if (findIt == m_DamageAreas.end())
+    {
+        findIt = m_DamageAreas.find(-1);
+    }
+    if (findIt != m_DamageAreas.end())
+    {
+        const DamageArea& area = findIt->second;
+        EncounterUtil::HitClaw(
+            EncounterUtil::MakeArea(position, area.left, area.top, area.right, area.bottom),
+            m_Damage,
+            m_pOwner->GetGUID());
+    }
+}
+
+void TimedTrapComponent::VOnAnimationLooped(Animation* pAnimation)
+{
+    if (!m_bWaiting && m_RepeatDelay >= 0)
+    {
+        StartWaiting(m_RepeatDelay);
+    }
+}
+
+void TimedTrapComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
+{
+    if (m_bWaiting)
+    {
+        return;
+    }
+
+    auto findIt = m_FrameSounds.find(pNewFrame->imageId);
+    if (findIt != m_FrameSounds.end())
+    {
+        Point position = m_pOwner->GetPositionComponent()->GetPosition();
+        if (EncounterUtil::IsNearCamera(position))
+        {
+            EncounterUtil::PlaySoundAt(findIt->second, position);
+        }
+    }
+}
+
+//=====================================================================================================================
+// LavaHandComponent
+//=====================================================================================================================
+
+LavaHandComponent::LavaHandComponent()
+    :
+    m_Interval(2000),
+    m_ThrowCount(1),
+    m_bThrowing(false),
+    m_ThrowsLeft(0),
+    m_TimeSinceHidden(0),
+    m_pAnimationComponent(NULL),
+    m_pRenderComponent(NULL)
+{
+    m_TriggerArea = { 0, 0, 0, 0 };
+}
+
+bool LavaHandComponent::VInit(TiXmlElement* pData)
+{
+    ParseArea(pData->FirstChildElement("TriggerArea"), m_TriggerArea);
+    ParseValueFromXmlElem(&m_Interval, pData->FirstChildElement("Interval"));
+    ParseValueFromXmlElem(&m_ThrowCount, pData->FirstChildElement("ThrowCount"));
+    m_ThrowCount = (std::max)(1, m_ThrowCount);
+    return true;
+}
+
+void LavaHandComponent::VPostInit()
+{
+    m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
+    m_pRenderComponent = m_pOwner->GetRawComponent<ActorRenderComponent>(true);
+    m_pAnimationComponent->AddObserver(this);
+    Hide();
+}
+
+void LavaHandComponent::Hide()
+{
+    m_bThrowing = false;
+    m_TimeSinceHidden = 0;
+    m_pRenderComponent->SetVisible(false);
+    m_pAnimationComponent->PauseAnimation();
+}
+
+void LavaHandComponent::StartThrow()
+{
+    // L'immagine guarda a sinistra
+    m_pRenderComponent->SetMirrored(EncounterUtil::GetClawPosition().x >= m_pOwner->GetPositionComponent()->GetX());
+    m_pRenderComponent->SetVisible(true);
+    m_pAnimationComponent->ResetAnimation();
+    m_pAnimationComponent->ResumeAnimation();
+}
+
+void LavaHandComponent::VUpdate(uint32 msDiff)
+{
+    if (m_bThrowing)
+    {
+        return;
+    }
+
+    m_TimeSinceHidden += msDiff;
+    if (m_TimeSinceHidden >= m_Interval && IsClawCenterIn(m_TriggerArea))
+    {
+        m_bThrowing = true;
+        m_ThrowsLeft = m_ThrowCount;
+        StartThrow();
+    }
+}
+
+void LavaHandComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
+{
+    if (!m_bThrowing || pNewFrame->imageId != 10)
+    {
+        return;
+    }
+
+    Direction direction = m_pRenderComponent->IsMirrored() ? Direction_Right : Direction_Left;
+    ActorTemplates::CreateActor_Projectile(
+        ActorPrototype_Level14_LavaHandProjectile,
+        m_pOwner->GetPositionComponent()->GetPosition(),
+        direction,
+        m_pOwner->GetGUID());
+}
+
+void LavaHandComponent::VOnAnimationLooped(Animation* pAnimation)
+{
+    if (!m_bThrowing)
+    {
+        return;
+    }
+
+    if (--m_ThrowsLeft > 0)
+    {
+        StartThrow();
+    }
+    else
+    {
+        Hide();
+    }
+}
+
+//=====================================================================================================================
+// EarthquakeComponent
+//=====================================================================================================================
+
+bool EarthquakeComponent::VInit(TiXmlElement* pData)
+{
+    ParseArea(pData->FirstChildElement("TriggerArea"), m_TriggerArea);
+    return true;
+}
+
+void EarthquakeComponent::PlayRandomSound()
+{
+    Util::PlaySimpleSound("/LEVEL12/SOUNDS/EARTHQUAKE" + ToStr(Util::GetRandomNumber(1, 5)) + ".WAV");
+}
+
+void EarthquakeComponent::VUpdate(uint32 msDiff)
+{
+    if (m_CooldownLeft > 0)
+    {
+        m_CooldownLeft -= msDiff;
+        return;
+    }
+
+    if (IsClawCenterIn(m_TriggerArea))
+    {
+        PlayRandomSound();
+        EncounterUtil::ShakeCamera(5000);
+        m_CooldownLeft = 5000 + 7000;
+    }
+}
+
+//=====================================================================================================================
+// StalactiteComponent
+//=====================================================================================================================
+
+std::vector<StalactiteComponent*> StalactiteComponent::s_BossStalactites;
+
+StalactiteComponent::StalactiteComponent()
+    :
+    m_FallDelay(0),
+    m_Order(0),
+    m_Damage(5),
+    m_State(State_Hanging),
+    m_TimeLeft(0),
+    m_Speed(0),
+    m_StopY(0),
+    m_bClawWasDead(false),
+    m_pAnimationComponent(NULL),
+    m_pRenderComponent(NULL)
+{
+    m_TriggerArea = { 0, 0, 0, 0 };
+}
+
+StalactiteComponent::~StalactiteComponent()
+{
+    s_BossStalactites.erase(
+        std::remove(s_BossStalactites.begin(), s_BossStalactites.end(), this), s_BossStalactites.end());
+}
+
+bool StalactiteComponent::VInit(TiXmlElement* pData)
+{
+    ParseArea(pData->FirstChildElement("TriggerArea"), m_TriggerArea);
+    ParseValueFromXmlElem(&m_FallDelay, pData->FirstChildElement("FallDelay"));
+    ParseValueFromXmlElem(&m_Order, pData->FirstChildElement("Order"));
+    ParseValueFromXmlElem(&m_Damage, pData->FirstChildElement("Damage"));
+    return true;
+}
+
+void StalactiteComponent::VPostInit()
+{
+    m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
+    m_pRenderComponent = m_pOwner->GetRawComponent<ActorRenderComponent>(true);
+    m_pAnimationComponent->AddObserver(this);
+    m_StartPosition = m_pOwner->GetPositionComponent()->GetPosition();
+
+    if (m_Order > 0)
+    {
+        s_BossStalactites.push_back(this);
+    }
+
+    ResetStalactite();
+}
+
+StalactiteComponent* StalactiteComponent::FindBossStalactite(int order)
+{
+    for (StalactiteComponent* pStalactite : s_BossStalactites)
+    {
+        if (pStalactite->m_Order == order)
+        {
+            return pStalactite;
+        }
+    }
+    return NULL;
+}
+
+void StalactiteComponent::ResetStalactite()
+{
+    if (m_State != State_Hanging)
+    {
+        EncounterUtil::MoveActor(m_pOwner.get(), m_StartPosition);
+    }
+    m_State = State_Hanging;
+    m_Speed = 0;
+    m_pAnimationComponent->SetAnimation("home");
+    m_pRenderComponent->SetVisible(true);
+}
+
+void StalactiteComponent::Fall()
+{
+    m_State = State_Falling;
+    m_Speed = 0;
+    m_StopY = EncounterUtil::FindGroundY(Point(m_StartPosition.x, m_StartPosition.y + 45), 1500) - 30;
+
+    if (m_Order > 0 && AquatisAIStateComponent::GetInstance())
+    {
+        // Si rompe sulla testa del re
+        m_StopY = AquatisAIStateComponent::GetInstance()->GetHeadY();
+    }
+
+    EncounterUtil::PlaySoundAt("/LEVEL12/SOUNDS/STALACTITESNAP2.WAV", m_StartPosition);
+}
+
+void StalactiteComponent::VUpdate(uint32 msDiff)
+{
+    bool bClawAlive = EncounterUtil::IsClawAlive();
+    if (!bClawAlive)
+    {
+        m_bClawWasDead = true;
+    }
+    else if (m_bClawWasDead)
+    {
+        m_bClawWasDead = false;
+        ResetStalactite();
+    }
+
+    if (m_State == State_Hanging)
+    {
+        if (m_Order == 0 && bClawAlive && IsClawCenterIn(m_TriggerArea))
+        {
+            m_State = State_Delay;
+            m_TimeLeft = m_FallDelay;
+        }
+    }
+    else if (m_State == State_Delay)
+    {
+        m_TimeLeft -= msDiff;
+        if (m_TimeLeft <= 0)
+        {
+            Fall();
+        }
+    }
+    else if (m_State == State_Falling)
+    {
+        double seconds = msDiff / 1000.0;
+        m_Speed += GRAVITY * seconds;
+
+        Point position = m_pOwner->GetPositionComponent()->GetPosition();
+        position.y += m_Speed * seconds;
+        bool bFinished = position.y >= m_StopY;
+        if (bFinished)
+        {
+            position.y = m_StopY;
+        }
+
+        // Si rompe anche addosso a Claw
+        if (EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -10, -40, 10, 40), m_Damage, m_pOwner->GetGUID()))
+        {
+            bFinished = bFinished || m_Order == 0;
+        }
+        EncounterUtil::MoveActor(m_pOwner.get(), position);
+
+        if (bFinished)
+        {
+            m_State = State_Crumbling;
+            m_pAnimationComponent->SetAnimation("crumble");
+            EncounterUtil::PlaySoundAt("/LEVEL12/SOUNDS/STALACTITEHIT2.WAV", position);
+
+            if (m_Order > 0 && AquatisAIStateComponent::GetInstance())
+            {
+                AquatisAIStateComponent::GetInstance()->OnHitByStalactite();
+            }
+        }
+    }
+}
+
+void StalactiteComponent::VOnAnimationLooped(Animation* pAnimation)
+{
+    if (m_State == State_Crumbling)
+    {
+        m_State = State_Gone;
+        m_pRenderComponent->SetVisible(false);
+    }
+}

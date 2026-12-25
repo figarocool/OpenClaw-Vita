@@ -1,0 +1,22 @@
+<Actor Type="Level14_LavaExplosion" ActorPrototypeName="ActorPrototype_Level14_LavaExplosion">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>6000</ZCoord>
+        <ImagePath>/GAME/IMAGES/EXPLOS/FIRE/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <SpecialAnimation>
+            <Type>cycle</Type>
+            <FrameDuration>50</FrameDuration>
+            <HasPositionDelay>false</HasPositionDelay>
+        </SpecialAnimation>
+    </AnimationComponent>
+    <SingleAnimationComponent>
+    </SingleAnimationComponent>
+</Actor>

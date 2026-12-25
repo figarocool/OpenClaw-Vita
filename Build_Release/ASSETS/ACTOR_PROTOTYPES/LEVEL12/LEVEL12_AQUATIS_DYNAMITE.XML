@@ -1,0 +1,15 @@
+<Actor Type="Level12_AquatisDynamite" ActorPrototypeName="ActorPrototype_Level12_AquatisDynamite">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>3000</ZCoord>
+        <ImagePath>/GAME/IMAGES/DYNAMITE/*</ImagePath>
+        <Palette>/LEVEL12/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AquatisDynamiteComponent>
+    </AquatisDynamiteComponent>
+</Actor>

@@ -88,6 +88,7 @@ void ScreenElementHUD::VOnLostDevice()
 
 }
 
+// Posizioni e distanze dei numeri misurate sul gioco originale a 640x480
 void ScreenElementHUD::VOnRender(uint32 msDiff)
 {
     Point scale = g_pApp->GetScale();
@@ -98,7 +99,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         // Render score numbers
         for (int i = 0; i < SCORE_NUMBERS_COUNT; i++)
         {
-            SDL_Rect renderRect = { 40 + i * 13, 5, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
+            SDL_Rect renderRect = { 30 + i * 11, 3, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_ScoreNumbers[i]->GetTexture(), NULL, &renderRect);
         }
     }
@@ -109,7 +110,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         for (int i = 0; i < HEALTH_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 
-                (int)(cameraWidth / scale.x) - 60 + i * (m_HealthNumbers[i]->GetWidth() - 0) + m_HealthNumbers[i]->GetOffsetX(),
+                (int)(cameraWidth / scale.x) - 59 + i * 11 + m_HealthNumbers[i]->GetOffsetX(),
                 2 + m_HealthNumbers[i]->GetOffsetY(),
                 m_HealthNumbers[i]->GetWidth(), 
                 m_HealthNumbers[i]->GetHeight() };
@@ -123,7 +124,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         for (int i = 0; i < AMMO_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 
-                (int)(cameraWidth / scale.x) - 46 + i * (m_AmmoNumbers[i]->GetWidth() + m_AmmoNumbers[i]->GetOffsetX()), 
+                (int)(cameraWidth / scale.x) - 48 + i * 9 + m_AmmoNumbers[i]->GetOffsetX(), 
                 43 + m_AmmoNumbers[i]->GetOffsetY(), 
                 m_AmmoNumbers[i]->GetWidth(), 
                 m_AmmoNumbers[i]->GetHeight() };
@@ -138,7 +139,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 36 + i * (m_LivesNumbers[i]->GetWidth() + m_LivesNumbers[i]->GetOffsetX()),
-                71 + m_LivesNumbers[i]->GetOffsetY(),
+                70 + m_LivesNumbers[i]->GetOffsetY(),
                 m_LivesNumbers[i]->GetWidth(), 
                 m_LivesNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_LivesNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -150,7 +151,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         // Render stopwatch numbers
         for (int i = 0; i < STOPWATCH_NUMBERS_COUNT; i++)
         {
-            SDL_Rect renderRect = { 40 + i * 13, 45, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };
+            SDL_Rect renderRect = { 30 + i * 11, 43, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_StopwatchNumbers[i]->GetTexture(), NULL, &renderRect);
         }
     }
@@ -213,7 +214,7 @@ bool ScreenElementHUD::VOnEvent(SDL_Event& evt)
     return false;
 }
 
-static void SetImageText(uint32 newValue, uint32 divider, shared_ptr<Image>* pField, uint32 fieldSize, std::string textResourcePrefixPath)
+static void SetImageText(uint32 newValue, uint32 divider, shared_ptr<Image>* pField, uint32 fieldSize, std::string textResourcePrefixPath, int oneOffset = 0)
 {
     for (uint32 i = 0; i < fieldSize; i++)
     {
@@ -225,7 +226,8 @@ static void SetImageText(uint32 newValue, uint32 divider, shared_ptr<Image>* pFi
 
         if (num == 1)
         {
-            pField[i]->SetOffset(4, 0);
+            // La cifra 1 e' piu' stretta delle altre
+            pField[i]->SetOffset(oneOffset, 0);
         }
     }
 }
@@ -243,7 +245,7 @@ void ScreenElementHUD::UpdateHealth(uint32 newHealth)
         newHealth = 999;
     }
 
-    SetImageText(newHealth, 100, m_HealthNumbers, HEALTH_NUMBERS_COUNT, "/game/images/interface/healthnumbers/00");
+    SetImageText(newHealth, 100, m_HealthNumbers, HEALTH_NUMBERS_COUNT, "/game/images/interface/healthnumbers/00", 1);
 }
 
 void ScreenElementHUD::ChangeAmmoType(AmmoType newAmmoType)
@@ -259,7 +261,7 @@ void ScreenElementHUD::UpdateAmmo(uint32 newAmmo)
         newAmmo = 99;
     }
 
-    SetImageText(newAmmo, 10, m_AmmoNumbers, AMMO_NUMBERS_COUNT, "/game/images/interface/smallnumbers/00");
+    SetImageText(newAmmo, 10, m_AmmoNumbers, AMMO_NUMBERS_COUNT, "/game/images/interface/smallnumbers/00", 3);
 }
 
 void ScreenElementHUD::UpdateLives(uint32 newLives)
@@ -354,6 +356,7 @@ void ScreenElementHUD::BossHealthChangedDelegate(IEventDataPtr pEvent)
     if (pCastEventData->GetNewHealthLeft() <= 0)
     {
         SDL_DestroyTexture(m_pBossBarTexture);
+        m_pBossBarTexture = NULL;
         return;
     }
 
@@ -371,7 +374,6 @@ void ScreenElementHUD::BossHealthChangedDelegate(IEventDataPtr pEvent)
 
 void ScreenElementHUD::BossFightEndedDelegate(IEventDataPtr pEvent)
 {
-    LOG("GOTIT!")
     if (m_pBossBarTexture)
     {
         SDL_DestroyTexture(m_pBossBarTexture);

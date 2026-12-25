@@ -1,0 +1,22 @@
+<Actor Type="Level12_Stalactite" ActorPrototypeName="ActorPrototype_Level12_Stalactite">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>5000</ZCoord>
+        <ImagePath>/LEVEL12/IMAGES/PROJECTILES/STALACTITE/*</ImagePath>
+        <Palette>/LEVEL12/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL12/ANIS/STALACTITE/*.ANI</AnimationPath>
+    </AnimationComponent>
+    <StalactiteComponent>
+        <TriggerArea left="0" top="0" right="0" bottom="0" />
+        <FallDelay>0</FallDelay>
+        <Order>0</Order>
+        <Damage>5</Damage>
+    </StalactiteComponent>
+</Actor>

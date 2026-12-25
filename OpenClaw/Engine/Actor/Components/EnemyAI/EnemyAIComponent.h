@@ -76,6 +76,8 @@ private:
     int m_MinTimeIntervalForSpeechSound;
 
     std::string m_DeathAnimation;
+    // Falso: resta dov'e' a eseguire l'animazione di morte invece di cadere fuori dallo schermo
+    bool m_bFallAfterDeath;
 
     shared_ptr<PositionComponent> m_pPositionComponent;
     shared_ptr<ActorRenderComponent> m_pRenderComponent;

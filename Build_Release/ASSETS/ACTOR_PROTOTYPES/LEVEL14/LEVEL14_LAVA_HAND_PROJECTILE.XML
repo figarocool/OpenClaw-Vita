@@ -1,0 +1,26 @@
+<Actor Type="Level14_LavaHandProjectile" Parent="ActorPrototype_BaseProjectile" ActorPrototypeName="ActorPrototype_Level14_LavaHandProjectile">
+    <ActorRenderComponent>
+        <ImagePath>/LEVEL14/IMAGES/LAVAHANDPROJECTILE/*</ImagePath>
+        <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <SpecialAnimation>
+            <Type>cycle</Type>
+            <FrameDuration>40</FrameDuration>
+            <HasPositionDelay>false</HasPositionDelay>
+        </SpecialAnimation>
+    </AnimationComponent>
+    <ProjectileAIComponent>
+        <Damage>10</Damage>
+        <ProjectileType>DamageType_Bullet</ProjectileType>
+        <ProjectileSpeed x="5.1600" y="-5.1600" />
+        <ImpactPrototype>ActorPrototype_Level14_LavaExplosion</ImpactPrototype>
+        <ImpactSound>/GAME/SOUNDS/KEGBOOM.WAV</ImpactSound>
+    </ProjectileAIComponent>
+    <PhysicsComponent>
+        <CollisionFlag>262144</CollisionFlag>
+        <CollisionMask>1048834</CollisionMask>
+        <CollisionSize width="20" height="20" />
+        <GravityScale>2.7211</GravityScale>
+    </PhysicsComponent>
+</Actor>

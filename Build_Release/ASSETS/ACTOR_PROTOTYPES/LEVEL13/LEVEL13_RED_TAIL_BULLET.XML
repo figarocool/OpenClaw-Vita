@@ -1,0 +1,25 @@
+<Actor Type="Level13_RedTailBullet" Parent="ActorPrototype_BaseProjectile" ActorPrototypeName="ActorPrototype_Level13_RedTailBullet">
+    <ActorRenderComponent>
+        <ImagePath>/LEVEL13/IMAGES/REDTAILBULLET/*.PID</ImagePath>
+        <Palette>/LEVEL13/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <SpecialAnimation>
+            <Type>cycle</Type>
+            <FrameDuration>50</FrameDuration>
+            <HasPositionDelay>false</HasPositionDelay>
+        </SpecialAnimation>
+    </AnimationComponent>
+    <ProjectileAIComponent>
+        <Damage>15</Damage>
+        <ProjectileType>DamageType_Bullet</ProjectileType>
+        <ProjectileSpeed x="6.6667" y="0.0000" />
+        <ImpactPrototype>ActorPrototype_Level13_RedTailBulletExplosion</ImpactPrototype>
+    </ProjectileAIComponent>
+    <PhysicsComponent>
+        <CollisionFlag>262144</CollisionFlag>
+        <CollisionMask>1048834</CollisionMask>
+        <CollisionSize width="25" height="14" />
+        <GravityScale>0</GravityScale>
+    </PhysicsComponent>
+</Actor>

@@ -247,6 +247,12 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
             continue;
         }
 
+        // Le due spade vicino a Omar le gestisce lui: devono ricomparire
+        if (levelNumber == 14 && logic == "SpecialPowerup" && wwdObject->x > 39900)
+        {
+            continue;
+        }
+
         // Here should be any objects that cant for some reason by created in that function
         if (logic.find("StackedCrates") != std::string::npos)
         {
@@ -314,20 +320,6 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
                 position.x += 64;
             }
         }
-        else if (logic == "Laser")
-        {
-            // TODO: missing logic
-            continue;
-        }
-        else if (logic == "AquatisCrack")
-        {
-            // TODO: missing logic
-            continue;
-        }
-        else if (levelNumber == 12 && (logic == "AquatisDynamite" || logic == "Tentacle"))
-        {
-            continue;
-        }
         else
         {
             if (TiXmlElement* pActorElem = WwdObjectToXml(&actorProperties, imagesRootPath, levelNumber))
@@ -359,13 +351,13 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
     root->LinkEndChild(CreateClawActor(wapWwd));
 
     // Create HUD
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/TREASURECHEST/*", 150, "/GAME/ANIS/INTERFACE/CHEST.ANI", Point(20, 20), false, false, "score"));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/STOPWATCH/*", 125, "", Point(20, 60), false, false, "stopwatch", false));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/HEALTHHEART/*", 125, "", Point(-33, 15), true, false, "health"));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/TREASURECHEST/*", 150, "/GAME/ANIS/INTERFACE/CHEST.ANI", Point(14, 15), false, false, "score"));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/STOPWATCH/*", 125, "", Point(14, 57), false, false, "stopwatch", false));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/HEALTHHEART/*", 125, "", Point(-31, 16), true, false, "health"));
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/PISTOL/*", 0, "/GAME/ANIS/INTERFACE/PISTOL.ANI", Point(-26, 45), true, false, "pistol", true));
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/MAGIC/*", 0, "/GAME/ANIS/INTERFACE/MAGIC.ANI", Point(-26, 45), true, false, "magic", false));
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/DYNAMITE/*", 0, "/GAME/ANIS/INTERFACE/DYNAMITE.ANI", Point(-26, 45), true, false, "dynamite", false));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/LIVESHEAD/*", 0, "/GAME/ANIS/INTERFACE/LIVES.ANI", Point(-18, 75), true, false, "lives"));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/LIVESHEAD/*", 0, "/GAME/ANIS/INTERFACE/LIVES.ANI", Point(-18, 73), true, false, "lives"));
 
     // Boss Bar
     HUDElementDef def;

@@ -1,0 +1,16 @@
+<Actor Type="Level12_Earthquake" ActorPrototypeName="ActorPrototype_Level12_Earthquake">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>false</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>0</ZCoord>
+        <ImagePath>/GAME/IMAGES/SOUNDICON/*</ImagePath>
+        <Palette>/LEVEL12/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <EarthquakeComponent>
+        <TriggerArea left="0" top="0" right="0" bottom="0" />
+    </EarthquakeComponent>
+</Actor>

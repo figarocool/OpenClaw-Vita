@@ -239,7 +239,7 @@ public:
 
     void InitializeWithAllLevels()
     {
-        int lastLevel = 13;
+        int lastLevel = LEVELS_COUNT;
 
         CheckpointSave fullCheckpoint0;
         fullCheckpoint0.bulletCount = 15;

@@ -286,18 +286,34 @@ bool AnimationComponent::HasAnimation(std::string& animName)
 
 void AnimationComponent::PauseAnimation()
 {
+    // Chi ha una sola immagine non ha nessuna animazione
+    if (!_currentAnimation)
+    {
+        return;
+    }
+
     _currentAnimation->Pause();
     NotifyAnimationPaused(_currentAnimation.get());
 }
 
 void AnimationComponent::ResumeAnimation()
 {
+    if (!_currentAnimation)
+    {
+        return;
+    }
+
     _currentAnimation->Resume();
     NotifyAnimationResumed(_currentAnimation.get());
 }
 
 void AnimationComponent::ResetAnimation()
 {
+    if (!_currentAnimation)
+    {
+        return;
+    }
+
     _currentAnimation->Reset();
 }
 

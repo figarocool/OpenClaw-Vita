@@ -4,6 +4,7 @@
 #include "PositionComponent.h"
 #include "../../UserInterface/HumanView.h"
 #include "RenderComponent.h"
+#include "../../Physics/ClawPhysics.h"
 
 const char* ProjectileSpawnerComponent::g_Name = "ProjectileSpawnerComponent";
 
@@ -138,11 +139,20 @@ void ProjectileSpawnerComponent::SpawnProjectile()
     {
         // Spawn the projectile
         Point projectilePosition = m_pOwner->GetPositionComponent()->GetPosition() + m_Properties.projectileSpawnOffset;
-        ActorTemplates::CreateActor_Projectile(
+        StrongActorPtr pProjectile = ActorTemplates::CreateActor_Projectile(
             m_Properties.projectileProto,
             projectilePosition,
             m_Properties.projectileDirection,
             m_pOwner->GetGUID());
+
+        if (pProjectile && m_Properties.projectileSpeed > 0)
+        {
+            // Il verso lo decide gia' il prototipo
+            shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+            double speed = m_Properties.projectileSpeed / METERS_TO_PIXELS;
+            bool bLeft = pPhysics->VGetVelocity(pProjectile->GetGUID()).x < 0;
+            pPhysics->VSetLinearSpeed(pProjectile->GetGUID(), Point(bLeft ? -speed : speed, 0));
+        }
     }
 }
 

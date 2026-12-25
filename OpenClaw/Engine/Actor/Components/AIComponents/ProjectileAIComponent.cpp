@@ -12,6 +12,7 @@
 #include "../../ActorTemplates.h"
 #include "../ControllerComponents/HealthComponent.h"
 #include "../EnemyAI/EnemyAIComponent.h"
+#include "../EnemyAI/Aquatis/AquatisEncounter.h"
 #include "../ExplodeableComponent.h"
 #include "../ControllableComponent.h"
 
@@ -66,6 +67,8 @@ bool ProjectileAIComponent::VInit(TiXmlElement* pData)
     ParseValueFromXmlElem(&m_DetonationTime, pData->FirstChildElement("DetonationTime"));
     ParseValueFromXmlElem(&m_NumSparkles, pData->FirstChildElement("NumSparkles"));
     ParseValueFromXmlElem(&m_bDestroyAfterAnimLoop, pData->FirstChildElement("DestroyAfterAnimLoop"));
+    ParseValueFromXmlElem(&m_ImpactPrototype, pData->FirstChildElement("ImpactPrototype"));
+    ParseValueFromXmlElem(&m_ImpactSound, pData->FirstChildElement("ImpactSound"));
 
     m_bHasDetonationTime = m_DetonationTime > 0;
     m_DamageType = StringToDamageTypeEnum(damageTypeStr);
@@ -139,6 +142,15 @@ void ProjectileAIComponent::VUpdate(uint32 msDiff)
         IEventMgr::Get()->VQueueEvent(pEvent);
     }
 
+    // Dinamite lanciata contro Aquatis: la miccia non serve
+    if (m_DamageType == DamageType_Explosion && (m_IsActive || m_bHasDetonationTime) &&
+        AquatisCrackComponent::IsTouching(projectilePos))
+    {
+        Detonate();
+        m_bHasDetonationTime = false;
+        return;
+    }
+
     if (!m_IsActive && m_bHasDetonationTime)
     {
         m_DetonationTime -= msDiff;
@@ -159,8 +171,20 @@ void ProjectileAIComponent::Detonate()
 
     m_IsActive = false;
 
+    // Esplosione e suono propri di alcuni proiettili
+    if (!m_ImpactPrototype.empty())
+    {
+        ActorTemplates::CreateActor(
+            StringToEnum_ActorPrototype(m_ImpactPrototype), m_pOwner->GetPositionComponent()->GetPosition());
+    }
+    if (!m_ImpactSound.empty())
+    {
+        Util::PlaySimpleSound(m_ImpactSound);
+    }
+
     if (m_DamageType == DamageType_Explosion)
     {
+        AquatisCrackComponent::NotifyExplosion(m_pOwner->GetPositionComponent()->GetPosition());
         ActorTemplates::CreateSingleAnimation(m_pOwner->GetPositionComponent()->GetPosition(), AnimationType_Explosion);
 
         SoundInfo soundInfo(SOUND_LEVEL1_KEG_EXPLODE);

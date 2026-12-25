@@ -635,8 +635,8 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
     int finishedLevelNumber = m_pCurrentLevel->GetLevelNumber();
     int nextLevelNumber = m_pCurrentLevel->GetLevelNumber() + 1;
 
-    // Level 11 is the last implemented level
-    if (nextLevelNumber <= 11)
+    // Dopo l'ultimo livello non c'e' piu' niente da salvare
+    if (nextLevelNumber <= (int)LEVELS_COUNT)
     {
         m_pGameSaveMgr->AddCheckpointSave(nextLevelNumber, nextLevelCheckpoint);
 
@@ -778,9 +778,9 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
     }
 
     const CheckpointSave* pStartLevelSave = m_pGameSaveMgr->GetCheckpointSave(finishedLevelNumber, 0);
-    assert(pStartLevelSave != NULL);
 
-    int startLevelScore = pStartLevelSave->score;
+    // Se il livello e' stato aperto senza un salvataggio (menu di prova) si parte da zero punti
+    int startLevelScore = pStartLevelSave != NULL ? pStartLevelSave->score : 0;
     int levelScoreCollected = nextLevelCheckpoint.score - startLevelScore;
 
     //<ScorePointsCollectedInLevel>0<ScorePointsCollectedInLevel>

@@ -2041,7 +2041,7 @@ namespace ActorTemplates
             projectileSpeed.x *= -1.0;
 
             DO_AND_CHECK(SetTiXmlNode2Attribute(pActorElem, "Actor.ProjectileAIComponent.ProjectileSpeed",
-                "x", (int)projectileSpeed.x, "y", (int)projectileSpeed.y));
+                "x", projectileSpeed.x, "y", projectileSpeed.y));
 
             // Mirror render component
             bool isMirroredByDefault = false;

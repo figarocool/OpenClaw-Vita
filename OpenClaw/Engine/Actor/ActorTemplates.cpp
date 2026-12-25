@@ -1599,7 +1599,10 @@ namespace ActorTemplates
         pActor->LinkEndChild(CreateDestroyableComponent(true, "explode", { SOUND_LEVEL1_KEG_EXPLODE }));
         pActor->LinkEndChild(CreateHealthComponent(1, 1));
         // Original game: keg's explosion deals its damage (20) to Claw and to enemies
-        TiXmlElement* pExplodeableElem = CreateExplodeableComponent(Point(140, 140), damage);
+        TiXmlElement* pExplodeableElem = CreateExplodeableComponent(Point(92, 109), damage);
+        XML_ADD_TEXT_ELEMENT("Delay", "120", pExplodeableElem);
+        XML_ADD_TEXT_ELEMENT("IsRectangle", "true", pExplodeableElem);
+        XML_ADD_2_PARAM_ELEMENT("Offset", "x", "5", "y", "7", pExplodeableElem);
         pActor->LinkEndChild(pExplodeableElem);
         // Lets Claw lift, carry and throw the keg
         pActor->LinkEndChild(new TiXmlElement("PowderKegComponent"));

@@ -18,6 +18,9 @@
         </Sounds>
     </EnemyAIComponent>
     <PatrolEnemyAIStateComponent>
+        <OriginalBrain>
+            <Kind>Fish</Kind>
+        </OriginalBrain>
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.300000</PatrolSpeed>
@@ -28,48 +31,24 @@
         <RetainDirection>false</RetainDirection>
         <IdleAction>
             <AnimationDelay>250</AnimationDelay>
-            <Animation>idle1</Animation>
-            <Animation>idle2</Animation>
+            <Animation>swim</Animation>
         </IdleAction>
         <WalkAction>
             <Animation>swim</Animation>
         </WalkAction>
         <RecalculatePatrolBorders>false</RecalculatePatrolBorders>
     </PatrolEnemyAIStateComponent>
-    <MeleeAttackAIStateComponent>
-        <StatePriority>20</StatePriority>
-        <Attacks>
-            <AttackAction>
-                <Animation>strike1</Animation>
-                <AttackAnimFrameIdx>2</AttackAnimFrameIdx>
-                <AttackType>0</AttackType>
-                <AttackFxImageSet>NONE</AttackFxImageSet>
-                <AttackSpawnPositionOffset x="-30" y="0" />
-                <AttackAreaSize width="80" height="40" />
-                <Damage>10</Damage>
-                <AgroSensorFixture>
-                    <FixtureType>EnemyAIMeleeSensor</FixtureType>
-                    <CollisionShape>Rectangle</CollisionShape>
-                    <IsSensor>true</IsSensor>
-                    <Size width="80" height="50" />
-                    <Offset x="0" y="0" />
-                    <CollisionFlag>4</CollisionFlag>
-                    <CollisionMask>2</CollisionMask>
-                </AgroSensorFixture>
-            </AttackAction>
-        </Attacks>
-    </MeleeAttackAIStateComponent>
     <PhysicsComponent>
         <CollisionSize width="20" height="21" />
         <ActorFixture>
-            <Size width="20" height="20" />
+            <Size width="44" height="44" />
         </ActorFixture>
         <GravityScale>0</GravityScale>
         <ClampToGround>false</ClampToGround>
     </PhysicsComponent>
     <DamageAuraComponent>
         <ActorFixture>
-            <Size width="30" height="26" />
+            <Size width="44" height="44" />
         </ActorFixture>
     </DamageAuraComponent>
 </Actor>

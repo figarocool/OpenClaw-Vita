@@ -147,6 +147,11 @@ static const EnemyKindData s_Kinds[] =
       "idle", "idle", NULL,
       "RAT", 0, "", 0, "", "", "", "", 0, "" },
 
+    { "Fish", EnemyKind_Fish, { 400, 400, 300, 100, 50 }, { 50, 50, 50, 300, 50 }, 180, 90, false, 0,
+      "strike1", NO_RECT, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "swim", "swim", NULL,
+      "FISH", 0, "", 0, "", "", "", "", 0, "" },
+
     { "LaRaux", EnemyKind_LaRaux, { 500, 300, 300, 150, 100 }, { 20, 20, 20, 20, 20 }, 120, 60, false, 0,
       "strike", { -117, -4, -30, 21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
       "home", "idle", "blockhigh",
@@ -212,7 +217,7 @@ EnemyBrain::EnemyBrain()
     m_bDucking(false), m_bHighShot(true), m_bAnimationEnded(false), m_bFacingRight(false), m_bWasOffGround(false),
     m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false),
     m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
-    m_NextAttack(0), m_NextPhase(0), m_Alpha(255), m_bHidden(false), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
+    m_bBitten(false), m_NextAttack(0), m_NextPhase(0), m_Alpha(255), m_bHidden(false), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
     m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
     m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
     m_bCounter(false), m_Reaction(Reaction_None)
@@ -286,6 +291,7 @@ bool EnemyBrain::CanBeGrabbed() const
         case State_Strike: case State_Stab: case State_Fire: case State_Lunge: case State_Jump: case State_JumpBack:
         case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug: case State_Flip:
         case State_CrabFall: case State_PhaseOut: case State_PhaseIn:
+        case State_Swim: case State_Bite: case State_Leap: case State_Flounder:
             return false;
         default:
             return true;
@@ -306,7 +312,7 @@ void EnemyBrain::Leave()
         EndHug();
     }
     if (m_State == State_Jump || m_State == State_JumpBack || m_State == State_Flip || m_State == State_Carried ||
-        m_State == State_CrabFall)
+        m_State == State_CrabFall || m_State == State_Leap || m_State == State_Flounder)
     {
         m_pPhysics->RestoreGravityScale();
     }
@@ -595,6 +601,11 @@ void EnemyBrain::SetState(State state)
 
 void EnemyBrain::Home()
 {
+    if (m_pKind->kind == EnemyKind_Fish)
+    {
+        Swim();
+        return;
+    }
     SetState(State_Home);
     Move(0);
     m_bCounter = false;
@@ -2222,6 +2233,161 @@ void EnemyBrain::ThrowRatBomb()
 }
 
 //=====================================================================================================================
+// Il pesce: nuota avanti e indietro, scatta verso Claw o salta fuori dall'acqua. Se finisce a terra si dimena
+//=====================================================================================================================
+
+void EnemyBrain::FishSound(const char* pName)
+{
+    if (fabs(m_ClawPosition.x - X()) < 400 && fabs(m_ClawPosition.y - Y()) < 300)
+    {
+        Util::PlaySimpleSound(m_LevelPath + "/SOUNDS/FISH/" + pName + ".WAV");
+    }
+}
+
+// Mentre nuota passa attraverso le rocce; fuori dall'acqua invece deve posarsi a terra
+void EnemyBrain::SetFishSolid(bool bSolid)
+{
+    const uint32_t SOLID_MASK = 1793;           // la stessa di BASE_ENEMY.XML
+    const uint32_t GHOST_MASK = 0x40000000;     // non tocca niente
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    std::vector<std::pair<uint32_t, uint32_t>> filters = pPhysics->VGetCollisionFilters(m_pOwner->GetGUID());
+    for (auto& filter : filters)
+    {
+        if (filter.second == (bSolid ? GHOST_MASK : SOLID_MASK))
+        {
+            filter.second = bSolid ? SOLID_MASK : GHOST_MASK;
+        }
+    }
+    pPhysics->VSetCollisionFilters(m_pOwner->GetGUID(), filters);
+}
+
+// Il morso ferisce per tutto lo scatto, non in un solo fotogramma
+void EnemyBrain::FishBite()
+{
+    const SDL_Rect rect = { -19, -30, 24, 13 };
+    if (!m_bBitten && fabs(m_ClawPosition.x - X()) < 40 && fabs(m_ClawPosition.y - Y()) < 75)
+    {
+        m_bBitten = true;
+        AreaDamage(rect, 10);
+    }
+}
+
+void EnemyBrain::Swim()
+{
+    SetFishSolid(false);
+    if (m_State == State_Leap || m_State == State_Flounder)
+    {
+        // Dopo un salto torna alla sua profondita'. Alla nascita no: i limiti non ci sono ancora
+        const Point place(X(), m_StartY);
+        m_pPhysics->RestoreGravityScale();
+        m_pPhysics->SetVelocity(Point(0, 0));
+        g_pApp->GetGameLogic()->VGetGamePhysics()->VSetPosition(m_pOwner->GetGUID(), place);
+        m_pPosition->SetPosition(place);
+    }
+    SetState(State_Swim);
+    m_bFacingRight = X() < m_Right && Random(2) == 1;
+    m_pRender->SetMirrored(m_bFacingRight);
+    Play("swim");
+    Move(m_bFacingRight ? m_pKind->walkSpeed : -m_pKind->walkSpeed);
+}
+
+void EnemyBrain::TickFish()
+{
+    const double x = X();
+    const bool bInLimits = x >= m_Left && x <= m_Right;
+
+    if (m_State == State_Swim)
+    {
+        if (x <= m_Left) { m_bFacingRight = true; }
+        else if (x >= m_Right) { m_bFacingRight = false; }
+        m_pRender->SetMirrored(m_bFacingRight);
+        Move(m_bFacingRight ? m_pKind->walkSpeed : -m_pKind->walkSpeed);
+
+        // Attacca solo se sta nuotando verso Claw
+        if (m_Zone != 3 || m_bFacingRight != (m_ClawPosition.x > x))
+        {
+            return;
+        }
+        if (Y() <= m_ClawPosition.y)
+        {
+            if (m_ClawPosition.x >= m_Left && m_ClawPosition.x <= m_Right && Random(101) < 90)
+            {
+                SetState(State_Bite);
+                m_bShot = m_bBitten = false;
+                m_TargetX = m_ClawPosition.x;
+                Play("strike1");
+                Move(m_bFacingRight ? m_pKind->runSpeed : -m_pKind->runSpeed);
+            }
+        }
+        else if (Random(101) < 80)
+        {
+            SetState(State_Leap);
+            m_bShot = m_bBitten = false;
+            SetFishSolid(true);
+            Play("strike1");
+            FishSound("WATEROUT");
+            LaunchTo(Point(m_bFacingRight ? 150 : -150, m_StartY - 150 - Y()));
+        }
+        return;
+    }
+
+    if ((m_State == State_Bite || m_State == State_Leap) && !m_bShot &&
+        m_pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId == 202)
+    {
+        m_bShot = true;
+        FishSound("CHOMP1");
+    }
+
+    if (m_State == State_Bite)
+    {
+        FishBite();
+        Move(m_bFacingRight ? m_pKind->runSpeed : -m_pKind->runSpeed);
+        if (m_bFacingRight ? x >= m_TargetX : x <= m_TargetX)
+        {
+            Swim();
+        }
+        return;
+    }
+
+    const double speedY = m_pPhysics->GetVelocity().y;
+    m_pPhysics->SetVelocity(Point(m_Speed / PIXELS_PER_METER, speedY));
+
+    if (Y() > m_StartY && bInLimits)
+    {
+        FishSound("WATERIN");
+        Swim();
+        return;
+    }
+
+    if (m_State == State_Leap)
+    {
+        if (!m_pAnimation->GetCurrentAnimation()->IsAtLastAnimFrame())
+        {
+            FishBite();
+        }
+        m_StillTicks = fabs(speedY) < 0.05 ? m_StillTicks + 1 : 0;
+        if (m_StillTicks >= 4)
+        {
+            // Caduto sulla terra: striscia verso l'acqua
+            SetState(State_Flounder);
+            m_Speed = x >= m_Right ? -60 : 60;
+            m_Wait = 250;
+            Play("flounder");
+            FishSound("FISHFLOP");
+        }
+        return;
+    }
+
+    if (m_Now - m_StateStart >= m_Wait)
+    {
+        m_Wait += 250;
+        m_bFacingRight = !m_bFacingRight;
+        m_pRender->SetMirrored(m_bFacingRight);
+        FishSound("FISHFLOP");
+    }
+}
+
+//=====================================================================================================================
 // Il granchio: sta nel guscio, fa capolino, poi corre a pizzicare Claw. Alcuni invece tirano bombe
 //=====================================================================================================================
 
@@ -2407,6 +2573,11 @@ void EnemyBrain::Tick()
     if (m_pKind->kind == EnemyKind_HermitCrab && m_State != State_Home && m_State != State_Strike)
     {
         TickCrab();
+        return;
+    }
+    if (m_State == State_Swim || m_State == State_Bite || m_State == State_Leap || m_State == State_Flounder)
+    {
+        TickFish();
         return;
     }
     if (m_State == State_PhaseOut || m_State == State_PhaseIn)

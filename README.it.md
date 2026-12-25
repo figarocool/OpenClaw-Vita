@@ -48,16 +48,21 @@ In `ux0:data/openclaw/config.xml`:
 - Scontri con Aquatis, Red Tail e Omar.
 - Le Rauxe, Katherine, Wolvington, Gabriel e Marrow seguono le regole originali: scelte, distanze, danni e schivate. Il pappagallo di Marrow lo porta dall'altra parte della fossa e il pavimento si apre e si chiude.
 - Camaleonti, tigri, laser, terremoto, stalattiti, lava e geyser.
-- Punti che fanno saltare i nemici da un piano all'altro. Seguono i dati originali, ma non sono stati provati in ogni livello.
+- Punti che fanno saltare i nemici da un piano all'altro. Seguono i dati originali; provati ai livelli 5 e 14.
 
 **Nemici**
 - I 13 tipi di nemici comuni seguono le regole lette dal `CLAW.EXE` originale: quando vedono Claw, quando attaccano, parano, schivano, rotolano, saltano indietro o lasciano perdere.
+- Anche topi, topi cannonieri, camaleonti e pesci seguono l'originale. I nemici uccisi volano via ad arco.
 - Zone dei colpi, danni e misure del corpo originali, e velocità originale di quasi tutti i loro proiettili.
 - L'abbraccio dell'orso: toglie vita, e premendo i tasti in fretta ci si libera.
 
+**Oggetti**
+- Casse, statue e barili al posto esatto dell'originale. Le pile di casse cadono come nell'originale e contengono tutti i loro tesori.
+- Bombe, dinamite e barili feriscono un attimo dopo lo scoppio, come nell'originale.
+
 **Immagine e filmati**
 - Inquadratura originale 640x480, ingrandita senza deformarla, con gli indicatori al posto giusto.
-- Filmati originali letti da `CLAW.FEC`: logo, introduzione e scene tra i livelli. Quelli iniziali sono stati controllati su PC.
+- Filmati originali letti da `CLAW.FEC`: logo, introduzione e scene tra i livelli. Quelli iniziali e gli 8 tra i livelli sono stati controllati su PC.
 
 **Vita**
 - Tasti sistemati.
@@ -70,8 +75,9 @@ In `ux0:data/openclaw/config.xml`:
 
 ## Cosa è ancora diverso
 
-- **Codici dei trucchi**: ci sono quelli principali ([elenco](README.md#cheat-codes)), da scrivere con la tastiera durante il gioco. Mancano `MPMOONGOODIES`, `MPSUPERTHROW`, `MPCULTIST`, `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPOBJECTS`, `MPSTOPWATCH`, `MPNOINFO`, `MPDEVHEADS` e quelli per la risoluzione. Con `MPJORDAN` la velocità del salto è quella originale, l'altezza non è stata confrontata.
-- Alcuni tempi degli oggetti, velocità dei proiettili e valori dei bonus non sono ancora stati confrontati con l'originale.
+- **Codici dei trucchi**: mancano solo quelli che cambiano la risoluzione (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`), che qui non servono. L'[elenco](README.md#cheat-codes) è nel README in inglese; si scrivono con la tastiera durante il gioco. Con `MPJORDAN` la velocità del salto è quella originale, l'altezza non è stata confrontata.
+- I livelli sono stati provati a pezzi, non ancora giocati per intero dall'inizio alla fine.
+- Alcuni tempi degli oggetti e valori dei bonus non sono ancora stati confrontati con l'originale.
 
 ## Compilazione
 

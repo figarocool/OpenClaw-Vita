@@ -31,6 +31,7 @@ enum EnemyKind
     EnemyKind_HermitCrab,
     EnemyKind_Chameleon,
     EnemyKind_Rat,
+    EnemyKind_Fish,
     // Da qui in poi i capi
     EnemyKind_LaRaux,
     EnemyKind_Katherine,
@@ -98,6 +99,8 @@ private:
         State_Hide, State_Peek, State_CrabAttack, State_CrabRun, State_CrabBack, State_CrabThrow, State_CrabFall,
         // Il camaleonte
         State_PhaseOut, State_PhaseIn,
+        // Il pesce
+        State_Swim, State_Bite, State_Leap, State_Flounder,
     };
     enum Reaction { Reaction_None, Reaction_Block, Reaction_Roll, Reaction_Home, Reaction_Shell };
 
@@ -126,6 +129,11 @@ private:
     void TickPhase();
     void DecideRat();
     void ThrowRatBomb();
+    void Swim();
+    void TickFish();
+    void SetFishSolid(bool bSolid);
+    void FishBite();
+    void FishSound(const char* pName);
     void CrabAttack();
     void CrabMove(State state, double targetX, int speed);
     void CrabThrow();
@@ -204,6 +212,7 @@ private:
     bool m_bSpoke;
     bool m_bAngry;
     bool m_bShot;
+    bool m_bBitten;
     bool m_bCannotWalk;
     bool m_bDucking;
     bool m_bHighShot;

@@ -3,6 +3,7 @@
 #include "../../GameApp/BaseGameLogic.h"
 #include "PositionComponent.h"
 #include "AreaDamageComponent.h"
+#include "EncounterUtil.h"
 
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
@@ -16,7 +17,11 @@ ExplodeableComponent::ExplodeableComponent()
     m_ExplosionSize(Point(0, 0)),
     m_ExplodingTime(50),
     m_Damage(50),
-    m_ClawDamage(-1)
+    m_ClawDamage(-1),
+    m_Delay(0),
+    m_Offset(Point(0, 40)),
+    m_bRectangle(false),
+    m_bPending(false)
 { }
 
 ExplodeableComponent::~ExplodeableComponent()
@@ -42,6 +47,9 @@ bool ExplodeableComponent::VInit(TiXmlElement* pData)
         m_Damage = std::stoi(pElem->GetText());
     }
     ParseValueFromXmlElem(&m_ClawDamage, pData->FirstChildElement("ClawDamage"));
+    ParseValueFromXmlElem(&m_Delay, pData->FirstChildElement("Delay"));
+    ParseValueFromXmlElem(&m_bRectangle, pData->FirstChildElement("IsRectangle"));
+    ParseValueFromXmlElem(&m_Offset, pData->FirstChildElement("Offset"), "x", "y");
 
     assert(m_ExplodingTime > 0);
     assert(!m_ExplosionSize.IsZero());
@@ -70,6 +78,31 @@ TiXmlElement* ExplodeableComponent::VGenerateXml()
 
 void ExplodeableComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
 {
+    if (m_Delay > 0)
+    {
+        m_bPending = true;
+        return;
+    }
+    Explode();
+}
+
+void ExplodeableComponent::VUpdate(uint32 msDiff)
+{
+    if (!m_bPending)
+    {
+        return;
+    }
+    m_Delay -= msDiff;
+    if (m_Delay <= 0)
+    {
+        m_bPending = false;
+        EncounterUtil::ShakeCamera(500);
+        Explode();
+    }
+}
+
+void ExplodeableComponent::Explode()
+{
     shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
     assert(pPositionComponent);
 
@@ -78,11 +111,11 @@ void ExplodeableComponent::VOnHealthBelowZero(DamageType damageType, int sourceA
         m_ExplosionSize, 
         m_Damage, 
         CollisionFlag_Explosion, 
-        "Circle", 
+        m_bRectangle ? "Rectangle" : "Circle",
         DamageType_Explosion, 
         Direction_None, 
         m_pOwner->GetGUID(),
-        Point(0, 40));
+        m_Offset);
 
     if (m_ClawDamage >= 0 && pExplosion)
     {

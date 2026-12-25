@@ -48,16 +48,21 @@ In `ux0:data/openclaw/config.xml`:
 - Boss fights with Aquatis, Red Tail and Omar.
 - Le Rauxe, Katherine, Wolvington, Gabriel and Marrow follow the original rules: same choices, distances, damage and dodges. Marrow's parrot carries him across the pit, and the floor opens and closes.
 - Chameleons, tiger guards, lasers, earthquake, stalactites, lava and geysers.
-- Points that make enemies jump from one platform to another. They follow the original's data but have not been tested in every level.
+- Points that make enemies jump from one platform to another. They follow the original's data and were tested in levels 5 and 14.
 
 **Enemies**
 - The 13 common enemy types follow the rules read from the original `CLAW.EXE`: when they see Claw, when they attack, block, dodge, roll, jump back or give up.
+- Rats, cannon rats, chameleons and fish follow the original too. Killed enemies fly off in an arc.
 - Original attack areas, damage, body sizes and speeds of most of their projectiles.
 - The bear sailor's hug: it drains health, and pressing keys quickly breaks free.
 
+**Objects**
+- Crates, statues and kegs stand exactly where the original puts them. Crate stacks fall as in the original and hold all their treasures.
+- Bombs, dynamite and kegs do damage a moment after the blast, as in the original.
+
 **Picture and movies**
 - The original 640x480 view, enlarged without distortion, with the status display placed as in the original.
-- Playback of the original movies from `CLAW.FEC`: logo, intro and the scenes between levels. The opening movies were checked on PC.
+- Playback of the original movies from `CLAW.FEC`: logo, intro and the scenes between levels. The opening movies and the 8 between levels were checked on PC.
 
 **Vita**
 - Button mapping fixed.
@@ -85,12 +90,17 @@ Type them during the game, on a keyboard, as in the original:
 | `MPSKINNER` | go to the boss |
 | `MPSCULLY`, `MPMOULDER` | finish the level, previous level |
 | `MPCHEESESAUCE`, `MPEXACTLY`, `MPRACEROHBOY`, `MPBUDDYWHAT`, `MPMUGGER`, `MPGOOFCYCLE`, `MPROTARYPOWER`, `MPSHIBSHANK`, `MPWHYZEDF`, `MPSUPERHAWK`, `MPJOBNUMBER`, `MPLISTENANDLEARN`, `MPYEAHRIGHT`, `MPCLAWTEAMRULEZ` | levels 1 to 14 |
-| `MPFPS`, `MPPOS` | frame rate, position |
+| `MPFPS`, `MPPOS`, `MPOBJECTS`, `MPSTOPWATCH` | frame rate, position, object count, elapsed time |
+| `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPNOINFO` | hide the front, middle or back plane, or the status display |
+| `MPCULTIST` | stronger enemies |
+| `MPSUPERTHROW`, `MPMOONGOODIES` | longer throws, treasures that fly higher |
+| `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPDEVHEADS` | visual jokes |
 
 ## What is still different
 
-- **Cheat codes**: these do not work yet: `MPMOONGOODIES`, `MPSUPERTHROW`, `MPCULTIST`, `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPOBJECTS`, `MPSTOPWATCH`, `MPNOINFO`, `MPDEVHEADS` and the video mode codes. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
-- Some object timings, projectile speeds and item values have not been compared with the original yet.
+- **Cheat codes**: only the ones that change the video mode are missing (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`); they have no use here. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
+- Levels have been tested in parts, not yet played in full from start to finish.
+- Some object timings and item values have not been compared with the original yet.
 
 ## Building
 

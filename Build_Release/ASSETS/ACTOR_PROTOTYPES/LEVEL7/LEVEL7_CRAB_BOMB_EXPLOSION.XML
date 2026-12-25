@@ -1,0 +1,18 @@
+<Actor Type="Level7_CrabBombExplosion" ActorPrototypeName="ActorPrototype_Level7_CrabBombExplosion">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
+    <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>6000</ZCoord>
+        <ImagePath>/LEVEL7/IMAGES/CRABBOMB/*</ImagePath>
+        <Palette>/LEVEL7/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL7/ANIS/CRABBOMB/EXPLODE.ANI</AnimationPath>
+    </AnimationComponent>
+    <SingleAnimationComponent>
+    </SingleAnimationComponent>
+</Actor>

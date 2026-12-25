@@ -773,31 +773,16 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             return NULL;
         }
         
-        Point spawnAreaPosition((wwdObject->minX + wwdObject->maxX) / 2, (wwdObject->minY + wwdObject->maxY) / 2);
-        Point spawnAreaSize(wwdObject->maxX - wwdObject->minX, wwdObject->maxY - wwdObject->minY);
-        Point spawnAreaOffset((spawnAreaPosition.x - actorPosition.x) / 2, (spawnAreaPosition.y - actorPosition.y));
-
-        int numCrabs = wwdObject->userValue1;
-        std::vector<ActorSpawnInfo> spawnedActorInfoList;
-        spawnedActorInfoList.reserve(numCrabs);
-        for (int i = 0; i < numCrabs; i++)
-        {
-            ActorSpawnInfo actorSpawnInfo;
-            actorSpawnInfo.actorProto = ActorPrototype_Level7_HermitCrab;
-            actorSpawnInfo.spawnPositionOffset = Point(0, -10);
-
-            double randVelocityX = (double)Util::GetRandomNumber(-1000, 1000) / 1000.0;
-            actorSpawnInfo.initialVelocity = Point(randVelocityX, -5);
-
-            spawnedActorInfoList.push_back(actorSpawnInfo);
-        }
-
-        return ActorTemplates::CreateXmlData_ActorSpawner(
-            actorProto,
-            actorPosition,
-            spawnAreaOffset,
-            spawnAreaSize,
-            spawnedActorInfoList);
+        TiXmlElement* pNestElem = ActorTemplates::CreateXmlData_Actor(actorProto, actorPosition);
+        TiXmlElement* pNest = pNestElem->FirstChildElement("CrabNestComponent");
+        TiXmlElement* pArea = new TiXmlElement("Area");
+        pArea->SetAttribute("left", wwdObject->minX);
+        pArea->SetAttribute("top", wwdObject->minY);
+        pArea->SetAttribute("right", wwdObject->maxX);
+        pArea->SetAttribute("bottom", wwdObject->maxY);
+        pNest->LinkEndChild(pArea);
+        XML_ADD_TEXT_ELEMENT("CrabCount", ToStr(wwdObject->userValue1).c_str(), pNest);
+        return pNestElem;
     }
     else if (logic == "Officer" ||
              logic == "Soldier" ||

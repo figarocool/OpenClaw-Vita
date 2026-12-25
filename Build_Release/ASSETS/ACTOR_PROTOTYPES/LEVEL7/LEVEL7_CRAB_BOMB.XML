@@ -1,0 +1,27 @@
+<Actor Type="Level7_CrabBomb" Parent="ActorPrototype_BaseProjectile" ActorPrototypeName="ActorPrototype_Level7_CrabBomb">
+    <ActorRenderComponent>
+        <ImagePath>/LEVEL7/IMAGES/CRABBOMB/*</ImagePath>
+        <Palette>/LEVEL7/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL7/ANIS/CRABBOMB/FALL.ANI</AnimationPath>
+    </AnimationComponent>
+    <ProjectileAIComponent>
+        <Damage>0</Damage>
+        <ExplosionDamage>5</ExplosionDamage>
+        <ProjectileType>DamageType_Explosion</ProjectileType>
+        <ProjectileSpeed x="5.1640" y="-9.1640" />
+        <!-- Rimbalza due volte e scoppia un secondo dopo il lancio -->
+        <DetonationTime>1000</DetonationTime>
+        <ImpactPrototype>ActorPrototype_Level7_CrabBombExplosion</ImpactPrototype>
+        <ImpactSound>/GAME/SOUNDS/KEGBOOM.WAV</ImpactSound>
+    </ProjectileAIComponent>
+    <PhysicsComponent>
+        <HasBulletBehaviour>true</HasBulletBehaviour>
+        <HasSensorBehaviour>false</HasSensorBehaviour>
+        <CollisionFlag>262144</CollisionFlag>
+        <CollisionMask>768</CollisionMask>
+        <CollisionSize width="16" height="16" />
+        <GravityScale>2.7211</GravityScale>
+    </PhysicsComponent>
+</Actor>

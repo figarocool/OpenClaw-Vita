@@ -62,6 +62,7 @@ struct EnemyKindData
 };
 
 static const SDL_Rect NO_RECT = { 0, 0, 0, 0 };
+static const SDL_Rect CRAB_RECT = { -44, -34, 44, 34 };
 
 static const EnemyKindData s_Kinds[] =
 {
@@ -129,6 +130,13 @@ static const EnemyKindData s_Kinds[] =
       "strike1", { -63, -58, 0, -1 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
       "idle", "idle", "block",
       "TIGERGUARD", 50, "00510012;00510013;00510025", 0, "", "", "", "BLOCK1", 40, "00510004;00510006;00510018;00510029" },
+
+    // Il suo colpo vale 5 e prende tutto attorno al corpo
+    { "HermitCrab", EnemyKind_HermitCrab, { 400, 300, 300, 100, 50 }, { 50, 50, 50, 50, 50 }, 300, 300, false, 0,
+      "strike1", CRAB_RECT, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
+      "idle", "idle", NULL,
+      "HERMITCRAB", 0, "", 0, "", "", "", "", 0, "" },
+
     { "LaRaux", EnemyKind_LaRaux, { 500, 300, 300, 150, 100 }, { 20, 20, 20, 20, 20 }, 120, 60, false, 0,
       "strike", { -117, -4, -30, 21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
       "home", "idle", "blockhigh",
@@ -188,7 +196,7 @@ static std::string PickOne(const std::vector<std::string>& list)
 
 EnemyBrain::EnemyBrain()
     :
-    m_pKind(NULL), m_Level(0), m_bAlwaysChase(false),
+    m_pKind(NULL), m_Level(0), m_bAlwaysChase(false), m_bBomber(false),
     m_pOwner(NULL), m_pPhysics(NULL), m_pPosition(NULL), m_pAnimation(NULL), m_pRender(NULL), m_pEnemyAI(NULL), m_pClaw(NULL),
     m_State(State_Home), m_bActive(false), m_bSpoke(false), m_bAngry(false), m_bShot(false), m_bCannotWalk(false),
     m_bDucking(false), m_bHighShot(true), m_bAnimationEnded(false), m_bFacingRight(false), m_bWasOffGround(false),
@@ -206,6 +214,7 @@ bool EnemyBrain::Init(TiXmlElement* pData)
     std::string name;
     DO_AND_CHECK(ParseValueFromXmlElem(&name, pData->FirstChildElement("Kind")));
     ParseValueFromXmlElem(&m_bAlwaysChase, pData->FirstChildElement("AlwaysChase"));
+    ParseValueFromXmlElem(&m_bBomber, pData->FirstChildElement("Bomber"));
 
     for (const EnemyKindData& kind : s_Kinds)
     {
@@ -266,6 +275,7 @@ bool EnemyBrain::CanBeGrabbed() const
     {
         case State_Strike: case State_Stab: case State_Fire: case State_Lunge: case State_Jump: case State_JumpBack:
         case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug: case State_Flip:
+        case State_CrabFall:
             return false;
         default:
             return true;
@@ -285,7 +295,8 @@ void EnemyBrain::Leave()
     {
         EndHug();
     }
-    if (m_State == State_Jump || m_State == State_JumpBack || m_State == State_Flip || m_State == State_Carried)
+    if (m_State == State_Jump || m_State == State_JumpBack || m_State == State_Flip || m_State == State_Carried ||
+        m_State == State_CrabFall)
     {
         m_pPhysics->RestoreGravityScale();
     }
@@ -974,6 +985,17 @@ void EnemyBrain::StrikeFrame()
         return;
     }
 
+    if (m_pKind->kind == EnemyKind_HermitCrab)
+    {
+        if (!m_bShot && pFrame->imageId == 203)
+        {
+            m_bShot = true;
+            AreaDamage(CRAB_RECT, 5);
+            Sound(Split("CRABSNIP"));
+        }
+        return;
+    }
+
     bool bNow = m_State == State_Stab ? pFrame->imageId == 202 : pFrame->isStrike;
     // Il tritone non ha il segno nei fotogrammi
     if (m_pKind->kind == EnemyKind_Mercat)
@@ -1130,6 +1152,19 @@ bool EnemyBrain::ResistsDamage(DamageType damageType)
         m_Reaction = Reaction_Block;
         return true;
     }
+    if (m_pKind->kind == EnemyKind_HermitCrab)
+    {
+        // Dentro il guscio lo prendono solo le spade magiche. Fuori basta un colpo qualunque
+        const uint32 imageId = m_pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId;
+        const bool bMagicSword = damageType == DamageType_FireSword || damageType == DamageType_LightningSword ||
+            damageType == DamageType_FrostSword;
+        if (imageId == 800 || (!bMagicSword && (imageId == 801 || imageId == 802)))
+        {
+            m_Reaction = Reaction_Shell;
+            return true;
+        }
+        return false;
+    }
     if (!bMelee && !bShot)
     {
         return false;
@@ -1221,6 +1256,14 @@ void EnemyBrain::OnResisted()
     switch (reaction)
     {
         case Reaction_Block: Block(); break;
+        case Reaction_Shell:
+            if (m_Now >= m_NextShot)
+            {
+                m_NextShot = m_Now + 200;
+                Util::PlaySimpleSound("/GAME/SOUNDS/BOINKJR.WAV");
+            }
+            Home();
+            break;
         case Reaction_Roll: Roll(true); break;
         case Reaction_Home: EndHit(); break;
         default: break;
@@ -1896,6 +1939,18 @@ void EnemyBrain::Decide()
         case EnemyKind_RobberThief:
             DecideShooter();
             return;
+        case EnemyKind_HermitCrab:
+            // Con Claw lontano a volte si chiude nel guscio, se no fa capolino
+            if ((m_Zone <= 1 || m_Zone >= 5) && Random(100) < 40)
+            {
+                CrabHide();
+            }
+            else
+            {
+                SetState(State_Peek);
+                Play("crouch4");
+            }
+            return;
         case EnemyKind_Officer:
             if (m_Zone <= 4) { Strike(); }
             else { Pace(); }
@@ -2014,6 +2069,167 @@ void EnemyBrain::OnAnimationLooped()
     m_bAnimationEnded = true;
 }
 
+//=====================================================================================================================
+// Il granchio: sta nel guscio, fa capolino, poi corre a pizzicare Claw. Alcuni invece tirano bombe
+//=====================================================================================================================
+
+void EnemyBrain::ThrowFromNest(const Point& speed)
+{
+    SetState(State_CrabFall);
+    Play("fall");
+    double worldGravity = g_pApp->GetGameLogic()->VGetGamePhysics()->GetGravity().y;
+    g_pApp->GetGameLogic()->VGetGamePhysics()->VSetGravityScale(
+        m_pOwner->GetGUID(), (float)(800.0 / PIXELS_PER_METER / worldGravity));
+    m_Speed = speed.x;
+    m_StillTicks = 0;
+    m_pPhysics->SetVelocity(Point(speed.x / PIXELS_PER_METER, speed.y / PIXELS_PER_METER));
+}
+
+void EnemyBrain::CrabHide()
+{
+    if (m_State != State_Hide)
+    {
+        SetState(State_Hide);
+        Play("hide");
+    }
+    Move(0);
+    m_StateStart = m_Now;
+    m_Wait = 1000 + Random(2001);
+}
+
+// Il lanciatore ha una bomba ogni 4 secondi
+void EnemyBrain::CrabAttack()
+{
+    Move(0);
+    if (!m_bBomber)
+    {
+        SetState(State_CrabAttack);
+        return;
+    }
+    if (m_Now < m_NextAttack)
+    {
+        Home();
+        return;
+    }
+    m_NextAttack = m_Now + 4000;
+    SetState(State_CrabThrow);
+    Play("strike1");
+}
+
+void EnemyBrain::CrabMove(State state, double targetX, int speed)
+{
+    if (!HasGroundAt(targetX))
+    {
+        return;
+    }
+    Face();
+    SetState(state);
+    m_TargetX = targetX;
+    Play("fastadvance");
+    Move(speed);
+}
+
+void EnemyBrain::TickCrab()
+{
+    const bool bArrived = (m_Speed <= 0 && X() <= m_TargetX) || (m_Speed >= 0 && X() >= m_TargetX) || IsBlocked(m_Speed) ||
+        m_Now - m_StateStart > 4000;
+    const double clawSide = m_ClawPosition.x >= X() ? 1 : -1;
+
+    switch (m_State)
+    {
+        case State_Hide:
+            if (m_Now - m_StateStart >= m_Wait && Random(100) < 90) { Home(); }
+            break;
+
+        case State_Peek:
+        {
+            if (!m_bAnimationEnded) { break; }
+            // Quante volte su cento si nasconde e, se no, quante volte indietreggia
+            static const int s_Hide[5] = { 50, 50, 30, 20, 10 };
+            static const int s_Back[5] = { 20, 20, 40, 30, 20 };
+            static const int s_BomberHide[5] = { 10, 10, 10, 20, 40 };
+            static const int s_BomberBack[5] = { 0, 0, 10, 20, 40 };
+            if (m_Zone > 4)
+            {
+                Home();
+            }
+            else if (Random(100) < (m_bBomber ? s_BomberHide : s_Hide)[m_Zone])
+            {
+                CrabHide();
+            }
+            else if (Random(100) < (m_bBomber ? s_BomberBack : s_Back)[m_Zone])
+            {
+                Sound(Split("CRABLEFT"));
+                CrabMove(State_CrabBack, X() - clawSide * (75 + Random(51)), (int)(clawSide * -150));
+            }
+            else
+            {
+                CrabAttack();
+            }
+            break;
+        }
+
+        case State_CrabAttack:
+            if (m_Zone == 4)
+            {
+                Face();
+                SetState(State_Strike);
+                Play("strike1");
+            }
+            else if (m_Zone == 2 || m_Zone == 3)
+            {
+                CrabMove(State_CrabRun, m_ClawPosition.x - clawSide * (40 + Random(41)), (int)clawSide * (300 + Random(201)));
+            }
+            else
+            {
+                Home();
+            }
+            break;
+
+        case State_CrabRun:
+            if (m_Now >= m_NextShot)
+            {
+                m_NextShot = m_Now + 200;
+                Sound(Split("CRABLEFT"));
+            }
+            if (bArrived) { CrabAttack(); }
+            break;
+
+        case State_CrabBack:
+            if (bArrived) { Home(); }
+            break;
+
+        case State_CrabThrow:
+            if (!m_bShot && m_pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId == 201)
+            {
+                m_bShot = true;
+                Util::PlaySimpleSound("/GAME/SOUNDS/THRWBOMB.WAV");
+                ActorTemplates::CreateActor_Projectile(ActorPrototype_Level7_CrabBomb, Point(X(), Y()),
+                    m_bFacingRight ? Direction_Right : Direction_Left, m_pOwner->GetGUID());
+            }
+            if (m_bAnimationEnded) { Home(); }
+            break;
+
+        case State_CrabFall:
+        {
+            const double speedY = m_pPhysics->GetVelocity().y;
+            m_pPhysics->SetVelocity(Point(m_Speed / PIXELS_PER_METER, speedY));
+            m_StillTicks = fabs(speedY) < 0.05 ? m_StillTicks + 1 : 0;
+            if (m_StillTicks >= 4)
+            {
+                m_pPhysics->RestoreGravityScale();
+                m_bNeedsBorders = true;
+                Home();
+            }
+            break;
+        }
+
+        default:
+            Home();
+            break;
+    }
+}
+
 void EnemyBrain::Update(uint32 msDiff)
 {
     if (!m_bActive)
@@ -2036,6 +2252,11 @@ void EnemyBrain::Tick()
     UpdateZone();
     CheckJumpSwitches();
     TryDodge();
+    if (m_pKind->kind == EnemyKind_HermitCrab && m_State != State_Home && m_State != State_Strike)
+    {
+        TickCrab();
+        return;
+    }
     if (IsBoss())
     {
         ReactToSword();

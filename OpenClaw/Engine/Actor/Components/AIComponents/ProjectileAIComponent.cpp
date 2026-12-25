@@ -205,9 +205,11 @@ void ProjectileAIComponent::UpdateBounces()
         }
         m_BounceCount++;
         m_pPhysics->VSetLinearSpeed(id, velocity);
-        if (AnimationComponent* pAnimation = m_pOwner->GetRawComponent<AnimationComponent>())
+        std::string bounceAnimation("dynamitehorz");
+        AnimationComponent* pAnimation = m_pOwner->GetRawComponent<AnimationComponent>();
+        if (pAnimation != NULL && pAnimation->HasAnimation(bounceAnimation))
         {
-            pAnimation->SetAnimation("dynamitehorz");
+            pAnimation->SetAnimation(bounceAnimation);
         }
     }
     m_LastVelocity = velocity;
@@ -236,13 +238,13 @@ void ProjectileAIComponent::Detonate()
     if (m_DamageType == DamageType_Explosion)
     {
         AquatisCrackComponent::NotifyExplosion(m_pOwner->GetPositionComponent()->GetPosition());
-        ActorTemplates::CreateSingleAnimation(m_pOwner->GetPositionComponent()->GetPosition(), AnimationType_Explosion);
-
-        SoundInfo soundInfo("/GAME/SOUNDS/KEGBOOM.WAV");
-        EncounterUtil::ShakeCamera(500);
-        //soundInfo.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
-        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-            new EventData_Request_Play_Sound(soundInfo)));
+        // Le bombe dei granchi hanno la loro esplosione e non scuotono lo schermo
+        if (m_ImpactPrototype.empty())
+        {
+            ActorTemplates::CreateSingleAnimation(m_pOwner->GetPositionComponent()->GetPosition(), AnimationType_Explosion);
+            EncounterUtil::ShakeCamera(500);
+            Util::PlaySimpleSound("/GAME/SOUNDS/KEGBOOM.WAV");
+        }
         ActorTemplates::CreateAreaDamage(
             m_pOwner->GetPositionComponent()->GetPosition(),
             Point(100, 100),

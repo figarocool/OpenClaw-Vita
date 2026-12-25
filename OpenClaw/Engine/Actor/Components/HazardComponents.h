@@ -42,6 +42,31 @@ private:
     ActorRenderComponent* m_pRenderComponent;
 };
 
+// Nido di granchi (livello 7): quando Claw cammina nella sua zona si apre e ne lancia fuori alcuni.
+// Meta' di loro tira bombe
+class CrabNestComponent : public ActorComponent
+{
+public:
+    CrabNestComponent();
+
+    static const char* g_Name;
+    virtual const char* VGetName() const override { return g_Name; }
+
+    virtual bool VInit(TiXmlElement* pData) override;
+    virtual void VPostInit() override;
+    virtual TiXmlElement* VGenerateXml() override { return NULL; }
+    virtual void VUpdate(uint32 msDiff) override;
+
+private:
+    void ThrowCrabs();
+
+    SDL_Rect m_Area;
+    int m_CrabCount;
+    bool m_bOpening;
+    bool m_bEmpty;
+    AnimationComponent* m_pAnimationComponent;
+};
+
 // Mano che esce dalla lava e lancia una palla di fuoco quando Claw e' vicino (livello 14)
 class LavaHandComponent : public ActorComponent, public AnimationObserver
 {

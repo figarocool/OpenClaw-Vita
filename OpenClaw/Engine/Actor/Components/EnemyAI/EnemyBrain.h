@@ -28,6 +28,7 @@ enum EnemyKind
     EnemyKind_Mercat,
     EnemyKind_Siren,
     EnemyKind_Tiger,
+    EnemyKind_HermitCrab,
     // Da qui in poi i capi
     EnemyKind_LaRaux,
     EnemyKind_Katherine,
@@ -68,6 +69,8 @@ public:
     bool CanBeGrabbed() const;
     // Vero una volta sola, quando atterra da un salto su un altro piano: vanno rifatti i limiti del cammino
     bool TakeNeedsBorders();
+    // Il granchio saltato fuori dal nido, in punti al secondo
+    void ThrowFromNest(const Point& speed);
 
     // Punti del livello che fanno saltare i nemici da un piano all'altro
     static void ClearJumpSwitches();
@@ -89,8 +92,10 @@ private:
         State_Pause, State_JumpBack, State_Jump, State_Block, State_Hit, State_HoldHook,
         State_RollForward, State_RollBackward, State_Lunge, State_Stab, State_StartHug, State_Hug,
         State_StepTo, State_Flip, State_Land, State_RunUppercut, State_WaitParrot, State_Carried,
+        // Il granchio
+        State_Hide, State_Peek, State_CrabAttack, State_CrabRun, State_CrabBack, State_CrabThrow, State_CrabFall,
     };
-    enum Reaction { Reaction_None, Reaction_Block, Reaction_Roll, Reaction_Home };
+    enum Reaction { Reaction_None, Reaction_Block, Reaction_Roll, Reaction_Home, Reaction_Shell };
 
     void Tick();
     void CheckJumpSwitches();
@@ -110,6 +115,11 @@ private:
     void DecideSiren();
     void DecideTiger();
     void DecideCommon();
+    void TickCrab();
+    void CrabHide();
+    void CrabAttack();
+    void CrabMove(State state, double targetX, int speed);
+    void CrabThrow();
 
     // I capi
     bool IsBoss() const;
@@ -169,6 +179,7 @@ private:
     std::string m_LevelPath;
     int m_Level;
     bool m_bAlwaysChase;
+    bool m_bBomber;         // Granchio che tira bombe
 
     Actor* m_pOwner;
     PhysicsComponent* m_pPhysics;

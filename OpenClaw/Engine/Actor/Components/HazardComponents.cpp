@@ -1,7 +1,10 @@
 #include "HazardComponents.h"
 
 #include "EncounterUtil.h"
+#include "ControllableComponent.h"
 #include "EnemyAI/Aquatis/AquatisEncounter.h"
+#include "EnemyAI/EnemyAIComponent.h"
+#include "EnemyAI/EnemyBrain.h"
 #include "PositionComponent.h"
 #include "RenderComponent.h"
 
@@ -9,6 +12,7 @@
 #include "../../GameApp/BaseGameLogic.h"
 
 const char* TimedTrapComponent::g_Name = "TimedTrapComponent";
+const char* CrabNestComponent::g_Name = "CrabNestComponent";
 const char* LavaHandComponent::g_Name = "LavaHandComponent";
 const char* EarthquakeComponent::g_Name = "EarthquakeComponent";
 const char* StalactiteComponent::g_Name = "StalactiteComponent";
@@ -35,6 +39,92 @@ static bool IsClawCenterIn(const SDL_Rect& area)
     Point claw = EncounterUtil::GetClawPosition();
     SDL_Point point = { (int)claw.x, (int)claw.y };
     return EncounterUtil::IsClawAlive() && SDL_PointInRect(&point, &area);
+}
+
+//=====================================================================================================================
+// CrabNestComponent
+//=====================================================================================================================
+
+CrabNestComponent::CrabNestComponent()
+    :
+    m_Area({ 0, 0, 0, 0 }),
+    m_CrabCount(3),
+    m_bOpening(false),
+    m_bEmpty(false),
+    m_pAnimationComponent(NULL)
+{ }
+
+bool CrabNestComponent::VInit(TiXmlElement* pData)
+{
+    ParseArea(pData->FirstChildElement("Area"), m_Area);
+    ParseValueFromXmlElem(&m_CrabCount, pData->FirstChildElement("CrabCount"));
+    m_CrabCount = m_CrabCount == 0 ? 3 : (std::min)(m_CrabCount, 9);
+    return true;
+}
+
+void CrabNestComponent::VPostInit()
+{
+    m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
+}
+
+void CrabNestComponent::VUpdate(uint32 msDiff)
+{
+    if (m_bEmpty && !m_bOpening)
+    {
+        return;
+    }
+
+    if (!m_bOpening)
+    {
+        if (m_Area.w <= 0 || m_Area.h <= 0)
+        {
+            // Senza una zona vale il buco stesso
+            m_Area = m_pOwner->GetRawComponent<ActorRenderComponent>(true)->VGetPositionRect();
+        }
+        StrongActorPtr pClaw = EncounterUtil::GetClaw();
+        if (!pClaw || !pClaw->GetRawComponent<ClawControllableComponent>(true)->IsOnFeet())
+        {
+            return;
+        }
+        SDL_Rect claw = EncounterUtil::GetClawRect();
+        if (SDL_HasIntersection(&claw, &m_Area))
+        {
+            m_bOpening = true;
+            m_pAnimationComponent->ResumeAnimation();
+        }
+        return;
+    }
+
+    shared_ptr<Animation> pAnimation = m_pAnimationComponent->GetCurrentAnimation();
+    if (!m_bEmpty && pAnimation->GetCurrentAnimationFrame()->imageId >= 2)
+    {
+        m_bEmpty = true;
+        ThrowCrabs();
+    }
+    if (pAnimation->IsAtLastAnimFrame())
+    {
+        m_pAnimationComponent->PauseAnimation();
+        m_bOpening = false;
+    }
+}
+
+void CrabNestComponent::ThrowCrabs()
+{
+    Util::PlaySimpleSound("/GAME/SOUNDS/BOINK.WAV");
+    const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    int speedX = m_CrabCount * -50 / 2;
+    for (int i = 0; i < m_CrabCount; i++)
+    {
+        const bool bBomber = Util::GetRandomNumber(0, 99) < 50;
+        StrongActorPtr pCrab = ActorTemplates::CreateActor(
+            bBomber ? ActorPrototype_Level7_BomberCrab : ActorPrototype_Level7_HermitCrab, position);
+        if (EnemyBrain* pBrain = pCrab->GetRawComponent<EnemyAIComponent>(true)->GetBrain())
+        {
+            const int side = m_CrabCount == 1 ? Util::GetRandomNumber(-200, 200) : speedX;
+            pBrain->ThrowFromNest(Point(side, -Util::GetRandomNumber(200, 400)));
+        }
+        speedX += 50;
+    }
 }
 
 //=====================================================================================================================

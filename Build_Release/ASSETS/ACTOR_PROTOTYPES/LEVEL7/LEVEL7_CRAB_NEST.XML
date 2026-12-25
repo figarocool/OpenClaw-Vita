@@ -1,5 +1,12 @@
-<Actor Type="Level7_CrabNest" Parent="ActorPrototype_BaseActorSpawner" ActorPrototypeName="ActorPrototype_Level7_CrabNest">
+<Actor Type="Level7_CrabNest" ActorPrototypeName="ActorPrototype_Level7_CrabNest">
+    <PositionComponent>
+        <Position x="-1" y="-1" />
+    </PositionComponent>
     <ActorRenderComponent>
+        <Visible>true</Visible>
+        <Mirrored>false</Mirrored>
+        <Inverted>false</Inverted>
+        <ZCoord>0</ZCoord>
         <ImagePath>/LEVEL7/IMAGES/SANDHOLE/*.PID</ImagePath>
         <Palette>/LEVEL7/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>
@@ -7,10 +14,7 @@
         <AnimationPath>/LEVEL7/ANIS/HATCHNEST.ANI</AnimationPath>
         <PauseOnStart>true</PauseOnStart>
     </AnimationComponent>
-    <TriggerComponent>
-        <EnterSound TriggerFixtureType="Trigger_SpawnArea" Sound="/GAME/SOUNDS/BOINK.WAV" />
-    </TriggerComponent>
-    <ActorSpawnerComponent>
-        <SpawnAnimation>hatchnest</SpawnAnimation>
-	</ActorSpawnerComponent>
+    <CrabNestComponent>
+        <!-- Zona e numero di granchi vengono dal livello -->
+    </CrabNestComponent>
 </Actor>

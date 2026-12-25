@@ -1,0 +1,49 @@
+<Actor Type="Level7_BomberCrab" Parent="ActorPrototype_BaseEnemy" ActorPrototypeName="ActorPrototype_Level7_BomberCrab">
+    <ActorRenderComponent>
+        <ZCoord>30</ZCoord>
+        <ImagePath>/LEVEL7/IMAGES/BOMBERCRAB/*</ImagePath>
+        <Palette>/LEVEL7/PALETTES/MAIN.PAL</Palette>
+    </ActorRenderComponent>
+    <AnimationComponent>
+        <AnimationPath>/LEVEL7/ANIS/HERMITCRAB/*.ANI</AnimationPath>
+        <PauseOnStart>false</PauseOnStart>
+    </AnimationComponent>
+    <HealthComponent>
+        <Health>1</Health>
+        <MaxHealth>1</MaxHealth>
+    </HealthComponent>
+    <EnemyAIComponent>
+        <DeathAnimation>killfall</DeathAnimation>
+        <Sounds>
+            <Sound SoundType="Death" SoundName="/LEVEL7/SOUNDS/HERMITCRAB/CRABDEATH.WAV" />
+        </Sounds>
+        <MinTimeIntervalForSpeechSound>5000</MinTimeIntervalForSpeechSound>
+    </EnemyAIComponent>
+    <PatrolEnemyAIStateComponent>
+        <OriginalBrain>
+            <Kind>HermitCrab</Kind>
+            <Bomber>true</Bomber>
+        </OriginalBrain>
+        <IsAlwaysIdle>false</IsAlwaysIdle>
+        <StatePriority>0</StatePriority>
+        <PatrolSpeed>1.300000</PatrolSpeed>
+        <LeftPatrolBorder>0</LeftPatrolBorder> <!-- DEFINED IN CODE -->
+        <RightPatrolBorder>0</RightPatrolBorder> <!-- DEFINED IN CODE -->
+        <RetainDirection>false</RetainDirection>
+        <WalkAction>
+            <Animation>fastadvance</Animation>
+        </WalkAction>
+        <IdleAction>
+            <AnimationDelay>0</AnimationDelay>
+            <Animation>idle</Animation>
+        </IdleAction>
+    </PatrolEnemyAIStateComponent>
+    <PhysicsComponent>
+        <CollisionSize width="50" height="51" />
+        <Friction>10.000000</Friction>
+        <ClampToGround>false</ClampToGround>
+    </PhysicsComponent>
+    <DamageAuraComponent>
+        <Damage>5</Damage>
+    </DamageAuraComponent>
+</Actor>

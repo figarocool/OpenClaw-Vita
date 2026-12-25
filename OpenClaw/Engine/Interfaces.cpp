@@ -149,6 +149,9 @@ std::string EnumToString_ActorPrototype(ActorPrototype actorProto)
         { ActorPrototype_Level7_RedTailPirate, "ActorPrototype_Level7_RedTailPirate" },
         { ActorPrototype_Level7_HermitCrab, "ActorPrototype_Level7_HermitCrab" },
         { ActorPrototype_Level7_CrabNest, "ActorPrototype_Level7_CrabNest" },
+        { ActorPrototype_Level7_BomberCrab, "ActorPrototype_Level7_BomberCrab" },
+        { ActorPrototype_Level7_CrabBomb, "ActorPrototype_Level7_CrabBomb" },
+        { ActorPrototype_Level7_CrabBombExplosion, "ActorPrototype_Level7_CrabBombExplosion" },
 
         // Level 8
         { ActorPrototype_Level8_Seagull, "ActorPrototype_Level8_Seagull" },
@@ -438,6 +441,9 @@ ActorPrototype StringToEnum_ActorPrototype(const std::string& actorProtoStr)
         { "ActorPrototype_Level7_RedTailPirate", ActorPrototype_Level7_RedTailPirate },
         { "ActorPrototype_Level7_HermitCrab", ActorPrototype_Level7_HermitCrab },
         { "ActorPrototype_Level7_CrabNest", ActorPrototype_Level7_CrabNest },
+        { "ActorPrototype_Level7_BomberCrab", ActorPrototype_Level7_BomberCrab },
+        { "ActorPrototype_Level7_CrabBomb", ActorPrototype_Level7_CrabBomb },
+        { "ActorPrototype_Level7_CrabBombExplosion", ActorPrototype_Level7_CrabBombExplosion },
 
         // Level 8
         { "ActorPrototype_Level8_Seagull", ActorPrototype_Level8_Seagull },

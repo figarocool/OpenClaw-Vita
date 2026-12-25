@@ -20,10 +20,6 @@ void OnPidLoaded(const char* resource, WapPid* pPid)
     {
         pPid->offsetY -= 40;
     }
-    else if (resourceName.find("/level8/images/gabrielcannon/frame") != std::string::npos)
-    {
-        pPid->offsetY -= 80;
-    }
     else if (resourceName.find("/images/ratbomb/frame") != std::string::npos)
     {
         pPid->offsetY -= 40;

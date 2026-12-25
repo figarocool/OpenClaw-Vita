@@ -44,6 +44,7 @@
         <HasSensorBehaviour>false</HasSensorBehaviour>
         <FixtureType>EnemyAI</FixtureType>
         <PositionOffset x="0" y="0" />
+        <BodyOffsetY>-16</BodyOffsetY>
         <CollisionShape>Rectangle</CollisionShape>
         <CollisionSize width="50" height="100" />
         <GravityScale>1.000000</GravityScale>

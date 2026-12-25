@@ -40,14 +40,14 @@
     <PhysicsComponent>
         <!-- Dalla testa ai piedi, come nel gioco originale -->
         <CollisionSize width="69" height="113" />
-        <BodyOffsetY>5.5</BodyOffsetY>
+        <BodyOffsetY>2.5</BodyOffsetY>
         <BodyType>Dynamic</BodyType>
         <HasFootSensor>false</HasFootSensor>
         <HasCapsuleShape>false</HasCapsuleShape>
         <HasBulletBehaviour>false</HasBulletBehaviour>
         <HasSensorBehaviour>true</HasSensorBehaviour>
         <FixtureType>EnemyAI</FixtureType>
-        <PositionOffset x="0" y="5" />
+        <PositionOffset x="0" y="3" />
         <CollisionShape>Rectangle</CollisionShape>
         <GravityScale>0</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>

@@ -183,6 +183,8 @@ void MarrowParrotAIStateComponent::VPostInit()
     m_pOwner->GetRawComponent<HealthComponent>(true)->AddObserver(this);
     m_Perch = m_Position = m_pPositionComponent->GetPosition();
     SitOnPerch();
+    // Nell'originale e' in volo fin dall'inizio: si posa solo dopo tre colpi
+    FlyAbout();
 }
 
 void MarrowParrotAIStateComponent::BossFightStartedDelegate(IEventDataPtr pEvent)

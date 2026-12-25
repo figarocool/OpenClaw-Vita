@@ -32,7 +32,7 @@
         <HasBulletBehaviour>false</HasBulletBehaviour>
         <HasSensorBehaviour>false</HasSensorBehaviour>
         <FixtureType>Ground</FixtureType>
-        <PositionOffset x="0" y="-20" />
+        <PositionOffset x="0" y="13.5" />
         <CollisionShape>Rectangle</CollisionShape>
         <CollisionSize width="100" height="40" />
         <GravityScale>1.000000</GravityScale>
@@ -40,11 +40,11 @@
         <HasInitialImpulse>false</HasInitialImpulse>
         <InitialSpeed x="0" y="0" />
         <CollisionFlag>1</CollisionFlag>
-        <CollisionMask>4294967293</CollisionMask>
+        <CollisionMask>0</CollisionMask>
         <Friction>0.000000</Friction>
         <Density>0.000000</Density>
         <Restitution>0.000000</Restitution>
         <PrefabType></PrefabType>
-        <ClampToGround>true</ClampToGround>
+        <ClampToGround>false</ClampToGround>
     </PhysicsComponent>
 </Actor>

@@ -474,11 +474,19 @@ void PatrolEnemyAIStateComponent::VPostInit()
 
 void PatrolEnemyAIStateComponent::VPostPostInit()
 {
-    if (m_bRecalculatePatrolBorders && !m_IsAlwaysIdle)
+    if (m_pBrain)
+    {
+        m_pBrain->PutOnGround();
+    }
+    if (m_pBrain && m_pBrain->UsesLevelBorders())
+    {
+        m_pBrain->SetLevelBorders(m_LeftPatrolBorder, m_RightPatrolBorder);
+    }
+    else if (m_bRecalculatePatrolBorders && !m_IsAlwaysIdle)
     {
         CalculatePatrolBorders();
     }
-    if (m_pBrain)
+    if (m_pBrain && !m_pBrain->UsesLevelBorders())
     {
         m_pBrain->SetBorders(m_LeftPatrolBorder, m_RightPatrolBorder, m_IsAlwaysIdle);
     }
@@ -507,6 +515,11 @@ void PatrolEnemyAIStateComponent::VUpdate(uint32 msDiff)
             // Ora sta su un altro piano
             m_LeftPatrolBorder = m_RightPatrolBorder = 0;
             m_IsAlwaysIdle = false;
+            if (m_pBrain->UsesLevelBorders())
+            {
+                m_pBrain->SetLevelBorders(0, 0);
+                return;
+            }
             CalculatePatrolBorders();
             m_pBrain->SetBorders(m_LeftPatrolBorder, m_RightPatrolBorder, m_IsAlwaysIdle);
         }

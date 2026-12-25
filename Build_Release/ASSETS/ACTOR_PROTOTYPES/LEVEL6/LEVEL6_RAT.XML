@@ -38,6 +38,7 @@
     </PatrolEnemyAIStateComponent>
     <PhysicsComponent>
         <CollisionSize width="40" height="41" />
+        <BodyOffsetY>12.5</BodyOffsetY>
         <ActorFixture>
             <Size width="40" height="40" />
         </ActorFixture>

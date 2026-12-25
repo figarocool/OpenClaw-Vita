@@ -61,6 +61,7 @@
         <PositionOffset x="0" y="0" />
         <CollisionShape>Rectangle</CollisionShape>
         <CollisionSize width="40" height="41" />
+        <BodyOffsetY>12.5</BodyOffsetY>
         <GravityScale>1.000000</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>
         <HasInitialImpulse>false</HasInitialImpulse>

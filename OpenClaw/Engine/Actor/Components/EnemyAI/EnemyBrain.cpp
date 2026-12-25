@@ -217,12 +217,12 @@ EnemyBrain::EnemyBrain()
     m_pOwner(NULL), m_pPhysics(NULL), m_pPosition(NULL), m_pAnimation(NULL), m_pRender(NULL), m_pEnemyAI(NULL), m_pClaw(NULL),
     m_State(State_Home), m_bActive(false), m_bSpoke(false), m_bAngry(false), m_bShot(false), m_bCannotWalk(false),
     m_bDucking(false), m_bHighShot(true), m_bAnimationEnded(false), m_bFacingRight(false), m_bWasOffGround(false),
-    m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false),
+    m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false), m_bSecondIdle(false), m_LastX(0.0),
     m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
     m_bBitten(false), m_NextAttack(0), m_NextPhase(0), m_Alpha(255), m_bHidden(false), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
     m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
     m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
-    m_bCounter(false), m_Reaction(Reaction_None)
+    m_bJustBorn(true), m_bCounter(false), m_Reaction(Reaction_None)
 {
 }
 
@@ -267,6 +267,79 @@ void EnemyBrain::SetBorders(int left, int right, bool bCannotWalk)
     m_Left = left;
     m_Right = right;
     m_bCannotWalk = bCannotWalk;
+}
+
+// Boss, pesci e camaleonti hanno bisogno di limiti veri; gli altri usano quelli del livello e li stringono camminando
+bool EnemyBrain::UsesLevelBorders() const
+{
+    return !IsBoss() && m_pKind->kind != EnemyKind_Fish && m_pKind->kind != EnemyKind_Chameleon;
+}
+
+void EnemyBrain::SetLevelBorders(int left, int right)
+{
+    m_Left = left != 0 ? left : INT_MIN / 2;
+    m_Right = right != 0 ? right : INT_MAX / 2;
+    m_bCannotWalk = IsOnNarrowFloor();
+}
+
+// Il pavimento sotto i piedi: terra nella riga sotto e niente nella riga dei piedi
+bool EnemyBrain::HasFloorTile(int x) const
+{
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    const int row = (int)floor(Y() + 0.5) + GetFeet() + 1;
+    const int type = pPhysics->VGetTileType(x, row);
+    return type >= 1 && type <= 3 && pPhysics->VGetTileType(x, row - 1) == 0;
+}
+
+// Se il pavimento finisce a meno di 50 punti da tutti e due i lati, il nemico non cammina
+bool EnemyBrain::IsOnNarrowFloor() const
+{
+    const int x = (int)X();
+    if (!HasFloorTile(x))
+    {
+        return false;
+    }
+    bool bLeftEnds = false;
+    bool bRightEnds = false;
+    for (int i = 1; i < 50; i++)
+    {
+        bLeftEnds = bLeftEnds || !HasFloorTile(x - i);
+        bRightEnds = bRightEnds || !HasFloorTile(x + i);
+    }
+    return bLeftEnds && bRightEnds;
+}
+
+// Dove il pavimento finisce o c'e' un muro, l'originale torna al punto di prima e lo tiene come nuovo limite
+void EnemyBrain::TightenBorders()
+{
+    const double x = X();
+    const double oldX = m_LastX;
+    m_LastX = x;
+    const bool bWalks = m_State == State_Pace || m_State == State_Run || m_State == State_Walk;
+    if (!UsesLevelBorders() || !bWalks || x == oldX || fabs(x - oldX) > 20 || !HasFloorTile((int)oldX))
+    {
+        return;
+    }
+    int left, right, feet;
+    GetBody(left, right, feet);
+    double stop = x;
+    if (x < oldX)
+    {
+        if (!HasFloorTile((int)x + left)) { m_Left = (int)oldX; }
+        stop = (std::max)(x, (std::min)(oldX, (double)m_Left));
+    }
+    else
+    {
+        if (!HasFloorTile((int)x + right)) { m_Right = (int)oldX; }
+        stop = (std::min)(x, (std::max)(oldX, (double)m_Right));
+    }
+    if (stop != x)
+    {
+        const Point position(stop, Y());
+        g_pApp->GetGameLogic()->VGetGamePhysics()->VSetPosition(m_pOwner->GetGUID(), position);
+        m_pPosition->SetPosition(position);
+        m_LastX = stop;
+    }
 }
 
 void EnemyBrain::ClearJumpSwitches()
@@ -328,7 +401,64 @@ void EnemyBrain::Enter()
 {
     m_bActive = true;
     RememberHealth();
-    Home();
+    // Appena nati quasi tutti stanno fermi ad aspettare
+    const bool bStartsIdle = !IsBoss() && m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Tiger &&
+        m_pKind->kind != EnemyKind_PegLeg && m_pKind->kind != EnemyKind_Rat && m_pKind->kind != EnemyKind_Fish &&
+        m_pKind->kind != EnemyKind_HermitCrab && m_pKind->kind != EnemyKind_Chameleon;
+    if (m_bJustBorn && bStartsIdle)
+    {
+        Idle();
+    }
+    else
+    {
+        Home();
+    }
+    m_bJustBorn = false;
+}
+
+// Quanto sono piu' in basso i piedi rispetto al centro. Zero: non sta per terra
+int EnemyBrain::GetFeet() const
+{
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Fish: return 0;
+        case EnemyKind_Rat: return 33;
+        case EnemyKind_HermitCrab: return 23;
+        case EnemyKind_Chameleon: return 25;
+        case EnemyKind_Siren: return 44;
+        case EnemyKind_Tiger: return 48;
+        case EnemyKind_Soldier: case EnemyKind_Mercat: case EnemyKind_PegLeg: case EnemyKind_Katherine: return 50;
+        case EnemyKind_Officer: case EnemyKind_TownGuard1: return 51;
+        case EnemyKind_LaRaux: case EnemyKind_Marrow: return 52;
+        case EnemyKind_CutThroat: case EnemyKind_RobberThief: return 55;
+        case EnemyKind_TownGuard2: return 71;
+        default: return 61;
+    }
+}
+
+// L'originale appoggia subito a terra i nemici, partendo da 32 punti piu' in alto
+void EnemyBrain::PutOnGround()
+{
+    const int feet = GetFeet();
+    if (feet == 0)
+    {
+        return;
+    }
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    const int x = (int)X();
+    const int start = (int)Y() - 32 + feet;
+    for (int y = start; y < start + 2000; y++)
+    {
+        const int type = pPhysics->VGetTileType(x, y);
+        if (type >= 1 && type <= 3)
+        {
+            const Point position(X(), y - 1 - feet);
+            pPhysics->VSetPosition(m_pOwner->GetGUID(), position);
+            m_pPosition->SetPosition(position);
+            m_StartY = position.y;
+            return;
+        }
+    }
 }
 
 void EnemyBrain::Leave()
@@ -493,26 +623,31 @@ void EnemyBrain::UpdateZone()
     m_ClawPosition = pClaw->GetPositionComponent()->GetPosition();
     m_bDucking = m_pClaw->IsDucking();
 
-    // Con l'invisibilita' i nemici non si accorgono di niente
+    // Con l'invisibilita' i nemici non si accorgono di niente e restano a quello che sapevano prima
     if (pClaw->GetRawComponent<PowerupComponent>(true)->HasPowerup(PowerupType_Invisibility))
     {
-        m_Zone = 6;
         return;
     }
 
     if (!m_pClaw->IsDying())
     {
-        double dx = fabs(m_ClawPosition.x - X());
-        double dy = fabs(m_ClawPosition.y - Y());
+        // Le zone non escono dal giro di guardia, se non per la larghezza della zona 3
+        const double x = floor(m_ClawPosition.x + 0.5);
+        const double y = floor(m_ClawPosition.y + 0.5);
+        const double margin = m_pKind->zoneX[3];
         for (int zone = 4; zone >= 0; zone--)
         {
-            int width = m_pKind->zoneX[zone];
-            int height = m_pKind->zoneY[zone];
+            double width = m_pKind->zoneX[zone];
+            double height = m_pKind->zoneY[zone];
+            double left = (std::max)(X() - width, m_Left - margin);
+            double right = (std::min)(X() + width, m_Right + margin);
             if (m_bAlwaysChase && zone < 2)
             {
-                width = height = 10000;
+                height = 10000;
+                left = X() - height;
+                right = X() + height;
             }
-            if (dx < width && dy < height)
+            if (x >= left && x < right && y >= Y() - height && y < Y() + height)
             {
                 m_Zone = zone;
                 m_ZoneExitTime = -1;
@@ -567,8 +702,19 @@ bool EnemyBrain::SeesClaw()
             return false;
         }
     }
-    return !g_pApp->GetGameLogic()->VGetGamePhysics()->VRayCast(
-        Point(X(), Y()), Point(m_ClawPosition.x, Y()), CollisionFlag_Solid).foundIntersection;
+    // L'originale guarda una casella ogni 32 punti, piu' quella dove sta Claw
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    const int y = (int)Y();
+    const int target = (int)floor(m_ClawPosition.x + 0.5);
+    const int step = target > (int)X() ? 32 : -32;
+    for (int x = (int)X(); step > 0 ? x <= target : x >= target; x += step)
+    {
+        if (pPhysics->VGetTileType(x, y) == CollisionType_Solid)
+        {
+            return false;
+        }
+    }
+    return pPhysics->VGetTileType(target, y) != CollisionType_Solid;
 }
 
 // Claw sta menando la spada verso di me
@@ -640,6 +786,7 @@ void EnemyBrain::Home()
         case EnemyKind_Mercat:
             Play(m_pKind->pHomeAnimation, false);
             m_Wait = 1000 + Random(1001);
+            m_NextIdleAnimation = m_Now + m_Wait;
             break;
         case EnemyKind_Siren:
         {
@@ -673,14 +820,49 @@ void EnemyBrain::Idle()
     Play(Split(m_pKind->pIdleAnimations)[0].c_str(), false);
     bool bLongWait = m_pKind->kind == EnemyKind_Officer || m_pKind->kind == EnemyKind_Soldier || m_pKind->kind == EnemyKind_CutThroat;
     m_Wait = bLongWait ? 4000 : 2000;
-    m_NextIdleAnimation = m_Now + 1000;
+    m_bSecondIdle = false;
+}
+
+// Le guardie della citta' non badano a Claw finche' non hanno finito tutta l'attesa
+void EnemyBrain::DecideTownGuardIdle()
+{
+    if (!m_bAnimationEnded && !m_bSecondIdle)
+    {
+        return;
+    }
+    shared_ptr<Animation> pAnimation;
+    if (!m_bSecondIdle)
+    {
+        m_bSecondIdle = true;
+        m_StateStart = m_Now;
+        m_Wait = Random(2001);
+        Play("idle2");
+        pAnimation = m_pAnimation->GetCurrentAnimation();
+        pAnimation->Pause();
+        m_bAnimationEnded = false;
+        return;
+    }
+    if (m_Now - m_StateStart < m_Wait)
+    {
+        return;
+    }
+    pAnimation = m_pAnimation->GetCurrentAnimation();
+    if (pAnimation->IsPaused())
+    {
+        pAnimation->Resume();
+    }
+    if (m_bAnimationEnded)
+    {
+        Pace();
+    }
 }
 
 void EnemyBrain::Pace()
 {
     if (m_bCannotWalk)
     {
-        if (m_State != State_Idle)
+        const bool bTownGuard = m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2;
+        if (m_State != State_Idle || bTownGuard)
         {
             Idle();
         }
@@ -2144,15 +2326,23 @@ void EnemyBrain::Decide()
 
 void EnemyBrain::DecideIdle()
 {
-    std::vector<std::string> animations = Split(m_pKind->pIdleAnimations);
-    if (animations.size() > 1 && m_Now >= m_NextIdleAnimation)
+    if (m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2)
     {
-        m_NextIdleAnimation = m_Now + 1000;
+        DecideTownGuardIdle();
+        return;
+    }
+    std::vector<std::string> animations = Split(m_pKind->pIdleAnimations);
+    // Il tagliagole usa lo stesso orologio per cambiare posa e per lanciare il coltello
+    int& nextPose = m_pKind->kind == EnemyKind_CutThroat ? m_NextShot : m_NextIdleAnimation;
+    if (animations.size() > 1 && m_Now >= nextPose)
+    {
+        nextPose = m_Now + 1000;
         Play(PickOne(animations).c_str());
     }
 
     const bool bShooter = m_pKind->bNeedsSight;
-    if (m_pKind->kind == EnemyKind_Soldier || m_pKind->kind == EnemyKind_RobberThief ? SeesClaw() : m_Zone <= 4)
+    if (m_pKind->kind == EnemyKind_Soldier ? SeesClaw() :
+        m_Zone <= 4 || (m_pKind->kind == EnemyKind_RobberThief && SeesClaw()))
     {
         // Chi tira da lontano senza vedere Claw tornerebbe subito fermo
         if (!bShooter || m_Zone >= 3 || SeesClaw())
@@ -2666,6 +2856,7 @@ void EnemyBrain::Tick()
     m_ExactNow += TICK_MS;
     m_Now = (int)m_ExactNow;
     m_Dice = Random(1001);
+    TightenBorders();
     UpdateZone();
     CheckJumpSwitches();
     TryDodge();

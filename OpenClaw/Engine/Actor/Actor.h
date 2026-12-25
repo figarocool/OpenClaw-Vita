@@ -99,6 +99,12 @@ public:
 
     void OnWorldFinishedLoading();
 
+    // Come nell'originale, lontano dalla telecamera l'oggetto dorme: resta com'e' e riprende da li'
+    bool HasZone() const { return m_ZoneWidth > 0; }
+    bool IsInZone(double cameraX, double cameraY);
+    bool IsSleeping() const { return m_bSleeping; }
+    void SetSleeping(bool bSleeping);
+
     //=========================================================================
     // Some components are accessed REALLY often so it makes sense to just
     // put them here and dont use the templated GetComponent method
@@ -108,6 +114,11 @@ public:
     inline shared_ptr<PhysicsComponent> GetPhysicsComponent() { return m_pPhysicsComponent; }
 
 private:
+    int m_ZoneWidth = 0;
+    int m_ZoneHeight = 0;
+    bool m_bSleeping = false;
+    bool m_bHadActiveBody = false;
+
     friend class ActorFactory;
 
     uint32_t _GUID;

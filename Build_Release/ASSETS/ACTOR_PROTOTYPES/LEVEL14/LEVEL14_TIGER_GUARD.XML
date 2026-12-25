@@ -42,6 +42,6 @@
     <PhysicsComponent>
         <!-- Dalla testa ai piedi, come nel gioco originale -->
         <CollisionSize width="50" height="111" />
-        <BodyOffsetY>-4.5</BodyOffsetY>
+        <BodyOffsetY>-7.5</BodyOffsetY>
     </PhysicsComponent>
 </Actor>

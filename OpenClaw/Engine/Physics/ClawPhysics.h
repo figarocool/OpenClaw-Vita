@@ -66,6 +66,7 @@ public:
 
     virtual void VActivate(uint32_t actorId) override;
     virtual void VDeactivate(uint32_t actorId) override;
+    virtual bool VIsActive(uint32_t actorId) override;
 
     virtual void VSetPosition(uint32_t actorId, const Point& position) override;
     virtual Point VGetPosition(uint32_t actorId) override;
@@ -226,6 +227,7 @@ public:
 
     virtual void VActivate(uint32_t actorId) override { }
     virtual void VDeactivate(uint32_t actorId) override { }
+    virtual bool VIsActive(uint32_t actorId) override { return false; }
 
     virtual void VSetPosition(uint32_t actorId, const Point& position) override { }
     virtual Point VGetPosition(uint32_t actorId) override { return Point(); }

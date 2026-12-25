@@ -1,8 +1,39 @@
+#include <set>
 #include "Converters.h"
 #include "../Events/Events.h"
 #include "../Actor/Components/EnemyAI/EnemyBrain.h"
 
 void FixupWwdObject(WwdObject* pObj, int levelNumber);
+
+// Quanto lontano dal centro della telecamera l'oggetto resta sveglio, come nell'originale
+static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
+{
+    static const std::set<std::string> s_Far = {
+        "Aquatis", "AquatisDynamite", "Elevator", "Gabriel", "OneWayStartElevator", "OneWayTriggerElevator",
+        "PathElevator", "RedTail", "RedTailWind", "SpringBoard", "StartElevator", "TriggerElevator",
+        "WaterRock"
+    };
+    static const std::set<std::string> s_Middle = {
+        "AniRope", "AquatisCrack", "AquatisStalactite", "BearSailor", "BossStager", "BossWarp", "BreakPlank",
+        "CannonButton", "CannonSwitch", "CaptainClaw", "Chameleon", "ClawDialogSound", "CrazyHook",
+        "CutThroat", "DoNothingNormal", "EnemyDialogSound", "Fish", "GabrielCannon", "GooCoverup", "GooVent",
+        "GroundCannon", "HermitCrab", "Katherine", "Laser", "LavaHand", "Marrow", "MarrowFloor", "Mercat",
+        "Officer", "Omar", "OmarShield", "Parrot", "PegLeg", "PunkRat", "Rat", "Raux", "RedTailPirate",
+        "RobberThief", "Seagull", "SinglePlank", "Siren", "Soldier", "SpotAmbientSound", "Stalactite",
+        "TProjectile", "Tentacle", "TigerGuard", "TowerCannonLeft", "TowerCannonRight", "TownGuard1",
+        "TownGuard2", "Wolvington"
+    };
+    // I suoni che si sentono in tutto il livello non dormono mai
+    if (logic == "AmbientSound" || logic == "GlobalAmbientSound")
+    {
+        return;
+    }
+
+    const bool bFar = s_Far.count(logic) != 0;
+    const bool bMiddle = s_Middle.count(logic) != 0;
+    pActorElem->SetAttribute("ZoneWidth", bFar ? 1280 : bMiddle ? 800 : 415);
+    pActorElem->SetAttribute("ZoneHeight", bFar ? 960 : bMiddle ? 600 : 311);
+}
 
 TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 {
@@ -263,6 +294,8 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
             continue;
         }
 
+        TiXmlNode* pLastBefore = root->LastChild();
+
         // Here should be any objects that cant for some reason by created in that function
         if (logic.find("StackedCrates") != std::string::npos)
         {
@@ -345,6 +378,11 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
             {
                 notLoadedActorList.push_back(actorProperties.logic);
             }
+        }
+
+        for (TiXmlNode* pNew = pLastBefore->NextSibling(); pNew != NULL; pNew = pNew->NextSibling())
+        {
+            SetZone(pNew->ToElement(), logic);
         }
     }
 

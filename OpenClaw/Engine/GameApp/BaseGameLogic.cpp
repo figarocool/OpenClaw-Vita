@@ -883,6 +883,26 @@ void BaseGameLogic::VModifyActor(const uint32 actorId, TiXmlElement* overrides)
     }
 }
 
+// Addormenta gli oggetti usciti dalla loro zona e sveglia quelli che ci sono entrati
+void BaseGameLogic::UpdateSleepingActors()
+{
+    // Vale dov'era la telecamera alla fine del fotogramma prima
+    const Point center = m_ZoneCenter;
+    HumanView* pHumanView = g_pApp->GetHumanView();
+    if (shared_ptr<CameraNode> pCamera = pHumanView ? pHumanView->GetCamera() : nullptr)
+    {
+        const SDL_Rect view = pCamera->GetCameraRect();
+        m_ZoneCenter = Point(view.x + view.w / 2, view.y + view.h / 2);
+    }
+    for (auto &actorIter : m_ActorMap)
+    {
+        if (actorIter.second->HasZone())
+        {
+            actorIter.second->SetSleeping(!actorIter.second->IsInZone(center.x, center.y));
+        }
+    }
+}
+
 void BaseGameLogic::UpdateActors(uint32 msDiff)
 {
     // Al massimo 200 volte al secondo
@@ -890,9 +910,16 @@ void BaseGameLogic::UpdateActors(uint32 msDiff)
     msAccumulation += msDiff;
     if (msAccumulation >= 5)
     {
+        if (m_GameState == GameState_IngameRunning)
+        {
+            UpdateSleepingActors();
+        }
         for (auto &actorIter : m_ActorMap)
         {
-            actorIter.second->Update(msAccumulation);
+            if (!actorIter.second->IsSleeping())
+            {
+                actorIter.second->Update(msAccumulation);
+            }
         }
         msAccumulation = 0;
     }

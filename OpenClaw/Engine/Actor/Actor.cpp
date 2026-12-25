@@ -3,6 +3,9 @@
 #include "../SharedDefines.h"
 #include "Actor.h"
 
+#include "../GameApp/BaseGameApp.h"
+#include "../GameApp/BaseGameLogic.h"
+
 #include "Components/PositionComponent.h"
 #include "Components/PhysicsComponent.h"
 
@@ -29,6 +32,8 @@ bool Actor::Init(TiXmlElement* data)
     {
         _name = "UNSET";
     }
+    data->Attribute("ZoneWidth", &m_ZoneWidth);
+    data->Attribute("ZoneHeight", &m_ZoneHeight);
     //_resource = data->Attribute("resource");
 
     /*LOG_TAG("Actor", "Constructor: Initializing actor: " + _name + ", GUID: " + std::to_string(_GUID) +
@@ -71,6 +76,43 @@ void Actor::Update(uint32 msDiff)
     for (auto &component : _components)
     {
         component.second->VUpdate(msDiff);
+    }
+}
+
+bool Actor::IsInZone(double cameraX, double cameraY)
+{
+    if (!m_pPositionComponent)
+    {
+        return true;
+    }
+    const Point position = m_pPositionComponent->GetPosition();
+    return fabs(position.x - cameraX) <= m_ZoneWidth && fabs(position.y - cameraY) <= m_ZoneHeight;
+}
+
+void Actor::SetSleeping(bool bSleeping)
+{
+    if (m_bSleeping == bSleeping)
+    {
+        return;
+    }
+    m_bSleeping = bSleeping;
+
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    if (!pPhysics)
+    {
+        return;
+    }
+    if (bSleeping)
+    {
+        m_bHadActiveBody = pPhysics->VIsActive(_GUID);
+        if (m_bHadActiveBody)
+        {
+            pPhysics->VDeactivate(_GUID);
+        }
+    }
+    else if (m_bHadActiveBody)
+    {
+        pPhysics->VActivate(_GUID);
     }
 }
 

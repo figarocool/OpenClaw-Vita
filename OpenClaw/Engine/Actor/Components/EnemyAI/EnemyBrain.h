@@ -54,8 +54,11 @@ public:
     bool Init(TiXmlElement* pData);
     void PostInit(Actor* pOwner);
     void SetBorders(int left, int right, bool bCannotWalk);
+    void SetLevelBorders(int left, int right);
+    bool UsesLevelBorders() const;
 
     void Enter();
+    void PutOnGround();
     void Leave();
     void Update(uint32 msDiff);
     void OnAnimationLooped();
@@ -164,6 +167,7 @@ private:
 
     void SetState(State state);
     void Home();
+    int GetFeet() const;
     void Idle();
     void Pace();
     void Run();
@@ -217,6 +221,13 @@ private:
     bool m_bAngry;
     bool m_bShot;
     bool m_bBitten;
+    bool HasFloorTile(int x) const;
+    bool IsOnNarrowFloor() const;
+    void TightenBorders();
+    void DecideTownGuardIdle();
+    bool m_bSecondIdle;
+    double m_LastX;
+
     bool m_bCannotWalk;
     bool m_bDucking;
     bool m_bHighShot;
@@ -260,6 +271,7 @@ private:
     int m_SettleTicks;      // Quando si ferma a terra ricontrolla fin dove puo' camminare
     double m_TargetX;
     double m_Speed;
+    bool m_bJustBorn;
     bool m_bCounter;
     Reaction m_Reaction;
 };

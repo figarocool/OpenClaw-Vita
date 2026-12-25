@@ -108,6 +108,7 @@ protected:
 
     virtual bool VLoadGameDelegate(TiXmlElement* pLevelData) { return true; }
 
+    void UpdateSleepingActors();
     void MoveActorDelegate(IEventDataPtr pEventData);
     void RequestNewActorDelegate(IEventDataPtr pEventData);
     void CollideableTileCreatedDelegate(IEventDataPtr pEventData);
@@ -125,6 +126,7 @@ protected:
     ProcessMgr* m_pProcessMgr;
     void UpdateActors(uint32 msDiff);
     ActorMap m_ActorMap;
+    Point m_ZoneCenter;
     uint32 m_LastActorId;
     GameState m_GameState;
 

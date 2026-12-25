@@ -883,6 +883,21 @@ void BaseGameLogic::VModifyActor(const uint32 actorId, TiXmlElement* overrides)
     }
 }
 
+void BaseGameLogic::UpdateActors(uint32 msDiff)
+{
+    // Al massimo 200 volte al secondo
+    static int msAccumulation = 0;
+    msAccumulation += msDiff;
+    if (msAccumulation >= 5)
+    {
+        for (auto &actorIter : m_ActorMap)
+        {
+            actorIter.second->Update(msAccumulation);
+        }
+        msAccumulation = 0;
+    }
+}
+
 void BaseGameLogic::VOnUpdate(uint32 msDiff)
 {
     m_Lifetime += msDiff;
@@ -993,28 +1008,14 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
             if (m_pPhysics)
             {
                 //PROFILE_CPU("PHYSICS");
-                // TODO: Add config to choose between fixed physics timestep and variable
-                if (true)
+                // Prima decidono i personaggi, poi si muovono: i comandi valgono subito, come nell'originale
+                for (auto &pGameView : m_GameViews)
                 {
-                    m_pPhysics->VOnUpdate(msDiff);
-                    m_pPhysics->VSyncVisibleScene();
+                    pGameView->VReadControls(msDiff);
                 }
-                else
-                {
-                    static uint32 timeSinceLastUpdate = 0;
-                    const uint32 updateInterval = 1000 / 120;
-
-                    timeSinceLastUpdate += msDiff;
-                    if (timeSinceLastUpdate >= updateInterval)
-                    {
-                        //PROFILE_CPU("PHYSICS");
-                        //LOG(ToStr(timeSinceLastUpdate));
-                        m_pPhysics->VOnUpdate(timeSinceLastUpdate);
-                        m_pPhysics->VSyncVisibleScene();
-
-                        timeSinceLastUpdate = 0;
-                    }
-                }
+                UpdateActors(msDiff);
+                m_pPhysics->VOnUpdate(msDiff);
+                m_pPhysics->VSyncVisibleScene();
                 break;
             }
 
@@ -1028,23 +1029,15 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
         }
     }
 
+    if (m_GameState != GameState_IngameRunning || !m_pPhysics)
+    {
+        UpdateActors(msDiff);
+    }
+
     // Update all game views
     for (auto &pGameView : m_GameViews)
     {
         pGameView->VOnUpdate(msDiff);
-    }
-
-    // Limit update to max 100 times / second
-    static int msAccumulation = 0;
-    msAccumulation += msDiff;
-    if (msAccumulation >= 5)
-    {
-        // Update all game actors
-        for (auto &actorIter : m_ActorMap)
-        {
-            actorIter.second->Update(msAccumulation);
-        }
-        msAccumulation = 0;
     }
 }
 

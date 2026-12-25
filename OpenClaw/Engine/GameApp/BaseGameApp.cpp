@@ -24,6 +24,9 @@
 #include "../Actor/Components/PhysicsComponent.h"
 #include "../Actor/Components/AnimationComponent.h"
 #include "../Physics/ClawPhysics.h"
+#include "../Actor/Components/ControllerComponents/HealthComponent.h"
+#include "../Actor/Components/ControllerComponents/ScoreComponent.h"
+#include "../Actor/Components/ControllerComponents/LifeComponent.h"
 #include "BaseGameApp.h"
 
 #ifdef VITA
@@ -70,6 +73,10 @@ bool BaseGameApp::Initialize(int argc, char** argv)
         if (arg == "--telemetry")
         {
             m_DebugOptions.telemetryMode = true;
+        }
+        else if (arg == "--telemetry-objects")
+        {
+            m_DebugOptions.telemetryObjects = true;
         }
         else if (arg == "--skip-menu")
         {
@@ -289,6 +296,17 @@ void BaseGameApp::StepLoop() {
         }
         consecutiveLagSpikes = 0;
 
+        if (m_DebugOptions.telemetryObjects && m_pGame && m_pGame->GetClawActor())
+        {
+            if (!WaitForStep())
+            {
+                m_IsRunning = false;
+                return;
+            }
+            elapsedTime = 16;
+            lastTime = SDL_GetTicks();
+        }
+
         // Handle all input events
         while (SDL_PollEvent(&event))
         {
@@ -409,6 +427,106 @@ void Loop(void *instance) {
         emscripten_cancel_main_loop();
     }
 #endif
+}
+
+// Per le prove a confronto con l'originale: il gioco avanza solo quando riceve "passi N" e
+// i tasti arrivano al fotogramma esatto ("giu NOME", "su NOME", "teleport X Y", "health N").
+// Restituisce falso se non c'e' piu' nessuno a comandare.
+bool BaseGameApp::WaitForStep()
+{
+    static int steps = 0;
+    static bool bStarted = false;
+    while (steps <= 0)
+    {
+        if (bStarted)
+        {
+            ReportObjects();
+        }
+        char line[128];
+        if (!fgets(line, sizeof(line), stdin))
+        {
+            return false;
+        }
+        char name[32] = "";
+        double x = 0, y = 0;
+        int number = 0;
+        StrongActorPtr pClaw = m_pGame->GetClawActor();
+        if (sscanf(line, "passi %d", &number) == 1)
+        {
+            steps = number;
+            bStarted = true;
+            break;
+        }
+        bStarted = false;
+        if (sscanf(line, "giu %31[^\n]", name) == 1 || sscanf(line, "su %31[^\n]", name) == 1)
+        {
+            SDL_Event event;
+            SDL_memset(&event, 0, sizeof(event));
+            event.type = line[0] == 'g' ? SDL_KEYDOWN : SDL_KEYUP;
+            event.key.state = line[0] == 'g' ? SDL_PRESSED : SDL_RELEASED;
+            event.key.keysym.sym = SDL_GetKeyFromName(name);
+            event.key.keysym.scancode = SDL_GetScancodeFromName(name);
+            const_cast<Uint8*>(SDL_GetKeyboardState(NULL))[event.key.keysym.scancode] = event.key.state;
+            OnEvent(event);
+        }
+        else if (pClaw && sscanf(line, "teleport %lf %lf", &x, &y) == 2)
+        {
+            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Teleport_Actor(pClaw->GetGUID(), Point(x, y))));
+        }
+        else if (pClaw && sscanf(line, "health %d", &number) == 1)
+        {
+            pClaw->GetRawComponent<HealthComponent>(true)->SetCurrentHealth(number);
+        }
+        else if (pClaw && sscanf(line, "vite %d", &number) == 1)
+        {
+            pClaw->GetRawComponent<LifeComponent>(true)->SetCurrentLives(number);
+        }
+    }
+    steps--;
+    return true;
+}
+
+// Scrive Claw e tutto quello che gli sta attorno
+void BaseGameApp::ReportObjects()
+{
+    StrongActorPtr pClaw = m_pGame->GetClawActor();
+    if (!pClaw)
+    {
+        return;
+    }
+
+    const Point center = pClaw->GetPositionComponent()->GetPosition();
+    std::string line = "OBJ {\"t\":" + ToStr((int)SDL_GetTicks()) +
+        ",\"score\":" + ToStr(pClaw->GetRawComponent<ScoreComponent>(true)->GetScore()) +
+        ",\"lives\":" + ToStr(pClaw->GetRawComponent<LifeComponent>(true)->GetLives()) + ",\"o\":[";
+    bool bFirst = true;
+    for (const auto& entry : m_pGame->GetActors())
+    {
+        const StrongActorPtr& pActor = entry.second;
+        if (!pActor || !pActor->GetPositionComponent())
+        {
+            continue;
+        }
+        const Point position = pActor->GetPositionComponent()->GetPosition();
+        if (pActor != pClaw && (fabs(position.x - center.x) > 900 || fabs(position.y - center.y) > 700))
+        {
+            continue;
+        }
+        int image = -1;
+        std::string animation;
+        AnimationComponent* pAnimation = pActor->GetRawComponent<AnimationComponent>();
+        if (pAnimation && pAnimation->GetCurrentAnimation())
+        {
+            image = (int)pAnimation->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId;
+            animation = pAnimation->GetCurrentAnimationName();
+        }
+        HealthComponent* pHealth = pActor->GetRawComponent<HealthComponent>();
+        line += (bFirst ? "[" : ",[") + ToStr(entry.first) + ",\"" + pActor->GetName() + "\"," + ToStr((int)position.x) + "," +
+            ToStr((int)position.y) + "," + ToStr(image) + "," + ToStr(pHealth ? pHealth->GetHealth() : -1) + ",\"" + animation + "\"]";
+        bFirst = false;
+    }
+    printf("%s]}\n", line.c_str());
+    fflush(stdout);
 }
 
 //=====================================================================================================================

@@ -185,6 +185,17 @@ bool Animation::Initialize(int numAnimFrames, int animFrameTime, const char* ani
 
 void Animation::Update(uint32 msDiff)
 {
+    // A ogni immagine il conto dei millisecondi riparte da zero, come nell'originale: cosi' 25 ms
+    // sono sempre due sessantesimi. Se il gioco va piu' piano si fanno piu' passi, per non rallentare.
+    const uint32 steps = (std::max)(1u, (msDiff + 8) / 17);
+    for (uint32 i = 0; i < steps; i++)
+    {
+        Advance(msDiff / steps + (i < msDiff % steps ? 1 : 0));
+    }
+}
+
+void Animation::Advance(uint32 msDiff)
+{
     if (_paused)
     {
         return;
@@ -214,6 +225,13 @@ void Animation::Update(uint32 msDiff)
         }
     }
 
+    // La prima immagine si vede adesso, il suo tempo parte dal prossimo fotogramma
+    if (_justStarted)
+    {
+        _justStarted = false;
+        return;
+    }
+
     _currentTime += msDiff;
 
     // A loop-to-second frame ignores its own duration and lasts one tick: the
@@ -224,7 +242,7 @@ void Animation::Update(uint32 msDiff)
             ? 0 : _currentAnimationFrame.duration;
     if (_currentTime >= currentFrameDuration)
     {
-        _currentTime = _currentTime - currentFrameDuration;
+        _currentTime = 0;
 
         if (m_pOwner)
         {
@@ -241,6 +259,7 @@ void Animation::Reset()
     _delay = 0;
     _currentTime = 0;
     _paused = false;
+    _justStarted = true;
 }
 
 void Animation::SetNextFrame()

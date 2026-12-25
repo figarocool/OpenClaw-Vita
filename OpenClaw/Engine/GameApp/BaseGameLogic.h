@@ -123,6 +123,7 @@ protected:
     uint32 m_Lifetime;
     uint32 m_LevelTime;
     ProcessMgr* m_pProcessMgr;
+    void UpdateActors(uint32 msDiff);
     ActorMap m_ActorMap;
     uint32 m_LastActorId;
     GameState m_GameState;

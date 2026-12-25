@@ -41,9 +41,6 @@ PhysicsComponent::PhysicsComponent() :
     m_IgnoreJump(false),
     m_HeightInAir(20),
     m_JumpStartY(0.0),
-    m_JumpHoldMs(0),
-    m_JumpWasCut(false),
-    m_JumpFloorDriven(false),
     m_pControllableComponent(nullptr),
     m_pPhysics(nullptr),
     m_pTopLadderContact(NULL),
@@ -293,20 +290,222 @@ TiXmlElement* PhysicsComponent::VGenerateXml()
 // since I dont know how to properly implement character control system. I really am aware that this
 // horrible state machine is pretty far from being acceptable. Given time this should be refactored.
 //
-// MPJORDAN: 750 punti al secondo
-static const double SUPER_JUMP_SPEED = 750.0 / 75.0;
+// Movimento di Claw copiato dal gioco originale (CLAW.EXE): stesse velocita', stessa gravita',
+// stessi arrotondamenti a pixel interi. Le misure sono in punti, i tempi in secondi.
 
-double PhysicsComponent::_JumpDriveSpeed() const
+static const double CLAW_GRAVITY = 2250.0;
+static const double CLAW_AIR_SPEED = 225.0;
+static const double CLAW_WALK_SPEED = 225.0;
+static const double CLAW_RUN_SPEED = 285.0;
+static const double CLAW_CATNIP_SPEED = 300.0;
+// Per quanto il tasto premuto allunga il salto, e il salto piu' basso possibile
+static const int CLAW_JUMP_HOLD_MS = 250;
+static const int CLAW_MIN_JUMP = 45;
+
+// L'originale somma due volte la parte decimale: 3,6 punti a fotogramma ne fanno percorrere 4,2.
+// E' la velocita' vera del gioco, quindi va tenuta cosi'
+static int RoundLikeOriginal(double distance, double& rest)
 {
-    if (g_pApp->GetGameCheats()->clawSuperJump)
+    rest += distance - (int)distance;
+    const int pixels = (int)(distance + rest);
+    rest -= (int)rest;
+    return pixels;
+}
+
+void PhysicsComponent::StartJump(int height, int holdMs)
+{
+    const double y = m_pPhysics->VGetPosition(m_pOwner->GetGUID()).y;
+    m_AirState = AirState_Jump;
+    m_AirY = y;
+    m_AirSpeed = -sqrt(2.0 * CLAW_GRAVITY * height);
+    m_ExpectedY = y;
+    m_JumpStartY = y;
+    m_JumpTargetY = y - height;
+    m_JumpHoldMs = holdMs;
+    m_bHitCeiling = false;
+    m_IsClimbing = false;
+    m_IsJumping = true;
+    m_IsFalling = false;
+    m_HeightInAir = 20;
+    m_FallHeight = 0;
+    m_pControllableComponent->VOnStartJumping();
+}
+
+void PhysicsComponent::StartFall()
+{
+    m_AirState = AirState_Fall;
+    m_AirSpeed = 0;
+    m_IsJumping = false;
+    m_IsFalling = true;
+    m_HeightInAir = 20;
+    m_FallHeight = 0;
+    m_pControllableComponent->VOnStartFalling();
+}
+
+void PhysicsComponent::LeaveAir()
+{
+    if (m_AirState != AirState_None)
     {
-        return SUPER_JUMP_SPEED;
+        m_AirState = AirState_None;
+        RestoreGravityScale();
     }
-    const GlobalOptions* pOptions = g_pApp->GetGlobalOptions();
-    const double cap = fabs(pOptions->maxJumpSpeed);
-    const double speed = fabs(pOptions->jumpStartSpeed) +
-        fabs(pOptions->jumpHoldAcceleration) * (m_JumpHoldMs / 1000.0);
-    return speed > cap ? cap : speed;
+}
+
+void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
+{
+    const uint32 actorId = m_pOwner->GetGUID();
+    const double seconds = msDiff / 1000.0;
+    if (msDiff == 0)
+    {
+        return;
+    }
+    if (m_pControllableComponent->VIsAttachedToRope())
+    {
+        m_AirState = AirState_None;
+        m_pPhysics->VSetGravityScale(actorId, 0.0f);
+        return;
+    }
+
+    const double y = m_pPhysics->VGetPosition(actorId).y;
+    const bool bGround = IsOnGround() || (m_AirState == AirState_None && !m_OverlappingKinematicBodiesList.empty());
+
+    // In che stato si trova
+    if (m_AirState == AirState_Jump)
+    {
+        // Ha battuto la testa, oppure e' arrivato in cima: solo nel primo caso cambia animazione
+        m_bHitCeiling = y > m_ExpectedY + 1.0;
+        if (m_bHitCeiling || y <= m_JumpTargetY + 0.5)
+        {
+            StartFall();
+        }
+    }
+    else if (m_AirState == AirState_Fall && bGround)
+    {
+        LeaveAir();
+        m_IsFalling = false;
+        m_IsJumping = false;
+        m_RestX = 0;
+        m_RestY = 0;
+        if (m_HeightInAir > 2)
+        {
+            m_pControllableComponent->VOnLandOnGround(m_FallHeight);
+            m_HeightInAir = 0;
+        }
+    }
+    if (m_BounceHeight > 0)
+    {
+        StartJump(m_BounceHeight, 0);
+        m_BounceHeight = 0;
+    }
+    else if (m_AirState == AirState_None)
+    {
+        if (m_bLeaveLadder || (m_bJumpPressed && bGround) || (m_bJumpPressed && g_pApp->GetGameCheats()->clawInfiniteJump))
+        {
+            StartJump(CLAW_MIN_JUMP, CLAW_JUMP_HOLD_MS);
+        }
+        else if (!bGround)
+        {
+            m_bHitCeiling = true;
+            StartFall();
+        }
+    }
+    m_bLeaveLadder = false;
+
+    bool bCatnip = false;
+    if (auto pPowerupComp = MakeStrongPtr(m_pOwner->GetComponent<PowerupComponent>()))
+    {
+        bCatnip = pPowerupComp->HasPowerup(PowerupType_Catnip);
+    }
+
+    // Destra e sinistra. La corsa arriva dopo un secondo e mezzo di passo nella stessa direzione,
+    // contando solo il tempo a terra; in aria si va sempre al passo
+    double speedX = 0;
+    const bool bMoving = fabs(m_CurrentSpeed.x) > DBL_EPSILON;
+    if (bMoving)
+    {
+        const Direction direction = m_CurrentSpeed.x < 0 ? Direction_Left : Direction_Right;
+        if (direction != m_RunSpeedDirection)
+        {
+            m_RunSpeedDirection = direction;
+            m_RunningSpeedTimerMs = 0;
+        }
+        else if (m_AirState == AirState_None)
+        {
+            m_RunningSpeedTimerMs += msDiff;
+        }
+        speedX = CLAW_AIR_SPEED;
+        if (m_AirState == AirState_None)
+        {
+            speedX = bCatnip ? CLAW_CATNIP_SPEED : (IsRunSpeed() ? CLAW_RUN_SPEED : CLAW_WALK_SPEED);
+        }
+        if (direction == Direction_Left)
+        {
+            speedX = -speedX;
+        }
+    }
+    else if (m_AirState == AirState_None)
+    {
+        m_RunningSpeedTimerMs = 0;
+        m_RestX = 0;
+    }
+    // Nastri trasportatori
+    speedX += m_ExternalConveyorBeltSpeed.x * METERS_TO_PIXELS;
+    m_ExternalConveyorBeltSpeed.Set(0.0, 0.0);
+
+    Point velocity = GetVelocity();
+    velocity.x = RoundLikeOriginal(speedX * seconds, m_RestX) / seconds / METERS_TO_PIXELS;
+
+    if (m_AirState == AirState_None)
+    {
+        if (m_pMovingPlatformContact)
+        {
+            // Da fermo lo porta l'attrito, in movimento si somma la velocita' della pedana
+            m_pMovingPlatformContact->SetFriction(bMoving ? 0.0f : 100.0f);
+            if (bMoving)
+            {
+                velocity.x += m_ExternalSourceSpeed.x;
+            }
+        }
+        // Fermo con un piede sull'orlo: lo regge UpdateEdgeSupport
+        const bool bHeld = m_bOnEdge && velocity.y >= 0;
+        m_pPhysics->VSetGravityScale(actorId, bHeld ? 0.0f : m_GravityScale);
+        SetVelocity(velocity);
+        return;
+    }
+
+    if (m_AirState == AirState_Jump)
+    {
+        if (m_bJumpHeld && m_JumpHoldMs > 0)
+        {
+            // Finche' il tasto e' premuto la cima si allontana
+            m_JumpHoldMs = (std::max)(0, m_JumpHoldMs - (int)msDiff);
+            const double perMs = bCatnip || g_pApp->GetGameCheats()->clawSuperJump ? 0.78 : (IsRunSpeed() ? 0.68 : 0.58);
+            const double target = m_JumpStartY - (int)((CLAW_JUMP_HOLD_MS - m_JumpHoldMs) * perMs + 0.999);
+            m_JumpTargetY = (std::min)(m_JumpTargetY, target);
+            m_AirSpeed = -sqrt(2.0 * CLAW_GRAVITY * (std::max)(0.0, m_AirY - m_JumpTargetY));
+        }
+        else
+        {
+            m_JumpHoldMs = 0;
+        }
+    }
+
+    const double distance = (std::min)(32.0, (std::max)(-32.0, (m_AirSpeed + CLAW_GRAVITY * seconds / 2.0) * seconds));
+    m_AirY += distance;
+    m_AirSpeed = (std::min)(1000.0, m_AirSpeed + CLAW_GRAVITY * seconds);
+    double newY = y + RoundLikeOriginal(distance, m_RestY);
+    if (m_AirState == AirState_Jump && (m_AirSpeed >= 0 || newY < m_JumpTargetY))
+    {
+        newY = m_JumpTargetY;
+    }
+    m_ExpectedY = newY;
+    velocity.y = (newY - y) / seconds / METERS_TO_PIXELS;
+    m_pPhysics->VSetGravityScale(actorId, 0.0f);
+    SetVelocity(velocity);
+    if (m_AirState == AirState_Jump && newY <= m_JumpTargetY)
+    {
+        StartFall();
+    }
 }
 
 // Nell'originale Claw resta in piedi finche' un punto qualunque entro 16 dal centro
@@ -378,29 +577,15 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     }
 
     assert(m_NumFootContacts >= 0);
-    UpdateEdgeSupport();
+    if (m_AirState != AirState_Jump)
+    {
+        UpdateEdgeSupport();
+    }
     //assert(m_IsJumping && m_IsFalling && "Cannot be jumping and falling at the same time");
 
-    // Remember the height Claw last stood at, so the minimum jump height (see
-    // the early-release branch in the set_velocity section) can measure an
-    // ascent that is still valid after the jump button comes up.
-    //
-    // Taken here, off the foot sensor, rather than at either of VUpdate's
-    // "start a jump" sites: both of those live inside `if (m_IsClimbing)`, so
-    // a normal jump goes through neither, and SetJumping(true) is no use
-    // either -- ClawPhysics only calls it once m_HeightInAir has already
-    // passed 2 px.
-    // The `not already rising` half matters: the foot sensor keeps reporting
-    // ground for the first frames of a jump, while Claw is several px up and
-    // climbing at maxJumpSpeed. Without it the anchor is dragged up with him
-    // and the ascent reads ~8 px short, which puts the floor 8 px high.
-    if (IsOnGround() && GetVelocity().y >= 0)
-    {
-        m_JumpStartY = m_pOwner->GetPositionComponent()->GetY();
-        m_JumpHoldMs = 0;
-        m_JumpWasCut = false;
-        m_JumpFloorDriven = false;
-    }
+    const bool bJumpHeld = m_CurrentSpeed.y < 0;
+    m_bJumpPressed = bJumpHeld && !m_bJumpHeld;
+    m_bJumpHeld = bJumpHeld;
 
     /*LOG("Jumping: " + ToStr((m_IsJumping)) + ", Falling: " + ToStr(m_IsFalling) + ", JumpHeight: " + ToStr(m_HeightInAir) + ", NumFootContacts: " + ToStr(m_NumFootContacts));
     LOG("Movement: " + m_CurrentSpeed.ToString());
@@ -425,6 +610,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     m_DoNothingTimeout -= msDiff;
     if (m_DoNothingTimeout > 0)
     {
+        LeaveAir();
         SetVelocity(Point(0, 0));
         m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
         m_CurrentSpeed.Set(0, 0);
@@ -472,6 +658,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
 
     if (m_pControllableComponent && !m_pControllableComponent->InPhysicsCapableState())
     {
+        LeaveAir();
         SetVelocity(Point(m_pControllableComponent->GetKnockbackSpeed(), 0));
         m_CurrentSpeed = Point(0, 0);
         m_ClimbingSpeed = Point(0, 0);
@@ -487,6 +674,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
 
     if (m_IsClimbing)
     {
+        m_AirState = AirState_None;
         m_HeightInAir = 0;
     }
 
@@ -511,6 +699,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
             SetDirection(direction);
         }
 
+        LeaveAir();
         //LOG("RETURN 1");
         Point currSpeed = GetVelocity();
         SetVelocity(Point(0, currSpeed.y));
@@ -583,6 +772,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
             //LOG("1");
             m_pControllableComponent->VOnStartJumping();
             m_IgnoreJump = false;
+            m_bLeaveLadder = true;
             m_IsClimbing = false;
             m_IsJumping = true;
             m_IsFalling = false;
@@ -594,6 +784,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         {
             //LOG(".");
             //LOG("2");
+            m_bLeaveLadder = true;
             m_IsClimbing = false;
             m_IsJumping = true;
             m_IsFalling = false;
@@ -725,361 +916,8 @@ set_velocity:
         //=====================================================================
         // Set velocity here
         //=====================================================================
+        MoveLikeOriginal(msDiff);
         Point velocity = GetVelocity();
-
-        double ySpeed = m_CurrentSpeed.y;
-
-        // The jump ACCELERATES while it is being driven. Claw leaves the ground
-        // at jumpStartSpeed and gains jumpHoldAcceleration per second until
-        // maxJumpSpeed caps him, rather than holding one speed the whole way
-        // up. Measured on the original -- its per-frame rise over a full jump
-        // runs 6,6,5,6,6,7,7,7,8,8,8,7,9,8,8,8 px at 60 Hz, i.e. 355 px/s
-        // building to ~490 -- and it is what makes a mid-length tap land where
-        // the original's does: at 150 ms both engines are at the same HEIGHT,
-        // but the original is travelling ~50 px/s faster, and that difference
-        // is the whole of the gap in the apex that follows.
-        const double jumpDriveSpeed = _JumpDriveSpeed();
-
-        // Minimum jump height: how far Claw must already have climbed before
-        // releasing the button is allowed to cut the jump.
-        //
-        // The original enforces a floor. Measured with `claw-test.py hop-sweep`
-        // on both Windows builds, the apex of a jump against how long the
-        // button was held:
-        //
-        //     hold (ms)   20    35    50    65    80   100   150   200
-        //     apex (px) 45.0  45.0  45.0  45.0  49.0  58.0  87.0 116.0
-        //
-        // Flat at exactly 45.0 up to 65 ms, then tracking the hold. OpenClaw
-        // had no floor at all -- the clamp applied from the first frame, so a
-        // 20 ms tap hopped 21 px -- and matching the original at any single tap
-        // length could not fix that, which is what an earlier calibration of
-        // earlyJumpReleaseSpeed had been attempting.
-        //
-        // The floor is enforced by CONTINUING the jump, not by withholding the
-        // cut. Withholding it does nothing: the cut can only ever slow Claw
-        // down, and after a release gravity brings him under any fixed cut
-        // speed within about 19 px of rise, past which the branch is a no-op.
-        // A short tap then simply coasts ballistically to wherever it reaches
-        // -- 41 px, measured, against the original's 45.
-        //
-        // Rather than deriving a height to gate on, the test is stated as the
-        // apex Claw WOULD reach if the jump were cut on this frame:
-        //
-        //     apex = ascent + (factor * velocity)^2 / (2 * g)
-        //
-        // and the cut is withheld while that falls short of minJumpHeight.
-        // Written this way it needs no algebra against the rise profile and
-        // stays correct now that the rise accelerates -- an earlier version
-        // computed a fixed gate height from a constant rise speed, which the
-        // acceleration would have invalidated.
-        const double clawGravity = WORLD_GRAVITY * m_GravityScale;
-
-        // How far Claw has climbed in the current jump. Screen y grows
-        // downward, so an ascent is a positive difference.
-        const double jumpAscent =
-            m_JumpStartY - m_pOwner->GetPositionComponent()->GetY();
-
-        const double retainedSpeed =
-            fabs(velocity.y) * fabs(g_pApp->GetGlobalOptions()->earlyJumpReleaseFactor);
-        const double apexIfCutNow = clawGravity > 0.0
-            ? jumpAscent + (retainedSpeed * retainedSpeed) / (2.0 * clawGravity) * METERS_TO_PIXELS
-            : jumpAscent;
-        const bool belowMinJumpHeight =
-            apexIfCutNow < g_pApp->GetGlobalOptions()->minJumpHeight;
-
-        if (m_pOwner->GetName() == "Claw")
-        {
-            //LOG("CurrentSpeed.y: " + ToStr(m_CurrentSpeed.y));
-        }
-        if (ySpeed < 0 && !m_IgnoreJump)
-        {
-            // Button held: drive the jump at the ramped speed. maxJumpSpeed is
-            // the CAP on that ramp, and is applied again as a clamp further
-            // down in this same function.
-            //
-            // ... except over the last stretch, where the original BRAKES into
-            // its apex rather than running at full speed into a clamp.
-            //
-            // Measured on the original, ms from the take-off frame to each
-            // height over a full jump, and the segment speeds that implies:
-            //
-            //     height    20    40    60    80   100   120   130
-            //     original  50.6 106.3 153.5 196.9 238.9 280.1 306.9
-            //     openclaw  53.0 101.0 147.3 190.1 232.0 274.7 296.5
-            //
-            //     segment      100 -> 120 px   120 -> 130 px
-            //     original        485 px/s        373 px/s
-            //     openclaw        468 px/s        459 px/s
-            //
-            // OpenClaw tracks the original to within 2% for the whole body of
-            // the climb and then does not slow down at all: the original's raw
-            // per-frame rise ends -8, -8, -8, -8, -6, -6, -2 where OpenClaw's
-            // ends -4.7, -2.4, -4.7, -2.4 and simply stops. That braking phase
-            // is worth ~35 ms of airtime, which was the whole of the full
-            // jump's -0.024 s parity gap.
-            //
-            // Stated as the speed that can still be shed in the climb that is
-            // left, so the taper ends exactly where the height cut already
-            // does and needs no second threshold to agree with it.
-            // jumpBrakeScale is in units of Claw's own gravity, which is how
-            // it was measured: ~7200-8200 px/s^2 against a fall of 2682.
-            //
-            // The climb left is measured against m_JumpStartY, in real screen
-            // pixels, and NOT as m_MaxJumpHeight - m_HeightInAir. Those two are
-            // not in the same units as each other or as anything measurable:
-            // m_MaxJumpHeight 145 produces a 136 px apex, because ClawPhysics
-            // accumulates m_HeightInAir out of per-substep body-vs-actor
-            // differences. Driving the brake off that pair does not work at any
-            // setting -- measured, a scale of 1.5 left the 120->130 px segment
-            // at 452 px/s, exactly the unbraked figure, while 0.75 pulled the
-            // 100->120 segment down to 388 against the original's 465, i.e. the
-            // brake was either inert or already active 40 px too early. Hence
-            // jumpBrakeApex, in the same real pixels the original was measured
-            // in. It duplicates a height limit that already exists, which is
-            // ugly, and it is the only unit the two engines share.
-            //
-            // Held jumps only. A tapped one is governed by the floor and its
-            // cut below, which aims at minJumpHeight directly.
-            m_JumpHoldMs += msDiff;
-            double heldDriveSpeed = jumpDriveSpeed;
-            const double brakeScale = fabs(g_pApp->GetGlobalOptions()->jumpBrakeScale);
-            const double climbLeft =
-                g_pApp->GetGlobalOptions()->jumpBrakeApex - jumpAscent;
-            if (!g_pApp->GetGameCheats()->clawSuperJump && brakeScale > 0.0 && clawGravity > 0.0 && climbLeft > 0.0)
-            {
-                heldDriveSpeed = std::min(heldDriveSpeed,
-                    sqrt(2.0 * clawGravity * brakeScale * (climbLeft / METERS_TO_PIXELS)));
-            }
-            SetVelocity(Point(velocity.x, -1.0 * heldDriveSpeed));
-        }
-        else if (ySpeed < 0 && m_IgnoreJump)
-        {
-            m_CurrentSpeed.y = 0;
-        }
-        // Button released, but cutting the jump now would land below
-        // minJumpHeight: keep driving it as though it were still held.
-        //
-        // The ascent is measured against m_JumpStartY, NOT m_HeightInAir --
-        // see the note on that member. m_HeightInAir stops advancing the
-        // moment the button comes up, which is precisely when this branch
-        // starts caring, and gating on it drove every short tap to full jump
-        // height because the gate could never be reached.
-        //
-        // velocity.y < 0 is what makes this safe against a ceiling. Anything
-        // that stops Claw's ascent -- a head contact, the m_MaxJumpHeight cut
-        // -- leaves him at zero or falling, and the branch then never fires
-        // again for that jump. m_IsJumping and !m_bIsForcedUp keep it off
-        // rises that are not his own jump: ropes, elevators, springboards.
-        else if (ySpeed >= 0 && velocity.y < 0 && m_IsJumping && !m_bIsForcedUp &&
-                 !m_JumpWasCut && belowMinJumpHeight && jumpAscent < m_MaxJumpHeight)
-        {
-            m_JumpHoldMs += msDiff;
-            m_JumpFloorDriven = true;
-            SetVelocity(Point(velocity.x, -1.0 * jumpDriveSpeed));
-        }
-        // Button released above the floor: keep a FRACTION of what Claw is
-        // doing, rather than clamping him to a fixed speed. Once per jump --
-        // m_JumpWasCut exists because a proportional cut, unlike the fixed
-        // clamp it replaces, is not self-limiting: reapplying it every frame
-        // would decay the ascent to nothing instead of stopping at one cut.
-        else if (ySpeed >= 0 && velocity.y < 0 && m_IsJumping && !m_bIsForcedUp &&
-                 !m_JumpWasCut)
-        {
-            m_JumpWasCut = true;
-            double cutSpeed =
-                fabs(velocity.y) * fabs(g_pApp->GetGlobalOptions()->earlyJumpReleaseFactor);
-
-            // A jump the floor was still driving is cut AT the floor, not
-            // proportionally.
-            //
-            // The floor branch above re-tests once per frame, and Claw climbs
-            // ~3 px in a frame, so the frame on which `apexIfCutNow` finally
-            // reaches minJumpHeight has usually passed it -- and the
-            // proportional cut then keeps whatever excess that frame added.
-            // Measured, the apex came out 45.6-45.8 px against the original's
-            // exact 45.0, and raising ClawGravityScale to 3.55 widened it to
-            // 46.9: a stiffer gravity shortens the coast term of apexIfCutNow,
-            // so more of the predicate comes from the ascent, which is the part
-            // that advances a whole frame at a time.
-            //
-            // Aiming the cut at the floor removes the frame from the answer:
-            // solve the same equation the floor branch tests, for the speed
-            // whose coast lands exactly on minJumpHeight. It can only ever slow
-            // Claw further -- min() against the proportional cut -- so a jump
-            // that was never floor-driven, and any cut already below the floor,
-            // is untouched.
-            if (m_JumpFloorDriven && clawGravity > 0.0)
-            {
-                const double climbLeft =
-                    g_pApp->GetGlobalOptions()->minJumpHeight - jumpAscent;
-                const double toFloor = climbLeft > 0.0
-                    ? sqrt(2.0 * clawGravity * (climbLeft / METERS_TO_PIXELS))
-                    : 0.0;
-                cutSpeed = std::min(cutSpeed, toFloor);
-            }
-
-            SetVelocity(Point(velocity.x, -1.0 * cutSpeed));
-        }
-        velocity = GetVelocity();
-
-        if (fabs(m_CurrentSpeed.x) > DBL_EPSILON)
-        {
-            // Two-tier movement, matching the 1997 original: walk first, and
-            // only after runningSpeedTime of CONTINUOUS movement in the same
-            // direction does the faster running speed take over.
-            //
-            // Measured on the original and confirmed on the 1.4.5.4 repack:
-            //   268 px/s, stepping to 331 px/s at 1500ms to the millisecond
-            //   stopping        -> resets
-            //   turning around  -> resets (and the tier is re-earned)
-            //   AIRBORNE        -> does not reset, but does not advance either
-            //
-            // The timer counts GROUNDED time only. Read out of the original's
-            // RunningSpeedTime at 200 Hz, it freezes for the whole of a jump or
-            // a fall and resumes on landing: walking off a 64 px ledge it holds
-            // at 1033 from the frame Claw leaves the ground to the frame he
-            // lands, and sprint-jump holds at 482 for the entire 0.63 s arc.
-            // Hence the wall-clock delay is runningSpeedTime PLUS any airtime,
-            // which is why the original steps at ~1.72 s on this level's ledge
-            // and at ~1.50 s on flat ground.
-            //
-            // Ground state comes from the foot sensor, not m_IsRunning (forced
-            // false while jumping) and not IsInAir(), whose m_IsFalling lags by
-            // most of a short drop.
-            Direction moveDir = m_CurrentSpeed.x < 0 ? Direction_Left : Direction_Right;
-            if (moveDir != m_RunSpeedDirection)
-            {
-                m_RunSpeedDirection = moveDir;
-                m_RunningSpeedTimerMs = 0;
-            }
-            else if (IsOnGround())
-            {
-                m_RunningSpeedTimerMs += msDiff;
-            }
-
-            double runSpeed = g_pApp->GetGlobalOptions()->runSpeed;
-            if ((int)m_RunningSpeedTimerMs >= g_pApp->GetGlobalOptions()->runningSpeedTime)
-            {
-                runSpeed = g_pApp->GetGlobalOptions()->runningSpeed;
-            }
-
-            // Catnip overrides both tiers. Whether the original's catnip speed
-            // is itself two-tiered was never measured, so this keeps the
-            // pre-existing single-speed behaviour rather than inventing one.
-            if (auto pPowerupComp = MakeStrongPtr(m_pOwner->GetComponent<PowerupComponent>()))
-            {
-                if (pPowerupComp->HasPowerup(PowerupType_Catnip))
-                {
-                    runSpeed = g_pApp->GetGlobalOptions()->powerupRunSpeed;
-                }
-            }
-            SetVelocity(Point(m_CurrentSpeed.x < 0 ? -1.0 * runSpeed : runSpeed, velocity.y));
-        }
-        else
-        {
-            // Standing still resets the tier -- measured.
-            m_RunningSpeedTimerMs = 0;
-            SetVelocity(Point(0, velocity.y));
-        }
-
-        if (m_pMovingPlatformContact && fabs(m_CurrentSpeed.x) < DBL_EPSILON)
-        {
-            // Not moving while getting carried, set high friction
-            m_pMovingPlatformContact->SetFriction(100.0f);
-        }
-        else if (m_pMovingPlatformContact && (fabs(m_CurrentSpeed.x) > DBL_EPSILON))
-        {
-            // Moving while on platform
-            m_pMovingPlatformContact->SetFriction(0.0f);
-            Point externalSourceSpeedX(m_ExternalSourceSpeed.x, 0);
-            m_pPhysics->VAddLinearSpeed(m_pOwner->GetGUID(), externalSourceSpeedX);
-
-            // If moving on platform, be slower
-            velocity = GetVelocity();
-            velocity.Set((velocity.x * 2) / 3, velocity.y);
-            SetVelocity(velocity);
-        }
-        else if (fabs(m_ExternalConveyorBeltSpeed.x) > DBL_EPSILON)
-        {
-            m_pPhysics->VAddLinearSpeed(m_pOwner->GetGUID(), m_ExternalConveyorBeltSpeed);
-            m_ExternalConveyorBeltSpeed.Set(0.0, 0.0);
-        }
-
-        bool applyForce = true;
-        // TODO: Add config to choose between fixed physics timestep and variable
-        /*if (true)
-        {
-            if (m_CurrentSpeed.y > -2)
-            {
-                ApplyForce(m_pPhysics->GetGravity());
-            }
-            //ApplyForce(m_pPhysics->GetGravity());
-        }
-        else
-        {
-            static uint32 timeSinceLastUpdate = 0;
-            const uint32 updateInterval = 1000 / 120;
-
-            timeSinceLastUpdate += msDiff;
-            if (timeSinceLastUpdate >= updateInterval)
-            {
-                ApplyForce(m_pPhysics->GetGravity());
-
-                timeSinceLastUpdate = 0;
-            }
-        }*/
-
-        if (m_pControllableComponent->VIsAttachedToRope())
-        {
-            applyForce = false;
-        }
-
-        // Fermo con un piede sull'orlo: lo regge UpdateEdgeSupport
-        if (m_bOnEdge && GetVelocity().y >= 0)
-        {
-            applyForce = false;
-        }
-
-        bool disableGravity = false;
-        Point gravity = m_pPhysics->GetGravity();
-        velocity = GetVelocity();
-
-        double maxJumpSpeed = -1.0 * fabs(g_pApp->GetGlobalOptions()->maxJumpSpeed);
-        if (g_pApp->GetGameCheats()->clawSuperJump)
-        {
-            maxJumpSpeed = -SUPER_JUMP_SPEED;
-        }
-        double maxFallSpeed = fabs(g_pApp->GetGlobalOptions()->maxFallSpeed);
-
-        if (velocity.y < maxJumpSpeed)
-        {
-            SetVelocity(Point(velocity.x, maxJumpSpeed));
-            applyForce = false;
-        }
-        if (velocity.y > maxFallSpeed)
-        {
-            //LOG("Velocity: " + ToStr(velocity.y));
-            SetVelocity(Point(velocity.x, maxFallSpeed));
-            applyForce = false;
-        }
-        if (applyForce)
-        {
-            m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), m_GravityScale);
-            //ApplyForce(m_pPhysics->GetGravity());
-        }
-        else
-        {
-            m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
-        }
-
-        if (m_bIsForcedUp)
-        {
-            velocity = GetVelocity();
-
-            double springSpeed = -1.0 * fabs(g_pApp->GetGlobalOptions()->springBoardSpringSpeed);
-            SetVelocity(Point(velocity.x, springSpeed));
-        }
 
         /*if (true && applyForce)
         {
@@ -1176,6 +1014,7 @@ set_velocity:
         if (!m_IgnoreJump && m_CurrentSpeed.y <= (-1.0 * DBL_EPSILON))
         {
             m_pControllableComponent->VDetachFromRope();
+            StartJump(CLAW_MIN_JUMP, CLAW_JUMP_HOLD_MS);
         }
 
         if (m_CurrentSpeed.y >= (-1.0 * DBL_EPSILON))
@@ -1196,6 +1035,12 @@ set_velocity:
 // Events
 void PhysicsComponent::OnBeginFootContact()
 {
+    if (m_AirState == AirState_Jump)
+    {
+        // Sta salendo: sfiorare un piano non vuol dire atterrare
+        m_NumFootContacts++;
+        return;
+    }
     if (m_NumFootContacts == 0)
     {
         if (m_pControllableComponent && (m_HeightInAir > 2 /*|| !m_OverlappingKinematicBodiesList.empty()*/))
@@ -1496,6 +1341,12 @@ void PhysicsComponent::OnDetachedFromRope()
 
 void PhysicsComponent::SetIsForcedUp(bool isForcedUp, int forcedUpHeight)
 {
+    // Claw rimbalza con il suo movimento
+    if (isForcedUp && m_pControllableComponent)
+    {
+        m_BounceHeight = forcedUpHeight;
+        return;
+    }
     m_bIsForcedUp = isForcedUp;
     if (isForcedUp)
     {

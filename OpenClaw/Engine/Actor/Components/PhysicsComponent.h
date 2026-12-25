@@ -85,10 +85,11 @@ public:
     float GetHeightInAir() { return m_HeightInAir; }
     void SetHeightInAir(float heightInAir) { m_HeightInAir = heightInAir; }
 
-    // Whether the current jump was released early. Stays set for the rest of
-    // the arc (it is cleared on the ground), which is what lets the animation
-    // side tell a cut hop from a full jump after the apex.
-    bool WasJumpCut() const { return m_JumpWasCut; }
+    // Falso se il salto e' arrivato in cima da solo: allora Claw tiene l'animazione del salto anche scendendo
+    bool HasHitCeiling() const { return m_bHitCeiling; }
+    // In aria Claw segue le regole dell'originale (vedi MoveLikeOriginal)
+    bool IsMovedInAir() const { return m_AirState != AirState_None; }
+    bool IsRunSpeed() const { return m_RunningSpeedTimerMs >= 1500; }
 
     void AddFallHeight(float deltaFallHeight) { m_FallHeight += deltaFallHeight; }
     void SetFallHeight(float fallHeight) { m_FallHeight = fallHeight; }
@@ -192,31 +193,26 @@ private:
 
     // Spring caused us to go up
     bool m_bIsForcedUp;
-    // Actor y the last time Claw was stood on the ground, so the ascent of the
-    // current jump can be measured as a plain position difference.
-    //
-    // m_HeightInAir cannot be used for that. It is accumulated in
-    // ClawPhysics::VSyncVisibleScene inside an `if (CanJump() &&
-    // !GetIgnoreJump())`, and releasing the jump button sets m_IgnoreJump, so
-    // it FREEZES at the height Claw had reached when the button came up. That
-    // is fine for its own job (capping a held jump at m_MaxJumpHeight) and
-    // useless for anything that has to keep measuring after the release --
-    // which the minimum jump height does.
+    // Movimento di Claw come nell'originale
+    enum AirState { AirState_None, AirState_Jump, AirState_Fall };
+    void MoveLikeOriginal(uint32 msDiff);
+    void StartJump(int height, int holdMs);
+    void StartFall();
+    void LeaveAir();
+    AirState m_AirState = AirState_None;
+    double m_AirY = 0;              // Altezza senza arrotondamenti
+    double m_AirSpeed = 0;
+    double m_ExpectedY = 0;         // Dove dovrebbe trovarsi: se e' piu' in basso ha battuto la testa
     double m_JumpStartY;
-    // How long the current jump has been driven, and whether its one
-    // proportional cut has already been spent. Both reset on the ground.
-    uint32 m_JumpHoldMs;
-    bool m_JumpWasCut;
-    // Whether the minimum-jump-height floor drove the last frame, i.e. the
-    // button was already up and the jump was only still climbing to reach
-    // minJumpHeight. Its cut is aimed AT the floor rather than taken
-    // proportionally -- see the cut branch in VOnUpdate. Resets on the ground.
-    bool m_JumpFloorDriven;
-
-    // Upward speed the jump is driven at right now: jumpStartSpeed plus
-    // jumpHoldAcceleration for as long as it has been held, capped at
-    // maxJumpSpeed.
-    double _JumpDriveSpeed() const;
+    double m_JumpTargetY = 0;
+    int m_JumpHoldMs = 0;
+    double m_RestX = 0;
+    double m_RestY = 0;
+    int m_BounceHeight = 0;
+    bool m_bHitCeiling = true;
+    bool m_bLeaveLadder = false;
+    bool m_bJumpHeld = false;
+    bool m_bJumpPressed = false;
     int m_ForcedUpHeight;
 
     b2Contact* m_pTopLadderContact;

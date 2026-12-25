@@ -286,6 +286,30 @@ bool EnemyBrain::TakeNeedsBorders()
     return bNeeds;
 }
 
+bool EnemyBrain::GetBody(int& left, int& right, int& feet) const
+{
+    left = -20;
+    right = 20;
+    feet = 61;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Rat: left = -23; right = 28; feet = 33; return false;
+        case EnemyKind_HermitCrab: left = -25; right = 30; feet = 23; return false;
+        case EnemyKind_Fish: return false;
+        case EnemyKind_Soldier: left = -15; right = 15; feet = 50; break;
+        case EnemyKind_Officer:
+        case EnemyKind_TownGuard1: feet = 51; break;
+        case EnemyKind_CutThroat:
+        case EnemyKind_RobberThief: feet = 55; break;
+        case EnemyKind_TownGuard2: feet = 71; break;
+        case EnemyKind_PegLeg:
+        case EnemyKind_Katherine: feet = 50; break;
+        case EnemyKind_LaRaux: left = 0; feet = 52; break;
+        default: break;
+    }
+    return true;
+}
+
 bool EnemyBrain::CanBeGrabbed() const
 {
     switch (m_State)

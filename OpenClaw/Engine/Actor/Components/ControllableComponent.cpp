@@ -13,6 +13,10 @@
 #include "ControllerComponents/LifeComponent.h"
 #include "FollowableComponent.h"
 #include "LiftableComponent.h"
+#include "DestroyableComponent.h"
+#include "HazardComponents.h"
+#include "EnemyAI/EnemyAIComponent.h"
+#include "EnemyAI/EnemyBrain.h"
 
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
@@ -443,18 +447,8 @@ void ClawControllableComponent::VOnStartFalling()
         return;
     }
 
-    // A jump that was cut short keeps the JUMP animation for the whole arc.
-    // The original only shows the fall pose when the jump ran all the way to
-    // its ceiling, or when Claw falls without having jumped at all. Read off
-    // the original's own image id at 200 Hz: a 200 ms hold (116 px) plays
-    // JUMP.ANI's frames 271..280 from launch to landing without ever reaching
-    // FALL.ANI, while a 225 ms hold (134 px, the full jump) switches to
-    // FALL.ANI's 278 at the apex.
-    //
-    // Nothing is lost on a long fall by staying: JUMP.ANI's 27 frames run
-    // through images 278..282, the same poses FALL.ANI cycles, so the two only
-    // differ over the first half second -- which is the whole of a hop.
-    if (m_pPhysicsComponent->WasJumpCut() &&
+    // Chi arriva in cima al salto senza battere la testa tiene l'animazione del salto fino a terra
+    if (!m_pPhysicsComponent->HasHitCeiling() &&
         m_pClawAnimationComponent->GetCurrentAnimationName() == "jump")
     {
         m_State = ClawState_Falling;
@@ -649,6 +643,99 @@ void ClawControllableComponent::VOnStopClimbing()
     m_pClawAnimationComponent->PauseAnimation();
 }
 
+Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& feet)
+{
+    Actor* pTarget = NULL;
+    distance = 999999;
+    bPerson = false;
+    feet = 0;
+    const Point claw = m_pPositionComponent->GetPosition();
+    const bool bRight = m_Direction == Direction_Right;
+    for (const auto& entry : g_pApp->GetGameLogic()->GetActors())
+    {
+        Actor* pActor = entry.second.get();
+        if (!pActor || pActor->GetGUID() == m_pOwner->GetGUID() || !pActor->GetPositionComponent())
+        {
+            continue;
+        }
+        const Point position = pActor->GetPositionComponent()->GetPosition();
+        if (fabs(position.y - claw.y) >= 100 || fabs(position.x - claw.x) > 400)
+        {
+            continue;
+        }
+
+        int left = -20, right = 20, bottom = 61;
+        bool bIsPerson = false;
+        if (EnemyAIComponent* pEnemy = pActor->GetRawComponent<EnemyAIComponent>())
+        {
+            if (pEnemy->IsDead() || pEnemy->IsLifted())
+            {
+                continue;
+            }
+            bIsPerson = pEnemy->GetBrain() != NULL && pEnemy->GetBrain()->GetBody(left, right, bottom);
+        }
+        else if (LiftableComponent::GetLiftable(pActor->GetGUID()) != NULL)
+        {
+            // Barile
+            right = 19;
+            bottom = 60;
+        }
+        else if (pActor->GetRawComponent<CrateStackComponent>() != NULL || pActor->GetRawComponent<DestroyableComponent>() != NULL)
+        {
+            left = -23;
+            right = 32;
+        }
+        else
+        {
+            continue;
+        }
+
+        // Le cose che non sono persone contano come piu' lontane di 48 punti
+        const int margin = bIsPerson ? 0 : 48;
+        int d;
+        if (bRight)
+        {
+            const double edge = position.x + left + margin;
+            if (claw.x >= edge) { continue; }
+            d = (int)(edge - (claw.x + 15));
+        }
+        else
+        {
+            const double edge = position.x + right - margin;
+            if (edge >= claw.x) { continue; }
+            d = (int)(claw.x - 22 - edge);
+        }
+        if (d < distance)
+        {
+            distance = d;
+            pTarget = pActor;
+            bPerson = bIsPerson;
+            feet = bottom;
+        }
+    }
+    return pTarget;
+}
+
+// Come nell'originale: addosso a una persona pugno, montante o calcio, a due passi la spada,
+// e quando non c'e' nessuno a caso
+void ClawControllableComponent::ChooseAttack()
+{
+    static const char* s_Attacks[] = { "swipe", "uppercut", "punch", "kick" };
+    int distance, feet;
+    bool bPerson;
+    Actor* pTarget = FindTarget(distance, bPerson, feet);
+    int attack = rand() % 4;
+    if (attack == 0 || attack == 3)
+    {
+        attack = rand() % 4;
+    }
+    if (pTarget != NULL && distance <= 150)
+    {
+        attack = bPerson && distance < 32 ? 1 + rand() % 3 : 0;
+    }
+    m_pClawAnimationComponent->SetAnimation(s_Attacks[attack]);
+}
+
 void ClawControllableComponent::OnAttack()
 {
     // Claw cannot attack while carrying something, attack button throws it instead
@@ -680,6 +767,12 @@ void ClawControllableComponent::OnAttack()
         m_pClawAnimationComponent->SetAnimation("duckswipe");
         m_State = ClawState_DuckAttacking;
     }
+    else if (m_LookingUpTime > 0)
+    {
+        // Su e attacco insieme: solleva, e se non c'e' niente da sollevare non fa nulla
+        TryLiftObject();
+        return;
+    }
     else
     {
         // Fire/Ice/Lightning sword powerups have always swipe anim
@@ -691,19 +784,7 @@ void ClawControllableComponent::OnAttack()
         }
         else
         {
-            int attackType = rand() % 5;
-            if (attackType == 0)
-            {
-                m_pClawAnimationComponent->SetAnimation("kick");
-            }
-            else if (attackType == 1)
-            {
-                m_pClawAnimationComponent->SetAnimation("uppercut");
-            }
-            else
-            {
-                m_pClawAnimationComponent->SetAnimation("swipe");
-            }
+            ChooseAttack();
         }
         
         m_State = ClawState_Attacking;
@@ -970,6 +1051,18 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
 {
     const std::string animName = pAnimation->GetName();
 
+    const bool bAttack = animName == "swipe" || animName == "kick" || animName == "uppercut" || animName == "punch" ||
+        animName == "jumpswipe" || animName == "duckswipe";
+    const bool bShot = animName.find("predynamite") == std::string::npos &&
+        (animName.find("pistol") != std::string::npos || animName.find("magic") != std::string::npos ||
+         animName.find("dynamite") != std::string::npos);
+    // Anche l'ultima immagine si vede per tutta la sua durata
+    if ((bAttack || bShot) && pLastFrame->idx + 1 == pAnimation->GetAnimFramesSize())
+    {
+        SetCurrentPhysicsState();
+        return;
+    }
+
     if (animName.find("predynamite") != std::string::npos && pAnimation->IsAtLastAnimFrame())
     {
         pAnimation->Pause();
@@ -984,10 +1077,15 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
         if (m_pAmmoComponent->CanFire())
         {
             AmmoType projectileType = m_pAmmoComponent->GetActiveAmmoType();
-            int32 offsetX = 50;
+            const bool bInAir = animName.find("jump") != std::string::npos;
+            int32 offsetX = 71;
+            int32 offsetY = IsDucking() ? 23 : -21;
+            if (animName.find("magic") != std::string::npos)
+            {
+                offsetX = IsDucking() ? 68 : (bInAir ? 75 : 54);
+                offsetY = IsDucking() ? 24 : -8;
+            }
             if (m_Direction == Direction_Left) { offsetX *= -1; }
-            int32 offsetY = -20;
-            if (IsDucking()) { offsetY += 40; }
 
             // Dinamite: velocita' come nell'originale, secondo quanto si e' tenuto premuto
             // (da 50 a 2000 ms, forza da 0 a 200). In salto vale sempre 500 ms.
@@ -1039,28 +1137,20 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
         }
     }
 
-    if (((animName.find("pistol") != std::string::npos) || 
-        (animName.find("magic") != std::string::npos) || 
-        (animName.find("dynamite") != std::string::npos))
-        && pAnimation->IsAtLastAnimFrame())
+    if (bAttack)
     {
-        SetCurrentPhysicsState();
-    }
-    else if ((animName == "swipe" ||
-            animName == "kick" ||
-            animName == "uppercut" ||
-            animName == "jumpswipe" ||
-            animName == "duckswipe"))
-    {
-        if (pAnimation->GetCurrentAnimationFrame()->hasEvent ||
-            (animName == "swipe" && pNewFrame->idx == 3))
+        if (pNewFrame->isStrike)
         {
             Point position = m_pPositionComponent->GetPosition();
-            Point positionOffset(60, 20);
+            // Da dove parte il colpo delle spade magiche
+            Point positionOffset(95, 15);
             if (animName == "jumpswipe")
             {
-                positionOffset.y -= 10;
-                positionOffset.x += 5;
+                positionOffset = Point(75, 10);
+            }
+            else if (animName == "duckswipe")
+            {
+                positionOffset = Point(95, 25);
             }
             if (m_Direction == Direction_Left)
             {
@@ -1114,12 +1204,15 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
                     damage = 0;
                 }
 
-                // Hit area reaches from Claw's center to the tip of the swing. Crates do not block
-                // Claw, so a crate he walked into would otherwise be in the gap in front of him
-                const Point meleeSize(fabs(positionOffset.x) + 25, 25);
+                // Riquadro colpito, dai valori dell'originale: spada, spada da accucciato, montante, pugno e calcio
+                SDL_Rect hit = { 30, -2, 112, 19 };
+                if (animName == "duckswipe") { hit = { 30, 19, 105, 37 }; }
+                else if (animName == "uppercut") { hit = { 0, -19, 56, 19 }; }
+                else if (animName == "punch" || animName == "kick") { hit = { 0, -2, 56, 19 }; }
+                const Point meleeSize(hit.w - hit.x, hit.h - hit.y);
                 Point meleePosition = m_pPositionComponent->GetPosition();
-                meleePosition.x += (m_Direction == Direction_Left ? -1.0 : 1.0) * meleeSize.x / 2;
-                meleePosition.y = position.y;
+                meleePosition.x += (m_Direction == Direction_Left ? -1.0 : 1.0) * (hit.x + hit.w) / 2.0;
+                meleePosition.y += (hit.y + hit.h) / 2.0;
 
                 ActorTemplates::CreateAreaDamage(
                     meleePosition,
@@ -1131,10 +1224,6 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
                     m_Direction,
                     m_pOwner->GetGUID());
             }
-        }
-        if (pAnimation->IsAtLastAnimFrame())
-        {
-            SetCurrentPhysicsState();
         }
     }
 
@@ -1209,10 +1298,19 @@ bool ClawControllableComponent::TryLiftObject()
         return false;
     }
 
-    // TODO: Data drive
-    const Point liftReach(70, 60);
-    LiftableComponent* pLiftable = LiftableComponent::FindLiftable(m_pPositionComponent->GetPosition(), m_Direction, liftReach);
-    if (pLiftable == NULL)
+    // Solo la cosa piu' vicina, davanti, a portata di mano e con i piedi alla stessa altezza
+    int distance, feet;
+    bool bPerson;
+    Actor* pTarget = FindTarget(distance, bPerson, feet);
+    LiftableComponent* pLiftable = pTarget != NULL && distance < 64 ? LiftableComponent::GetLiftable(pTarget->GetGUID()) : NULL;
+    if (pLiftable == NULL || !pLiftable->VCanBeLifted())
+    {
+        return false;
+    }
+    const Point claw = m_pPositionComponent->GetPosition();
+    const Point target = pTarget->GetPositionComponent()->GetPosition();
+    const double inFront = (target.x - claw.x) * (m_Direction == Direction_Left ? -1.0 : 1.0);
+    if (inFront < (bPerson ? 0 : -20) || fabs(claw.y + 60 - target.y - feet) >= 21)
     {
         return false;
     }

@@ -46,7 +46,11 @@ void ClawHumanView::VOnUpdate(uint32 msDiff)
 {
     // Update engine, then game specific stuff
     HumanView::VOnUpdate(msDiff);
+}
 
+// Prima che i personaggi si muovano, cosi' un tasto vale nello stesso fotogramma come nell'originale
+void ClawHumanView::VReadControls(uint32 msDiff)
+{
     // Actor controller has higher priority
     if (m_pActorController)
     {

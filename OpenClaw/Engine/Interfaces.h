@@ -706,6 +706,8 @@ public:
 
     virtual bool VOnEvent(SDL_Event& evt) = 0;
     virtual void VOnUpdate(uint32_t msDiff) = 0;
+    // Legge i comandi del giocatore, prima che i personaggi si muovano
+    virtual void VReadControls(uint32_t msDiff) { }
 };
 
 class IScreenElement

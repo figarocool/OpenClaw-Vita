@@ -1,4 +1,6 @@
 #include "AreaDamageComponent.h"
+#include "PowderKegComponent.h"
+#include "PositionComponent.h"
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
 
@@ -75,6 +77,18 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
         // This is a hacky part
         SDL_Rect areaDamageAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(m_pOwner->GetGUID(), false);
         SDL_Rect actorAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pActorWhoPickedThis->GetGUID(), true);
+
+        // Il corpo del barile e' piu' basso della sua immagine: la spadata in piedi gli passa sopra,
+        // come nell'originale, e per colpirlo bisogna abbassarsi
+        if (m_DamageType == DamageType_MeleeAttack && MakeStrongPtr(pActorWhoPickedThis->GetComponent<PowderKegComponent>()))
+        {
+            const Point kegPosition = pActorWhoPickedThis->GetPositionComponent()->GetPosition();
+            const SDL_Rect kegBody = { (int)kegPosition.x - 20, (int)kegPosition.y - 18, 39, 47 };
+            if (!SDL_HasIntersection(&areaDamageAABB, &kegBody))
+            {
+                return false;
+            }
+        }
 
         SDL_Rect impactRect;
         Point contactPoint;

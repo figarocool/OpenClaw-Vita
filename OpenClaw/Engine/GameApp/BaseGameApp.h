@@ -330,6 +330,7 @@ struct DebugOptions
         lastImplementedLevel = 7;
         skipMenuToLevel = 9;
         telemetryMode = false;
+        telemetryObjects = false;
         noEnemies = false;
         // --start-pos X,Y. Level 1's start clearing has an archway that caps a
         // full jump at 134 px against the 145 the engine schedules, so any
@@ -349,6 +350,7 @@ struct DebugOptions
     int skipMenuToLevel;
     bool bSkipBossFightIntro;
     bool telemetryMode;
+    bool telemetryObjects;
     bool noEnemies;
     double startPosX;
     double startPosY;
@@ -409,6 +411,8 @@ public:
 
     // Main loop
     int32 Run();
+    void ReportObjects();
+    bool WaitForStep();
     void StepLoop();
 
     // This is provided to be used the engine

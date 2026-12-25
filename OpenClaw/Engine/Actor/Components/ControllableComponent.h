@@ -204,6 +204,9 @@ private:
 
     // Lift / carry / throw of powder kegs and enemies
     bool TryLiftObject();
+    // Il nemico, la cassa o il barile piu' vicino nella direzione in cui guarda. Distanza fra i due corpi
+    Actor* FindTarget(int& distance, bool& bPerson, int& feet);
+    void ChooseAttack();
     void ThrowCarriedObject();
     void ReleaseCarriedObject(int power);
     void UpdateThrowCharge(uint32 msDiff);

@@ -14,6 +14,7 @@ public:
 
     virtual bool VOnEvent(SDL_Event& event) override;
     virtual void VOnUpdate(uint32 msDiff) override;
+    virtual void VReadControls(uint32 msDiff) override;
     virtual void VOnAttach(uint32 gameViewId, uint32 actorId) override;
 
     virtual void VSetControlledActor(uint32 actorId) override;

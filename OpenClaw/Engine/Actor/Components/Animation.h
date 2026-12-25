@@ -106,6 +106,7 @@ private:
     bool Initialize(const std::vector<AnimationFrame> &animFrames, const char* animationName, AnimationComponent* owner);
     bool Initialize(int numAnimFrames, int animFrameTime, const char* animName, AnimationComponent* owner);
 
+    void Advance(uint32 msDiff);
     void PlayFrameSound(const std::string& sound);
 
     std::string _name;
@@ -113,6 +114,7 @@ private:
     int32 _currentTime;
     int32 _delay;
     bool _paused;
+    bool _justStarted = true;
     bool _reversed;
     bool _isBeingReversed;
 

@@ -261,7 +261,12 @@ void ClawPhysics::VSyncVisibleScene()
                 bool wasJumping = pPhysicsComponent->IsJumping();
                 // Set jumping / falling properties
                 //if ((uint32)bodyPixelPosition.y != (uint32)actorPixelPosition.y)
-                if (fabs(bodyPixelPosition.y - actorPixelPosition.y) > DBL_EPSILON)
+                if (pPhysicsComponent->IsMovedInAir())
+                {
+                    // Claw in aria: salto e caduta li decide PhysicsComponent
+                    pPhysicsComponent->AddFallHeight((std::max)(0.0, bodyPixelPosition.y - actorPixelPosition.y));
+                }
+                else if (fabs(bodyPixelPosition.y - actorPixelPosition.y) > DBL_EPSILON)
                 {
                     // He might be on platform
                     if (pPhysicsComponent->IsOnGround())
@@ -397,26 +402,18 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
 {
     //PROFILE_CPU("ClawPhysics::VOnUpdate");
 
-    // Fixed physics timestep: 200 Hz (dt = 0.005s / 5ms exact)
+    // Passi da circa 5 ms (8 sulla Vita, che e' piu' lenta), sempre un numero intero per fotogramma:
+    // cosi' lo spostamento deciso per un fotogramma viene fatto tutto in quel fotogramma
 #ifdef VITA
-    // Sulla Vita 120 passi al secondo: due per fotogramma, molto piu' leggeri di 200
-    const float fixedDt = 1.0f / 120.0f;
+    const float wantedStep = 1.0f / 120.0f;
 #else
-    const float fixedDt = 1.0f / 200.0f;
+    const float wantedStep = 1.0f / 200.0f;
 #endif
-    const float maxFrameTime = 0.1f;
-
-    float frameTime = msDiff / 1000.0f;
-    if (frameTime > maxFrameTime)
+    const float frameTime = (std::min)(msDiff / 1000.0f, 0.1f);
+    const int steps = (std::max)(1, (int)(frameTime / wantedStep + 0.5f));
+    for (int i = 0; i < steps && frameTime > 0; i++)
     {
-        frameTime = maxFrameTime;
-    }
-    m_PhysicsAccumulator += frameTime;
-
-    while (m_PhysicsAccumulator >= fixedDt)
-    {
-        m_pWorld->Step(fixedDt, 10, 8);
-        m_PhysicsAccumulator -= fixedDt;
+        m_pWorld->Step(frameTime / steps, 10, 8);
     }
 
     // Remove actors form physics simulation which are scheduled to be destroyed

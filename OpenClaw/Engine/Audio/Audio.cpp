@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "Audio.h"
+#include "VitaMusic.h"
 #include "../Events/EventMgr.h"
 #include "../Events/Events.h"
 
@@ -92,6 +93,9 @@ bool Audio::Initialize(const GameOptions& config)
     {
         return false;
     }
+#elif defined(VITA)
+    // Senza strumenti il gioco va avanti lo stesso, ma senza musica
+    VitaMusic::Init();
 #elif !defined(__EMSCRIPTEN__)
     // SDL_mixer's FluidSynth backend plays nothing without a SoundFont.
     // Prefer one given via SDL_SOUNDFONTS, otherwise use the game's own from its CD (MUSIC dir).
@@ -169,6 +173,9 @@ static int SetupPlayMusicThread(void* pData)
         //__LOG_ERROR("Audio::SetMusicVolume: Failed due to RPC exception");
     }
     RpcEndExcept;
+#elif defined(VITA)
+    VitaMusic::Play(pMusicInfo->pMusicData, pMusicInfo->musicSize, pMusicInfo->looping);
+    VitaMusic::SetPaused(pMusicInfo->musicVolume == -1);
 #else
     SDL_RWops* pRWops = SDL_RWFromMem((void*)pMusicInfo->pMusicData, pMusicInfo->musicSize);
     Mix_Music* pMusic = Mix_LoadMUS_RW(pRWops, 0);
@@ -213,6 +220,8 @@ void Audio::PauseMusic()
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Audio::PauseMusic: Failed due to RPC exception");
     }
     RpcEndExcept
+#elif defined(VITA)
+    VitaMusic::SetPaused(true);
 #else
     Mix_PauseMusic();
 #endif //_WIN32
@@ -231,6 +240,8 @@ void Audio::ResumeMusic()
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Audio::ResumeMusic: Failed due to RPC exception");
     }
     RpcEndExcept
+#elif defined(VITA)
+    VitaMusic::SetPaused(false);
 #else
     Mix_ResumeMusic();
 #endif //_WIN32
@@ -248,6 +259,8 @@ void Audio::StopMusic()
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "AudioMgr::StopMusic: Failed due to RPC exception");
     }
     RpcEndExcept
+#elif defined(VITA)
+    VitaMusic::Stop();
 #else
     Mix_HaltMusic();
 #endif //_WIN32
@@ -273,6 +286,8 @@ void Audio::SetMusicVolume(int volumePercentage)
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "AudioMgr::SetMusicVolume: Failed due to RPC exception");
     }
     RpcEndExcept
+#elif defined(VITA)
+    VitaMusic::SetVolume(m_MusicVolume);
 #else
     Mix_VolumeMusic(m_MusicVolume);
 #endif //_WIN32

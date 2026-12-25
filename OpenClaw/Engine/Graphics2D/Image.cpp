@@ -4,6 +4,16 @@
 #include "Image.h"
 #include "../SharedDefines.h"
 
+size_t Image::s_TexturesSize = 0;
+
+void Image::CountTexture()
+{
+    // 4 byte per punto, righe arrotondate a 8 punti come sulla Vita
+    s_TexturesSize -= m_TextureSize;
+    m_TextureSize = m_pTexture ? (size_t)((m_Width + 7) & ~7) * m_Height * 4 : 0;
+    s_TexturesSize += m_TextureSize;
+}
+
 Image::Image()
     :
     m_Width(0),
@@ -23,6 +33,7 @@ Image::Image(SDL_Texture* pSDLTexture)
 {
     assert(pSDLTexture != NULL);
     SDL_QueryTexture(pSDLTexture, NULL, NULL, &m_Width, &m_Height);
+    CountTexture();
 }
 
 Image::~Image()
@@ -30,6 +41,7 @@ Image::~Image()
     if (m_pTexture) {
         SDL_DestroyTexture(m_pTexture);
         m_pTexture = NULL;
+        CountTexture();
     }
 }
 
@@ -216,6 +228,7 @@ bool Image::Initialize(WapPid* pid, SDL_Renderer* renderer)
         return false;
     }
 
+    CountTexture();
     return true;
 }
 
@@ -230,5 +243,6 @@ bool Image::Initialize(SDL_Texture* pTexture)
     m_OffsetX = m_OffsetY = 0;
     m_pTexture = pTexture;
 
+    CountTexture();
     return true;
 }

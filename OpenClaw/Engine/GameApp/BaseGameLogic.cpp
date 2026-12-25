@@ -1,3 +1,6 @@
+#ifdef VITA
+#include <malloc.h>
+#endif
 #include "../Actor/ActorFactory.h"
 #include "../UserInterface/HumanView.h"
 #include "../UserInterface/Cutscene.h"
@@ -259,6 +262,9 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
     // Stop all audio
     g_pApp->GetAudio()->StopAllSounds();
+
+    // Via immagini e suoni del livello di prima: sulla Vita dopo tre o quattro livelli finirebbe la memoria video
+    g_pApp->GetResourceCache()->Flush();
 
     m_pPhysics.reset(CreateClawPhysics());
     g_pApp->m_GameCheats.ResetLevelLook();
@@ -947,6 +953,14 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
 
         case GameState_LoadingLevel:
         {
+            LOG("Memoria video delle immagini: " + ToStr((int)(Image::GetTexturesSize() >> 20)) + " MB");
+#ifdef VITA
+            {
+                const struct mallinfo memory = mallinfo();
+                LOG("Memoria usata: " + ToStr((int)(memory.uordblks >> 20)) + " MB, presa in tutto: " +
+                    ToStr((int)(memory.arena >> 20)) + " MB di 224");
+            }
+#endif
             VChangeState(GameState_IngameRunning);
             break;
         }

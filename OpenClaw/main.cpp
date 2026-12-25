@@ -35,6 +35,12 @@ extern "C" void Java_org_libsdl_app_SDLActivity_nativeInit( \
 }
 #endif //ANDROID
 
+#ifdef VITA
+// Memoria del gioco: i 128 MB di base non bastano, 10 livelli su 14 si chiudevano durante il caricamento.
+// Funziona insieme ad ATTRIBUTE2=12 nel pacchetto (vedi CMakeLists.txt)
+extern "C" { unsigned int _newlib_heap_size_user = 224 * 1024 * 1024; }
+#endif
+
 int main(int argc, char* argv[])
 {
 #ifdef _CRTDBG_MAP_ALLOC

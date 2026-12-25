@@ -30,13 +30,21 @@ public:
     int GetDevHead() const { return m_DevHead; }
     void SetDevHead(int head) { m_DevHead = head; }
 
+    // Memoria video occupata da tutte le immagini: sulla Vita ce n'e' poca
+    static size_t GetTexturesSize() { return s_TexturesSize; }
+
     SDL_Rect GetPositonRect(int32_t x, int32_t y);
 
 private:
     bool Initialize(WapPid* pid, SDL_Renderer* renderer);
     bool Initialize(SDL_Texture* pTexture);
 
+    void CountTexture();
+
+    static size_t s_TexturesSize;
+
     SDL_Texture* m_pTexture;
+    size_t m_TextureSize = 0;
     int m_Width;
     int m_Height;
     int m_OffsetX;

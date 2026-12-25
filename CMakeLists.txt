@@ -176,6 +176,7 @@ else (Emscripten)
                 libwap
                 tinyxml
                 Box2D
+                fluidsynth
                 SDL2_mixer
                 SDL2_ttf
                 SDL2_image
@@ -234,6 +235,8 @@ if (VITA)
     include("${VITASDK}/share/vita.cmake" REQUIRED)
     vita_create_self(openclaw.self "../Build_Release/openclaw_bin")
     add_dependencies(openclaw_bin-velf openclaw)
+    # Chiede alla console la modalita' con piu' memoria per i giochi (365 MB invece di 256)
+    set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")
     vita_create_vpk(openclaw.vpk "OPENCLAW1" openclaw.self
         VERSION "01.00"
         NAME "OpenClaw"

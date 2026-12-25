@@ -6,7 +6,7 @@ Captain Claw (Monolith, 1997) per PS Vita. È un fork di [theheroGAC/OpenClaw-Vi
 
 **I dati del gioco non sono inclusi.** Servono `CLAW.REZ` (e `CLAW.FEC` per i filmati) presi dalla tua copia di Captain Claw.
 
-> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Questa versione è stata provata solo su PC. Il pacchetto per Vita si compila, ma **non è ancora stato avviato su una console vera** e la velocità non è stata misurata.
+> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). La versione per Vita è stata provata nell'emulatore Vita3K, dove partono tutti i 14 livelli. **Non è ancora stata avviata su una console vera** e la velocità non è stata misurata.
 
 ## Installazione su PS Vita
 
@@ -18,6 +18,7 @@ Captain Claw (Monolith, 1997) per PS Vita. È un fork di [theheroGAC/OpenClaw-Vi
 |---|---|---|
 | `DATA/CLAW.REZ` | `CLAW.REZ` | grafica, suoni, livelli (obbligatorio) |
 | `MOVIES/claw.fec` | `CLAW.FEC` | filmati (facoltativo) |
+| `MUSIC/CLAW4.SF2` | `CLAW4.SF2` | strumenti della musica: senza questo file la musica non si sente |
 
 Se hai già la versione 0.1, sostituisci anche `ASSETS.ZIP` e `config.xml`: quelli vecchi non vanno bene per questa versione.
 
@@ -66,6 +67,8 @@ In `ux0:data/openclaw/config.xml`:
 
 **Vita**
 - Tasti sistemati.
+- Memoria: con quella di base 10 livelli su 14 si chiudevano durante il caricamento. Ora il gioco ne chiede di più e la libera a ogni cambio di livello.
+- Musica con gli strumenti originali del gioco (FluidSynth).
 - Conversione delle immagini più leggera, meno memoria usata e meno passi di fisica.
 
 **Preso da altri fork**

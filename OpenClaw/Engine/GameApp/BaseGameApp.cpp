@@ -951,7 +951,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     m_GameOptions.assetsFolder = "ux0:data/openclaw/";
     m_GameOptions.tempDir = "ux0:data/openclaw/";
     m_GameOptions.savesFile = "SAVES.XML";
-    // La memoria del programma e' 128 MB: con i 150 della configurazione PC finirebbe
+    // La memoria del programma e' 224 MB (vedi main.cpp): meglio non usarne troppa per i file gia' letti
     m_GameOptions.resourceCacheSize = std::min(m_GameOptions.resourceCacheSize, 64u);
 #endif
 

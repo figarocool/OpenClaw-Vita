@@ -25,7 +25,7 @@ Tutti i file sono nelle [release](../../releases).
 | Sistema | File | Provato su |
 |---|---|---|
 | PS Vita | `openclaw.vpk` e `data.zip` | emulatore Vita3K |
-| Windows 7, 10, 11 (64 bit) | `OpenClaw-0.3.1-windows-x64.zip` | Windows 7 e 10 in macchina virtuale; non su 11 |
+| Windows 7, 10, 11 (64 bit) | `OpenClaw-0.3.1-windows-x64.zip` | Wine; la 0.3 anche su Windows 7 e 10 in macchina virtuale; non su 11 |
 | Linux (PC a 64 bit) | `OpenClaw-0.3.1-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 e 24.04, Arch |
 | macOS (Apple Silicon) | `OpenClaw-macos-arm64.dmg` | compilato da GitHub, non provato da noi su un Mac vero |
 

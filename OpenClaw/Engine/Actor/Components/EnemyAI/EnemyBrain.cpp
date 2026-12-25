@@ -301,7 +301,7 @@ void EnemyBrain::Play(const char* pAnimation, bool bRestart)
         {
             m_pAnimation->ResetAnimation();
         }
-            }
+    }
     m_bAnimationEnded = false;
 }
 
@@ -534,9 +534,6 @@ void EnemyBrain::SetState(State state)
     {
         m_pPhysics->RestoreGravityScale();
     }
-    // DIARIO
-    static const bool s_bDiary = getenv("CLAW_DIARIO") != NULL;
-    if (s_bDiary && state != m_State) { printf("DIARIO %d %s#%d stato %d->%d zona %d x %.0f y %.1f v %d claw %.1f %.1f\n", m_Now, m_pKind->pName, (int)m_pOwner->GetGUID(), m_State, state, m_Zone, X(), Y(), m_pOwner->GetRawComponent<HealthComponent>()->GetHealth(), m_ClawPosition.x, m_ClawPosition.y); fflush(stdout); }
     m_State = state;
     m_StateStart = m_Now;
     m_bShot = false;

@@ -1,0 +1,88 @@
+# OpenClaw-Vita
+
+*[Read in English](README.md)*
+
+Captain Claw (Monolith, 1997) per PS Vita. È un fork di [theheroGAC/OpenClaw-Vita](https://github.com/theheroGAC/OpenClaw-Vita), basato a sua volta su [pjasicek/OpenClaw](https://github.com/pjasicek/OpenClaw), che riscrive il gioco in C++. Funziona anche su Linux.
+
+**I dati del gioco non sono inclusi.** Servono `CLAW.REZ` (e `CLAW.FEC` per i filmati) presi dalla tua copia di Captain Claw.
+
+> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Questa versione è stata provata solo su PC. Il pacchetto per Vita si compila, ma **non è ancora stato avviato su una console vera** e la velocità non è stata misurata.
+
+## Installazione su PS Vita
+
+1. Scarica `openclaw.vpk` e `data.zip` dalle [release](../../releases) e installa il VPK con VitaShell.
+2. Estrai `data.zip` in `ux0:data/`. Si crea la cartella `ux0:data/openclaw/`.
+3. Copia dal disco del gioco in `ux0:data/openclaw/`:
+
+| File sul disco | Nome da dare | A cosa serve |
+|---|---|---|
+| `DATA/CLAW.REZ` | `CLAW.REZ` | grafica, suoni, livelli (obbligatorio) |
+| `MOVIES/claw.fec` | `CLAW.FEC` | filmati (facoltativo) |
+
+Se hai già la versione 0.1, sostituisci anche `ASSETS.ZIP` e `config.xml`: quelli vecchi non vanno bene per questa versione.
+
+### Comandi
+
+| Tasto | Azione |
+|---|---|
+| Croce direzionale | cammina, si arrampica, si abbassa |
+| Croce | salta; conferma nei menu |
+| Cerchio o R | spada |
+| Quadrato | usa l'arma scelta |
+| Triangolo | solleva / lancia |
+| L | cambia arma |
+| Start | conferma |
+| Select | pausa |
+
+### Opzioni
+
+In `ux0:data/openclaw/config.xml`:
+
+- `WideScreen`: con `false` si vede l'inquadratura originale 640x480 in 4:3, con `true` l'immagine riempie lo schermo e mostra più livello ai lati.
+- `ShowFps`: mostra i fotogrammi al secondo.
+
+## Cosa aggiunge questo fork
+
+**Livelli e boss**
+- Livelli 11, 12, 13 e 14 completati, fino al finale.
+- Scontri con Aquatis, Red Tail e Omar.
+- Camaleonti, tigri, laser, terremoto, stalattiti, lava e geyser.
+- Punti che fanno saltare i nemici da un piano all'altro. Seguono i dati originali, ma non sono stati provati in ogni livello.
+
+**Nemici**
+- I 13 tipi di nemici comuni seguono le regole lette dal `CLAW.EXE` originale: quando vedono Claw, quando attaccano, parano, schivano, rotolano, saltano indietro o lasciano perdere.
+- Zone dei colpi, danni e misure del corpo originali, e velocità originale di quasi tutti i loro proiettili.
+- L'abbraccio dell'orso: toglie vita, e premendo i tasti in fretta ci si libera.
+
+**Immagine e filmati**
+- Inquadratura originale 640x480, ingrandita senza deformarla, con gli indicatori al posto giusto.
+- Filmati originali letti da `CLAW.FEC`: logo, introduzione e scene tra i livelli. Quelli iniziali sono stati controllati su PC.
+
+**Vita**
+- Tasti sistemati.
+- Conversione delle immagini più leggera, meno memoria usata e meno passi di fisica.
+
+**Preso da altri fork**
+- [10ne1](https://github.com/10ne1/OpenClaw): salto, caduta e movimento misurati sull'originale.
+- [skowronmateusz](https://github.com/skowronmateusz/OpenClaw): sollevare e lanciare, danni originali, filmati, opzioni e scelta dei tasti, macOS e versione polacca (vedi [MACOS.md](MACOS.md)).
+- [Synaps33](https://github.com/Synaps33/FroggyClaw): meno memoria usata nei caricamenti e salvataggi più sicuri.
+
+## Cosa è ancora diverso
+
+- **Le Rauxe, Katherine e Wolvington** si possono combattere, ma hanno ancora un comportamento semplificato.
+- **Marrow (livello 10)**: il pappagallo e il pavimento che si apre non funzionano ancora.
+- **Aquatis**: non ci si libera dai tentacoli premendo i tasti.
+- **Omar**: gli scudi non fermano i colpi.
+- **Gabriel (livello 8)**: manca l'interruttore del cannone.
+- **I codici dei trucchi** da scrivere durante il gioco, come nell'originale, non ci sono. La console per sviluppatori ha comandi suoi.
+- Alcuni tempi degli oggetti, velocità dei proiettili, valori dei bonus e il numero di vite iniziali non sono ancora stati confrontati con l'originale.
+
+## Compilazione
+
+Le istruzioni sono nel [README in inglese](README.md#building).
+
+## Crediti
+
+Petr Jasicek e chi ha contribuito a OpenClaw, theheroGAC (primo port per Vita), Adrian Ratiu, Mateusz Skowron, Synaps33. Captain Claw è di Monolith Productions; questo progetto non è collegato a loro.
+
+Licenza GPL-3.0, vedi [LICENSE.txt](LICENSE.txt).

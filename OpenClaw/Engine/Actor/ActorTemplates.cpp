@@ -1488,7 +1488,7 @@ namespace ActorTemplates
         TiXmlElement* pActor = new TiXmlElement("Actor");
         pActor->SetAttribute("Type", imageSet.c_str());
 
-        double speed = 9.5;
+        double speed = 500.0 / 75.0; // 500 punti al secondo, come nel gioco originale
         if (direction == Direction_Left) { speed *= -1; }
 
         pActor->LinkEndChild(CreatePositionComponent(position.x, position.y));

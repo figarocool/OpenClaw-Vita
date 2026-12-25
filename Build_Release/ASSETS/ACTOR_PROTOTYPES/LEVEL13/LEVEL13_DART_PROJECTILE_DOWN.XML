@@ -1,0 +1,6 @@
+<Actor Type="Level13_DartProjectile_Down" Parent="ActorPrototype_Level9_DartProjectile_Down" ActorPrototypeName="ActorPrototype_Level13_DartProjectile_Down">
+	<ActorRenderComponent>
+		<ImagePath>/LEVEL13/IMAGES/PROJECTILES/ARROWDOWN003.PID</ImagePath>
+		<Palette>/LEVEL13/PALETTES/MAIN.PAL</Palette>
+	</ActorRenderComponent>
+</Actor>

@@ -26,6 +26,7 @@ BossStagerTriggerComponent::BossStagerTriggerComponent()
     m_PopupTitleSpeed(0),
     m_pPopupTitleActor(NULL),
     m_bActivated(false),
+    m_bBossAlreadyMet(false),
     m_Delay(0),
     m_CurrentDelay(0),
     m_State(BossStagerState_None),
@@ -259,6 +260,7 @@ void BossStagerTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedTh
     }
 
     m_bActivated = true;
+    m_bBossAlreadyMet = true;
 
     m_pOverlappingActor = pActorWhoPickedThis;
 }
@@ -295,7 +297,7 @@ void BossStagerTriggerComponent::ClawRespawnedDelegate(IEventDataPtr pEvent)
     shared_ptr<EventData_Claw_Respawned> pCastEventData =
         static_pointer_cast<EventData_Claw_Respawned>(pEvent);
 
-    if (m_State == BossStagerState_Done)
+    if (m_State == BossStagerState_Done && m_bBossAlreadyMet)
     {
         // Make sure it is Claw
         StrongActorPtr pClawActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(pCastEventData->GetActorId()));

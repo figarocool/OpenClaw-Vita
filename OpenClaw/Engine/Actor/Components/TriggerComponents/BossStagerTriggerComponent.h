@@ -56,6 +56,7 @@ private:
 
     // Internal state
     bool m_bActivated;
+    bool m_bBossAlreadyMet;
     // Lo scontro parte al prossimo aggiornamento: durante un contatto la fisica e' bloccata
     bool m_bStartFight {false};
     bool m_bDone;

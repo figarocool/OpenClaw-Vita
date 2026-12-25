@@ -983,22 +983,26 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             shootAnim = "puffdartup";
             // Questa animazione ha un'immagine in meno prima dello sparo
             xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpawnAnimFrameIdx", 2));
-            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Up : ActorPrototype_Level9_DartProjectile_Up;
+            projectileProto = levelNumber == 13 ? ActorPrototype_Level13_DartProjectile_Up :
+                levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Up : ActorPrototype_Level9_DartProjectile_Up;
         }
         else if (imageSet.find("DOWN") != std::string::npos)
         {
             shootAnim = "puffdartdown";
-            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Down : ActorPrototype_Level9_DartProjectile_Down;
+            projectileProto = levelNumber == 13 ? ActorPrototype_Level13_DartProjectile_Down :
+                levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Down : ActorPrototype_Level9_DartProjectile_Down;
         }
         else if (imageSet.find("RIGHT") != std::string::npos)
         {
             shootAnim = "puffdartright";
-            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Right : ActorPrototype_Level9_DartProjectile_Right;
+            projectileProto = levelNumber == 13 ? ActorPrototype_Level13_DartProjectile_Right :
+                levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Right : ActorPrototype_Level9_DartProjectile_Right;
         }
         else if (imageSet.find("LEFT") != std::string::npos)
         {
             shootAnim = "puffdartleft";
-            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Left : ActorPrototype_Level9_DartProjectile_Left;
+            projectileProto = levelNumber == 13 ? ActorPrototype_Level13_DartProjectile_Left :
+                levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Left : ActorPrototype_Level9_DartProjectile_Left;
         }
 
         if (levelNumber == 14)

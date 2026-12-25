@@ -22,6 +22,9 @@ public:
     void SetTargetPositionComponent(PositionComponent* pTarget);
     void SetTargetSize(const Point& targetSize) { m_TargetSize = targetSize; }
 
+    // Da qui in poi non segue piu' nessuno: finisce il suo luccichio e sparisce
+    void FinishAndDisappear() { m_pTargetPositionComponent = NULL; m_bIsLastLoop = true; }
+
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
 private:
@@ -30,6 +33,7 @@ private:
     PositionComponent* m_pTargetPositionComponent;
     PositionComponent* m_pPositonComponent;
     Point m_TargetSize;
+    bool m_bIsLastLoop = false;
 };
 
 #endif

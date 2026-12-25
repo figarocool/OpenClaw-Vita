@@ -16,6 +16,7 @@
         <ProjectileSpeed x="5.1600" y="-9.1640" />
         <ImpactPrototype>ActorPrototype_Level14_LavaExplosion</ImpactPrototype>
         <ImpactSound>/GAME/SOUNDS/KEGBOOM.WAV</ImpactSound>
+        <NumSparkles>38</NumSparkles>
     </ProjectileAIComponent>
     <PhysicsComponent>
         <CollisionFlag>262144</CollisionFlag>

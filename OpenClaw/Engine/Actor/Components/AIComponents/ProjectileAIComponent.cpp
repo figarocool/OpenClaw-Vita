@@ -36,6 +36,9 @@ ProjectileAIComponent::ProjectileAIComponent()
     m_DetonationTime(0),
     m_bHasDetonationTime(false),
     m_NumSparkles(0),
+    m_StartDelay(0),
+    m_GravityScale(0.0f),
+    m_TrailTime(0),
     m_LastVelocity(Point(0, 0)),
     m_BounceCount(0)
 {
@@ -64,10 +67,14 @@ void ProjectileAIComponent::DestroyInArea(const SDL_Rect& area, uint32 sourceAct
 ProjectileAIComponent::~ProjectileAIComponent()
 {
     s_Projectiles.erase(std::remove(s_Projectiles.begin(), s_Projectiles.end(), this), s_Projectiles.end());
+    // La scia resta dov'e' e si spegne da sola
     for (const auto &pSparkle : m_PowerupSparkles)
     {
-        shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(pSparkle->GetGUID()));
-        IEventMgr::Get()->VQueueEvent(pEvent);
+        pSparkle->GetRawComponent<PowerupSparkleAIComponent>(true)->FinishAndDisappear();
+    }
+    if (m_pGlow)
+    {
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(m_pGlow->GetGUID())));
     }
 
     m_PowerupSparkles.clear();
@@ -93,6 +100,9 @@ bool ProjectileAIComponent::VInit(TiXmlElement* pData)
     ParseValueFromXmlElem(&m_SourceActorId, pData->FirstChildElement("SourceActorId"));
     ParseValueFromXmlElem(&m_DetonationTime, pData->FirstChildElement("DetonationTime"));
     ParseValueFromXmlElem(&m_NumSparkles, pData->FirstChildElement("NumSparkles"));
+    ParseValueFromXmlElem(&m_GlowImage, pData->FirstChildElement("Glow"));
+    ParseValueFromXmlElem(&m_StartDelay, pData->FirstChildElement("StartDelay"));
+    ParseValueFromXmlElem(&m_GravityScale, pData->FirstChildElement("GravityScale"));
     ParseValueFromXmlElem(&m_bDestroyAfterAnimLoop, pData->FirstChildElement("DestroyAfterAnimLoop"));
     ParseValueFromXmlElem(&m_ImpactPrototype, pData->FirstChildElement("ImpactPrototype"));
     ParseValueFromXmlElem(&m_ImpactSound, pData->FirstChildElement("ImpactSound"));
@@ -113,31 +123,19 @@ void ProjectileAIComponent::VPostInit()
         m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), m_ProjectileSpeed);
     }
 
-    m_PowerupSparkles.reserve(m_NumSparkles);
-    for (int sparkleIdx = 0; sparkleIdx < m_NumSparkles; sparkleIdx++)
+    if (m_StartDelay > 0)
     {
-        StrongActorPtr pPowerupSparkle = ActorTemplates::CreatePowerupSparkleActor(50);
-        assert(pPowerupSparkle);
+        // La fisica sposta il corpo dello scarto dell'immagine, che viene gia' contato nel disegno
+        m_pPhysics->VSetPosition(m_pOwner->GetGUID(), m_pOwner->GetPositionComponent()->GetPosition());
+        m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), Point(0, 0));
+        m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
+    }
 
-        shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
-        assert(pPositionComponent);
-
-        shared_ptr<PhysicsComponent> pPhysicsComponent = m_pOwner->GetPhysicsComponent();
-        assert(pPhysicsComponent);
-
-        shared_ptr<PowerupSparkleAIComponent> pPowerupSparkleAIComponent =
-            MakeStrongPtr(pPowerupSparkle->GetComponent<PowerupSparkleAIComponent>(PowerupSparkleAIComponent::g_Name));
-        assert(pPowerupSparkleAIComponent);
-
-        pPowerupSparkleAIComponent->SetTargetSize(pPhysicsComponent->GetBodySize());
-        pPowerupSparkleAIComponent->SetTargetPositionComponent(pPositionComponent.get());
-        
-        shared_ptr<ActorRenderComponent> pSparkleRenderComponent = MakeStrongPtr(pPowerupSparkle->GetComponent<ActorRenderComponent>());
-        assert(pSparkleRenderComponent != nullptr);
-
-        pSparkleRenderComponent->SetVisible(true);
-
-        m_PowerupSparkles.push_back(pPowerupSparkle);
+    if (!m_GlowImage.empty())
+    {
+        ActorRenderComponent* pRender = m_pOwner->GetRawComponent<ActorRenderComponent>(true);
+        m_pGlow = ActorTemplates::CreateGlow(m_GlowImage, m_pOwner->GetPositionComponent()->GetPosition(),
+            pRender->GetZCoord() - 1, m_ProjectileSpeed.x < 0);
     }
 
     if (m_bDestroyAfterAnimLoop)
@@ -158,8 +156,48 @@ TiXmlElement* ProjectileAIComponent::VGenerateXml()
     return baseElement;
 }
 
+void ProjectileAIComponent::AddSparkle()
+{
+    StrongActorPtr pSparkle = ActorTemplates::CreatePowerupSparkleActor(50);
+    assert(pSparkle);
+
+    PowerupSparkleAIComponent* pSparkleAI = pSparkle->GetRawComponent<PowerupSparkleAIComponent>(true);
+    pSparkleAI->SetTargetSize(m_pOwner->GetPhysicsComponent()->GetBodySize());
+    pSparkleAI->SetTargetPositionComponent(m_pOwner->GetPositionComponent().get());
+    pSparkle->GetRawComponent<AnimationComponent>(true)->ResetAnimation();
+    pSparkle->GetRawComponent<ActorRenderComponent>(true)->SetVisible(true);
+    m_PowerupSparkles.push_back(pSparkle);
+}
+
+void ProjectileAIComponent::UpdateTrail(uint32 msDiff)
+{
+    if (m_pGlow)
+    {
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Teleport_Actor(
+            m_pGlow->GetGUID(), m_pOwner->GetPositionComponent()->GetPosition())));
+    }
+
+    // Ne nasce un po' per volta; finito il suo tempo ognuno ricomincia dove si trova adesso il colpo
+    if ((int)m_PowerupSparkles.size() < m_NumSparkles)
+    {
+        m_TrailTime += msDiff;
+        const int wanted = (std::min)(m_NumSparkles, m_TrailTime * m_NumSparkles / 300);
+        while ((int)m_PowerupSparkles.size() < wanted)
+        {
+            AddSparkle();
+        }
+    }
+}
+
 void ProjectileAIComponent::VUpdate(uint32 msDiff)
 {
+    if (m_StartDelay > 0 && --m_StartDelay == 0)
+    {
+        m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), m_GravityScale);
+        m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), m_ProjectileSpeed);
+    }
+    UpdateTrail(msDiff);
+
     assert(g_pApp->GetHumanView() && g_pApp->GetHumanView()->GetCamera());
 
     Point projectilePos = m_pOwner->GetPositionComponent()->GetPosition();

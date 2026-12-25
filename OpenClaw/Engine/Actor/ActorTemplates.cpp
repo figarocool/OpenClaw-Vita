@@ -1,3 +1,4 @@
+#include "Components/RenderComponent.h"
 #include "ActorTemplates.h"
 #include "../Physics/ClawPhysics.h"
 #include "../GameApp/BaseGameApp.h"
@@ -1388,7 +1389,7 @@ namespace ActorTemplates
         TiXmlElement* pActor = new TiXmlElement("Actor");
         pActor->SetAttribute("Type", imageSet.c_str());
 
-        Point speed(9.5, 0);
+        Point speed(700.0 / METERS_TO_PIXELS, 0);
         if (direction == Direction_Left) { speed.x *= -1; }
 
         CollisionFlag collisionFlag = CollisionFlag_Bullet;
@@ -1411,7 +1412,8 @@ namespace ActorTemplates
         }
 
         pActor->LinkEndChild(CreatePositionComponent(position.x, position.y));
-        pActor->LinkEndChild(CreateActorRenderComponent(imageSet, (int32) zIndexes::ClawProjectile));
+        pActor->LinkEndChild(CreateActorRenderComponent(
+            imageSet, (int32) (ammoType == AmmoType_Pistol ? zIndexes::ClawProjectile : zIndexes::ClawThrownProjectile)));
         pActor->LinkEndChild(CreatePhysicsComponent(
             "Dynamic",  // Type - "Dynamic", "Kinematic", "Static"
             false,      // Has foot sensor ?
@@ -1422,11 +1424,11 @@ namespace ActorTemplates
             position,      // Position
             Point(0, 0),   // Offset - where to move the body upon its placement
             "Rectangle",   // Body shape - "Rectangle" or "Circle"
-            Point(0, 0),   // Size - Leave blank if you want size to be determined by its default image
-            gravityScale,          // Gravity scale - set to 0.0f if no gravity is desired
+            isDynamite ? Point(16, 16) : Point(0, 0),   // Size - Leave blank if you want size to be determined by its default image
+            0.0f,          // Gravita' e velocita' arrivano dopo StartDelay
             true,          // Has any initial speed ?
             false,
-            speed, // If it does, specify it here
+            Point(0, 0), // If it does, specify it here
             collisionFlag,  // Collision flag - e.g. What is this actor ?
             colMask,  // Collision mask - e.g. With what does this actor collide with ?
             10.0f,  // Density - determines if this character bounces
@@ -1435,12 +1437,12 @@ namespace ActorTemplates
 
         if (ammoType == AmmoType_Magic)
         {
-            pActor->LinkEndChild(CreateCycleAnimationComponent(75));
+            pActor->LinkEndChild(CreateCycleAnimationComponent(50));
         }
         else if (ammoType == AmmoType_Dynamite)
         {
-            pActor->LinkEndChild(CreateAnimationComponent("/GAME/ANIS/DYNAMITELIT.ANI", false));
-            XML_ADD_TEXT_ELEMENT("AnimationPath", "/GAME/ANIS/DYNAMITEHORZ.ANI", pActor->LastChild());
+            pActor->LinkEndChild(CreateAnimationComponent("/GAME/ANIS/DYNAMITEHORZ.ANI", false));
+            XML_ADD_TEXT_ELEMENT("AnimationPath", "/GAME/ANIS/DYNAMITELIT.ANI", pActor->LastChild());
         }
 
         std::string projectileTypeStr;
@@ -1461,15 +1463,18 @@ namespace ActorTemplates
         }
         XML_ADD_TEXT_ELEMENT("ProjectileType", projectileTypeStr.c_str(), pProjectileAIComponent);
         XML_ADD_TEXT_ELEMENT("SourceActorId", ToStr(sourceActorId).c_str(), pProjectileAIComponent);
-        XML_ADD_2_PARAM_ELEMENT("Speed", "x", ToStr(speed.x).c_str(), "y", "0", pProjectileAIComponent);
+        XML_ADD_2_PARAM_ELEMENT("ProjectileSpeed", "x", ToStr(speed.x).c_str(), "y", ToStr(speed.y).c_str(), pProjectileAIComponent);
+        XML_ADD_TEXT_ELEMENT("GravityScale", ToStr(gravityScale).c_str(), pProjectileAIComponent);
+        XML_ADD_TEXT_ELEMENT("StartDelay", "3", pProjectileAIComponent);
         if (ammoType == AmmoType_Dynamite)
         {
-            XML_ADD_TEXT_ELEMENT("DetonationTime", "1250", pProjectileAIComponent);
-            XML_ADD_TEXT_ELEMENT("NumSparkles", "10", pProjectileAIComponent);
+            XML_ADD_TEXT_ELEMENT("DetonationTime", "1266", pProjectileAIComponent);
+            XML_ADD_TEXT_ELEMENT("NumSparkles", "19", pProjectileAIComponent);
         }
         else if (ammoType == AmmoType_Magic)
         {
-            XML_ADD_TEXT_ELEMENT("NumSparkles", "25", pProjectileAIComponent);
+            XML_ADD_TEXT_ELEMENT("NumSparkles", "38", pProjectileAIComponent);
+            XML_ADD_TEXT_ELEMENT("Glow", "/GAME/IMAGES/LIGHTFX/FLARE/*", pProjectileAIComponent);
         }
         pActor->LinkEndChild(pProjectileAIComponent);
 
@@ -2567,6 +2572,21 @@ namespace ActorTemplates
         }
 
         return CreateAndReturnActor(pActor);
+    }
+
+    StrongActorPtr CreateGlow(const std::string& imagePath, const Point& position, int zCoord, bool isMirrored)
+    {
+        TiXmlElement* pActorElem = new TiXmlElement("Actor");
+        pActorElem->SetAttribute("Type", "Glow");
+        pActorElem->LinkEndChild(CreatePositionComponent(position.x, position.y));
+        pActorElem->LinkEndChild(CreateActorRenderComponent(imagePath, zCoord, true, isMirrored, false, false));
+
+        StrongActorPtr pActor = CreateAndReturnActor(pActorElem);
+        if (pActor)
+        {
+            pActor->GetRawComponent<ActorRenderComponent>(true)->SetGlow(true);
+        }
+        return pActor;
     }
 
     StrongActorPtr CreatePowerupSparkleActor(int cycleDuration)

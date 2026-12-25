@@ -225,6 +225,8 @@ private:
     double m_KnockbackSpeed;
 
     int m_ThrowingTime;
+    // Tasto gia' lasciato: il lancio parte appena il braccio e' alzato
+    bool m_bThrowWhenReady = false;
     bool m_bThrowButtonDown;
     bool m_bChargingThrow;
     int m_ThrowCharge;

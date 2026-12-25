@@ -84,6 +84,26 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
         return;
     }
 
+    if (arc->IsGlow())
+    {
+        // Come la tabella luce dell'originale: prima schiarisce in proporzione, poi aggiunge una base
+        SDL_Texture* pLight = actorImage->GetTexture();
+        const SDL_RendererFlip flip = arc->IsMirrored() ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        // E' SDL_BLENDMODE_MUL, che le intestazioni piu' vecchie non hanno; se manca resta la sola base
+        const SDL_BlendMode brighten = (SDL_BlendMode)0x00000008;
+        if (SDL_SetTextureBlendMode(pLight, brighten) == 0)
+        {
+            SDL_SetTextureAlphaMod(pLight, 0);
+            SDL_SetTextureColorMod(pLight, 180, 180, 180);
+            SDL_RenderCopyEx(pScene->GetRenderer(), pLight, NULL, &renderRect, 0, NULL, flip);
+        }
+        SDL_SetTextureBlendMode(pLight, SDL_BLENDMODE_ADD);
+        SDL_SetTextureAlphaMod(pLight, 255);
+        SDL_SetTextureColorMod(pLight, 50, 50, 50);
+        SDL_RenderCopyEx(pScene->GetRenderer(), pLight, NULL, &renderRect, 0, NULL, flip);
+        return;
+    }
+
     int alpha = arc->GetAlpha();
     SDL_Color colorMod = arc->GetColorMod();
     if (pCheats->spookyClaw || pCheats->haunted || pCheats->clawShadow >= 0)

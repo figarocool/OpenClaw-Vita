@@ -405,11 +405,13 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         if (m_pClawAnimationComponent->GetCurrentAnimationName().find("predynamite") != std::string::npos)
         {
             // In piedi la carica parte solo quando il braccio e' alzato (quarta immagine)
-            if (IsDucking() || m_pClawAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->idx >= 3)
+            const bool bReady = IsDucking() ||
+                m_pClawAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->idx >= 3;
+            if (bReady && !m_bThrowWhenReady)
             {
                 m_ThrowingTime += msDiff;
             }
-            if (m_ThrowingTime >= 2000)
+            if (m_ThrowingTime >= 2000 || (bReady && m_bThrowWhenReady))
             {
                 if (IsDucking())
                 {
@@ -833,6 +835,7 @@ void ClawControllableComponent::OnLift()
 
 void ClawControllableComponent::OnFire(bool outOfAmmo)
 {
+    m_bThrowWhenReady = false;
     if (IsAttackingOrShooting() ||
         IsCarryingObject() ||
         m_State == ClawState_Climbing ||
@@ -962,17 +965,7 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
 
 void ClawControllableComponent::OnFireEnded()
 {
-    if (m_pClawAnimationComponent->GetCurrentAnimationName().find("predynamite") != std::string::npos)
-    {
-        if (IsDucking())
-        {
-            m_pClawAnimationComponent->SetAnimation("duckpostdynamite");
-        }
-        else
-        {
-            m_pClawAnimationComponent->SetAnimation("postdynamite");
-        }
-    }
+    m_bThrowWhenReady = m_pClawAnimationComponent->GetCurrentAnimationName().find("predynamite") != std::string::npos;
 }
 
 bool ClawControllableComponent::CanMove()

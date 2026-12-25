@@ -140,6 +140,7 @@ enum class zIndexes : int32 {
     PowerupPickup = 4000,
     WarpPickup = 4000,
     ClawActor = 4000,
+    ClawThrownProjectile = 4001,
     EndLevelPickup = 5000,
     Projectile = 5000,
     PowerupSparkle = 8000,
@@ -198,6 +199,8 @@ namespace ActorTemplates
 
     // This is used by the game itself
     StrongActorPtr CreateActorPickup(PickupType pickupType, const Point& position, bool isStatic = false);
+    // Alone di luce che si somma allo sfondo
+    StrongActorPtr CreateGlow(const std::string& imagePath, const Point& position, int zCoord, bool isMirrored);
     StrongActorPtr CreatePowerupSparkleActor(int cycleDuration);
     StrongActorPtr CreateClawProjectile(AmmoType ammoType, Direction direction, const Point& position, int sourceActorId, const Point& initialImpulse);
     StrongActorPtr CreateProjectile(const std::string &imageSet, uint32 damage, DamageType damageType, Direction direction, const Point& position, CollisionFlag collisionFlag, uint32 collisionMask, int sourceActorId, int pixelsPerSecond = 500);

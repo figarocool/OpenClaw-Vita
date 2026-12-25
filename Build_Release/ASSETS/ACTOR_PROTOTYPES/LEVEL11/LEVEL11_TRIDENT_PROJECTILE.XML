@@ -14,9 +14,10 @@
 	<ProjectileAIComponent>
 		<Damage>20</Damage>
 		<ProjectileType>DamageType_Trident</ProjectileType>
-		<NumSparkles>30</NumSparkles>
 		<!-- CAN BE MODIFIED IN CODE -->
 		<ProjectileSpeed x="5.3333" y="0.000000" /> 
+		<NumSparkles>38</NumSparkles>
+		<Glow>/GAME/IMAGES/LIGHTFX/FLARE/*</Glow>
 	</ProjectileAIComponent>
 	<PhysicsComponent>
         <CollisionFlag>262144</CollisionFlag>

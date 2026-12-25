@@ -43,7 +43,12 @@ private:
     Point m_ProjectileSpeed;
     int m_SourceActorId;
     int m_DetonationTime;
+    // Luccichii lasciati dietro in 300 millesimi, quanto dura ognuno
     int m_NumSparkles;
+    // Alone di luce attorno al colpo
+    std::string m_GlowImage;
+    // Fotogrammi fermo prima di partire
+    int m_StartDelay;
 
     // Dinamite: rimbalza due volte e poi si ferma
     void UpdateBounces();
@@ -57,6 +62,12 @@ private:
     shared_ptr<IGamePhysics> m_pPhysics;
     bool m_IsActive;
     std::vector<StrongActorPtr> m_PowerupSparkles;
+    StrongActorPtr m_pGlow;
+    float m_GravityScale;
+
+    void AddSparkle();
+    void UpdateTrail(uint32 msDiff);
+    int m_TrailTime;
     bool m_bHasDetonationTime;
 };
 

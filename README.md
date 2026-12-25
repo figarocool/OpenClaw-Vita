@@ -138,7 +138,7 @@ Type them during the game, on a keyboard, as in the original:
 
 - **Cheat codes**: only the ones that change the video mode are missing (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`); they have no use here. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
 - Levels have been compared with the original in parts, side by side. They have not been played in full from start to finish.
-- Known differences: some floor spikes differ in damage or timing; some wide treasures are picked up from a slightly shorter distance. Enemies now hit Claw about as often as in the original in our side-by-side tests, which cover only part of them; bosses were not measured this way.
+- Known differences: some wide treasures are picked up from a slightly shorter distance. Enemies now hit Claw about as often as in the original in our side-by-side tests, which cover only part of them; bosses were not measured this way.
 - Sounds have not been compared with the original one by one during play.
 - Some object timings and item values have not been compared with the original yet.
 

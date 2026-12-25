@@ -84,6 +84,10 @@ public:
     inline bool IsVisible() { return m_IsVisible; }
     inline bool IsMirrored() { return m_IsMirrored; }
     inline bool IsInverted() { return m_IsInverted; }
+    // Alone di luce: schiarisce quello che ha dietro
+    inline bool IsGlow() { return m_bIsGlow; }
+    inline void SetGlow(bool bIsGlow) { m_bIsGlow = bIsGlow; }
+    inline int32 GetZCoord() { return m_ZCoord; }
     inline int GetAlpha() { return m_Alpha; }
     inline void SetAlpha(int alpha) { m_Alpha = alpha; }
     inline SDL_Color GetColorMod() { return m_ColorMod; }
@@ -108,6 +112,7 @@ private:
     int m_Alpha;
     SDL_Color m_ColorMod;
     int32 m_ZCoord;
+    bool m_bIsGlow = false;
 };
 
 //=================================================================================================

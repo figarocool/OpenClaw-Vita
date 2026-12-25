@@ -60,6 +60,11 @@ TiXmlElement* PowerupSparkleAIComponent::VGenerateXml()
 
 void PowerupSparkleAIComponent::VOnAnimationLooped(Animation* pAnimation)
 {
+    if (m_bIsLastLoop)
+    {
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(m_pOwner->GetGUID())));
+        return;
+    }
     ChooseNewPosition();
 }
 

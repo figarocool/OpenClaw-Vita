@@ -22,6 +22,20 @@ void PidResourceExtraData::LoadPid(char* rawBuffer, uint32 size, WapPal* palette
 {
     if (_pid == NULL)
     {
+        // Negli aloni di luce i numeri dell'immagine sono quanta luce c'e', non colori
+        std::string path(resourceString ? resourceString : "");
+        std::transform(path.begin(), path.end(), path.begin(), ::toupper);
+        WapPal lightLevels;
+        if (path.find("/LIGHTFX/") != std::string::npos)
+        {
+            for (int i = 0; i < 256; i++)
+            {
+                const uint8_t level = i == 0 ? 0 : (uint8_t)(std::min)(255, 50 + 2 * i);
+                lightLevels.colors[i].r = lightLevels.colors[i].g = lightLevels.colors[i].b = level;
+                lightLevels.colors[i].a = 255;
+            }
+            palette = &lightLevels;
+        }
         _pid = WAP_PidLoadFromData(rawBuffer, size, palette);
         OnPidLoaded(resourceString, _pid);
     }

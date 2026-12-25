@@ -650,6 +650,10 @@ public:
     virtual RaycastResult VRayCast(const Point& fromPoint, const Point& toPoint, uint32_t filterMask) = 0;
     // Cerca il piano fermo piu' alto sulla verticale x, tra fromY e toY
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) = 0;
+    // Caselle del livello: il riquadro interno (bordi compresi, dentro la casella) ha un tipo, il resto un altro
+    virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) = 0;
+    // Tipo del punto: 0 vuoto, 1 solido, 2 terra (solo da sopra), 3 scala, 4 morte
+    virtual int VGetTileType(int x, int y) = 0;
 
     virtual void VScaleActor(uint32_t actorId, double scale) = 0;
 };

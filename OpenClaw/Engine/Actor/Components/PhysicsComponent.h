@@ -66,7 +66,7 @@ public:
     void OnDetachedFromRope();
 
     int32 GetNumFootContacts() { return m_NumFootContacts; }
-    bool IsOnGround() { return m_NumFootContacts > 0 || m_bOnEdge; }
+    bool IsOnGround() { return m_NumFootContacts > 0 || m_bOnEdge || m_bOnTileFloor; }
     bool IsInAir() { return m_IsFalling || m_IsJumping; }
     bool IsFalling() { return m_IsFalling; }
     bool IsJumping() { return m_IsJumping; }
@@ -88,6 +88,7 @@ public:
     // Falso se il salto e' arrivato in cima da solo: allora Claw tiene l'animazione del salto anche scendendo
     bool HasHitCeiling() const { return m_bHitCeiling; }
     // In aria Claw segue le regole dell'originale (vedi MoveLikeOriginal)
+    bool FollowsTiles() const { return m_bFollowsTiles; }
     bool IsMovedInAir() const { return m_AirState != AirState_None; }
     bool IsRunSpeed() const { return m_RunningSpeedTimerMs >= 1500; }
 
@@ -199,6 +200,18 @@ private:
     void StartJump(int height, int holdMs);
     void StartFall();
     void LeaveAir();
+    void Land();
+    // Regole dell'originale per muri, soffitti e terra. Claw occupa da -16 a 16 e da -52 a 60 attorno al suo punto
+    bool IsWallAt(int x, int y);
+    bool HasTileFloor(int x, int y);
+    void MoveThroughTiles(int& x, int& y, int targetX, int targetY);
+    void StepThroughTiles(int& x, int& y, int targetX, int targetY);
+    void HoldOnTiles(uint32 msDiff);
+    bool m_bFollowsTiles = false;
+    bool m_bOnTileFloor = false;
+    bool m_bLanded = false;
+    bool m_bHeadBlocked = false;
+    bool m_bOnActorFloor = false;
     AirState m_AirState = AirState_None;
     double m_AirY = 0;              // Altezza senza arrotondamenti
     double m_AirSpeed = 0;

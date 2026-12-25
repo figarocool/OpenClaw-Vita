@@ -1217,6 +1217,19 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
 
     const TileCollisionPrototype& tileProto = findIt->second;
 
+    const TileDescription& tileDesc = m_pCurrentLevel->m_TileDescriptionMap[tileId];
+    const SDL_Rect tileSize = { 0, 0, tileDesc.width, tileDesc.height };
+    SDL_Rect tileInside = tileSize;
+    if (tileDesc.type == WAP_TILE_TYPE_DOUBLE)
+    {
+        tileInside = { tileDesc.rect.left, tileDesc.rect.top,
+            tileDesc.rect.right - tileDesc.rect.left + 1, tileDesc.rect.bottom - tileDesc.rect.top + 1 };
+    }
+    for (int tileIdx = 0; tileIdx < numTiles; tileIdx++)
+    {
+        m_pPhysics->VSetTile(tileX + tileIdx * tileDesc.width, tileY, tileSize, tileInside, tileDesc.insideAttrib, tileDesc.outsideAttrib);
+    }
+
     //-------------------------------------------------------------------------
     // (2) Create the tile in the physics world appropriately
     //    - If its single tile, create it simply from prototype

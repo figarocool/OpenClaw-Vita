@@ -250,6 +250,12 @@ void ClawPhysics::VSyncVisibleScene()
             Point bodyPixelPosition = b2Vec2ToPoint(MetersToPixels(pActorBody->GetPosition()));
             Point actorPixelPosition = pPositionComponent->GetPosition();
 
+            // Claw sta sempre su punti interi, come nell'originale
+            if (pGameActor->GetPhysicsComponent() && pGameActor->GetPhysicsComponent()->FollowsTiles())
+            {
+                bodyPixelPosition = Point(floor(bodyPixelPosition.x + 0.5), floor(bodyPixelPosition.y + 0.5));
+            }
+
             // TODO: Now only Claw cares about falling / jumping states, maybe refactor in future
             //if (pGameActor->GetName() == "Claw")
 
@@ -1439,7 +1445,8 @@ class RayCastCallback_StaticFloor : public b2RayCastCallback
 public:
     virtual float32 ReportFixture(b2Fixture* fixture, const b2Vec2& point, const b2Vec2& normal, float32 fraction) override
     {
-        if (fixture->IsSensor() || fixture->GetBody()->GetType() != b2_staticBody ||
+        // Solo oggetti: per le caselle c'e' VGetTileType
+        if (fixture->IsSensor() || fixture->GetBody()->GetType() != b2_staticBody || !fixture->GetBody()->GetUserData() ||
             !(fixture->GetFilterData().categoryBits & (CollisionFlag_Solid | CollisionFlag_Ground)))
         {
             return -1.0f;
@@ -1450,6 +1457,32 @@ public:
 
     float32 m_Fraction = -1.0f;
 };
+
+void ClawPhysics::VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType)
+{
+    m_TileWidth = size.w;
+    m_TileHeight = size.h;
+    const int tileX = left / size.w;
+    const int tileY = top / size.h;
+    m_LastTileX = (std::max)(m_LastTileX, tileX);
+    m_LastTileY = (std::max)(m_LastTileY, tileY);
+    m_Tiles[(uint32_t)tileY << 16 | (uint32_t)tileX] = { inside, insideType, outsideType };
+}
+
+int ClawPhysics::VGetTileType(int x, int y)
+{
+    // Fuori dal livello vale la casella piu' vicina, come nell'originale
+    x = (std::min)((std::max)(x, 0), (m_LastTileX + 1) * m_TileWidth - 1);
+    y = (std::min)((std::max)(y, 0), (m_LastTileY + 1) * m_TileHeight - 1);
+    auto findIt = m_Tiles.find((uint32_t)(y / m_TileHeight) << 16 | (uint32_t)(x / m_TileWidth));
+    if (findIt == m_Tiles.end())
+    {
+        return 0;
+    }
+    const SDL_Point point = { x % m_TileWidth, y % m_TileHeight };
+    const Tile& tile = findIt->second;
+    return SDL_PointInRect(&point, &tile.inside) ? tile.insideType : tile.outsideType;
+}
 
 bool ClawPhysics::VFindFloor(double x, double fromY, double toY, double& floorY)
 {

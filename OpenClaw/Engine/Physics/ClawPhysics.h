@@ -75,10 +75,19 @@ public:
 
     virtual RaycastResult VRayCast(const Point& fromPoint, const Point& toPoint, uint32 filterMask) override;
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override;
+    virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) override;
+    virtual int VGetTileType(int x, int y) override;
 
     virtual void VScaleActor(uint32_t actorId, double scale) override;
 
 private:
+    struct Tile { SDL_Rect inside; int insideType; int outsideType; };
+    std::map<uint32_t, Tile> m_Tiles;
+    int m_TileWidth = 64;
+    int m_TileHeight = 64;
+    int m_LastTileX = 0;
+    int m_LastTileY = 0;
+
     b2Body* FindBox2DBody(uint32 actorId);
     uint32 FindActorId(b2Body* pBody);
     void ScheduleActorForRemoval(uint32 actorId) { m_ActorsToBeDestroyed.push_back(actorId); }
@@ -226,6 +235,8 @@ public:
 
     virtual RaycastResult VRayCast(const Point& fromPoint, const Point& toPoint, uint32 filterMask) override { return RaycastResult(); }
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override { return false; }
+    virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) override { }
+    virtual int VGetTileType(int x, int y) override { return 0; }
 
     virtual void VScaleActor(uint32_t actorId, double scale) override { }
 };

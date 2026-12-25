@@ -56,6 +56,8 @@ class AnimationComponent;
 class Animation
 {
 public:
+    // Il tempo della prima immagine conta gia' da questo fotogramma
+    void CountFromNow() { _justStarted = false; }
     Animation();
     ~Animation();
 
@@ -115,6 +117,7 @@ private:
     int32 _delay;
     bool _paused;
     bool _justStarted = true;
+
     bool _reversed;
     bool _isBeingReversed;
 

@@ -824,7 +824,22 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
 
 void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold)
 {
-    
+    // Quando Claw segue le regole dell'originale, muri e soffitti li controlla PhysicsComponent
+    b2Fixture* pTile = pContact->GetFixtureA();
+    b2Fixture* pOther = pContact->GetFixtureB();
+    if (pOther->GetUserData() == (void*)FixtureType_Solid)
+    {
+        std::swap(pTile, pOther);
+    }
+    if (pTile->GetUserData() == (void*)FixtureType_Solid && !pTile->GetBody()->GetUserData() &&
+        (pOther->GetFilterData().categoryBits & CollisionFlag_Controller) && pOther->GetBody()->GetUserData())
+    {
+        shared_ptr<PhysicsComponent> pPhysicsComponent = GetPhysicsComponentFromB2Body(pOther->GetBody());
+        if (pPhysicsComponent)
+        {
+            pContact->SetEnabled(!pPhysicsComponent->FollowsTiles());
+        }
+    }
 }
 
 void PhysicsContactListener::PostSolve(b2Contact* pContact, const b2ContactImpulse* pImpulse)

@@ -528,7 +528,12 @@ void ClawControllableComponent::VOnStopMoving()
         }
         else
         {
+            const std::string lastName = m_pClawAnimationComponent->GetCurrentAnimationName();
             SetMovementAnimation("stand");
+            if (m_pClawAnimationComponent->GetCurrentAnimationName() != lastName)
+            {
+                m_pClawAnimationComponent->GetCurrentAnimation()->CountFromNow();
+            }
         }
     }
     

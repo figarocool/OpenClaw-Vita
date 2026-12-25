@@ -342,6 +342,20 @@ void PhysicsComponent::StartFall()
     m_pControllableComponent->VOnStartFalling();
 }
 
+void PhysicsComponent::Land()
+{
+    LeaveAir();
+    m_IsFalling = false;
+    m_IsJumping = false;
+    m_RestX = 0;
+    m_RestY = 0;
+    if (m_HeightInAir > 2)
+    {
+        m_HeightInAir = 0;
+        m_pControllableComponent->VOnLandOnGround(m_FallHeight);
+    }
+}
+
 void PhysicsComponent::LeaveAir()
 {
     if (m_AirState != AirState_None)
@@ -349,6 +363,142 @@ void PhysicsComponent::LeaveAir()
         m_AirState = AirState_None;
         RestoreGravityScale();
     }
+}
+
+static const int CLAW_SIDE = 16;
+static const int CLAW_TOP = -52;
+static const int CLAW_BOTTOM = 60;
+static const int CLAW_PROBE_STEP = 10;
+// Oltre questa distanza il movimento si fa a pezzi
+static const int CLAW_MAX_STEP = 14;
+
+static bool IsFloorType(int type)
+{
+    return type == CollisionType_Solid || type == CollisionType_Ground;
+}
+
+// C'e' un muro nella colonna x, all'altezza che Claw avrebbe stando in y?
+bool PhysicsComponent::IsWallAt(int x, int y)
+{
+    for (int offset = CLAW_TOP; offset < CLAW_BOTTOM; offset += CLAW_PROBE_STEP)
+    {
+        if (m_pPhysics->VGetTileType(x, y + offset) == CollisionType_Solid)
+        {
+            return true;
+        }
+    }
+    return m_pPhysics->VGetTileType(x, y + CLAW_BOTTOM) == CollisionType_Solid;
+}
+
+bool PhysicsComponent::HasTileFloor(int x, int y)
+{
+    const int row = y + CLAW_BOTTOM + 1;
+    for (int offset = -CLAW_SIDE; offset <= CLAW_SIDE; offset = offset == CLAW_SIDE ? offset + 1 : (std::min)(offset + CLAW_PROBE_STEP, CLAW_SIDE))
+    {
+        const int type = m_pPhysics->VGetTileType(x + offset, row);
+        const int above = m_pPhysics->VGetTileType(x + offset, row - 1);
+        if ((IsFloorType(type) && !IsFloorType(above)) || (type == CollisionType_Climb && above != CollisionType_Climb))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void PhysicsComponent::StepThroughTiles(int& x, int& y, int targetX, int targetY)
+{
+    // Un passo che finirebbe in un muro non si fa per niente. In caduta anche il pavimento conta come muro,
+    // quindi nel fotogramma in cui atterra Claw non avanza
+    if (targetX != x && !IsWallAt(targetX + (targetX > x ? CLAW_SIDE : -CLAW_SIDE), targetY))
+    {
+        x = targetX;
+    }
+
+    if (m_AirState == AirState_Jump)
+    {
+        const int row = targetY + CLAW_TOP - 1;
+        for (int offset = -CLAW_SIDE; offset <= CLAW_SIDE; offset = offset == CLAW_SIDE ? offset + 1 : (std::min)(offset + CLAW_PROBE_STEP, CLAW_SIDE))
+        {
+            if (m_pPhysics->VGetTileType(x + offset, row) != CollisionType_Solid)
+            {
+                continue;
+            }
+            for (int free = row; free <= y + CLAW_TOP - 1; free++)
+            {
+                // L'originale cerca il posto libero sempre dal lato sinistro
+                if (m_pPhysics->VGetTileType(x - CLAW_SIDE, free) != CollisionType_Solid)
+                {
+                    y = free - CLAW_TOP;
+                    m_bHeadBlocked = true;
+                    return;
+                }
+            }
+        }
+    }
+    else if (m_AirState == AirState_Fall)
+    {
+        const int row = targetY + CLAW_BOTTOM + 1;
+        for (int offset = -CLAW_SIDE; offset <= CLAW_SIDE; offset = offset == CLAW_SIDE ? offset + 1 : (std::min)(offset + CLAW_PROBE_STEP, CLAW_SIDE))
+        {
+            const int type = m_pPhysics->VGetTileType(x + offset, row);
+            const bool bLadder = type == CollisionType_Climb;
+            if (!IsFloorType(type) && !bLadder)
+            {
+                continue;
+            }
+            for (int free = bLadder ? row - 1 : row; free >= y + CLAW_BOTTOM; free--)
+            {
+                const int freeType = m_pPhysics->VGetTileType(x + offset, free);
+                if (bLadder ? freeType != CollisionType_Climb : !IsFloorType(freeType))
+                {
+                    y = free - CLAW_BOTTOM;
+                    m_bLanded = true;
+                    return;
+                }
+            }
+        }
+    }
+    y = targetY;
+}
+
+void PhysicsComponent::MoveThroughTiles(int& x, int& y, int targetX, int targetY)
+{
+    m_bLanded = false;
+    m_bHeadBlocked = false;
+    while (x != targetX || y != targetY)
+    {
+        const int oldX = x;
+        const int oldY = y;
+        StepThroughTiles(x, y,
+            x + (std::min)((std::max)(targetX - x, -CLAW_MAX_STEP), CLAW_MAX_STEP),
+            y + (std::min)((std::max)(targetY - y, -CLAW_MAX_STEP), CLAW_MAX_STEP));
+        if (m_bLanded || m_bHeadBlocked || (x == oldX && y == oldY))
+        {
+            break;
+        }
+    }
+}
+
+// Fermo a terra mentre attacca, si abbassa o viene colpito
+void PhysicsComponent::HoldOnTiles(uint32 msDiff)
+{
+    const uint32 actorId = m_pOwner->GetGUID();
+    const Point position = m_pPhysics->VGetPosition(actorId);
+    const int x = (int)floor(position.x + 0.5);
+    const int y = (int)floor(position.y + 0.5);
+    m_bOnTileFloor = HasTileFloor(x, y);
+    if (!m_bOnTileFloor || msDiff == 0 || m_pMovingPlatformContact)
+    {
+        return;
+    }
+    const double toSpeed = 1000.0 / msDiff / METERS_TO_PIXELS;
+    Point velocity = GetVelocity();
+    int newX = x;
+    int newY = y;
+    MoveThroughTiles(newX, newY, (int)floor(position.x + velocity.x / toSpeed + 0.5), y);
+    m_bFollowsTiles = true;
+    m_pPhysics->VSetGravityScale(actorId, 0.0f);
+    SetVelocity(Point(fabs(velocity.x) > DBL_EPSILON ? (newX - position.x) * toSpeed : 0.0, (y - position.y) * toSpeed));
 }
 
 void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
@@ -366,14 +516,23 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
         return;
     }
 
-    const double y = m_pPhysics->VGetPosition(actorId).y;
-    const bool bGround = IsOnGround() || (m_AirState == AirState_None && !m_OverlappingKinematicBodiesList.empty());
+    const Point position = m_pPhysics->VGetPosition(actorId);
+    const double y = position.y;
+    int tileX = (int)floor(position.x + 0.5);
+    int tileY = (int)floor(position.y + 0.5);
+    m_bFollowsTiles = true;
+    m_bOnTileFloor = m_AirState != AirState_Jump && HasTileFloor(tileX, tileY);
+    // Oggetti su cui si puo' stare: in caduta contano solo se lo hanno davvero fermato
+    const bool bOnActor = m_bOnEdge || m_bOnActorFloor || !m_OverlappingKinematicBodiesList.empty();
+    const bool bGround = m_AirState == AirState_Fall
+        ? m_bLanded || (bOnActor && (m_bOnEdge || y < m_ExpectedY - 1.0))
+        : m_AirState == AirState_None && (m_bOnTileFloor || bOnActor);
 
     // In che stato si trova
     if (m_AirState == AirState_Jump)
     {
         // Ha battuto la testa, oppure e' arrivato in cima: solo nel primo caso cambia animazione
-        m_bHitCeiling = y > m_ExpectedY + 1.0;
+        m_bHitCeiling = m_bHeadBlocked || y > m_ExpectedY + 1.0;
         if (m_bHitCeiling || y <= m_JumpTargetY + 0.5)
         {
             StartFall();
@@ -381,16 +540,7 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     }
     else if (m_AirState == AirState_Fall && bGround)
     {
-        LeaveAir();
-        m_IsFalling = false;
-        m_IsJumping = false;
-        m_RestX = 0;
-        m_RestY = 0;
-        if (m_HeightInAir > 2)
-        {
-            m_pControllableComponent->VOnLandOnGround(m_FallHeight);
-            m_HeightInAir = 0;
-        }
+        Land();
     }
     if (m_BounceHeight > 0)
     {
@@ -469,6 +619,27 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
         // Fermo con un piede sull'orlo: lo regge UpdateEdgeSupport
         const bool bHeld = m_bOnEdge && velocity.y >= 0;
         m_pPhysics->VSetGravityScale(actorId, bHeld ? 0.0f : m_GravityScale);
+
+        const bool bOnTiles = m_bOnTileFloor && !m_pMovingPlatformContact;
+        const int startX = tileX;
+        const int groundY = tileY;
+        const int wantedX = (int)floor(position.x + velocity.x * METERS_TO_PIXELS * seconds + 0.5);
+        MoveThroughTiles(tileX, tileY, wantedX, groundY);
+        if (bOnTiles)
+        {
+            m_pPhysics->VSetGravityScale(actorId, 0.0f);
+            velocity.x = (tileX - position.x) / seconds / METERS_TO_PIXELS;
+            // Scarti minuscoli non sono movimento: Claw deve risultare fermo
+            velocity.y = fabs(groundY - position.y) < 0.05 ? 0.0 : (groundY - position.y) / seconds / METERS_TO_PIXELS;
+            if (!bMoving && tileX == startX)
+            {
+                velocity.x = 0;
+            }
+        }
+        else if (tileX != wantedX)
+        {
+            velocity.x = 0;
+        }
         SetVelocity(velocity);
         return;
     }
@@ -498,13 +669,23 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     {
         newY = m_JumpTargetY;
     }
+    MoveThroughTiles(tileX, tileY, (int)floor(position.x + velocity.x * METERS_TO_PIXELS * seconds + 0.5), (int)floor(newY + 0.5));
+    velocity.x = (tileX - position.x) / seconds / METERS_TO_PIXELS;
+    newY = tileY;
     m_ExpectedY = newY;
     velocity.y = (newY - y) / seconds / METERS_TO_PIXELS;
     m_pPhysics->VSetGravityScale(actorId, 0.0f);
     SetVelocity(velocity);
-    if (m_AirState == AirState_Jump && newY <= m_JumpTargetY)
+    if (m_AirState == AirState_Jump && !m_bHeadBlocked && newY <= m_JumpTargetY)
     {
         StartFall();
+    }
+    else if (m_AirState == AirState_Fall && m_bLanded && !bMoving)
+    {
+        // Da fermo si vede in piedi subito; se cammina, il passo comincia dal prossimo fotogramma
+        m_FallHeight += newY - y;
+        Land();
+        m_pPhysics->VSetGravityScale(actorId, 0.0f);
     }
 }
 
@@ -522,6 +703,7 @@ void PhysicsComponent::UpdateEdgeSupport()
     const double lastFeetY = m_LastFeetY;
     m_LastFeetY = feetY;
     m_bOnEdge = false;
+    m_bOnActorFloor = false;
 
     if (GetVelocity().y > -1.0 && !m_IsClimbing && !m_bIsForcedUp && !m_pMovingPlatformContact &&
         m_OverlappingKinematicBodiesList.empty() && !m_pControllableComponent->VIsAttachedToRope() &&
@@ -538,6 +720,10 @@ void PhysicsComponent::UpdateEdgeSupport()
                 m_bOnEdge = m_pPhysics->VFindFloor(position.x - offset, fromY, toY, floorY) ||
                             m_pPhysics->VFindFloor(position.x + offset, fromY, toY, floorY);
             }
+        }
+        else
+        {
+            m_bOnActorFloor = true;
         }
         if (m_bOnEdge)
         {
@@ -577,6 +763,8 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     }
 
     assert(m_NumFootContacts >= 0);
+    m_bFollowsTiles = false;
+    m_bOnTileFloor = false;
     if (m_AirState != AirState_Jump)
     {
         UpdateEdgeSupport();
@@ -614,6 +802,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         SetVelocity(Point(0, 0));
         m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
         m_CurrentSpeed.Set(0, 0);
+        m_bFollowsTiles = true;
         return;
     }
 
@@ -660,6 +849,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     {
         LeaveAir();
         SetVelocity(Point(m_pControllableComponent->GetKnockbackSpeed(), 0));
+        HoldOnTiles(msDiff);
         m_CurrentSpeed = Point(0, 0);
         m_ClimbingSpeed = Point(0, 0);
         m_IsClimbing = false;
@@ -703,6 +893,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         //LOG("RETURN 1");
         Point currSpeed = GetVelocity();
         SetVelocity(Point(0, currSpeed.y));
+        HoldOnTiles(msDiff);
         if (m_pMovingPlatformContact)
         {
             m_pMovingPlatformContact->SetFriction(100.0f);
@@ -955,9 +1146,11 @@ set_velocity:
         Direction currDirection = m_Direction;
 
         velocity = GetVelocity();
-        if (fabs(velocity.x) > DBL_EPSILON)
+        // Contro un muro non avanza ma continua a camminare
+        const double wantedSpeed = fabs(m_CurrentSpeed.x) > DBL_EPSILON && m_bFollowsTiles ? m_CurrentSpeed.x : velocity.x;
+        if (fabs(wantedSpeed) > DBL_EPSILON)
         {
-            currDirection = velocity.x < 0 ? Direction_Left : Direction_Right;
+            currDirection = wantedSpeed < 0 ? Direction_Left : Direction_Right;
             if (!IsInAir() && IsOnGround())
             {
                 m_IsRunning = true;
@@ -1035,9 +1228,9 @@ set_velocity:
 // Events
 void PhysicsComponent::OnBeginFootContact()
 {
-    if (m_AirState == AirState_Jump)
+    if (m_AirState != AirState_None)
     {
-        // Sta salendo: sfiorare un piano non vuol dire atterrare
+        // In aria l'atterraggio lo decide MoveLikeOriginal
         m_NumFootContacts++;
         return;
     }
@@ -1064,6 +1257,10 @@ void PhysicsComponent::OnEndFootContact()
 
 void PhysicsComponent::OnCeilingHitSolid()
 {
+    if (m_AirState != AirState_None)
+    {
+        return;
+    }
     m_IgnoreJump = true;
     m_CurrentSpeed.y = 0;
     Point vel = GetVelocity();

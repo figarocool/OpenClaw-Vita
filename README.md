@@ -2,11 +2,46 @@
 
 *[Leggi in italiano](README.it.md)*
 
-Captain Claw (Monolith, 1997) for PS Vita. This is a fork of [theheroGAC/OpenClaw-Vita](https://github.com/theheroGAC/OpenClaw-Vita), itself based on [pjasicek/OpenClaw](https://github.com/pjasicek/OpenClaw), a C++ reimplementation of the game. It also builds and runs on Linux.
+Captain Claw (Monolith, 1997) for PS Vita, Windows, Linux and macOS. This is a fork of [theheroGAC/OpenClaw-Vita](https://github.com/theheroGAC/OpenClaw-Vita), itself based on [pjasicek/OpenClaw](https://github.com/pjasicek/OpenClaw), a C++ reimplementation of the game.
 
-**The game data is not included.** You need `CLAW.REZ` (and `CLAW.FEC` for the movies) from your own copy of Captain Claw.
+<img src="docs/screenshots/1.png" width="32%" alt="">
+<img src="docs/screenshots/2.png" width="32%" alt="">
+<img src="docs/screenshots/3.png" width="32%" alt="">
+<img src="docs/screenshots/4.png" width="32%" alt="">
+<img src="docs/screenshots/5.png" width="32%" alt="">
+<img src="docs/screenshots/6.png" width="32%" alt="">
+<img src="docs/screenshots/7.png" width="32%" alt="">
+<img src="docs/screenshots/8.png" width="32%" alt="">
+<img src="docs/screenshots/9.png" width="32%" alt="">
+
+**The game data is not included.** You need `CLAW.REZ` (plus `CLAW4.SF2` for the music and `CLAW.FEC` for the movies) from your own copy of Captain Claw.
 
 > **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). The Vita version has been tested in the Vita3K emulator, where all 14 levels start. It has **not been run on a real console yet**, and its speed there has not been measured.
+
+## Downloads
+
+All files are in the [releases](../../releases).
+
+| System | File | Tested on |
+|---|---|---|
+| PS Vita | `openclaw.vpk` and `data.zip` | Vita3K emulator |
+| Windows 7, 10, 11 (64-bit) | `OpenClaw-0.3-windows-x64.zip` | Windows 7 and 10 in virtual machines; not on 11 |
+| Linux (64-bit PC) | `OpenClaw-0.3-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 and 24.04, Arch |
+| macOS (Apple Silicon) | `OpenClaw-macos-arm64.dmg` | built by GitHub, not tried on a real Mac by us |
+
+The Windows and Linux packages carry the libraries they need. There is no version for Android or ARM Linux.
+
+### Windows and Linux
+
+1. Extract the package into a folder of your own.
+2. Copy `CLAW.REZ`, `CLAW4.SF2` and `CLAW.FEC` from your game disc into that folder (see the table below).
+3. Windows: open `openclaw.exe`. Linux: run `./openclaw` from that folder.
+
+On macOS follow [MACOS.md](MACOS.md).
+
+### Full screen
+
+Press **F11** or **Alt+Enter** on Windows, Linux and macOS, or use the Options menu. The choice is saved. The picture is enlarged without distortion, with black bars at the sides. On PS Vita the game is always full screen.
 
 ## Install on PS Vita
 
@@ -118,6 +153,8 @@ make
 ```
 
 The result is `openclaw.vpk`.
+
+**Windows**: it builds with MinGW-w64 (posix threads) and the MinGW packages of SDL2, SDL2_image, SDL2_mixer and SDL2_ttf, plus SDL2_gfx.
 
 **Linux** (Debian / Ubuntu):
 

@@ -10,7 +10,7 @@ Both the English release (Captain Claw) and the Polish release (Kapitan Pazur) a
 
 ## macOS
 
-Download `OpenClaw-<version>-arm64.dmg` from the [releases](https://github.com/skowronmateusz/OpenClaw-PL-macos/releases) (Apple Silicon):
+Download `OpenClaw-macos-arm64.dmg` from the [releases](https://github.com/figarocool/OpenClaw-Vita/releases) (Apple Silicon):
 
 1. Drag `OpenClaw.app` into Applications.
 2. Start the app. The first time, macOS blocks it because it isn't notarized: right-click it and choose Open, or allow it in System Settings > Privacy & Security. If macOS says the app is damaged: `xattr -dr com.apple.quarantine /Applications/OpenClaw.app`.

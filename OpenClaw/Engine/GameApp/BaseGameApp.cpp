@@ -1419,7 +1419,13 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     m_pRenderer = SDL_CreateRenderer(m_pWindow, -1, rendererFlags);
     if (m_pRenderer == NULL)
     {
-        LOG_ERROR("Failed to create SDL2 Renderer. Error: %s" + std::string(SDL_GetError()));
+        // Computer senza driver della scheda video o macchina virtuale: disegna il processore
+        LOG_WARNING("No accelerated renderer, using the software one: " + std::string(SDL_GetError()));
+        m_pRenderer = SDL_CreateRenderer(m_pWindow, -1, SDL_RENDERER_SOFTWARE);
+    }
+    if (m_pRenderer == NULL)
+    {
+        LOG_ERROR("Failed to create SDL2 Renderer. Error: " + std::string(SDL_GetError()));
         return false;
     }
 

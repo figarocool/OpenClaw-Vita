@@ -329,6 +329,10 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
                 position.x += 64;
             }
         }
+        else if (std::string(actorProperties.logic) == "CannonSwitch")
+        {
+            // La leva la crea GabrielCannonComponent, che la muove a ogni sparo
+        }
         else
         {
             if (TiXmlElement* pActorElem = WwdObjectToXml(&actorProperties, imagesRootPath, levelNumber))

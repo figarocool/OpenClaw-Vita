@@ -424,7 +424,7 @@ void GabrielCannonComponent::VUpdate(uint32 msDiff)
     if (m_SwitchTime >= 0)
     {
         // La leva si abbassa e torna su: un'immagine ogni decimo di secondo
-        static const char* const s_Images[] = { "switch01", "switch02", "switch03", "switch02", "switch01" };
+        static const char* const s_Images[] = { "frame001", "frame002", "frame003", "frame002", "frame001" };
         m_SwitchTime += msDiff;
         int step = std::min(m_SwitchTime / 100, 4);
         StrongActorPtr pSwitch = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(m_SwitchId));
@@ -451,7 +451,7 @@ void GabrielCannonComponent::VOnWorldFinishedLoading()
     if (pSwitch)
     {
         m_SwitchId = pSwitch->GetGUID();
-        pSwitch->GetRawComponent<ActorRenderComponent>(true)->SetImage("switch01");
+        pSwitch->GetRawComponent<ActorRenderComponent>(true)->SetImage("frame001");
     }
 
     StrongActorPtr pGabrielCannonButtonActor = g_pApp->GetGameLogic()->FindActorByName("Level8_GabrielButton", true);

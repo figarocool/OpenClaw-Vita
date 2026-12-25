@@ -74,6 +74,7 @@ public:
     void SetNextFrame();
     void SetAnimationFrame(int idx) { assert(idx < (int)_animationFrames.size()); _currentAnimationFrame = _animationFrames[idx]; }
 
+    void SetMuted(bool muted) { _muted = muted; }
     void Pause() { _paused = true; }
     void Resume() { _paused = false; }
     void SetDelay(uint32 delay) { _delay = delay; }
@@ -117,6 +118,8 @@ private:
     int32 _delay;
     bool _paused;
     bool _justStarted = true;
+    bool _firstFrameSound = true;
+    bool _muted = false;
 
     bool _reversed;
     bool _isBeingReversed;

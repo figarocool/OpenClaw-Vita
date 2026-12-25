@@ -1109,30 +1109,34 @@ namespace ActorTemplates
         return CreateXmlData_SoundTriggerActor(sound, position, size, enterCount, activateDialog);
     }
 
-    TiXmlElement* CreateXmlData_GlobalAmbientSoundActor(
-        const std::string& sound,
-        int soundVolume,
-        int minTimeOff,
-        int maxTimeOff,
-        int minTimeOn,
-        int maxTimeOn,
-        bool isLooping)
+    static void AddArea(TiXmlElement* pParent, const char* name, const SDL_Rect& area)
+    {
+        TiXmlElement* pArea = new TiXmlElement(name);
+        pArea->SetAttribute("x", area.x);
+        pArea->SetAttribute("y", area.y);
+        pArea->SetAttribute("width", area.w);
+        pArea->SetAttribute("height", area.h);
+        pParent->LinkEndChild(pArea);
+    }
+
+    TiXmlElement* CreateXmlData_AmbientSoundActor(const AmbientSoundDef& def)
     {
         TiXmlElement* pActorElem = new TiXmlElement("Actor");
-        pActorElem->SetAttribute("Type", sound.c_str());
+        pActorElem->SetAttribute("Type", def.sound.c_str());
 
-        std::string soundPath = GetSoundPathFromClawPath(sound);
-
-        TiXmlElement* pGlobalSoundComponent = new TiXmlElement("GlobalAmbientSoundComponent");
-        XML_ADD_TEXT_ELEMENT("Sound", soundPath.c_str(), pGlobalSoundComponent);
-        XML_ADD_TEXT_ELEMENT("SoundVolume", ToStr(soundVolume).c_str(), pGlobalSoundComponent);
-        XML_ADD_TEXT_ELEMENT("MinTimeOff", ToStr(minTimeOff).c_str(), pGlobalSoundComponent);
-        XML_ADD_TEXT_ELEMENT("MaxTimeOff", ToStr(maxTimeOff).c_str(), pGlobalSoundComponent);
-        XML_ADD_TEXT_ELEMENT("MinTimeOn", ToStr(minTimeOn).c_str(), pGlobalSoundComponent);
-        XML_ADD_TEXT_ELEMENT("MaxTimeOn", ToStr(maxTimeOn).c_str(), pGlobalSoundComponent);
-        XML_ADD_TEXT_ELEMENT("IsLooping", ToStr(isLooping).c_str(), pGlobalSoundComponent);
-
-        pActorElem->LinkEndChild(pGlobalSoundComponent);
+        TiXmlElement* pSound = new TiXmlElement("AmbientSoundComponent");
+        XML_ADD_TEXT_ELEMENT("Sound", GetSoundPathFromClawPath(def.sound).c_str(), pSound);
+        XML_ADD_TEXT_ELEMENT("SoundVolume", ToStr(def.volume).c_str(), pSound);
+        XML_ADD_TEXT_ELEMENT("IsSpot", ToStr(def.bIsSpot).c_str(), pSound);
+        XML_ADD_TEXT_ELEMENT("IsAwake", ToStr(def.bIsGlobal).c_str(), pSound);
+        XML_ADD_2_PARAM_ELEMENT("Position", "x", ToStr((int)def.position.x).c_str(), "y", ToStr((int)def.position.y).c_str(), pSound);
+        AddArea(pSound, "Area", def.area);
+        AddArea(pSound, "SecondArea", def.secondArea);
+        XML_ADD_TEXT_ELEMENT("MinTimeOn", ToStr(def.minTimeOn).c_str(), pSound);
+        XML_ADD_TEXT_ELEMENT("MaxTimeOn", ToStr(def.maxTimeOn).c_str(), pSound);
+        XML_ADD_TEXT_ELEMENT("MinTimeOff", ToStr(def.minTimeOff).c_str(), pSound);
+        XML_ADD_TEXT_ELEMENT("MaxTimeOff", ToStr(def.maxTimeOff).c_str(), pSound);
+        pActorElem->LinkEndChild(pSound);
 
         return pActorElem;
     }
@@ -2186,25 +2190,6 @@ namespace ActorTemplates
     StrongActorPtr CreateActor_StaticImage(ActorPrototype proto, const Point& position, const std::string& imagePath, const AnimationDef& aniDef)
     {
         return CreateAndReturnActor(CreateXmlData_StaticImage(proto, position, imagePath, aniDef));
-    }
-
-    TiXmlElement* CreateXmlData_LocalAmbientSound(ActorPrototype proto, const Point& position, const LocalAmbientSoundDef& soundDef)
-    {
-        TiXmlElement* pActorElem = g_pApp->GetActorPrototypeElem(proto);
-        assert(pActorElem != NULL);
-
-        //----------- Position
-        DO_AND_CHECK(SetTiXmlNode2Attribute(pActorElem, "Actor.PositionComponent.Position",
-            "x", (int)position.x, "y", (int)position.y));
-
-        DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.LocalAmbientSoundComponent.Sound", soundDef.sound));
-        DO_AND_CHECK(SetTiXmlNodeValue(pActorElem, "Actor.LocalAmbientSoundComponent.Volume", soundDef.volume));
-        DO_AND_CHECK(SetTiXmlNode2Attribute(pActorElem, "Actor.LocalAmbientSoundComponent.SoundAreaSize",
-            "width", (int)soundDef.soundAreaSize.x, "height", (int)soundDef.soundAreaSize.y));
-        DO_AND_CHECK(SetTiXmlNode2Attribute(pActorElem, "Actor.LocalAmbientSoundComponent.SoundAreaOffset",
-            "x", (int)soundDef.soundAreaOffset.x, "y", (int)soundDef.soundAreaOffset.y));
-
-        return pActorElem;
     }
 
     TiXmlElement* CreateXmlData_EnemyAIActor(const std::string& imageSet, const std::string& animationSet, const Point& position, const std::vector<PickupType>& loot, const std::string& logicName, int32 zCoord, int32 minPatrolX, int32 maxPatrolX)

@@ -4,6 +4,7 @@
 #include "AuraComponents/AuraComponent.h"
 #include "EncounterUtil.h"
 #include "PositionComponent.h"
+#include "RenderComponent.h"
 
 const char* SawBladeComponent::g_Name = "SawBladeComponent";
 
@@ -77,8 +78,11 @@ void SawBladeComponent::VOnAnimationLooped(Animation* pAnimation)
     }
     else if (m_State == State_Lowering)
     {
+        // Resta ferma sull'ultima immagine
         m_State = State_Down;
-        m_pAnimationComponent->SetAnimation(m_UpAnimName);
+        const std::vector<AnimationFrame>& frames = pAnimation->GetAnimFrames();
+        pAnimation->SetAnimationFrame((int)frames.size() - 1);
         m_pAnimationComponent->PauseAnimation();
+        m_pOwner->GetRawComponent<ActorRenderComponent>(true)->SetImage(frames.back().imageName);
     }
 }

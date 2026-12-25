@@ -15,7 +15,6 @@
         <Sounds>
             <Sound SoundType="TakeDamage" SoundName="/LEVEL1/SOUNDS/HIT1.WAV" />
             <Sound SoundType="Death" SoundName="/LEVEL3/SOUNDS/CUTTHROAT/00350010.WAV" />
-            <Sound SoundType="MeleeAttack" SoundName="/LEVEL4/SOUNDS/STAB2.WAV" />
             <Sound SoundType="RangedAttack" SoundName="/LEVEL3/SOUNDS/CUTTHROAT/THROWHIGH.WAV" />
         </Sounds>
     </EnemyAIComponent>

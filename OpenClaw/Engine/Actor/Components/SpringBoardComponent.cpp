@@ -13,7 +13,8 @@ const char* SpringBoardComponent::g_Name = "SpringBoardComponent";
 
 SpringBoardComponent::SpringBoardComponent()
     :
-    m_bIsSteppedOn(false),
+    m_bSpringing(false),
+    m_WaitTime(0),
     m_pAnimationComponent(NULL)
 {
 
@@ -61,24 +62,45 @@ void SpringBoardComponent::VOnAnimationFrameChanged(Animation* pAnimation, Anima
         if ((pAnimation->GetName() == m_Properties.springAnimName) && 
             (pNewFrame->idx == m_Properties.springFrameIdx))
         {
-            // Only does anything for Claw I assume
-            for (Actor* pStandingActor : m_StandingActorsList)
-            {
-                auto pPC = pStandingActor->GetPhysicsComponent();
-                if (pPC)
-                {
-                    pPC->SetIsForcedUp(true, (int)m_Properties.springHeight);
-                }
-            }
-
-            Util::PlaySimpleSound(m_Properties.springSound);
+            Launch();
         }
-        if (pAnimation->IsAtLastAnimFrame() && !bAlwaysMoving)
+    }
+}
+
+void SpringBoardComponent::Launch()
+{
+    for (Actor* pStandingActor : m_StandingActorsList)
+    {
+        auto pPC = pStandingActor->GetPhysicsComponent();
+        if (pPC)
         {
-            if (m_StandingActorsList.empty())
-            {
-                m_pAnimationComponent->SetAnimation(m_Properties.idleAnimName);
-            }
+            pPC->SetIsForcedUp(true, (int)m_Properties.springHeight);
+        }
+    }
+}
+
+void SpringBoardComponent::VUpdate(uint32 msDiff)
+{
+    if (m_bSpringing || m_Properties.idleAnimName == m_Properties.springAnimName)
+    {
+        return;
+    }
+    if (m_StandingActorsList.empty())
+    {
+        m_WaitTime = 0;
+        return;
+    }
+
+    // La molla scatta poco dopo che Claw ci e' salito, e lo lancia all'immagine giusta
+    m_WaitTime += msDiff;
+    if (m_WaitTime >= (uint32)m_Properties.springDelay)
+    {
+        m_WaitTime = 0;
+        m_bSpringing = true;
+        m_pAnimationComponent->SetAnimation(m_Properties.springAnimName);
+        if (m_Properties.springFrameIdx == 0)
+        {
+            Launch();
         }
     }
 }
@@ -95,20 +117,15 @@ void SpringBoardComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType
 
 void SpringBoardComponent::VOnAnimationLooped(Animation* pAnimation)
 {
-    if (pAnimation->GetName() == m_Properties.springAnimName)
+    if (m_bSpringing && pAnimation->GetName() == m_Properties.springAnimName)
     {
-        pAnimation->SetDelay(m_Properties.springDelay);
+        m_bSpringing = false;
+        m_pAnimationComponent->SetAnimation(m_Properties.idleAnimName);
     }
 }
 
 void SpringBoardComponent::OnActorBeginContact(Actor* pActor)
 {
-    if (m_StandingActorsList.empty() && m_Properties.idleAnimName != m_Properties.springAnimName)
-    {
-        m_pAnimationComponent->SetAnimation(m_Properties.springAnimName);
-        m_pAnimationComponent->SetDelay(m_Properties.springDelay);
-    }
-
     m_StandingActorsList.push_back(pActor);
 }
 

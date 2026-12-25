@@ -39,6 +39,7 @@
         <ProjectileActorPrototype>ActorPrototype_Level2_CannonBall</ProjectileActorPrototype>
     </PunkRatAIStateComponent>
     <PhysicsComponent>
+        <ClampToGround>false</ClampToGround>
         <CollisionSize width="40" height="41" />
         <ActorFixture>
             <Size width="40" height="40" />

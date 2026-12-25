@@ -169,6 +169,11 @@ void EnemyAIComponent::VUpdate(uint32 msDiff)
             assert(pAnimComp);
 
             pAnimComp->SetAnimation(m_DeathAnimation);
+            // Il verso di chi muore si sente una volta sola
+            if (!pAnimComp->GetCurrentAnimation()->IsAtFirstAnimFrame())
+            {
+                pAnimComp->GetCurrentAnimation()->SetMuted(true);
+            }
         }
     }
     else
@@ -546,7 +551,7 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
     if (Util::RollDice(chance) && (m_TimeSinceLastSpeechSound > m_MinTimeIntervalForSpeechSound) &&
         !FollowableComponent::IsEnemySpeaking() && IsOnScreen())
     {
-        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds, 110);
+        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds);
         m_TimeSinceLastSpeechSound = 0;
 
         // Exclamation mark

@@ -118,7 +118,6 @@ std::string EnumToString_ActorPrototype(ActorPrototype actorProto)
         { ActorPrototype_BaseProjectileSpawner, "ActorPrototype_BaseProjectileSpawner" },
 
         // Sound
-        { ActorPrototype_LocalAmbientSound, "ActorPrototype_LocalAmbientSound" },
 
         // Stepping stones
         { ActorPrototype_BaseSteppingGround, "ActorPrototype_BaseSteppingGround" },
@@ -413,7 +412,6 @@ ActorPrototype StringToEnum_ActorPrototype(const std::string& actorProtoStr)
         { "ActorPrototype_BaseProjectileSpawner", ActorPrototype_BaseProjectileSpawner },
 
         // Sound
-        { "ActorPrototype_LocalAmbientSound", ActorPrototype_LocalAmbientSound },
 
         // Stepping Stone
         { "ActorPrototype_BaseSteppingGround", ActorPrototype_BaseSteppingGround },

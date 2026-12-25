@@ -6,14 +6,13 @@
         <AnimationPath>/LEVEL12/ANIS/ROCKSPRING/*.ANI</AnimationPath>
 	</AnimationComponent>
 	<SpringBoardComponent>
-        <SpringFrameIdx>2</SpringFrameIdx>
-        <SpringDelay>250</SpringDelay>
+        <SpringFrameIdx>3</SpringFrameIdx>
+        <SpringDelay>256</SpringDelay>
         <IdleAnimName>idle</IdleAnimName>
         <SpringAnimName>spring</SpringAnimName>
-        <SpringSound>/LEVEL12/SOUNDS/GEYSER2.WAV</SpringSound>
 	</SpringBoardComponent>
     <PhysicsComponent>
-        <PositionOffset x="0" y="50" />
-        <CollisionSize width="60" height="35" />
+        <PositionOffset x="0" y="54" />
+        <CollisionSize width="48" height="38" />
     </PhysicsComponent>
 </Actor>

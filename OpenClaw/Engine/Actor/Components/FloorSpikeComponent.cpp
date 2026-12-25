@@ -93,9 +93,7 @@ void FloorSpikeComponent::PlayMoveSound(const std::string& soundPath)
     }
     SoundInfo sound;
     sound.soundToPlay = soundPath;
-    sound.soundVolume = 40;
     sound.setPositionEffect = true;
-    sound.setDistanceEffect = true;
     sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
 }

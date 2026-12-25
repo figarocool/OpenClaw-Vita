@@ -120,7 +120,6 @@ namespace EncounterUtil
     void PlaySoundAt(const std::string& sound, const Point& position)
     {
         SoundInfo soundInfo(sound);
-        soundInfo.setDistanceEffect = true;
         soundInfo.soundSourcePosition = position;
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
     }

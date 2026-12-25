@@ -17,7 +17,6 @@
         <Sounds>
             <Sound SoundType="TakeDamage" SoundName="/LEVEL1/SOUNDS/HIT1.WAV" />
             <Sound SoundType="Death" SoundName="/LEVEL7/SOUNDS/REDTAILPIRATE/00490005.WAV" />
-            <Sound SoundType="MeleeAttack" SoundName="/LEVEL6/SOUNDS/TOWNGUARD/OFCDKSTB.WAV" />
         </Sounds>
         <MinTimeIntervalForSpeechSound>5000</MinTimeIntervalForSpeechSound>
     </EnemyAIComponent>

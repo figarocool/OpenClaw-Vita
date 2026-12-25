@@ -315,7 +315,7 @@ bool Audio::PlaySound(const char* soundData, size_t soundSize, const SoundProper
 bool Audio::PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties)
 {
 #ifndef __EMSCRIPTEN__
-    int chunkVolume = (int)((((float)soundProperties.volume) / 100.0f) * (float)m_SoundVolume);
+    int chunkVolume = (int)(PercentToGain(GetSoundVolume() * soundProperties.volume / 100) * MIX_MAX_VOLUME);
 
     Mix_VolumeChunk(sound, chunkVolume);
 
@@ -337,13 +337,7 @@ bool Audio::PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties)
     }
 
 #ifndef __EMSCRIPTEN__
-    if (!Mix_SetPosition(channel, soundProperties.angle, soundProperties.distance))
-    {
-        LOG_ERROR("Mix_SetPosition: " + std::string(Mix_GetError()));
-        return false;
-    }
-#else
-    // TODO: [EMSCRIPTEN] Try to implement Mix_SetPosition
+    SetChannelPan(channel, soundProperties.pan);
 #endif
 
     if (!m_bSoundOn)
@@ -352,6 +346,27 @@ bool Audio::PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties)
     }
 
     return true;
+}
+
+float Audio::PercentToGain(int percent)
+{
+    if (percent <= 0)
+    {
+        return 0.0f;
+    }
+    return percent >= 100 ? 1.0f : (float)pow(percent / 100.0, 0.5 * log2(10.0));
+}
+
+void Audio::SetChannelPan(int channel, int pan)
+{
+#ifndef __EMSCRIPTEN__
+    const float left = PercentToGain(pan > 0 ? 100 - pan : 100);
+    const float right = PercentToGain(pan < 0 ? 100 + pan : 100);
+    if (!Mix_SetPanning(channel, (Uint8)(left * 255), (Uint8)(right * 255)))
+    {
+        LOG_ERROR("Mix_SetPanning: " + std::string(Mix_GetError()));
+    }
+#endif
 }
 
 void Audio::SetSoundVolume(int volumePercentage)

@@ -6,14 +6,13 @@
         <AnimationPath>/LEVEL9/ANIS/SPRINGBOX/*.ANI</AnimationPath>
 	</AnimationComponent>
 	<SpringBoardComponent>
-        <SpringFrameIdx>1</SpringFrameIdx>
-        <SpringDelay>250</SpringDelay>
+        <SpringFrameIdx>0</SpringFrameIdx>
+        <SpringDelay>256</SpringDelay>
         <IdleAnimName>idle</IdleAnimName>
         <SpringAnimName>spring</SpringAnimName>
-        <SpringSound>/LEVEL9/SOUNDS/SPRINGBOX.WAV</SpringSound>
 	</SpringBoardComponent>
     <PhysicsComponent>
         <PositionOffset x="0" y="10" />
-        <CollisionSize width="65" height="50" />
+        <CollisionSize width="47" height="40" />
     </PhysicsComponent>
 </Actor>

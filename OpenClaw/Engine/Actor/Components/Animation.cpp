@@ -216,10 +216,12 @@ void Animation::Advance(uint32 msDiff)
         }
     }
 
-    // Hack for now
-    if (_currentAnimationFrame.hasEvent)
+    // Il suono della prima immagine parte qui, una volta sola. Quando l'animazione finisce e torna
+    // all'inizio si aspetta il giro dopo: spesso chi la usa la cambia subito
+    if (_firstFrameSound)
     {
-        if (_currentAnimationFrame.idx == 0 && _currentTime == 0)
+        _firstFrameSound = false;
+        if (_currentAnimationFrame.idx == 0 && _currentAnimationFrame.hasEvent)
         {
             PlayFrameSound(_currentAnimationFrame.eventName);
         }
@@ -260,6 +262,7 @@ void Animation::Reset()
     _currentTime = 0;
     _paused = false;
     _justStarted = true;
+    _firstFrameSound = true;
 }
 
 void Animation::SetNextFrame()
@@ -322,7 +325,8 @@ void Animation::SetNextFrame()
         m_pOwner->OnAnimationLooped();
     }
 
-    if (_currentAnimationFrame.idx != 0 && _currentAnimationFrame.hasEvent)
+    _firstFrameSound = _currentAnimationFrame.idx == 0;
+    if (!_firstFrameSound && _currentAnimationFrame.hasEvent)
     {
         PlayFrameSound(_currentAnimationFrame.eventName);
     }
@@ -330,13 +334,16 @@ void Animation::SetNextFrame()
 
 void Animation::PlayFrameSound(const std::string& sound)
 {
+    if (_muted)
+    {
+        return;
+    }
     assert(m_pOwner && m_pOwner->m_pOwner && m_pOwner->m_pOwner->GetPositionComponent());
 
     //LOG("Sound: " + sound + ", Owner: " + m_pOwner->m_pOwner->GetName());
 
+    // Senza posizione: nell'originale si sente sempre al centro, finche' chi lo fa e' sveglio
     SoundInfo soundInfo(sound);
-    soundInfo.setDistanceEffect = true;
-    soundInfo.soundSourcePosition = m_pOwner->m_pOwner->GetPositionComponent()->GetPosition();
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
         new EventData_Request_Play_Sound(soundInfo)));
 }

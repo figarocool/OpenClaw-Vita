@@ -13,6 +13,7 @@
     <AnimationComponent>
         <AnimationPath>/LEVEL2/ANIS/CANNON/*.ANI</AnimationPath>
         <PauseOnStart>true</PauseOnStart>
+        <PauseOnEnd>true</PauseOnEnd>
     </AnimationComponent>
     <PhysicsComponent>
         <BodyType>Static</BodyType>
@@ -34,6 +35,6 @@
         <Density>0.000000</Density>
         <Restitution>0.000000</Restitution>
         <PrefabType></PrefabType>
-        <ClampToGround>true</ClampToGround>
+        <ClampToGround>false</ClampToGround>
     </PhysicsComponent>
 </Actor>

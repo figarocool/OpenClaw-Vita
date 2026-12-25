@@ -756,6 +756,9 @@ void GabrielCannonComponent::UpdateBall(uint32 msDiff)
     }
 }
 
+// Ogni immagine del cannone dura 25 ms, cioe' due fotogrammi
+static const int CANNON_FRAME_TIME = 32;
+
 void GabrielCannonComponent::SetState(State state, const std::string& animation, int duration)
 {
     m_State = state;
@@ -801,14 +804,14 @@ void GabrielCannonComponent::VUpdate(uint32 msDiff)
         m_bVertical = false;
         m_bPressed = false;
         m_pCannonButton->Reset();
-        SetState(State_Dropping, m_ToHorizontalAnim, 475);
+        SetState(State_Dropping, m_ToHorizontalAnim, 19 * CANNON_FRAME_TIME);
         Util::PlaySimpleSound(m_CannonDropSound);
     }
     else if (m_bPressed && !m_bVertical)
     {
         m_bFired = false;
         m_bVertical = true;
-        SetState(State_Rising, m_ToVerticalAnim, 475);
+        SetState(State_Rising, m_ToVerticalAnim, 19 * CANNON_FRAME_TIME);
         Util::PlaySimpleSound(m_CannonRiseSound);
     }
     else if (m_bFireRequested)
@@ -821,7 +824,7 @@ void GabrielCannonComponent::VUpdate(uint32 msDiff)
 
 void GabrielCannonComponent::Shoot()
 {
-    SetState(State_Firing, m_bVertical ? m_VerticalFireAnim : m_HorizontalFireAnim, 125);
+    SetState(State_Firing, m_bVertical ? m_VerticalFireAnim : m_HorizontalFireAnim, 5 * CANNON_FRAME_TIME);
     Util::PlaySimpleSound("/LEVEL8/SOUNDS/GABRIELCANNON/CANNON.WAV");
 
     const Point position = m_pOwner->GetPositionComponent()->GetPosition();

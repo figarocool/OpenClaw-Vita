@@ -40,6 +40,8 @@ private:
     bool m_bAnimationEnded;
     bool m_bFiresLeft;
     Point m_Start;
+    // Decide ogni quattro fotogrammi dell'originale (64 ms)
+    uint32 m_ThinkTime;
 
     WeakActorPtr m_pCannon;
 };

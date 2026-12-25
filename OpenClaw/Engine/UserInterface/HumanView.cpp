@@ -599,13 +599,6 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
             return;
         }
 
-        // Per le prove: con questa variabile ogni suono chiesto finisce nel registro
-        static const bool s_bLogSounds = SDL_getenv("OPENCLAW_SOUND_LOG") != NULL;
-        if (s_bLogSounds)
-        {
-            LOG("SUONO " + ToStr((int)SDL_GetTicks()) + " " + pSoundInfo->soundToPlay);
-        }
-
         if (pSoundInfo->isMusic) // Background music - instrumental
         {
 #ifdef __EMSCRIPTEN__
@@ -624,64 +617,29 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
             soundProperties.volume = pSoundInfo->soundVolume;
             soundProperties.loops = pSoundInfo->loops;
 
+            // Il volume non cambia con la distanza: un suono si sente intero o non si sente
             Point soundSourcePos = pSoundInfo->soundSourcePosition;
-            if (pSoundInfo->setPositionEffect)
-            {
-                assert(!soundSourcePos.IsZeroXY());
-            }
-
-            if (pSoundInfo->setDistanceEffect)
-            {
-                /*assert(!soundSourcePos.IsZeroXY());
-                Point soundDistanceDelta = m_pCamera->GetCenterPosition() - soundSourcePos;
-                float length = soundDistanceDelta.Length();
-                float distanceRatio = length / (m_pCamera->GetWidth() / 2);
-                int sdlDistance = std::min(distanceRatio * 255, (float)255);
-                LOG("SDL DISTANCE: " + ToStr(sdlDistance));*/
-            }
-
             bool play = true;
             if (!soundSourcePos.IsZeroXY())
             {
-                const float paddingPx = 150.0f;
-                const float paddingRatio = paddingPx / (float)m_pCamera->GetWidth();
-                if (m_pCamera->IntersectsWithPoint(soundSourcePos, 1.0f + paddingRatio))
+                const float paddingRatio = 150.0f / (float)m_pCamera->GetWidth();
+                play = m_pCamera->IntersectsWithPoint(soundSourcePos, 1.0f + paddingRatio);
+                if (pSoundInfo->setPositionEffect)
                 {
-                    if (pSoundInfo->setDistanceEffect)
-                    {
-                        Point soundDistanceDelta = m_pCamera->GetCenterPosition() - soundSourcePos;
-                        double length = soundDistanceDelta.Length();
-
-                        float distanceRatio = length / ((m_pCamera->GetWidth() / 2) * (1.0f + paddingRatio));
-                        //float distanceRatio = length / pSoundInfo->maxHearDistance;
-                        int sdlDistance = std::min(distanceRatio * 150, (float)150);
-                        /*LOG("SDL DISTANCE: " + ToStr(sdlDistance));
-                        LOG("Length: " + ToStr(length));*/
-                        soundProperties.distance = sdlDistance;
-
-                        if (pSoundInfo->setPositionEffect)
-                        {
-                            double dot = soundDistanceDelta.y;
-                            double det = soundDistanceDelta.x;
-                            double angle = std::atan2(det, dot);
-                            angle *= 180 / M_PI;
-                            angle -= 180;
-
-                            if (angle < 0) angle = fabs(angle) + 180;
-
-                            soundProperties.angle = angle;
-                        }
-                    }
-
-                    /*LOG("CenterPosition: " + m_pCamera->GetCenterPosition().ToString());
-                    LOG("SoundSourcePos: " + soundSourcePos.ToString());*/
-                } else {
-                    play = false;
+                    const int side = (int)m_pCamera->GetWidth() / 3;
+                    const int pan = (int)(soundSourcePos.x - m_pCamera->GetCenterPosition().x) * 100 / side;
+                    soundProperties.pan = (std::max)(-100, (std::min)(100, pan));
                 }
             }
 
             if (play)
             {
+                // Per le prove: con questa variabile ogni suono che parte finisce nel registro
+                static const bool s_bLogSounds = SDL_getenv("OPENCLAW_SOUND_LOG") != NULL;
+                if (s_bLogSounds)
+                {
+                    LOG("SUONO " + ToStr((int)SDL_GetTicks()) + " " + pSoundInfo->soundToPlay);
+                }
                 shared_ptr<Mix_Chunk> pSound = WavResourceLoader::LoadAndReturnSound(pSoundInfo->soundToPlay.c_str());
                 if (pSound != nullptr)
                 {

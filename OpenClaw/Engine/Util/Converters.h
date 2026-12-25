@@ -367,124 +367,42 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     //LOG("Logic: " + logic);
     if (logic.find("AmbientSound") != std::string::npos)
     {
-        std::string sound = wwdObject->sound;
-        int soundVolume = wwdObject->damage;
-        if (soundVolume == 0)
+        // GlobalAmbientSound si sente ovunque, AmbientSound in una o due zone, SpotAmbientSound attorno a un punto
+        AmbientSoundDef def;
+        def.sound = wwdObject->sound;
+        def.volume = wwdObject->damage > 0 ? wwdObject->damage : 100;
+        def.bIsSpot = logic == "SpotAmbientSound";
+        def.bIsGlobal = logic == "GlobalAmbientSound";
+        def.position = Point(wwdObject->x, wwdObject->y);
+        if (!def.bIsSpot)
         {
-            soundVolume = 100;
-        }
-
-        if (logic == "GlobalAmbientSound")
-        {
-            int minTimeOff = wwdObject->moveRect.right;
-            int maxTimeOff = wwdObject->moveRect.bottom;
-            int minTimeOn = wwdObject->moveRect.left;
-            int maxTimeOn = wwdObject->moveRect.top;
-            bool isLooping = minTimeOn == 0;
-
-            // Level 2/3/4 global sounds are SO DAMN LOUD
-            if ((levelNumber == 2 || levelNumber == 3 || levelNumber == 4) && isLooping)
+            const auto& hit = wwdObject->hitRect;
+            const auto& attack = wwdObject->attackRect;
+            const auto& times = wwdObject->moveRect;
+            if (wwdObject->minX > 0 || wwdObject->maxX > 0)
             {
-                soundVolume /= 5;
-            }
-            // Also non-looping sounds require tweaks
-            if ((levelNumber == 1 || levelNumber == 2 || levelNumber == 3 || levelNumber == 4) && !isLooping)
-            {
-                //soundVolume = (int)((float)soundVolume / 1.5f);
-            }
-            if (levelNumber == 13)
-            {
-                if (sound == "LEVEL_TRIGGER_BIRDSCALL5")
-                {
-                    sound = "/LEVEL13/SOUNDS/TRIGGER/BIRDCALL5.WAV";
-                }
-            }
-
-            SAFE_DELETE(pActorElem);
-            return ActorTemplates::CreateXmlData_GlobalAmbientSoundActor(
-                sound,
-                soundVolume,
-                minTimeOff,
-                maxTimeOff,
-                minTimeOn,
-                maxTimeOn,
-                isLooping);
-        }
-        else if (logic == "SpotAmbientSound" || 
-                 logic == "AmbientSound")
-        {
-            /*if (pWwdObject->maxX != 0 && pWwdObject->maxY != 0)
-            {
-                pAmbientSoundElem->LinkEndChild(CreatePlayAreaElement(pWwdObject->minX, pWwdObject->minY,
-                    pWwdObject->maxX - pWwdObject->minX, pWwdObject->maxY - pWwdObject->minY));
-            }*/
-
-            /*assert(wwdObject->maxX != 0);
-            assert(wwdObject->maxY != 0);*/
-
-            // Claw guys seem to have some typos in image set names...
-            if (sound == "LEVEL_AMBIENT_ANGVIL")
-            {
-                sound = "LEVEL_AMBIENT_ANVIL";
-                // This had to be some kind of a mistake on their part
-                soundVolume = 0;
-            }
-
-            /*Point center(
-                (wwdObject->minX + wwdObject->maxX) / 2,
-                (wwdObject->minY + wwdObject->maxY) / 2);*/
-
-            Point center(wwdObject->x, wwdObject->y);
-            Point size;
-
-            if (wwdObject->maxX == 0 && wwdObject->maxY == 0)
-            {
-                assert(wwdObject->hitRect.left != 0);
-                assert(wwdObject->hitRect.right != 0);
-                assert(wwdObject->hitRect.top != 0);
-                assert(wwdObject->hitRect.bottom != 0);
-
-                center.Set(
-                    (wwdObject->hitRect.right + wwdObject->hitRect.left) / 2,
-                    (wwdObject->hitRect.bottom + wwdObject->hitRect.top) / 2);
-                size.Set(
-                    (wwdObject->hitRect.right - wwdObject->hitRect.left),
-                    (wwdObject->hitRect.bottom - wwdObject->hitRect.top));
+                def.area = { (int)wwdObject->minX, (int)wwdObject->minY,
+                    (int)(wwdObject->maxX - wwdObject->minX), (int)(wwdObject->maxY - wwdObject->minY) };
             }
             else
             {
-                size.Set(
-                    wwdObject->maxX - wwdObject->minX,
-                    wwdObject->maxY - wwdObject->minY);
+                def.area = { (int)hit.left, (int)hit.top, (int)(hit.right - hit.left), (int)(hit.bottom - hit.top) };
             }
-
-            assert(!center.IsZeroXY());
-            assert(!size.IsZeroXY());
-            
-            if (size.y > size.x)
+            if (attack.top > 0)
             {
-                size.y = size.x;
+                def.secondArea = { (int)attack.left, (int)attack.top, (int)(attack.right - attack.left), (int)(attack.bottom - attack.top) };
             }
-
-            LocalAmbientSoundDef soundDef;
-            soundDef.sound = ActorTemplates::GetSoundPathFromClawPath(sound);
-            soundDef.volume = soundVolume;
-            soundDef.soundAreaSize = size;
-
-            SAFE_DELETE(pActorElem);
-            return ActorTemplates::CreateXmlData_LocalAmbientSound(
-                ActorPrototype_LocalAmbientSound,
-                center,
-                soundDef);
-        }
-        else
-        {
-            LOG("Not created ambient sound logic: " + logic);
-            Point pos(wwdObject->x, wwdObject->y);
-            LOG("Position: " + pos.ToString());
+            if (times.top > 0)
+            {
+                def.minTimeOn = times.left;
+                def.maxTimeOn = times.top;
+                def.minTimeOff = times.right;
+                def.maxTimeOff = times.bottom;
+            }
         }
 
-        //pActorElem->LinkEndChild(AmbientSoundToXml(wwdObject));
+        SAFE_DELETE(pActorElem);
+        return ActorTemplates::CreateXmlData_AmbientSoundActor(def);
     }
     else if (logic.find("SoundTrigger") != std::string::npos)
     {

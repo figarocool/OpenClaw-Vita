@@ -43,16 +43,14 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/SoundComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Template.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/PredefinedMoveComponent.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/GlobalAmbientSoundComponent.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/GlobalAmbientSoundComponent.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AmbientSoundComponent.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/AmbientSoundComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/FollowableComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/FollowableComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SingleAnimationComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/SingleAnimationComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ProjectileSpawnerComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ProjectileSpawnerComponent.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/LocalAmbientSoundComponent.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/LocalAmbientSoundComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/PathElevatorComponent.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/PathElevatorComponent.h
     ${CMAKE_CURRENT_SOURCE_DIR}/FloorSpikeComponent.cpp

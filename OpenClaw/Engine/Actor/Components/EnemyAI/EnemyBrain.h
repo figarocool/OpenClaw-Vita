@@ -247,6 +247,7 @@ private:
     int m_Right;
     int m_Zone;
     int m_ZoneExitTime;
+    bool m_bFirstTick = true;
     int m_Now;          // Millisecondi dalla nascita
     int m_StateStart;
     int m_Wait;         // Quanto dura lo stato, dove serve

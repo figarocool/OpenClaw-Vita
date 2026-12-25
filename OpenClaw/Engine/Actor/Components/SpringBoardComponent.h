@@ -16,6 +16,7 @@ public:
 
     virtual bool VInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
+    virtual void VUpdate(uint32 msDiff) override;
 
     virtual TiXmlElement* VGenerateXml() override { assert(false && "Unimplemented"); return NULL; }
 
@@ -30,6 +31,8 @@ public:
     void OnActorEndContact(Actor* pActor);
 
 private:
+    void Launch();
+
     // XML Data
     SpringBoardDef m_Properties;
 
@@ -37,7 +40,9 @@ private:
 
     ActorList m_StandingActorsList;
 
-    bool m_bIsSteppedOn;
+    // Sta scattando, oppure da quanto tempo c'e' sopra qualcuno
+    bool m_bSpringing;
+    uint32 m_WaitTime;
 
     shared_ptr<IGamePhysics> m_pPhysics;
     AnimationComponent* m_pAnimationComponent;

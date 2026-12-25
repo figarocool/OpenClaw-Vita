@@ -81,7 +81,7 @@ void TogglePegAIComponent::PlayToggleSound()
         return;
     }
     SoundInfo sound(m_Properties.toggleSound);
-    sound.setDistanceEffect = true;
+    sound.setPositionEffect = true;
     sound.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(sound)));
 }

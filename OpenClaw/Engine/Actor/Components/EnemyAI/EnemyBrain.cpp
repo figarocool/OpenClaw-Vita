@@ -1487,8 +1487,9 @@ void EnemyBrain::ShootFrame()
     {
         Sound(Split("THROWLOW"));
     }
-    else if (!m_bHighShot && m_pKind->kind == EnemyKind_RobberThief)
+    else if (m_bHighShot && m_pKind->kind == EnemyKind_RobberThief)
     {
+        // Nell'originale i due suoni sono scambiati: ARROWHIGH e' il tiro basso
         Sound(Split("ARROWLOW"));
     }
     else if (m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Wolvington)
@@ -2942,6 +2943,11 @@ void EnemyBrain::Tick()
     m_ExactNow += TICK_MS;
     m_Now = (int)m_ExactNow;
     m_Dice = Random(1001);
+    if (m_bFirstTick)
+    {
+        m_bFirstTick = false;
+        if (m_pKind->kind == EnemyKind_Rat) { Util::PlaySimpleSound("/GAME/SOUNDS/EEHH.WAV"); }
+    }
     TightenBorders();
     UpdateZone();
     HurtByTouch();

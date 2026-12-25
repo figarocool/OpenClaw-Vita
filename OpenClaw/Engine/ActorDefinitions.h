@@ -384,39 +384,19 @@ struct ProjectileSpawnerDef
     int projectileSpeed {0};
 };
 
-struct LocalAmbientSoundDef
+struct AmbientSoundDef
 {
-    LocalAmbientSoundDef()
-    {
-    }
-
-    static LocalAmbientSoundDef CreateFromXml(TiXmlElement* pElem, bool strict)
-    {
-        LocalAmbientSoundDef def;
-        def.LoadFromXml(pElem, strict);
-        return def;
-    }
-
-    TiXmlElement* ToXml()
-    {
-        // TODO:
-        return NULL;
-    }
-
-    void LoadFromXml(TiXmlElement* pElem, bool strict)
-    {
-        assert(pElem != NULL);
-
-        cond_assert(strict, ParseValueFromXmlElem(&sound, pElem->FirstChildElement("Sound")));
-        cond_assert(strict, ParseValueFromXmlElem(&volume, pElem->FirstChildElement("Volume")));
-        cond_assert(strict, ParseValueFromXmlElem(&soundAreaSize, pElem->FirstChildElement("SoundAreaSize"), "width", "height"));
-        cond_assert(strict, ParseValueFromXmlElem(&soundAreaOffset, pElem->FirstChildElement("SoundAreaOffset"), "x", "y"));
-    }
-
     std::string sound;
-    int volume;
-    Point soundAreaSize;
-    Point soundAreaOffset;
+    int volume = 100;
+    bool bIsSpot = false;
+    bool bIsGlobal = false;
+    Point position;
+    SDL_Rect area = { 0, 0, 0, 0 };
+    SDL_Rect secondArea = { 0, 0, 0, 0 };
+    int minTimeOn = 0;
+    int maxTimeOn = 0;
+    int minTimeOff = 0;
+    int maxTimeOff = 0;
 };
 
 //-------------------------------------------------------------------------------------------------
@@ -793,9 +773,6 @@ struct SoundInfo
         soundVolume = 100;
         loops = 0;
         setPositionEffect = false;
-        setDistanceEffect = false;
-        maxHearDistance = 0;
-        attentuationFactor = 1.0f;
     }
 
     SoundInfo(std::string sound) : SoundInfo()
@@ -807,10 +784,7 @@ struct SoundInfo
     bool isMusic;
     int soundVolume;
     int loops;
-    bool setPositionEffect;
-    bool setDistanceEffect;
-    float maxHearDistance;
-    float attentuationFactor;
+    bool setPositionEffect;     // Si sente dal lato in cui si trova
     Point soundSourcePosition;
 };
 
@@ -820,14 +794,12 @@ struct SoundProperties
     {
         volume = 100;
         loops = 0;
-        angle = 0;
-        distance = 0;
+        pan = 0;
     }
 
     int volume;
     int loops;
-    int angle;
-    int distance;
+    int pan;                    // Da -100 (sinistra) a 100 (destra)
 };
 
 struct ActorSpawnInfo

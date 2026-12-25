@@ -470,7 +470,6 @@ void ClawControllableComponent::VOnLandOnGround(float fromHeight)
         SetMovementAnimation("stand");
 
         SoundInfo soundInfo(SOUND_CLAW_LAND_SHORT);
-        soundInfo.soundVolume = 150;
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));
     }
@@ -590,7 +589,7 @@ bool ClawControllableComponent::Say(int chance, const std::string& sound)
     {
         return false;
     }
-    Util::PlaySimpleSound(sound, 110);
+    Util::PlaySimpleSound(sound);
     m_pExclamationMark->Activate(Util::GetSoundDurationMs(sound));
     return true;
 }

@@ -6,14 +6,13 @@
         <AnimationPath>/LEVEL13/ANIS/SPRINGYFERN/*.ANI</AnimationPath>
 	</AnimationComponent>
 	<SpringBoardComponent>
-        <SpringFrameIdx>1</SpringFrameIdx>
-        <SpringDelay>250</SpringDelay>
+        <SpringFrameIdx>2</SpringFrameIdx>
+        <SpringDelay>256</SpringDelay>
         <IdleAnimName>idle</IdleAnimName>
         <SpringAnimName>spring</SpringAnimName>
-        <SpringSound>/LEVEL13/SOUNDS/SPRINGYFERN/SPRING.WAV</SpringSound>
 	</SpringBoardComponent>
     <PhysicsComponent>
-        <PositionOffset x="0" y="15" />
-        <CollisionSize width="90" height="40" />
+        <PositionOffset x="-2" y="15" />
+        <CollisionSize width="57" height="40" />
     </PhysicsComponent>
 </Actor>

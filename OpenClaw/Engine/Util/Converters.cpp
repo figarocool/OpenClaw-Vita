@@ -19,12 +19,12 @@ static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
         "CutThroat", "DoNothingNormal", "EnemyDialogSound", "Fish", "GabrielCannon", "GooCoverup", "GooVent",
         "GroundCannon", "HermitCrab", "Katherine", "Laser", "LavaHand", "Marrow", "MarrowFloor", "Mercat",
         "Officer", "Omar", "OmarShield", "Parrot", "PegLeg", "PunkRat", "Rat", "Raux", "RedTailPirate",
-        "RobberThief", "Seagull", "SinglePlank", "Siren", "Soldier", "SpotAmbientSound", "Stalactite",
+        "RobberThief", "Seagull", "SinglePlank", "Siren", "Soldier", "Stalactite",
         "TProjectile", "Tentacle", "TigerGuard", "TowerCannonLeft", "TowerCannonRight", "TownGuard1",
         "TownGuard2", "Wolvington"
     };
-    // I suoni che si sentono in tutto il livello non dormono mai
-    if (logic == "AmbientSound" || logic == "GlobalAmbientSound")
+    // I suoni di ambiente non dormono mai: decidono loro quando si sentono
+    if (logic.find("AmbientSound") != std::string::npos)
     {
         return;
     }
@@ -374,10 +374,6 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
                     { PickupType(items[crateIdx]) },
                     5, zCoord + 1 + crateIdx, s_NextStackId, wwdObject->y));
             }
-        }
-        else if (levelNumber == 3 && sound == "LEVEL_AMBIENT_ANVIL")
-        {
-            continue;
         }
         else if (logic == "BreakPlank")
         {

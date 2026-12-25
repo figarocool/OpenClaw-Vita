@@ -399,7 +399,6 @@ enum ActorPrototype
     ActorPrototype_BaseProjectileSpawner,
 
     // Sound
-    ActorPrototype_LocalAmbientSound,
 
     // Stepping Stone
     ActorPrototype_BaseSteppingGround,

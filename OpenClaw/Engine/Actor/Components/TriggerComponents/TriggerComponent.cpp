@@ -151,7 +151,6 @@ void TriggerComponent::OnActorEntered(Actor* pActor, FixtureType triggerType)
     {
         SoundInfo soundInfo(findIt->second);
         soundInfo.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
-        soundInfo.setPositionEffect = true;
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
     }
 
@@ -191,7 +190,6 @@ void TriggerComponent::OnActorLeft(Actor* pActor, FixtureType triggerType)
     {
         SoundInfo soundInfo(findIt->second);
         soundInfo.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
-        soundInfo.setPositionEffect = true;
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
     }
 

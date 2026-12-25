@@ -19,7 +19,8 @@ PunkRatAIStateComponent::PunkRatAIStateComponent()
     m_ProjectileActorPrototype(ActorPrototype_None),
     m_Phase(Phase_WalkRight),
     m_bAnimationEnded(false),
-    m_bFiresLeft(false)
+    m_bFiresLeft(false),
+    m_ThinkTime(0)
 { }
 
 PunkRatAIStateComponent::~PunkRatAIStateComponent()
@@ -53,8 +54,20 @@ void PunkRatAIStateComponent::VPostInit()
 void PunkRatAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
     m_IsActive = true;
-    m_Start.y = m_pPositionComponent->GetY();
-    Walk(!m_bFiresLeft);
+    // Non tocca il pavimento ne' il cannone, che altrimenti lo spingerebbe in alto
+    const uint32_t SOLID_MASK = 1793;           // la stessa di BASE_ENEMY.XML
+    const uint32_t GHOST_MASK = 0x40000000;     // non tocca niente
+    shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+    std::vector<std::pair<uint32_t, uint32_t>> filters = pPhysics->VGetCollisionFilters(m_pOwner->GetGUID());
+    for (std::pair<uint32_t, uint32_t>& filter : filters)
+    {
+        if (filter.second == SOLID_MASK)
+        {
+            filter.second = GHOST_MASK;
+        }
+    }
+    pPhysics->VSetCollisionFilters(m_pOwner->GetGUID(), filters);
+    Walk(true);
 }
 
 void PunkRatAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextState)
@@ -85,12 +98,35 @@ void PunkRatAIStateComponent::VUpdate(uint32 msDiff)
     const uint32 id = m_pOwner->GetGUID();
     const double x = m_pPositionComponent->GetX();
 
+    // Finito il contraccolpo riparte subito
+    if (m_Phase == Phase_Recoil && m_bAnimationEnded)
+    {
+        Walk(!m_bFiresLeft);
+    }
+
     if (m_Phase == Phase_WalkLeft || m_Phase == Phase_WalkRight)
     {
         const bool bGoRight = m_Phase == Phase_WalkRight;
-        pPhysics->VSetLinearSpeed(id, Point(bGoRight ? WALK_SPEED : -WALK_SPEED, pPhysics->VGetVelocity(id).y));
+        // Resta sempre alla quota scritta nel livello e si ferma giusto sul bordo
+        const double border = m_Start.x + (bGoRight ? 15 : -30);
+        const double step = WALK_SPEED * 75.0 * msDiff / 1000.0;
+        const double newX = bGoRight ? (std::min)(x + step, border) : (std::max)(x - step, border);
+        pPhysics->VSetLinearSpeed(id, Point(0, 0));
+        EncounterUtil::MoveActor(m_pOwner.get(), Point(newX, m_Start.y));
 
-        if (bGoRight ? x < m_Start.x + 15 : x > m_Start.x - 30)
+        m_ThinkTime += msDiff;
+        if (m_ThinkTime < 64)
+        {
+            return;
+        }
+        m_ThinkTime %= 64;
+
+        // Una volta su dieci squittisce
+        if (Util::GetRandomNumber(1, 10) == 1)
+        {
+            Util::PlaySimpleSound("/GAME/SOUNDS/EEHH.WAV");
+        }
+        if (newX != border)
         {
             return;
         }
@@ -110,10 +146,10 @@ void PunkRatAIStateComponent::VUpdate(uint32 msDiff)
 
     if (m_Phase == Phase_Strike)
     {
-        pPhysics->VSetLinearSpeed(id, Point(0, pPhysics->VGetVelocity(id).y));
+        pPhysics->VSetLinearSpeed(id, Point(0, 0));
+        EncounterUtil::MoveActor(m_pOwner.get(), Point(x, m_Start.y));
         if (m_bAnimationEnded)
         {
-            m_Start.y = m_pPositionComponent->GetY();
             m_Phase = Phase_Recoil;
             m_bAnimationEnded = false;
             FireCannon();
@@ -122,15 +158,9 @@ void PunkRatAIStateComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    // Il contraccolpo: su di 40 punti, poi di 20, poi di nuovo a terra
-    static const int s_Hop[3] = { -40, -20, 0 };
-    const uint32 frame = m_pAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->idx;
+    // Durante il contraccolpo resta fermo dov'e'
     pPhysics->VSetLinearSpeed(id, Point(0, 0));
-    EncounterUtil::MoveActor(m_pOwner.get(), Point(x, m_Start.y + (m_bAnimationEnded ? 0 : s_Hop[(std::min)(frame, 2u)])));
-    if (m_bAnimationEnded)
-    {
-        Walk(!m_bFiresLeft);
-    }
+    EncounterUtil::MoveActor(m_pOwner.get(), Point(x, m_Start.y));
 }
 
 void PunkRatAIStateComponent::FireCannon()

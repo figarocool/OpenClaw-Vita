@@ -41,12 +41,11 @@
 #include "Components/EnemyAI/EnemyAIStateComponent.h"
 #include "Components/PredefinedMoveComponent.h"
 #include "Components/TriggerComponents/SoundTriggerComponent.h"
-#include "Components/GlobalAmbientSoundComponent.h"
+#include "Components/AmbientSoundComponent.h"
 #include "Components/FollowableComponent.h"
 #include "Components/AuraComponents/AuraComponent.h"
 #include "Components/SingleAnimationComponent.h"
 #include "Components/ProjectileSpawnerComponent.h"
-#include "Components/LocalAmbientSoundComponent.h"
 #include "Components/TriggerComponents/BossStagerTriggerComponent.h"
 #include "Components/PathElevatorComponent.h"
 #include "Components/FloorSpikeComponent.h"
@@ -114,13 +113,12 @@ ActorFactory::ActorFactory()
     _componentFactory.Register<DiveAttackAIStateComponent>(DiveAttackAIStateComponent::GetIdFromName(DiveAttackAIStateComponent::g_Name));
     _componentFactory.Register<PredefinedMoveComponent>(PredefinedMoveComponent::GetIdFromName(PredefinedMoveComponent::g_Name));
     _componentFactory.Register<SoundTriggerComponent>(SoundTriggerComponent::GetIdFromName(SoundTriggerComponent::g_Name));
-    _componentFactory.Register<GlobalAmbientSoundComponent>(GlobalAmbientSoundComponent::GetIdFromName(GlobalAmbientSoundComponent::g_Name));
+    _componentFactory.Register<AmbientSoundComponent>(AmbientSoundComponent::GetIdFromName(AmbientSoundComponent::g_Name));
     _componentFactory.Register<FollowableComponent>(FollowableComponent::GetIdFromName(FollowableComponent::g_Name));
     _componentFactory.Register<DamageAuraComponent>(DamageAuraComponent::GetIdFromName(DamageAuraComponent::g_Name));
     _componentFactory.Register<SingleAnimationComponent>(SingleAnimationComponent::GetIdFromName(SingleAnimationComponent::g_Name));
     _componentFactory.Register<TakeDamageAIStateComponent>(TakeDamageAIStateComponent::GetIdFromName(TakeDamageAIStateComponent::g_Name));
     _componentFactory.Register<ProjectileSpawnerComponent>(ProjectileSpawnerComponent::GetIdFromName(ProjectileSpawnerComponent::g_Name));
-    _componentFactory.Register<LocalAmbientSoundComponent>(LocalAmbientSoundComponent::GetIdFromName(LocalAmbientSoundComponent::g_Name));
     _componentFactory.Register<BossStagerTriggerComponent>(BossStagerTriggerComponent::GetIdFromName(BossStagerTriggerComponent::g_Name));
     _componentFactory.Register<LaRauxBossAIStateComponent>(LaRauxBossAIStateComponent::GetIdFromName(LaRauxBossAIStateComponent::g_Name));
     _componentFactory.Register<PathElevatorComponent>(PathElevatorComponent::GetIdFromName(PathElevatorComponent::g_Name));

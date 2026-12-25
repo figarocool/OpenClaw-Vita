@@ -44,7 +44,7 @@ private:
     void ThrowKnives();
     void StartJump(const Point& destination);
     void FaceClaw();
-    void Say(const std::string& sound);
+    void Taunt();
 
     Phase m_Phase;
     int m_TimeLeft;

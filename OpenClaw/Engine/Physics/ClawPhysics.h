@@ -74,6 +74,7 @@ public:
     virtual bool VIsActorOverlap(uint32_t actorId, FixtureType overlapType) override;
 
     virtual RaycastResult VRayCast(const Point& fromPoint, const Point& toPoint, uint32 filterMask) override;
+    virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override;
 
     virtual void VScaleActor(uint32_t actorId, double scale) override;
 
@@ -224,6 +225,7 @@ public:
     virtual bool VIsActorOverlap(uint32_t actorId, FixtureType overlapType) { return false; }
 
     virtual RaycastResult VRayCast(const Point& fromPoint, const Point& toPoint, uint32 filterMask) override { return RaycastResult(); }
+    virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override { return false; }
 
     virtual void VScaleActor(uint32_t actorId, double scale) override { }
 };

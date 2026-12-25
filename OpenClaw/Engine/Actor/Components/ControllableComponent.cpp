@@ -95,6 +95,7 @@ ClawControllableComponent::ClawControllableComponent()
     m_bThrowButtonDown = false;
     m_bChargingThrow = false;
     m_ThrowCharge = 0;
+    m_bTeeters = false;
     m_CarriedActorId = INVALID_ACTOR_ID;
 
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &ClawControllableComponent::BossFightStartedDelegate), EventData_Boss_Fight_Started::sk_EventType);
@@ -149,6 +150,7 @@ void ClawControllableComponent::VPostInit()
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE3);
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE4);
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE5);
+    m_IdleQuoteSoundList.push_back(SOUND_CLAW_NOT_THIS_CAT_JACK);
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE6);
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE7);
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE8);
@@ -271,7 +273,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
             IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
                 new EventData_Request_Play_Sound(soundInfo)));
 
-            m_pExclamationMark->Activate(2000);
+            m_pExclamationMark->Activate(Util::GetSoundDurationMs(m_IdleQuoteSoundList[idleQuoteSoundIdx]));
 
             m_pClawAnimationComponent->SetAnimation("idle");
 
@@ -520,10 +522,79 @@ void ClawControllableComponent::VOnStopMoving()
 
     if (m_pClawAnimationComponent->GetCurrentAnimationName() != "land")
     {
-        SetMovementAnimation("stand");
+        // Sull'orlo barcolla, e quasi una volta su due dice la sua
+        if (IsTeetering())
+        {
+            if (m_pClawAnimationComponent->GetCurrentAnimationName() != "teeter")
+            {
+                m_pClawAnimationComponent->SetAnimation("teeter");
+                Say(45, SOUND_CLAW_WOOHOO);
+            }
+            m_IdleTime = 0;
+        }
+        else
+        {
+            SetMovementAnimation("stand");
+        }
     }
     
     m_State = ClawState_Standing;
+}
+
+// Vero se sotto di lui c'e' terreno solo a un'estremita' dei piedi. Lo gira anche verso il vuoto
+bool ClawControllableComponent::IsTeetering()
+{
+    if (IsCarryingObject() || !m_pPhysicsComponent->IsOnGround())
+    {
+        return false;
+    }
+
+    const Point position = m_pPositionComponent->GetPosition();
+    const bool bFacesLeft = m_Direction == Direction_Left;
+    if (fabs(position.x - m_TeeterCheck.x) < 0.5 && fabs(position.y - m_TeeterCheck.y) < 0.5)
+    {
+        return m_bTeeters && bFacesLeft == m_bTeetersLeft;
+    }
+    m_TeeterCheck = position;
+    m_bTeeters = false;
+
+    const int HALF_WIDTH = 16;
+    const int EDGE = 12;
+    auto hasGround = [&](int offset)
+    {
+        return g_pApp->GetGameLogic()->VGetGamePhysics()->VRayCast(
+            Point(position.x + offset, position.y), Point(position.x + offset, position.y + 64),
+            CollisionFlag_Solid | CollisionFlag_Ground).foundIntersection;
+    };
+    const bool bRight = hasGround(HALF_WIDTH);
+    if (bRight == hasGround(-HALF_WIDTH))
+    {
+        return false;
+    }
+    for (int offset = EDGE; offset < 2 * HALF_WIDTH; offset += 4)
+    {
+        if (hasGround(bRight ? HALF_WIDTH - offset : offset - HALF_WIDTH))
+        {
+            return false;
+        }
+    }
+
+    // Solo se guarda verso il vuoto
+    m_bTeeters = true;
+    m_bTeetersLeft = bRight;
+    return bFacesLeft == m_bTeetersLeft;
+}
+
+// Una frase alla volta: se sta gia' parlando lascia perdere
+bool ClawControllableComponent::Say(int chance, const std::string& sound)
+{
+    if (IsDying() || m_pExclamationMark->IsActive() || !Util::RollDice(chance))
+    {
+        return false;
+    }
+    Util::PlaySimpleSound(sound, 110);
+    m_pExclamationMark->Activate(Util::GetSoundDurationMs(sound));
+    return true;
 }
 
 void ClawControllableComponent::VOnRun()
@@ -941,27 +1012,17 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
                 m_pOwner->GetGUID(),
                 initialImpulse);
 
-            int soundPlayChance = 33;
-            if (!m_pExclamationMark->IsActive() && 
-                Util::RollDice(soundPlayChance) &&
-                animName.find("duck") == std::string::npos &&
-                animName.find("jump") == std::string::npos)
+            // In aria sta zitto
+            if (animName.find("jump") == std::string::npos)
             {
-                if (projectileType == AmmoType_Pistol)
+                const bool bDuck = animName.find("duck") != std::string::npos;
+                if (projectileType == AmmoType_Pistol && !bDuck)
                 {
-                    SoundInfo soundInfo(SOUND_CLAW_KILL_PISTOL1);
-                    soundInfo.soundVolume = 200;
-                    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-                        new EventData_Request_Play_Sound(soundInfo)));
-                    m_pExclamationMark->Activate(Util::GetSoundDurationMs(SOUND_CLAW_KILL_PISTOL1));
+                    Say(30, SOUND_CLAW_KILL_PISTOL1);
                 }
-                else if ((projectileType == AmmoType_Dynamite) && Util::RollDice(soundPlayChance))
+                else if (projectileType == AmmoType_Dynamite)
                 {
-                    SoundInfo soundInfo(SOUND_CLAW_SCREW_ALL_THIS);
-                    soundInfo.soundVolume = 200;
-                    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-                        new EventData_Request_Play_Sound(soundInfo)));
-                    m_pExclamationMark->Activate(Util::GetSoundDurationMs(SOUND_CLAW_SCREW_ALL_THIS));
+                    Say(bDuck ? 35 : 25, SOUND_CLAW_SCREW_ALL_THIS);
                 }
             }
 
@@ -1234,6 +1295,7 @@ void ClawControllableComponent::UpdateThrowCharge(uint32 msDiff)
 
     m_bChargingThrow = false;
     m_pClawAnimationComponent->ResumeAnimation();
+    Util::PlaySimpleSound(SOUND_CLAW_GRUNT_THROW);
     ReleaseCarriedObject((std::min)(m_ThrowCharge, MAX_CHARGE) / 30);
 }
 
@@ -1513,16 +1575,16 @@ bool ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Act
         "/CLAW/SOUNDS/1110063.WAV"
     };
 
-    const int soundPlayChance = 25;
-    if ((killDamageType == DamageType_MeleeAttack || killDamageType == DamageType_Bullet || killDamageType == DamageType_Magic) &&
-        !m_pExclamationMark->IsActive() &&
-        Util::RollDice(soundPlayChance))
+    if (!Util::RollDice(25))
     {
-        std::string snd = Util::PlayRandomSoundFromList(s_OnEnemyKillSoundList, 260);
-        m_pExclamationMark->Activate(Util::GetSoundDurationMs(snd));
-        return true;
+        return false;
     }
-    return false;
+    // Anche se Claw sta gia' parlando, il nemico resta muto
+    if (killDamageType == DamageType_MeleeAttack || killDamageType == DamageType_Bullet || killDamageType == DamageType_Magic)
+    {
+        Say(100, s_OnEnemyKillSoundList[Util::GetRandomNumber(0, (int)s_OnEnemyKillSoundList.size() - 1)]);
+    }
+    return true;
 }
 
 //=====================================================================================================================

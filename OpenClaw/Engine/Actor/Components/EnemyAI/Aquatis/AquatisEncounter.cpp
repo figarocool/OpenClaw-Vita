@@ -41,6 +41,7 @@ AquatisAIStateComponent::AquatisAIStateComponent()
     BaseBossAIStateComponennt("AquatisAIStateComponent"),
     m_Phase(Phase_Idle),
     m_TimeLeft(0),
+    m_VoiceEnd(0),
     m_FrenzyLeft(0),
     m_StalactiteTimer(-1),
     m_NextStalactite(1),
@@ -96,6 +97,20 @@ void AquatisAIStateComponent::SetPhase(Phase phase, const std::string& animation
     m_TimeLeft = duration;
     m_bHitDone = false;
     EncounterUtil::PlayAnimation(m_pAnimationComponent, animation);
+}
+
+// Tra un pugno e l'altro brontola, una frase alla volta
+void AquatisAIStateComponent::Speak()
+{
+    static const std::vector<std::string> s_Voices = { "00480011.WAV", "00480012.WAV", "00480013.WAV" };
+    const Uint32 now = SDL_GetTicks();
+    if (now < m_VoiceEnd)
+    {
+        return;
+    }
+    const std::string sound = AQUATIS_SOUNDS + s_Voices[Util::GetRandomNumber(0, 2)];
+    Util::PlaySimpleSound(sound);
+    m_VoiceEnd = now + (std::max)(0, Util::GetSoundDurationMs(sound));
 }
 
 void AquatisAIStateComponent::Punch(bool isHigh)
@@ -235,6 +250,10 @@ void AquatisAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
     if (m_Phase == Phase_HighPunch || m_Phase == Phase_LowPunch)
     {
         SetPhase(Phase_Idle, "idle1", IsInFrenzy() ? 0 : 400);
+        if (!IsInFrenzy())
+        {
+            Speak();
+        }
     }
     else if (m_Phase == Phase_Hurt)
     {
@@ -253,6 +272,7 @@ void AquatisAIStateComponent::VOnBossFightStarted()
     m_FrenzyLeft = 0;
     m_NextStalactite = 1;
     SetPhase(Phase_Idle, "idle1", 1000);
+    Speak();
 }
 
 void AquatisAIStateComponent::VOnBossFightEnded(bool isBossDead)

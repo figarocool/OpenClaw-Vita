@@ -83,11 +83,13 @@ void RedTailAIStateComponent::FaceClaw()
     m_pRenderComponent->SetMirrored(EncounterUtil::GetClawPosition().x > m_pPositionComponent->GetX());
 }
 
-void RedTailAIStateComponent::Say(const std::string& sound)
+// Una battuta ogni quattro attacchi
+void RedTailAIStateComponent::Taunt()
 {
+    static const std::vector<std::string> s_Taunts = { "01040022.WAV", "01040023.WAV", "01040025.WAV", "01040001.WAV" };
     if (Util::RollDice(25))
     {
-        Util::PlaySimpleSound(RED_TAIL_SOUNDS + sound);
+        Util::PlaySimpleSound(RED_TAIL_SOUNDS + s_Taunts[Util::GetRandomNumber(0, 3)]);
     }
 }
 
@@ -127,7 +129,7 @@ void RedTailAIStateComponent::ChooseAttack()
         else
         {
             SetPhase(Phase_Knives, "strike2", 0);
-            Say("01040022.WAV");
+            Taunt();
         }
         return;
     }
@@ -153,12 +155,12 @@ void RedTailAIStateComponent::ChooseAttack()
     if (roll <= knives)
     {
         SetPhase(Phase_Knives, "strike2", 0);
-        Say("01040023.WAV");
+        Taunt();
     }
     else if (roll <= pistol)
     {
         SetPhase(Phase_Pistol, "strike4", 0);
-        Say("01040025.WAV");
+        Taunt();
     }
     else if (roll <= slide)
     {
@@ -168,6 +170,7 @@ void RedTailAIStateComponent::ChooseAttack()
         m_pRenderComponent->SetMirrored(m_SlideEndX > position.x);
         SetPhase(Phase_Slide, "strike7", 4000);
         Util::PlaySimpleSound(RED_TAIL_SOUNDS + "RTSLIDE.WAV");
+        Taunt();
     }
     else
     {
@@ -333,6 +336,11 @@ void RedTailAIStateComponent::VOnResistDamage(DamageType damageType, Point impac
     if (m_IsActive && m_bBossFightStarted && damageType == DamageType_Bullet)
     {
         Util::PlaySimpleSound(RED_TAIL_SOUNDS + "BLOCK2.WAV");
+        if (Util::RollDice(33))
+        {
+            static const std::vector<std::string> s_Blocks = { "01040004.WAV", "01040002.WAV", "BLOCK2.WAV" };
+            Util::PlaySimpleSound(RED_TAIL_SOUNDS + s_Blocks[Util::GetRandomNumber(0, 2)]);
+        }
         if (m_Phase == Phase_Idle)
         {
             FaceClaw();

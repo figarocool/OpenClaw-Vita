@@ -599,6 +599,13 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
             return;
         }
 
+        // Per le prove: con questa variabile ogni suono chiesto finisce nel registro
+        static const bool s_bLogSounds = SDL_getenv("OPENCLAW_SOUND_LOG") != NULL;
+        if (s_bLogSounds)
+        {
+            LOG("SUONO " + ToStr((int)SDL_GetTicks()) + " " + pSoundInfo->soundToPlay);
+        }
+
         if (pSoundInfo->isMusic) // Background music - instrumental
         {
 #ifdef __EMSCRIPTEN__
@@ -1524,4 +1531,4 @@ void TeleportFadeInOutProcess::VRender(uint32 msDiff)
     SDL_DestroyTexture(pRightRectTexture);
 
     Util::RenderForcePresent(pRenderer);
-}
+}

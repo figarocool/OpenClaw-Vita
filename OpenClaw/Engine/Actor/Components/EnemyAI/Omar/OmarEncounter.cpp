@@ -44,6 +44,7 @@ OmarAIStateComponent::OmarAIStateComponent()
     m_AttackCooldown(0),
     m_SwordTimer(0),
     m_ShieldAngle(0),
+    m_ShieldSoundLeft(0),
     m_FireSwordId(INVALID_ACTOR_ID),
     m_IceSwordId(INVALID_ACTOR_ID)
 { }
@@ -81,6 +82,7 @@ void OmarAIStateComponent::RemoveShield()
         EncounterUtil::DestroyActor(actorId);
     }
     m_ShieldActors.clear();
+    m_ShieldSoundLeft = 0;
 }
 
 void OmarAIStateComponent::CreateShield()
@@ -103,6 +105,15 @@ void OmarAIStateComponent::UpdateShield(uint32 msDiff)
     if (m_ShieldActors.empty())
     {
         CreateShield();
+    }
+
+    // Lo scudo ronza finche' c'e'
+    m_ShieldSoundLeft -= msDiff;
+    if (m_ShieldSoundLeft <= 0)
+    {
+        const std::string sound = OMAR_SOUNDS + "ENERGYLOOP.WAV";
+        Util::PlaySimpleSound(sound);
+        m_ShieldSoundLeft = (std::max)(100, Util::GetSoundDurationMs(sound));
     }
 
     // Lo scudo di ghiaccio gira al contrario

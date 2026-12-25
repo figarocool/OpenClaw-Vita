@@ -8,6 +8,7 @@
 #include "../../GameApp/BaseGameLogic.h"
 #include "../../Physics/ClawPhysics.h"
 #include "../../Util/Util.h"
+#include "../../SoundStrings.h"
 
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
@@ -41,6 +42,7 @@ void BouncingPickupComponent::VUpdate(uint32 msDiff)
     {
         // Ha toccato terra
         m_bFalling = false;
+        Util::PlaySimpleSound(SOUND_GAME_PICKUP_BOUNCE);
         if (--m_BouncesLeft == 0)
         {
             pPhysics->VSetGravityScale(id, 0.0f);
@@ -133,4 +135,4 @@ void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
     }
 
     m_Loot.clear();
-};
+};

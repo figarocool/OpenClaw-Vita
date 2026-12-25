@@ -66,7 +66,7 @@ public:
     void OnDetachedFromRope();
 
     int32 GetNumFootContacts() { return m_NumFootContacts; }
-    bool IsOnGround() { return m_NumFootContacts > 0; }
+    bool IsOnGround() { return m_NumFootContacts > 0 || m_bOnEdge; }
     bool IsInAir() { return m_IsFalling || m_IsJumping; }
     bool IsFalling() { return m_IsFalling; }
     bool IsJumping() { return m_IsJumping; }
@@ -141,6 +141,11 @@ private:
 
     Point m_BodySize;
     int32 m_NumFootContacts;
+
+    // Regge Claw quando ha solo un piede sul terreno, come nell'originale
+    void UpdateEdgeSupport();
+    bool m_bOnEdge;
+    double m_LastFeetY;
 
     bool m_IsClimbing;
     bool m_IsStopped;

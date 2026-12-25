@@ -13,6 +13,7 @@
 #include "../../../GameApp/BaseGameApp.h"
 #include "../../../UserInterface/HumanView.h"
 #include "../../../Scene/SceneNodes.h"
+#include "../../../SoundStrings.h"
 
 #include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
@@ -479,7 +480,25 @@ bool PowerupPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
         MakeStrongPtr(pActorWhoPickedThis->GetComponent<PowerupComponent>(PowerupComponent::g_Name));
     if (pPowerupComponent)
     {
+        const bool bRenewed = pPowerupComponent->HasPowerup(m_PowerupType);
         pPowerupComponent->ApplyPowerup(m_PowerupType, m_PowerupDuration);
+
+        // Chi riceve un potere nuovo lo dice a voce: per le spade e' l'unico suono
+        std::string voice;
+        if (m_PickupSound.find("/CLAW/") == 0)
+        {
+            voice = m_PickupSound;
+            m_PickupSound = "";
+        }
+        else if (m_PowerupType == PowerupType_Invisibility || m_PowerupType == PowerupType_Invulnerability)
+        {
+            voice = SOUND_CLAW_YES_SHORT;
+        }
+        ClawControllableComponent* pClaw = pActorWhoPickedThis->GetRawComponent<ClawControllableComponent>();
+        if (pClaw && !bRenewed && !voice.empty())
+        {
+            pClaw->Say(100, voice);
+        }
 
         shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
         IEventMgr::Get()->VQueueEvent(pEvent);

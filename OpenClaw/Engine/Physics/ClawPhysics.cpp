@@ -1193,7 +1193,10 @@ void ClawPhysics::VSetPosition(uint32_t actorId, const Point& position)
 //
 Point ClawPhysics::VGetPosition(uint32_t actorId)
 {
-    assert(false && "VGetPosition: implement me");
+    if (b2Body* pBody = FindBox2DBody(actorId))
+    {
+        return b2Vec2ToPoint(MetersToPixels(pBody->GetPosition()));
+    }
     return Point();
 }
 
@@ -1431,6 +1434,32 @@ RaycastResult ClawPhysics::VRayCast(const Point& fromPoint, const Point& toPoint
     m_pWorld->RayCast(&callback, b2fromPoint, b2toPoint);
 
     return callback.GetRaycastResult();
+}
+
+// Solo terreno che non si muove: chi sta su un ascensore e' gia' portato dal contatto
+class RayCastCallback_StaticFloor : public b2RayCastCallback
+{
+public:
+    virtual float32 ReportFixture(b2Fixture* fixture, const b2Vec2& point, const b2Vec2& normal, float32 fraction) override
+    {
+        if (fixture->IsSensor() || fixture->GetBody()->GetType() != b2_staticBody ||
+            !(fixture->GetFilterData().categoryBits & (CollisionFlag_Solid | CollisionFlag_Ground)))
+        {
+            return -1.0f;
+        }
+        m_Fraction = fraction;
+        return fraction;
+    }
+
+    float32 m_Fraction = -1.0f;
+};
+
+bool ClawPhysics::VFindFloor(double x, double fromY, double toY, double& floorY)
+{
+    RayCastCallback_StaticFloor callback;
+    m_pWorld->RayCast(&callback, PixelsToMeters(PointToB2Vec2(Point(x, fromY))), PixelsToMeters(PointToB2Vec2(Point(x, toY))));
+    floorY = fromY + callback.m_Fraction * (toY - fromY);
+    return callback.m_Fraction >= 0.0f;
 }
 
 // HACK: THIS WHOLE METHOD IS A HACK AND IT DOES NOT DO WHAT IT SHOULD DO

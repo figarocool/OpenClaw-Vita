@@ -16,6 +16,7 @@
         <DeathAnimation>killfall</DeathAnimation>
         <Sounds>
             <Sound SoundType="TakeDamage" SoundName="/LEVEL1/SOUNDS/HIT1.WAV" />
+            <Sound SoundType="Death" SoundName="/LEVEL6/SOUNDS/TOWNGUARD/00350007.WAV" />
             <Sound SoundType="Death" SoundName="/LEVEL6/SOUNDS/TOWNGUARD/00350008.WAV" />
             <Sound SoundType="MeleeAttack" SoundName="/LEVEL6/SOUNDS/TOWNGUARD/OFCDKSTB.WAV" />
         </Sounds>

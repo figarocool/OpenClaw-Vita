@@ -8,6 +8,8 @@
 #include "../RenderComponent.h"
 #include "../../../GameApp/BaseGameApp.h"
 #include "../../../GameApp/BaseGameLogic.h"
+#include "../../../SoundStrings.h"
+#include "../../../Util/Util.h"
 
 const char* LiftableEnemyComponent::g_Name = "LiftableEnemyComponent";
 
@@ -261,6 +263,10 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
             m_bPendingLanding = false;
             m_RestTime = 0;
             m_BounceCount++;
+            if (m_BounceCount == 1)
+            {
+                Util::PlaySimpleSound(SOUND_GAME_THROWN_LANDING);
+            }
 
             if (m_BounceCount <= m_MaxBounces)
             {
@@ -398,6 +404,10 @@ void LiftableEnemyComponent::VOnLifted(int carrierActorId)
 
     // AI has to stop immediately - no attacking Claw while being grabbed
     m_pEnemyAIComponent->SetLifted(true);
+    if (EnemyBrain* pBrain = m_pEnemyAIComponent->GetBrain())
+    {
+        pBrain->OnLifted();
+    }
 
     m_pAnimationComponent->SetAnimation(m_LiftedAnimation);
     m_pAnimationComponent->ResumeAnimation();

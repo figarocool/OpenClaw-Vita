@@ -26,7 +26,10 @@ public:
 
     virtual void VUpdate(uint32 msDiff) override;
 
-    bool IsActive() { return m_CurrentMsDuration > 0; }
+    bool IsActive() { return m_MsDuration > 0; }
+    // Nel gioco parla un solo nemico alla volta. Claw ha la sua voce a parte
+    static bool IsEnemySpeaking() { return s_pSpeakingEnemy != NULL; }
+    void SetSpeakingEnemy() { s_pSpeakingEnemy = this; }
     void Activate(int msDuration);
     void Deactivate();
 
@@ -45,6 +48,8 @@ private:
 
     int m_MsDuration;
     int m_CurrentMsDuration;
+
+    static FollowableComponent* s_pSpeakingEnemy;
 };
 
 #endif

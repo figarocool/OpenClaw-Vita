@@ -14,6 +14,7 @@
 //=====================================================================================================================
 
 const char* FollowableComponent::g_Name = "FollowableComponent";
+FollowableComponent* FollowableComponent::s_pSpeakingEnemy = NULL;
 
 FollowableComponent::FollowableComponent() :
     m_pPositionComponent(NULL),
@@ -25,6 +26,10 @@ FollowableComponent::FollowableComponent() :
 
 FollowableComponent::~FollowableComponent()
 {
+    if (s_pSpeakingEnemy == this)
+    {
+        s_pSpeakingEnemy = NULL;
+    }
     shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pFollowingActor->GetGUID()));
     IEventMgr::Get()->VQueueEvent(pEvent);
 }
@@ -106,6 +111,10 @@ void FollowableComponent::Activate(int msDuration)
 
 void FollowableComponent::Deactivate()
 {
+    if (s_pSpeakingEnemy == this)
+    {
+        s_pSpeakingEnemy = NULL;
+    }
     m_MsDuration = -1;
     m_CurrentMsDuration = 0;
     m_pTargetRenderComponent->SetVisible(false);

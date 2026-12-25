@@ -24,7 +24,7 @@
         <DeathAnimation>killfall</DeathAnimation>
         <FallAfterDeath>false</FallAfterDeath>
         <Sounds>
-            <Sound SoundType="Death" SoundName="/LEVEL13/SOUNDS/REDTAIL/01040007.WAV" />
+            <Sound SoundType="Death" SoundName="/LEVEL13/SOUNDS/REDTAIL/01040021.WAV" />
         </Sounds>
     </EnemyAIComponent>
     <RedTailAIStateComponent>

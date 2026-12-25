@@ -28,6 +28,8 @@ PhysicsComponent::PhysicsComponent() :
     m_ClimbingSpeed(Point(0, 0)),
     m_HasConstantSpeed(false),
     m_NumFootContacts(0),
+    m_bOnEdge(false),
+    m_LastFeetY(0.0),
     m_IsClimbing(false),
     m_IsStopped(false),
     m_IsRunning(false),
@@ -307,6 +309,66 @@ double PhysicsComponent::_JumpDriveSpeed() const
     return speed > cap ? cap : speed;
 }
 
+// Nell'originale Claw resta in piedi finche' un punto qualunque entro 16 dal centro
+// tocca terra. Il suo corpo qui ha il fondo tondo: appena il centro passa l'orlo
+// scivolerebbe giu', quindi lo si tiene fermo all'altezza del terreno.
+void PhysicsComponent::UpdateEdgeSupport()
+{
+    const int HALF_WIDTH = 16;
+
+    const bool bWasOnEdge = m_bOnEdge;
+    const Point position = m_pPhysics->VGetPosition(m_pOwner->GetGUID());
+    const double feetOffset = GetBodySize().y / 2 + 10;
+    const double feetY = position.y + feetOffset;
+    const double lastFeetY = m_LastFeetY;
+    m_LastFeetY = feetY;
+    m_bOnEdge = false;
+
+    if (GetVelocity().y > -1.0 && !m_IsClimbing && !m_bIsForcedUp && !m_pMovingPlatformContact &&
+        m_OverlappingKinematicBodiesList.empty() && !m_pControllableComponent->VIsAttachedToRope() &&
+        m_pControllableComponent->InPhysicsCapableState())
+    {
+        // Solo un piano che i piedi hanno appena attraversato dall'alto
+        const double fromY = std::min(lastFeetY, feetY) - 1.5;
+        const double toY = feetY + 1.5;
+        double floorY = 0.0;
+        if (!m_pPhysics->VFindFloor(position.x, fromY, toY, floorY))
+        {
+            for (int offset = HALF_WIDTH; offset > 0 && !m_bOnEdge; offset -= 4)
+            {
+                m_bOnEdge = m_pPhysics->VFindFloor(position.x - offset, fromY, toY, floorY) ||
+                            m_pPhysics->VFindFloor(position.x + offset, fromY, toY, floorY);
+            }
+        }
+        if (m_bOnEdge)
+        {
+            if (floorY < feetY)
+            {
+                m_pPhysics->VSetPosition(m_pOwner->GetGUID(), Point(position.x, floorY - feetOffset));
+                m_LastFeetY = floorY;
+            }
+            SetVelocity(Point(GetVelocity().x, 0));
+            m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
+            if (!bWasOnEdge && m_NumFootContacts == 0)
+            {
+                if (m_HeightInAir > 2)
+                {
+                    m_pControllableComponent->VOnLandOnGround(m_FallHeight);
+                }
+                m_HeightInAir = 0;
+                m_FallHeight = 0;
+                m_IsFalling = false;
+                m_IsJumping = false;
+            }
+        }
+    }
+
+    if (bWasOnEdge && !m_bOnEdge)
+    {
+        m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), m_GravityScale);
+    }
+}
+
 void PhysicsComponent::VUpdate(uint32 msDiff)
 {
     // Just move this to ClawControllerComponent update......................
@@ -316,6 +378,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     }
 
     assert(m_NumFootContacts >= 0);
+    UpdateEdgeSupport();
     //assert(m_IsJumping && m_IsFalling && "Cannot be jumping and falling at the same time");
 
     // Remember the height Claw last stood at, so the minimum jump height (see
@@ -636,7 +699,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         }
         else if (m_IgnoreJump && 
                 (fabs(m_CurrentSpeed.y) < DBL_EPSILON) && 
-                (m_NumFootContacts > 0 || m_pControllableComponent->VIsAttachedToRope()))
+                (IsOnGround() || m_pControllableComponent->VIsAttachedToRope()))
         {
             m_IgnoreJump = false;
         }
@@ -644,7 +707,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         {
             m_CurrentSpeed.y = 0;
         }
-        else if (m_IsFalling && m_NumFootContacts == 0)
+        else if (m_IsFalling && !IsOnGround())
         {
             m_IgnoreJump = true;
             m_CurrentSpeed.y = 0;
@@ -968,6 +1031,12 @@ set_velocity:
         }*/
 
         if (m_pControllableComponent->VIsAttachedToRope())
+        {
+            applyForce = false;
+        }
+
+        // Fermo con un piede sull'orlo: lo regge UpdateEdgeSupport
+        if (m_bOnEdge && GetVelocity().y >= 0)
         {
             applyForce = false;
         }

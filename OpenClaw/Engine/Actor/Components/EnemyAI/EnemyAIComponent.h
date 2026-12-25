@@ -39,6 +39,8 @@ public:
 
     // bool TryFindClosestHostileActorOffset(Point& outOffset);
 
+    // Si vede, o manca al massimo "margin" punti per vederlo
+    bool IsOnScreen(int margin = 0);
     bool TryPlaySpeechSound(int chance, const SoundList& speechSounds);
 
     //void OnStateCanFinish();
@@ -89,6 +91,8 @@ private:
     shared_ptr<PositionComponent> m_pPositionComponent;
     shared_ptr<ActorRenderComponent> m_pRenderComponent;
 
+    void PlayHitSounds(DamageType damageType);
+
     SoundList m_TakeDamageSounds;
     SoundList m_MeleeAttackSounds;
     SoundList m_RangedAttackSounds;
@@ -96,4 +100,4 @@ private:
     SoundList m_QuoteToHostileUnitSounds;
 };
 
-#endif
+#endif

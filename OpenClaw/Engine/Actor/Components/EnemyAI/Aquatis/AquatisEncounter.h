@@ -52,11 +52,13 @@ private:
 
     void SetPhase(Phase phase, const std::string& animation, int duration);
     void Punch(bool isHigh);
+    void Speak();
 
     static AquatisAIStateComponent* s_pInstance;
 
     Phase m_Phase;
     int m_TimeLeft;
+    Uint32 m_VoiceEnd;      // Quando finisce la frase in corso
     int m_FrenzyLeft;
     int m_StalactiteTimer;  // Minore di zero: nessuna stalattite in arrivo
     int m_NextStalactite;

@@ -58,6 +58,7 @@ private:
     int m_AttackCooldown;
     int m_SwordTimer;
     double m_ShieldAngle;
+    int m_ShieldSoundLeft;  // Quanto manca alla fine del ronzio
     Point m_Destination;
     std::vector<uint32> m_ShieldActors;
     uint32 m_FireSwordId;

@@ -15,7 +15,6 @@
         <DeathAnimation>killfall</DeathAnimation>
         <Sounds>
             <Sound SoundType="TakeDamage" SoundName="/LEVEL1/SOUNDS/HIT1.WAV" />
-            <Sound SoundType="Death" SoundName="/LEVEL9/SOUNDS/PEGLEG/00410003.WAV" />
             <Sound SoundType="Death" SoundName="/LEVEL9/SOUNDS/PEGLEG/00410004.WAV" />
             <Sound SoundType="RangedAttack" SoundName="/LEVEL9/SOUNDS/PEGLEG/SOLGUNFR8-22.WAV" />
         </Sounds>

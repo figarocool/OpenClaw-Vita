@@ -1,6 +1,7 @@
 #include "EnemyBrain.h"
 #include "EnemyAIComponent.h"
 #include "../AnimationComponent.h"
+#include "../FollowableComponent.h"
 #include "../ControllableComponent.h"
 #include "../ControllerComponents/HealthComponent.h"
 #include "../ControllerComponents/PowerupComponent.h"
@@ -11,6 +12,7 @@
 #include "../../../GameApp/BaseGameApp.h"
 #include "../../../GameApp/BaseGameLogic.h"
 #include "../../../UserInterface/HumanView.h"
+#include "../../../SoundStrings.h"
 
 #include <sstream>
 
@@ -89,12 +91,12 @@ static const EnemyKindData s_Kinds[] =
     { "TownGuard1", EnemyKind_TownGuard1, { 500, 300, 200, 110, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 90,
       "strike2", { -88, -35, -20, 7 }, "strike1", { -90, 4, -22, 35 }, NULL, NULL, 0, 0, 0,
       "home", "idle1", NULL,
-      "TOWNGUARD", 0, "", 20, "00390035", "OFCHITHI;00350009", "00390034;00390015", "BLOCK1;BLOCK2", 0, "" },
+      "TOWNGUARD", 70, "00390002;00390028", 20, "00390035", "OFCHITHI;00350009", "00390034;00390015", "BLOCK1;BLOCK2", 0, "" },
 
     { "TownGuard2", EnemyKind_TownGuard2, { 500, 300, 200, 110, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 90,
       "strike2", { -88, -14, -21, 27 }, "strike1", { -102, 7, -33, 46 }, NULL, NULL, 0, 0, 0,
       "home", "idle1", NULL,
-      "TOWNGUARD", 0, "", 20, "00370009", "OFCHITHI;00370012", "00370013;00370014", "BLOCK1;BLOCK2", 0, "" },
+      "TOWNGUARD", 70, "00370019;00370021", 20, "00370009", "OFCHITHI;00370012", "00370013;00370014", "BLOCK1;BLOCK2", 0, "" },
 
     { "BearSailor", EnemyKind_BearSailor, { 500, 300, 150, 100, 50 }, { 40, 40, 40, 40, 10 }, 300, 120, false, 0,
       "strike1", { -101, -60, -41, -21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
@@ -104,7 +106,7 @@ static const EnemyKindData s_Kinds[] =
     { "RedTailPirate", EnemyKind_RedTailPirate, { 500, 200, 200, 100, 60 }, { 40, 40, 40, 40, 40 }, 240, 120, false, 90,
       "strike1", { -96, -50, -20, 50 }, "strike2", { -96, 29, 4, 74 }, NULL, NULL, 0, 0, 0,
       "home", "idle", "block",
-      "REDTAILPIRATE", 0, "", 0, "", "", "", "BLOCK1;BLOCK2", 25, "00490021;00490022;00490016;00490008" },
+      "REDTAILPIRATE", 50, "00490001;00490019", 0, "", "", "", "BLOCK1;BLOCK2", 25, "00490021;00490022;00490016;00490008" },
 
     { "CrazyHook", EnemyKind_CrazyHook, { 500, 300, 200, 100, 100 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 0,
       "strike2", { -80, 10, -30, 34 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
@@ -376,7 +378,7 @@ void EnemyBrain::Speak(int chance, const Sounds& sounds)
 
 void EnemyBrain::Sound(const Sounds& sounds)
 {
-    if (!sounds.empty())
+    if (!sounds.empty() && m_pEnemyAI->IsOnScreen(150))
     {
         Util::PlaySimpleSound(m_LevelPath + "/SOUNDS/" + m_pKind->pSoundFolder + "/" + PickOne(sounds) + ".WAV");
     }
@@ -637,7 +639,13 @@ void EnemyBrain::Idle()
 {
     SetState(State_Idle);
     Move(0);
-    Speak(m_pKind->idleChance, Split(m_pKind->pIdleSounds));
+    // Questi brontolano solo se Claw e' nei paraggi
+    const bool bNeedsClaw = m_pKind->kind == EnemyKind_BearSailor || m_pKind->kind == EnemyKind_CrazyHook ||
+        m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2;
+    if (!bNeedsClaw || m_Zone != 6)
+    {
+        Speak(m_pKind->idleChance, Split(m_pKind->pIdleSounds));
+    }
     Play(Split(m_pKind->pIdleAnimations)[0].c_str(), false);
     bool bLongWait = m_pKind->kind == EnemyKind_Officer || m_pKind->kind == EnemyKind_Soldier || m_pKind->kind == EnemyKind_CutThroat;
     m_Wait = bLongWait ? 4000 : 2000;
@@ -847,7 +855,6 @@ void EnemyBrain::Hit(bool bMelee)
     Face();
     std::string low("hitlow");
     Play(bMelee && !m_bDucking ? "hithigh" : (m_pAnimation->HasAnimation(low) ? "hitlow" : "hithigh"));
-    Speak(100, Split(m_pKind->pHitSounds));
 
     // L'uncino non indietreggia, gli altri si'
     if (m_pKind->kind == EnemyKind_CrazyHook)
@@ -857,6 +864,63 @@ void EnemyBrain::Hit(bool bMelee)
     else
     {
         Move(m_bFacingRight ? -KNOCKBACK_SPEED : KNOCKBACK_SPEED);
+    }
+}
+
+// Il colpo di base e in piu', per qualcuno, la voce
+void EnemyBrain::PlayHitSounds(bool bHigh)
+{
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Fish:
+        case EnemyKind_Rat:
+            Util::PlayRandomHitSound();
+            return;
+        case EnemyKind_TownGuard1: case EnemyKind_TownGuard2: case EnemyKind_CrazyHook:
+            Sound(Split(m_pKind->pHitSounds));
+            break;
+        case EnemyKind_Mercat:
+            Speak(100, Split(m_pKind->pHitSounds));
+            break;
+        default:
+            break;
+    }
+
+    if (m_pKind->kind == EnemyKind_Soldier) { Sound(Split("00320005")); }
+    else if (m_pKind->kind == EnemyKind_PegLeg && !bHigh) { Sound(Split("00410003")); }
+    // Il pirata di Coda Rossa ha solo il rumore del colpo
+    else if (m_pKind->kind != EnemyKind_RedTailPirate)
+    {
+        Util::PlaySimpleSound(bHigh ? SOUND_GAME_HIT_HIGH : SOUND_GAME_HIT_LOW);
+    }
+
+    if (bHigh) { Util::PlayRandomHitSound(); }
+    else { Util::PlaySimpleSound(SOUND_GAME_HIT1); }
+}
+
+// Claw lo afferra e lo alza sopra la testa
+void EnemyBrain::OnLifted()
+{
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Officer: Speak(33, Split("00340017;00340018")); break;
+        case EnemyKind_Soldier: Speak(33, Split("00340016")); break;
+        case EnemyKind_CutThroat: Speak(33, Split("00350017")); break;
+        case EnemyKind_RobberThief: Speak(33, Split("00340012")); break;
+        case EnemyKind_TownGuard1: Speak(33, Split("00390011")); break;
+        case EnemyKind_TownGuard2: Speak(33, Split("00370027")); break;
+        case EnemyKind_BearSailor: Speak(100, Split(Random(100) < 35 ? "00380023" : "00380020")); break;
+        case EnemyKind_CrazyHook: Speak(100, Split(Random(100) < 35 ? "00420004" : "00420016")); break;
+        case EnemyKind_RedTailPirate: Speak(100, Split("00490010;00490011;00490012;00490013;00490018")); break;
+        case EnemyKind_PegLeg: Speak(100, Split("00410015;00410016;00410017;00410009")); break;
+        case EnemyKind_Mercat: Speak(100, Split("00440006")); break;
+        case EnemyKind_Siren:
+            // Smette quello che stava dicendo
+            m_pOwner->GetRawComponent<FollowableComponent>(true)->Deactivate();
+            Speak(100, Split("00980003"));
+            break;
+        case EnemyKind_Tiger: Speak(100, Split(Random(101) < 10 ? "00510000" : "00510020")); break;
+        default: break;
     }
 }
 
@@ -1166,7 +1230,15 @@ void EnemyBrain::ShootFrame()
     {
         m_NextShot = m_Now + 1000;
     }
-    if (m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Wolvington)
+    if (!m_bHighShot && m_pKind->kind == EnemyKind_CutThroat)
+    {
+        Sound(Split("THROWLOW"));
+    }
+    else if (!m_bHighShot && m_pKind->kind == EnemyKind_RobberThief)
+    {
+        Sound(Split("ARROWLOW"));
+    }
+    else if (m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Wolvington)
     {
         Util::PlayRandomSoundFromList(m_pEnemyAI->GetRangedAttackSounds());
     }
@@ -1345,10 +1417,6 @@ void EnemyBrain::OnDamaged(DamageType damageType)
         m_InvulnerableUntil = m_Now + 2000;
     }
 
-    if (m_pKind->kind == EnemyKind_RedTailPirate)
-    {
-        Speak(11, Split("00490023;00490024"));
-    }
     if (m_pKind->kind == EnemyKind_Marrow && bMelee && m_bDucking)
     {
         StrikeWith("strike2", m_pKind->strikeRect, 10);
@@ -1357,7 +1425,6 @@ void EnemyBrain::OnDamaged(DamageType damageType)
     if (m_pKind->kind == EnemyKind_CrazyHook && bMelee)
     {
         // Risponde subito con l'uncino
-        Speak(100, Split(m_pKind->pHitSounds));
         m_bCounter = true;
         Strike();
         return;
@@ -2021,6 +2088,13 @@ void EnemyBrain::Decide()
         Speak(m_pKind->seeChance, Split(m_pKind->pSeeSounds));
     }
 
+    // Rialzatosi dopo che Claw lo ha lanciato, se la prende
+    if (m_bAngry && m_pKind->kind == EnemyKind_RedTailPirate && SeesClaw())
+    {
+        m_bAngry = false;
+        Speak(100, Split("00490014;00490028"));
+    }
+
     switch (m_pKind->kind)
     {
         case EnemyKind_BearSailor:
@@ -2084,6 +2158,7 @@ void EnemyBrain::DecideIdle()
             if (dice < 25) { Speak(100, Split("00440000")); }
             else if (dice > 50) { Speak(100, Split("00440001")); }
         }
+        if (m_pKind->kind == EnemyKind_Marrow) { Speak(25, Split("00430008")); }
         Pace();
     }
 }

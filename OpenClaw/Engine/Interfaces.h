@@ -648,6 +648,8 @@ public:
     virtual bool VIsActorOverlap(uint32_t actorId, FixtureType overlapType) = 0;
 
     virtual RaycastResult VRayCast(const Point& fromPoint, const Point& toPoint, uint32_t filterMask) = 0;
+    // Cerca il piano fermo piu' alto sulla verticale x, tra fromY e toY
+    virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) = 0;
 
     virtual void VScaleActor(uint32_t actorId, double scale) = 0;
 };

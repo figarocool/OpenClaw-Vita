@@ -182,6 +182,8 @@ public:
     void SetThrowButtonDown(bool bDown) { m_bThrowButtonDown = bDown; }
 
     // Vero se Claw commenta: allora il nemico non grida
+    // Claw dice una frase, con il punto esclamativo sopra la testa
+    bool Say(int chance, const std::string& sound);
     bool OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor);
 
     // AnimationObserver API
@@ -198,6 +200,7 @@ private:
 
     void SetCurrentPhysicsState();
     bool IsAttackingOrShooting();
+    bool IsTeetering();
 
     // Lift / carry / throw of powder kegs and enemies
     bool TryLiftObject();
@@ -223,6 +226,10 @@ private:
     bool m_bChargingThrow;
     int m_ThrowCharge;
     int m_CarriedActorId;
+
+    Point m_TeeterCheck;    // Dove ha guardato l'ultima volta se e' sull'orlo
+    bool m_bTeetersLeft = false;
+    bool m_bTeeters;
 
     ClawState m_State;
     ClawState m_LastState;

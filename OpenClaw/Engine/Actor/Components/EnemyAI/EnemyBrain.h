@@ -65,6 +65,8 @@ public:
     void OnResisted();
     void OnDamaged(DamageType damageType);
     void OnDeath();
+    void PlayHitSounds(bool bHigh);
+    void OnLifted();
 
     // Lanciato da Claw e appena caduto per terra
     void OnThrownLanded() { m_bAngry = true; }

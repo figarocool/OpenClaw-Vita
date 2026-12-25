@@ -14,6 +14,7 @@
 #include "../../../GameApp/BaseGameLogic.h"
 #include "../../../UserInterface/HumanView.h"
 #include "../../../Scene/SceneNodes.h"
+#include "../../../SoundStrings.h"
 
 #include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
@@ -236,8 +237,51 @@ void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, Damage
     if (newHealth < oldHealth)
     {
         ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_RedHitPoint);
-        Util::PlayRandomHitSound();
+        PlayHitSounds(damageType);
     }
+}
+
+// Sciabolata in piedi: colpo alto. Accucciato, in salto, spari e tutto il resto: colpo basso
+void EnemyAIComponent::PlayHitSounds(DamageType damageType)
+{
+    if (damageType == DamageType_None)
+    {
+        // Rialzarsi dopo un lancio fa male ma non fa rumore
+        return;
+    }
+
+    bool bHigh = false;
+    if (damageType == DamageType_MeleeAttack)
+    {
+        StrongActorPtr pClawActor = g_pApp->GetGameLogic()->GetClawActor();
+        ClawControllableComponent* pClaw = pClawActor ? pClawActor->GetRawComponent<ClawControllableComponent>() : NULL;
+        bHigh = pClaw != NULL && pClaw->IsOnFeet();
+    }
+
+    if (m_pBrain != NULL)
+    {
+        m_pBrain->PlayHitSounds(bHigh);
+        return;
+    }
+
+    bool bBoss = false;
+    bool bRedTail = false;
+    for (const auto& stateIter : m_StateMap)
+    {
+        bBoss = bBoss || dynamic_cast<BaseBossAIStateComponennt*>(stateIter.second) != NULL;
+        bRedTail = bRedTail || stateIter.second->VGetStateType() == EnemyAIState_BrainRedTail;
+    }
+    if (bRedTail)
+    {
+        Util::PlaySimpleSound(bHigh ? "/LEVEL13/SOUNDS/REDTAIL/01040007.WAV" : "/LEVEL13/SOUNDS/REDTAIL/01040006.WAV");
+    }
+    else if (bBoss)
+    {
+        Util::PlaySimpleSound(bHigh ? SOUND_GAME_HIT_HIGH : SOUND_GAME_HIT_LOW);
+    }
+
+    if (bHigh || !bBoss) { Util::PlayRandomHitSound(); }
+    else { Util::PlaySimpleSound(SOUND_GAME_HIT1); }
 }
 
 void EnemyAIComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
@@ -481,11 +525,28 @@ bool EnemyAIComponent::HasState(EnemyAIState state)
     return false;
 }
 
+bool EnemyAIComponent::IsOnScreen(int margin)
+{
+    HumanView* pView = g_pApp->GetHumanView();
+    if (!pView || !pView->GetCamera())
+    {
+        return true;
+    }
+    SDL_Rect camera = pView->GetCamera()->GetCameraRect();
+    camera.x -= margin;
+    camera.y -= margin;
+    camera.w += 2 * margin;
+    camera.h += 2 * margin;
+    SDL_Rect mine = m_pRenderComponent->VGetPositionRect();
+    return SDL_HasIntersection(&camera, &mine) == SDL_TRUE;
+}
+
 bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSounds)
 {
-    if (Util::RollDice(chance) && (m_TimeSinceLastSpeechSound > m_MinTimeIntervalForSpeechSound))
+    if (Util::RollDice(chance) && (m_TimeSinceLastSpeechSound > m_MinTimeIntervalForSpeechSound) &&
+        !FollowableComponent::IsEnemySpeaking() && IsOnScreen())
     {
-        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds);
+        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds, 110);
         m_TimeSinceLastSpeechSound = 0;
 
         // Exclamation mark
@@ -493,7 +554,12 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
             MakeStrongPtr(m_pOwner->GetComponent<FollowableComponent>());
         assert(pExclamationMark != nullptr);
 
-        pExclamationMark->Activate(Util::GetSoundDurationMs(playedSound));
+        int duration = Util::GetSoundDurationMs(playedSound);
+        pExclamationMark->Activate(duration);
+        if (duration > 0)
+        {
+            pExclamationMark->SetSpeakingEnemy();
+        }
 
         return true;
     }
@@ -519,4 +585,4 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
     }
 
     return found;
-}*/
+}*/

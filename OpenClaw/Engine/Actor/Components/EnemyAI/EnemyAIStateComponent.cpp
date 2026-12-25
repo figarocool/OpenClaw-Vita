@@ -1091,7 +1091,7 @@ void BaseAttackAIStateComponent::VExecuteAttack()
         m_pRenderComponent->SetMirrored(true);
     }
 
-    srand((long)this + time(NULL));
+    srand((long)(intptr_t)this + time(NULL));
 
     // TODO: Pick randomly melee action ?
 

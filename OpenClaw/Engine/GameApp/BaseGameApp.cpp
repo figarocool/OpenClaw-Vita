@@ -688,6 +688,19 @@ void BaseGameApp::OnEvent(SDL_Event& event)
         case SDL_MOUSEWHEEL:
         case SDL_UserTouchEvent:
         {
+#ifndef VITA
+            // F11 oppure Alt+Invio: schermo intero si' / no
+            if (event.type == SDL_KEYDOWN &&
+                (event.key.keysym.sym == SDLK_F11 ||
+                 (event.key.keysym.sym == SDLK_RETURN && (event.key.keysym.mod & KMOD_ALT))))
+            {
+                if (event.key.repeat == 0)
+                {
+                    SetFullscreen(!IsFullscreen());
+                }
+                break;
+            }
+#endif
             if (event.type == SDL_MOUSEMOTION)
             {
                 MapWindowPointToFrame(&event.motion.x, &event.motion.y);
@@ -1387,13 +1400,13 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     if (gameOptions.isFullscreen)
     {
         SDL_SetWindowFullscreen(m_pWindow, SDL_WINDOW_FULLSCREEN);
-        SDL_GetWindowSize(m_pWindow, &m_GameOptions.windowWidth, &m_GameOptions.windowHeight);
     }
     else if (gameOptions.isFullscreenDesktop)
     {
         SDL_SetWindowFullscreen(m_pWindow, SDL_WINDOW_FULLSCREEN_DESKTOP);
-        SDL_GetWindowSize(m_pWindow, &m_GameOptions.windowWidth, &m_GameOptions.windowHeight);
     }
+    // La misura del gioco non cambia: a schermo intero l'immagine viene solo ingrandita
+    // (Util::RenderPresent), se no si vedrebbe piu' livello che nell'originale
 
     m_WindowSize.Set(gameOptions.windowWidth, gameOptions.windowHeight);
 
@@ -1430,7 +1443,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     }
 #endif
 
-    SDL_RenderSetScale(m_pRenderer, (float)gameOptions.scale, (float)gameOptions.scale);
+    SetScale(Point(gameOptions.scale, gameOptions.scale));
 
     LOG("Display successfully initialized.");
 
@@ -1860,21 +1873,9 @@ bool BaseGameApp::InitializeEventMgr()
     return true;
 }
 
-Point BaseGameApp::GetScale()
-{
-    float scaleX, scaleY;
-    uint32 windowFlags = GetWindowFlags();
-    Point scale(1.0, 1.0);
-
-    SDL_RenderGetScale(m_pRenderer, &scaleX, &scaleY);
-    
-    scale.Set((double)scaleX, (double)scaleY);
-
-    return scale;
-}
-
 void BaseGameApp::SetScale(Point scale)
 {
+    m_Scale = scale;
     SDL_RenderSetScale(m_pRenderer, (float)scale.x, (float)scale.y);
 }
 

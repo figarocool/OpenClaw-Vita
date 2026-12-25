@@ -1,3 +1,9 @@
+// Il programma esterno per la musica MIDI esiste solo con il compilatore di Microsoft.
+// Con MinGW suona la SDL_mixer, che usa gli strumenti di Windows
+#if defined(_WIN32) && defined(_MSC_VER)
+#define MIDI_RPC
+#endif
+
 #include <SDL2/SDL.h>
 #include <fstream>
 #include <vector>
@@ -9,8 +15,8 @@
 
 #include <iostream>
 
-#ifdef _WIN32
-#include <Windows.h>
+#ifdef MIDI_RPC
+#include <windows.h>
 #include "../../../MidiProc/midiproc.h"
 #endif
 
@@ -87,7 +93,7 @@ bool Audio::Initialize(const GameOptions& config)
     m_bSoundOn = config.soundOn;
     m_bMusicOn = config.musicOn;
 
-#ifdef _WIN32
+#ifdef MIDI_RPC
     m_bIsMidiRpcInitialized = InitializeMidiRPC(config.midiRpcServerPath);
     if (!m_bIsMidiRpcInitialized)
     {
@@ -111,7 +117,7 @@ bool Audio::Initialize(const GameOptions& config)
             }
         }
     }
-#endif //_WIN32
+#endif //MIDI_RPC
 
     SetSoundVolume(m_SoundVolume);
     SetMusicVolume(m_MusicVolume);
@@ -126,9 +132,9 @@ bool Audio::Initialize(const GameOptions& config)
 
 void Audio::Terminate()
 {
-#ifdef _WIN32
+#ifdef MIDI_RPC
     TerminateMidiRPC();
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 struct _MusicInfo
@@ -151,7 +157,7 @@ static int SetupPlayMusicThread(void* pData)
 {
     _MusicInfo* pMusicInfo = (_MusicInfo*)pData;
 
-#ifdef _WIN32
+#ifdef MIDI_RPC
     RpcTryExcept
     {
         MidiRPC_PrepareNewSong();
@@ -192,7 +198,7 @@ static int SetupPlayMusicThread(void* pData)
     {
         Mix_ResumeMusic();
     }
-#endif //_WIN32
+#endif //MIDI_RPC
 
     SAFE_DELETE(pMusicInfo);
 
@@ -210,7 +216,7 @@ void Audio::PlayMusic(const char* musicData, size_t musicSize, bool looping)
 
 void Audio::PauseMusic()
 {
-#ifdef _WIN32
+#ifdef MIDI_RPC
     RpcTryExcept
     {
         MidiRPC_PauseSong();
@@ -224,12 +230,12 @@ void Audio::PauseMusic()
     VitaMusic::SetPaused(true);
 #else
     Mix_PauseMusic();
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 void Audio::ResumeMusic()
 {
-#ifdef _WIN32
+#ifdef MIDI_RPC
     RpcTryExcept
     {
         MidiRPC_ResumeSong();
@@ -244,12 +250,12 @@ void Audio::ResumeMusic()
     VitaMusic::SetPaused(false);
 #else
     Mix_ResumeMusic();
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 void Audio::StopMusic()
 {
-#ifdef _WIN32
+#ifdef MIDI_RPC
     RpcTryExcept
     {
         MidiRPC_StopSong();
@@ -263,7 +269,7 @@ void Audio::StopMusic()
     VitaMusic::Stop();
 #else
     Mix_HaltMusic();
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 void Audio::SetMusicVolume(int volumePercentage)
@@ -276,7 +282,7 @@ void Audio::SetMusicVolume(int volumePercentage)
     }
     m_MusicVolume = (int)((((float)volumePercentage) / 100.0f) * (float)MIX_MAX_VOLUME);
 
-#ifdef _WIN32
+#ifdef MIDI_RPC
     RpcTryExcept
     {
         MidiRPC_ChangeVolume(m_MusicVolume);
@@ -290,7 +296,7 @@ void Audio::SetMusicVolume(int volumePercentage)
     VitaMusic::SetVolume(m_MusicVolume);
 #else
     Mix_VolumeMusic(m_MusicVolume);
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 int Audio::GetMusicVolume()
@@ -377,17 +383,17 @@ void Audio::StopAllSounds()
 void Audio::PauseAllSounds()
 {
     Mix_Pause(-1);
-#ifdef _WIN32
+#ifdef MIDI_RPC
     MidiRPC_PauseSong();
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 void Audio::ResumeAllSounds()
 {
     Mix_Resume(-1);
-#ifdef _WIN32
+#ifdef MIDI_RPC
     MidiRPC_ResumeSong();
-#endif //_WIN32
+#endif //MIDI_RPC
 }
 
 void Audio::SetSoundActive(bool active)
@@ -429,7 +435,7 @@ void Audio::SetMusicActive(bool active)
     m_bMusicOn = active; 
 }
 
-#ifdef _WIN32
+#ifdef MIDI_RPC
 //############################################
 //############## MIDI RPC ####################
 //############################################
@@ -550,4 +556,4 @@ void Audio::TerminateMidiRPC()
     }
     RpcEndExcept;
 }
-#endif //_WIN32
+#endif //MIDI_RPC

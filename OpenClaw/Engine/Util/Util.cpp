@@ -604,15 +604,15 @@ namespace Util
             return;
         }
 
-        float scaleX, scaleY;
         Uint8 r, g, b, a;
         int frameWidth, frameHeight, outputWidth, outputHeight;
-        SDL_RenderGetScale(pRenderer, &scaleX, &scaleY);
         SDL_GetRenderDrawColor(pRenderer, &r, &g, &b, &a);
         SDL_QueryTexture(pFrame, NULL, NULL, &frameWidth, &frameHeight);
 
         SDL_SetRenderTarget(pRenderer, NULL);
         SDL_RenderSetScale(pRenderer, 1.0f, 1.0f);
+        // Quando la finestra cambia misura la SDL tiene ancora l'area di prima: l'immagine verrebbe tagliata
+        SDL_RenderSetViewport(pRenderer, NULL);
         SDL_GetRendererOutputSize(pRenderer, &outputWidth, &outputHeight);
         SDL_Rect frameRect = GetLetterboxRect(frameWidth, frameHeight, outputWidth, outputHeight);
 
@@ -621,8 +621,11 @@ namespace Util
         SDL_RenderCopy(pRenderer, pFrame, NULL, &frameRect);
         SDL_RenderPresent(pRenderer);
 
+        // L'ingrandimento e' sempre quello del gioco: la SDL puo' averlo azzerato passando a schermo intero
+        const Point scale = g_pApp->GetScale();
         SDL_SetRenderTarget(pRenderer, pFrame);
-        SDL_RenderSetScale(pRenderer, scaleX, scaleY);
+        SDL_RenderSetViewport(pRenderer, NULL);
+        SDL_RenderSetScale(pRenderer, (float)scale.x, (float)scale.y);
         SDL_SetRenderDrawColor(pRenderer, r, g, b, a);
     }
 

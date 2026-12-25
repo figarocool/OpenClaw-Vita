@@ -416,7 +416,7 @@ public:
     std::string GetString(std::string stringId);
     // Language of the original game data (CLAW.REZ), e.g. "en" or "pl" for "Kapitan Pazur"
     const std::string& GetGameDataLanguage() const { return m_GameDataLanguage; }
-    Point GetScale();
+    Point GetScale() { return m_Scale; }
     void SetScale(Point scale);
     uint32 GetWindowFlags();
 
@@ -513,6 +513,8 @@ private:
     bool m_IsQuitting;
 
     Point m_WindowSize;
+    // Tenuto qui: la SDL su Windows lo azzera quando si passa a schermo intero
+    Point m_Scale = Point(1.0, 1.0);
 
     GameCheats m_GameCheats;
     GlobalOptions m_GlobalOptions;

@@ -22,9 +22,9 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -g")
 add_subdirectory(Box2D)
 add_subdirectory(libwap)
 add_subdirectory(./ThirdParty/Tinyxml)
-if (WIN32)
+if (MSVC)
     add_subdirectory(MidiProc)
-endif (WIN32)
+endif (MSVC)
 
 #if(Android)
 #    add_subdirectory(./ThirdParty/SDL2-2.0.5)
@@ -34,7 +34,8 @@ endif (WIN32)
 #endif(Android)
 
 # Directories with headers
-if (VITA)
+if (VITA OR MINGW)
+    # Le librerie SDL installate prima di quelle vecchie in ThirdParty
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -idirafter ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty")
     include_directories(./Box2D/)
     include_directories(./libwap/)
@@ -52,10 +53,10 @@ endif (Emscripten)
 # Directories with libs
 link_directories(./libwap)
 link_directories(./Box2D)
-if (WIN32)
+if (MSVC)
     link_directories(./ThirdParty/SDL2/lib/x86)
     link_directories(./Build_Release)
-endif (WIN32)
+endif (MSVC)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ../Build_Release)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ../android/libs/armeabi-v7a)
@@ -150,17 +151,22 @@ else (Emscripten)
             SDL2_image
             SDL2_gfx
             )
-    if (WIN32)
+    if (MINGW)
+        # SDL2main davanti a SDL2, e niente finestra nera dietro al gioco
+        list(INSERT TARGET_LIBS 0 mingw32 SDL2main)
+        list(APPEND TARGET_LIBS SDL2 -mwindows -static-libgcc -static-libstdc++ -Wl,-Bstatic winpthread -Wl,-Bdynamic)
+    endif (MINGW)
+    if (MSVC)
         list(APPEND TARGET_LIBS
                 Rpcrt4
                 )
-    else (WIN32)
+    elseif (NOT MINGW)
         # TODO: Is it really important???
         list(APPEND TARGET_LIBS
                 stdc++
                 m
                 )
-    endif (WIN32)
+    endif (MSVC)
     if (Android)
         list(APPEND TARGET_LIBS
                 GLESv2

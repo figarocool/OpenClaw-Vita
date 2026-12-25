@@ -33,10 +33,32 @@ ProjectileAIComponent::ProjectileAIComponent()
     m_DetonationTime(0),
     m_bHasDetonationTime(false),
     m_NumSparkles(0)
-{ }
+{
+    s_Projectiles.push_back(this);
+}
+
+std::vector<ProjectileAIComponent*> ProjectileAIComponent::s_Projectiles;
+
+void ProjectileAIComponent::DestroyInArea(const SDL_Rect& area, uint32 sourceActorId)
+{
+    for (ProjectileAIComponent* pProjectile : s_Projectiles)
+    {
+        if (!pProjectile->m_IsActive || pProjectile->m_SourceActorId != (int)sourceActorId || pProjectile->m_pOwner == NULL)
+        {
+            continue;
+        }
+        Point position = pProjectile->m_pOwner->GetPositionComponent()->GetPosition();
+        if (position.x >= area.x && position.x <= area.x + area.w && position.y >= area.y && position.y <= area.y + area.h)
+        {
+            pProjectile->m_IsActive = false;
+            IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(pProjectile->m_pOwner->GetGUID())));
+        }
+    }
+}
 
 ProjectileAIComponent::~ProjectileAIComponent()
 {
+    s_Projectiles.erase(std::remove(s_Projectiles.begin(), s_Projectiles.end(), this), s_Projectiles.end());
     for (const auto &pSparkle : m_PowerupSparkles)
     {
         shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(pSparkle->GetGUID()));

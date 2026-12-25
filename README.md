@@ -68,12 +68,29 @@ In `ux0:data/openclaw/config.xml`:
 - [skowronmateusz](https://github.com/skowronmateusz/OpenClaw): lifting and throwing, original damage values, movies, options and key rebinding, macOS and Polish release support (see [MACOS.md](MACOS.md)).
 - [Synaps33](https://github.com/Synaps33/FroggyClaw): lower memory peak and safer save files.
 
+## Cheat codes
+
+Type them during the game, on a keyboard, as in the original:
+
+| Code | Effect |
+|---|---|
+| `MPKFA` | god mode |
+| `MPAPPLE` | full health |
+| `MPLOADED`, `MPGANDOLF`, `MPBLASTER` | 99 bullets, magic, dynamite |
+| `MPBUNZ`, `MPWIMPY` | very strong or harmless sword |
+| `MPJORDAN` | super jump |
+| `MPPLAYALLDAY` | infinite lives |
+| `MPFREAK`, `MPCASPER`, `MPVADER` | catnip, invisibility, invulnerability |
+| `MPPENGUIN`, `MPHOTSTUFF`, `MPFRANKLIN` | ice, fire, lightning sword |
+| `MPSKINNER` | go to the boss |
+| `MPSCULLY`, `MPMOULDER` | finish the level, previous level |
+| `MPCHEESESAUCE`, `MPEXACTLY`, `MPRACEROHBOY`, `MPBUDDYWHAT`, `MPMUGGER`, `MPGOOFCYCLE`, `MPROTARYPOWER`, `MPSHIBSHANK`, `MPWHYZEDF`, `MPSUPERHAWK`, `MPJOBNUMBER`, `MPLISTENANDLEARN`, `MPYEAHRIGHT`, `MPCLAWTEAMRULEZ` | levels 1 to 14 |
+| `MPFPS`, `MPPOS` | frame rate, position |
+
 ## What is still different
 
-- **Aquatis**: you cannot break free of the tentacles by pressing keys.
-- **Omar**: his shields do not stop projectiles.
-- **Gabriel (level 8)**: the cannon switch is missing.
-- **Cheat codes** typed during the game, as in the original, are not available. The developer console has its own commands.
+- **Cheat codes**: these do not work yet: `MPMOONGOODIES`, `MPSUPERTHROW`, `MPCULTIST`, `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPOBJECTS`, `MPSTOPWATCH`, `MPNOINFO`, `MPDEVHEADS` and the video mode codes. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
+- **Gabriel (level 8)**: his choices and timings have not been compared with the original yet.
 - Some object timings, projectile speeds, item values and the number of starting lives have not been compared with the original yet.
 
 ## Building

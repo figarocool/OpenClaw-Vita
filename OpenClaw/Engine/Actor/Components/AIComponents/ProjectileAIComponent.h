@@ -27,7 +27,12 @@ public:
 
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
+    // Distrugge i colpi tirati da questo attore che entrano nell'area
+    static void DestroyInArea(const SDL_Rect& area, uint32 sourceActorId);
+
 private:
+    static std::vector<ProjectileAIComponent*> s_Projectiles;
+
     void Detonate();
 
     // XML Data

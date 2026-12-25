@@ -186,6 +186,8 @@ private:
     HealthComponent* m_pGabrielHealthComponent;
     AnimationComponent* m_pAnimationComponent;
     bool m_bQueuedRise;
+    int m_SwitchTime;
+    uint32 m_SwitchId;
     bool m_bActive;
 };
 

@@ -5,6 +5,7 @@
 #include "../../ControllerComponents/HealthComponent.h"
 #include "../../EncounterUtil.h"
 #include "../../HazardComponents.h"
+#include "../../ControllableComponent.h"
 #include "../../PhysicsComponent.h"
 #include "../../PositionComponent.h"
 #include "../../RenderComponent.h"
@@ -364,6 +365,7 @@ AquatisTentacleStateComponent::AquatisTentacleStateComponent()
     m_TimeLeft(0),
     m_HoldTime(0),
     m_HoldDamage(0),
+    m_KeyPresses(0),
     m_bHitDone(false)
 { }
 
@@ -421,9 +423,10 @@ void AquatisTentacleStateComponent::VUpdate(uint32 msDiff)
                 EncounterUtil::PlaySoundAt(TENTACLE_SOUNDS + "TENTSWIPE.WAV", position);
             }
             else if (m_TimeLeft <= 0 && EncounterUtil::IsClawAlive() &&
-                     fabs(clawOffset.x) < 150 && fabs(clawOffset.y) < 100)
+                     fabs(clawOffset.x) < 200 && fabs(clawOffset.y) < 300 &&
+                     (clawOffset.x > 0) == m_pRenderComponent->IsMirrored())
             {
-                m_pRenderComponent->SetMirrored(clawOffset.x > 0);
+                // Il tentacolo non si gira: attacca solo chi gli sta davanti
                 if (Util::RollDice(75))
                 {
                     SetPhase(Phase_Swipe, "strike1", 0);
@@ -452,6 +455,8 @@ void AquatisTentacleStateComponent::VUpdate(uint32 msDiff)
                     EncounterUtil::MakeArea(position, -136, -44, 0, 39, m_pRenderComponent->IsMirrored())))
             {
                 SetPhase(Phase_Hold, "strike3", 3000);
+                m_KeyPresses = 0;
+                while (EncounterUtil::GetClaw()->GetRawComponent<ClawControllableComponent>(true)->TakeHugKeyPress()) { }
                 m_HoldTime = 0;
                 m_HoldDamage = 0;
             }
@@ -459,7 +464,12 @@ void AquatisTentacleStateComponent::VUpdate(uint32 msDiff)
         }
         case Phase_Hold:
         {
-            if (!EncounterUtil::IsClawAlive() || m_TimeLeft <= 0 || m_HoldDamage >= 20)
+            // Con dieci tasti premuti Claw si libera
+            while (EncounterUtil::GetClaw()->GetRawComponent<ClawControllableComponent>(true)->TakeHugKeyPress())
+            {
+                m_KeyPresses++;
+            }
+            if (!EncounterUtil::IsClawAlive() || m_TimeLeft <= 0 || m_HoldDamage >= 20 || m_KeyPresses >= 10)
             {
                 SetPhase(Phase_Idle, "idle", Util::GetRandomNumber(1000, 1300));
                 break;

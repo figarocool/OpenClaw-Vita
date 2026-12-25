@@ -6,7 +6,7 @@
         <Visible>true</Visible>
         <Mirrored>false</Mirrored>
         <Inverted>false</Inverted>
-        <ZCoord>4100</ZCoord>
+        <ZCoord>5000</ZCoord>
         <ImagePath>/LEVEL14/IMAGES/ICESHIELD/*</ImagePath>
         <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>

@@ -337,6 +337,10 @@ bool TeleportPickupComponent::VDelegateInit(TiXmlElement* data)
     }
 
     ParseValueFromXmlElem(&m_bIsBossWarp, data->FirstChildElement("IsBossWarp"));
+    if (m_bIsBossWarp)
+    {
+        s_pBossWarp = this;
+    }
 
     if (m_Destination.x <= 0 || m_Destination.y <= 0)
     {
@@ -350,6 +354,26 @@ bool TeleportPickupComponent::VDelegateInit(TiXmlElement* data)
 void TeleportPickupComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseElement)
 {
 
+}
+
+TeleportPickupComponent* TeleportPickupComponent::s_pBossWarp = NULL;
+
+TeleportPickupComponent::~TeleportPickupComponent()
+{
+    if (s_pBossWarp == this)
+    {
+        s_pBossWarp = NULL;
+    }
+}
+
+bool TeleportPickupComponent::GetBossWarpDestination(Point& destination)
+{
+    if (s_pBossWarp == NULL)
+    {
+        return false;
+    }
+    destination = s_pBossWarp->m_Destination;
+    return true;
 }
 
 bool TeleportPickupComponent::VOnApply(Actor* pActorWhoPickedThis)

@@ -62,6 +62,13 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
         }
     }
 
+    // Come nell'originale, MPKFA non salva da punte e burroni
+    if (g_pApp->GetGameCheats()->clawGodMode && health < 0 && damageType != DamageType_DeathTile &&
+        m_pOwner->GetRawComponent<ClawControllableComponent>() != NULL)
+    {
+        return;
+    }
+
     // TODO: Is this against subject-observer pattern ? Seems odd.
     if (AskCanResistDamage(damageType, impactPoint))
     {

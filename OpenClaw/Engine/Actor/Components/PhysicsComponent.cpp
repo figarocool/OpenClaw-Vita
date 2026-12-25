@@ -291,8 +291,15 @@ TiXmlElement* PhysicsComponent::VGenerateXml()
 // since I dont know how to properly implement character control system. I really am aware that this
 // horrible state machine is pretty far from being acceptable. Given time this should be refactored.
 //
+// MPJORDAN: 750 punti al secondo
+static const double SUPER_JUMP_SPEED = 750.0 / 75.0;
+
 double PhysicsComponent::_JumpDriveSpeed() const
 {
+    if (g_pApp->GetGameCheats()->clawSuperJump)
+    {
+        return SUPER_JUMP_SPEED;
+    }
     const GlobalOptions* pOptions = g_pApp->GetGlobalOptions();
     const double cap = fabs(pOptions->maxJumpSpeed);
     const double speed = fabs(pOptions->jumpStartSpeed) +
@@ -373,6 +380,10 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     if (!m_IsJumping)
     {
         m_MaxJumpHeight = m_pControllableComponent->GetMaxJumpHeight();
+        if (g_pApp->GetGameCheats()->clawSuperJump)
+        {
+            m_MaxJumpHeight = (int)g_pApp->GetGlobalOptions()->powerupMaxJumpHeight;
+        }
     }
 
     if (m_bIsForcedUp)
@@ -772,7 +783,7 @@ set_velocity:
             const double brakeScale = fabs(g_pApp->GetGlobalOptions()->jumpBrakeScale);
             const double climbLeft =
                 g_pApp->GetGlobalOptions()->jumpBrakeApex - jumpAscent;
-            if (brakeScale > 0.0 && clawGravity > 0.0 && climbLeft > 0.0)
+            if (!g_pApp->GetGameCheats()->clawSuperJump && brakeScale > 0.0 && clawGravity > 0.0 && climbLeft > 0.0)
             {
                 heldDriveSpeed = std::min(heldDriveSpeed,
                     sqrt(2.0 * clawGravity * brakeScale * (climbLeft / METERS_TO_PIXELS)));
@@ -966,6 +977,10 @@ set_velocity:
         velocity = GetVelocity();
 
         double maxJumpSpeed = -1.0 * fabs(g_pApp->GetGlobalOptions()->maxJumpSpeed);
+        if (g_pApp->GetGameCheats()->clawSuperJump)
+        {
+            maxJumpSpeed = -SUPER_JUMP_SPEED;
+        }
         double maxFallSpeed = fabs(g_pApp->GetGlobalOptions()->maxFallSpeed);
 
         if (velocity.y < maxJumpSpeed)

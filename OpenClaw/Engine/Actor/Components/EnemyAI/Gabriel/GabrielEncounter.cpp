@@ -381,7 +381,9 @@ GabrielCannonComponent::GabrielCannonComponent()
     m_HorizontalFireAnimIdx(0),
     m_VerticalFireAnimIdx(0),
     m_bQueuedRise(false),
-    m_bActive(false)
+    m_bActive(false),
+    m_SwitchTime(-1),
+    m_SwitchId(INVALID_ACTOR_ID)
 {
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &GabrielCannonComponent::BossFightStartedDelegate), EventData_Boss_Fight_Started::sk_EventType);
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &GabrielCannonComponent::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
@@ -419,6 +421,23 @@ void GabrielCannonComponent::VPostInit()
 
 void GabrielCannonComponent::VUpdate(uint32 msDiff)
 {
+    if (m_SwitchTime >= 0)
+    {
+        // La leva si abbassa e torna su: un'immagine ogni decimo di secondo
+        static const char* const s_Images[] = { "switch01", "switch02", "switch03", "switch02", "switch01" };
+        m_SwitchTime += msDiff;
+        int step = std::min(m_SwitchTime / 100, 4);
+        StrongActorPtr pSwitch = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(m_SwitchId));
+        if (pSwitch)
+        {
+            pSwitch->GetRawComponent<ActorRenderComponent>(true)->SetImage(s_Images[step]);
+        }
+        if (step == 4)
+        {
+            m_SwitchTime = -1;
+        }
+    }
+
     if (!m_bActive)
     {
         return;
@@ -427,6 +446,14 @@ void GabrielCannonComponent::VUpdate(uint32 msDiff)
 
 void GabrielCannonComponent::VOnWorldFinishedLoading()
 {
+    StrongActorPtr pSwitch = ActorTemplates::CreateRenderedActor(
+        Point(43277, 5022), "/LEVEL8/IMAGES/CANNONSWITCH/*", "", (zIndexes)1000);
+    if (pSwitch)
+    {
+        m_SwitchId = pSwitch->GetGUID();
+        pSwitch->GetRawComponent<ActorRenderComponent>(true)->SetImage("switch01");
+    }
+
     StrongActorPtr pGabrielCannonButtonActor = g_pApp->GetGameLogic()->FindActorByName("Level8_GabrielButton", true);
     assert(pGabrielCannonButtonActor != nullptr);
 
@@ -491,6 +518,10 @@ void GabrielCannonComponent::VOnAnimationAtLastFrame(Animation* pAnimation)
 
 void GabrielCannonComponent::Fire()
 {
+    // Gabriel tira la leva
+    m_SwitchTime = 0;
+    Util::PlaySimpleSound("/LEVEL8/SOUNDS/GABRIELCANNON/SWITCH1.WAV");
+
     std::string currAnimName = m_pAnimationComponent->GetCurrentAnimationName();
     /*if (currAnimName != m_IdleAnim)
     {

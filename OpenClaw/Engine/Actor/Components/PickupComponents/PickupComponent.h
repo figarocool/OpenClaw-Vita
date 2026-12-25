@@ -113,6 +113,10 @@ class TeleportPickupComponent : public PickupComponent
 {
 public:
     TeleportPickupComponent();
+    virtual ~TeleportPickupComponent();
+
+    // Dove porta il passaggio verso il boss di questo livello. Falso se non c'e'
+    static bool GetBossWarpDestination(Point& destination);
 
     static const char* g_Name;
     virtual const char* VGetName() const { return g_Name; }
@@ -124,6 +128,8 @@ protected:
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement);
 
 private:
+
+    static TeleportPickupComponent* s_pBossWarp;
 
     bool m_bIsBossWarp;
     Point m_Destination;

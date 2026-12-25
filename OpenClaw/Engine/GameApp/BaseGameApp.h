@@ -122,6 +122,11 @@ struct GameCheats
         clawInfiniteAmmo = false;
         clawInvincible = false;
         clawInfiniteJump = false;
+        clawGodMode = false;
+        clawRoidsMode = false;
+        clawWimpMode = false;
+        clawSuperJump = false;
+        clawInfiniteLives = false;
     }
 
     // Environment
@@ -131,6 +136,13 @@ struct GameCheats
     bool clawInfiniteAmmo;
     bool clawInvincible;
     bool clawInfiniteJump;
+
+    // I codici del gioco originale
+    bool clawGodMode;
+    bool clawRoidsMode;
+    bool clawWimpMode;
+    bool clawSuperJump;
+    bool clawInfiniteLives;
 };
 
 // Put everything you want to be configurable here without
@@ -341,6 +353,7 @@ class BaseGameApp
 {
     // Command handler should have unlimited access
     friend class CommandHandler;
+    friend class CheatCodes;
     friend void Loop(void *instance);
 
 public:

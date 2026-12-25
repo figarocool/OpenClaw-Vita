@@ -46,6 +46,7 @@ In `ux0:data/openclaw/config.xml`:
 **Livelli e boss**
 - Livelli 11, 12, 13 e 14 completati, fino al finale.
 - Scontri con Aquatis, Red Tail e Omar.
+- Le Rauxe, Katherine, Wolvington e Marrow seguono le regole originali: scelte, distanze, danni e schivate. Il pappagallo di Marrow lo porta dall'altra parte della fossa e il pavimento si apre e si chiude.
 - Camaleonti, tigri, laser, terremoto, stalattiti, lava e geyser.
 - Punti che fanno saltare i nemici da un piano all'altro. Seguono i dati originali, ma non sono stati provati in ogni livello.
 
@@ -69,10 +70,8 @@ In `ux0:data/openclaw/config.xml`:
 
 ## Cosa è ancora diverso
 
-- **Aquatis**: non ci si libera dai tentacoli premendo i tasti.
-- **Omar**: gli scudi non fermano i colpi.
-- **Gabriel (livello 8)**: manca l'interruttore del cannone.
-- **I codici dei trucchi** da scrivere durante il gioco, come nell'originale, non ci sono. La console per sviluppatori ha comandi suoi.
+- **Codici dei trucchi**: ci sono quelli principali ([elenco](README.md#cheat-codes)), da scrivere con la tastiera durante il gioco. Mancano `MPMOONGOODIES`, `MPSUPERTHROW`, `MPCULTIST`, `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPOBJECTS`, `MPSTOPWATCH`, `MPNOINFO`, `MPDEVHEADS` e quelli per la risoluzione. Con `MPJORDAN` la velocità del salto è quella originale, l'altezza non è stata confrontata.
+- **Gabriel (livello 8)**: le sue scelte e i suoi tempi non sono ancora stati confrontati con l'originale.
 - Alcuni tempi degli oggetti, velocità dei proiettili, valori dei bonus e il numero di vite iniziali non sono ancora stati confrontati con l'originale.
 
 ## Compilazione

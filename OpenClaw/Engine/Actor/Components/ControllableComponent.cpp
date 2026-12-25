@@ -1032,6 +1032,14 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
                 {
                     damage *= 2;
                 }
+                if (g_pApp->GetGameCheats()->clawRoidsMode)
+                {
+                    damage = 100;
+                }
+                else if (g_pApp->GetGameCheats()->clawWimpMode)
+                {
+                    damage = 0;
+                }
 
                 // Hit area reaches from Claw's center to the tip of the swing. Crates do not block
                 // Claw, so a crate he walked into would otherwise be in the gap in front of him
@@ -1074,7 +1082,7 @@ void ClawControllableComponent::VOnAnimationLooped(Animation* pAnimation)
         shared_ptr<EventData_Claw_Died> pEvent(new EventData_Claw_Died(
             m_pOwner->GetGUID(), 
             m_pPositionComponent->GetPosition(), 
-            pClawLifeComponent->GetLives() - 1));
+            pClawLifeComponent->GetLives() - (g_pApp->GetGameCheats()->clawInfiniteLives ? 0 : 1)));
         IEventMgr::Get()->VTriggerEvent(pEvent);
 
         SetCurrentPhysicsState();

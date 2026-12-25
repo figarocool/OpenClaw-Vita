@@ -122,6 +122,7 @@ void HumanView::VOnRender(uint32 msDiff)
 
 void HumanView::VOnUpdate(uint32 msDiff)
 {
+    m_CheatCodes.Update();
     m_pProcessMgr->UpdateProcesses(msDiff);
 
     m_pConsole->OnUpdate(msDiff);
@@ -178,6 +179,10 @@ bool HumanView::VOnEvent(SDL_Event& evt)
                 if (StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor())
                 {
                     pClaw->GetRawComponent<ClawControllableComponent>(true)->OnAnyKeyPressed();
+                    if (g_pApp->GetGameLogic()->GetGameState() == GameState_IngameRunning)
+                    {
+                        m_CheatCodes.OnKey(evt.key.keysym.sym);
+                    }
                 }
 
                 return m_pKeyboardHandler->VOnKeyDown(evt.key.keysym.sym);
@@ -754,14 +759,18 @@ void HumanView::ShowMessageDelegate(IEventDataPtr pEventData)
         { "LevelNotImplemented", { "Next level is not implemented yet", "Kolejny poziom nie jest jeszcze zaimplementowany" } },
     };
 
-    auto findIt = s_Messages.find(pCastEventData->GetMessageId());
-    if (findIt == s_Messages.end())
+    // Con = davanti e' gia' il testo da mostrare
+    const std::string messageId = pCastEventData->GetMessageId();
+    const bool bPlainText = !messageId.empty() && messageId[0] == '=';
+    auto findIt = s_Messages.find(messageId);
+    if (!bPlainText && findIt == s_Messages.end())
     {
         LOG_WARNING("Unknown message: " + pCastEventData->GetMessageId());
         return;
     }
 
-    const std::string& text = g_pApp->GetGameDataLanguage() == "pl" ? findIt->second.second : findIt->second.first;
+    const std::string text = bPlainText ? messageId.substr(1) :
+        (g_pApp->GetGameDataLanguage() == "pl" ? findIt->second.second : findIt->second.first);
 
     if (m_pMessageTexture)
     {

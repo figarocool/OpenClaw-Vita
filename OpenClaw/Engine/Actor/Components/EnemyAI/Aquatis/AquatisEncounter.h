@@ -139,5 +139,6 @@ private:
     int m_TimeLeft;
     int m_HoldTime;
     int m_HoldDamage;
+    int m_KeyPresses;
     bool m_bHitDone;
 };

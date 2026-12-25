@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.2)
 
 target_sources(openclaw
     PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/CheatCodes.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Console.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Cutscene.h
     ${CMAKE_CURRENT_SOURCE_DIR}/GameHUD.h
@@ -9,6 +10,7 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/KeyBindings.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MovementController.h
     ${CMAKE_CURRENT_SOURCE_DIR}/UserInterface.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/CheatCodes.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Console.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Cutscene.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/GameHUD.cpp

@@ -5,6 +5,7 @@
 #include "../SharedDefines.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../Process/ProcessMgr.h"
+#include "CheatCodes.h"
 #include "Console.h"
 #include "GameHUD.h"
 
@@ -116,6 +117,7 @@ protected:
     std::string m_CurrentLevelMusic;
 
     // Short message shown on top of everything, see ShowMessageDelegate
+    CheatCodes m_CheatCodes;
     SDL_Texture* m_pMessageTexture;
     int m_MessageTimeLeftMs;
 

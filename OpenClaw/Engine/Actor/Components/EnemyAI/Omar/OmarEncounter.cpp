@@ -4,6 +4,7 @@
 #include "../../ControllerComponents/HealthComponent.h"
 #include "../../ControllerComponents/PowerupComponent.h"
 #include "../../EncounterUtil.h"
+#include "../../AIComponents/ProjectileAIComponent.h"
 #include "../../PhysicsComponent.h"
 #include "../../PositionComponent.h"
 #include "../../RenderComponent.h"
@@ -120,6 +121,10 @@ void OmarAIStateComponent::UpdateShield(uint32 msDiff)
         double angle = (m_ShieldAngle + shieldIdx * 360.0 / SHIELD_COUNT) * M_PI / 180.0;
         Point position(center.x + cos(angle) * SHIELD_RADIUS, center.y + sin(angle) * SHIELD_RADIUS);
         EncounterUtil::MoveActor(pShield.get(), position);
+        if (EncounterUtil::GetClaw())
+        {
+            ProjectileAIComponent::DestroyInArea(EncounterUtil::MakeArea(position, -14, -6, 12, 21), EncounterUtil::GetClaw()->GetGUID());
+        }
         EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -14, -6, 12, 21), SHIELD_DAMAGE, m_pOwner->GetGUID());
     }
 }

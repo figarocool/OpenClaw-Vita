@@ -11,6 +11,7 @@
 #include "../../Events/Events.h"
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
+#include "../../Graphics2D/Image.h"
 #include "../../Scene/SceneNodes.h"
 #include "../../UserInterface/HumanView.h"
 
@@ -83,7 +84,25 @@ namespace EncounterUtil
         }
 
         SDL_Rect clawRect = GetClawRect();
-        return SDL_HasIntersection(&clawRect, &area) == SDL_TRUE;
+        // Come nell'originale basta che i bordi si tocchino
+        const SDL_Rect touching = { area.x, area.y, area.w + 1, area.h + 1 };
+        return SDL_HasIntersection(&clawRect, &touching) == SDL_TRUE;
+    }
+
+    bool GetImageArea(Actor* pActor, int& left, int& top, int& right, int& bottom)
+    {
+        shared_ptr<Image> pImage = MakeStrongPtr(pActor->GetRawComponent<ActorRenderComponent>(true)->GetCurrentImage());
+        if (!pImage)
+        {
+            return false;
+        }
+        const int halfWidth = pImage->GetWidth() / 2;
+        const int halfHeight = pImage->GetHeight() / 2;
+        left = (int)pImage->GetOffsetX() - halfWidth;
+        top = (int)pImage->GetOffsetY() - halfHeight;
+        right = (int)pImage->GetOffsetX() + halfWidth - 1;
+        bottom = (int)pImage->GetOffsetY() + halfHeight - 1;
+        return true;
     }
 
     bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId, DamageType damageType)

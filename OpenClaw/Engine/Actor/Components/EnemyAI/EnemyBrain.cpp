@@ -623,7 +623,7 @@ void EnemyBrain::HurtByTouch()
         case EnemyKind_Wolvington: damage = 30; break;
         default: break;
     }
-    const SDL_Rect center = { (int)X() - 1, (int)Y() - 1, 3, 3 };
+    const SDL_Rect center = { (int)X() - 1, (int)Y() - 1, 2, 2 };
     EncounterUtil::HitClaw(center, damage, m_pOwner->GetGUID());
 }
 

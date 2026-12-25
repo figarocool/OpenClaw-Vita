@@ -6,7 +6,6 @@
 
 #include "TimedFrames.h"
 
-class DamageAuraComponent;
 // Lame che escono, girano e rientrano a tempo
 class SawBladeComponent : public ActorComponent, public AnimationObserver
 {
@@ -34,7 +33,7 @@ private:
 
     // State
     AnimationComponent* m_pAnimationComponent;
-    DamageAuraComponent* m_pDamageAuraComponent;
+    int m_Left, m_Top, m_Right, m_Bottom;
     State m_State;
 };
 

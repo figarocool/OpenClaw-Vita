@@ -4,9 +4,7 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 #include "TimedFrames.h"
-#include "AuraComponents/AuraComponent.h"
 
-class DamageAuraComponent;
 // Chiodi che escono dal pavimento a tempo
 class FloorSpikeComponent : public ActorComponent
 {
@@ -36,7 +34,8 @@ private:
     // Internal state
     State m_State;
     FrameRunner m_Frames;
-    DamageAuraComponent* m_pDamageAuraComponent;
+    // Dove punge, attorno alla sua posizione
+    int m_Left, m_Top, m_Right, m_Bottom;
 };
 
 #endif

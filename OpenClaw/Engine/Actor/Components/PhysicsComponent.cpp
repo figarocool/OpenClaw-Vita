@@ -1311,7 +1311,11 @@ set_velocity:
         const double wantedSpeed = fabs(m_CurrentSpeed.x) > DBL_EPSILON && m_bFollowsTiles ? m_CurrentSpeed.x : velocity.x;
         if (fabs(wantedSpeed) > DBL_EPSILON)
         {
-            currDirection = wantedSpeed < 0 ? Direction_Left : Direction_Right;
+            // Lo girano solo i tasti: una spinta presa da un colpo no
+            if (fabs(m_CurrentSpeed.x) > DBL_EPSILON)
+            {
+                currDirection = m_CurrentSpeed.x < 0 ? Direction_Left : Direction_Right;
+            }
             if (!IsInAir() && IsOnGround())
             {
                 m_IsRunning = true;

@@ -2,13 +2,15 @@
 #include "../Actor.h"
 
 #include "AuraComponents/AuraComponent.h"
+#include "EncounterUtil.h"
+#include "PositionComponent.h"
 
 const char* SawBladeComponent::g_Name = "SawBladeComponent";
 
 SawBladeComponent::SawBladeComponent() 
     :
     m_pAnimationComponent(NULL),
-    m_pDamageAuraComponent(NULL),
+    m_Left(0), m_Top(0), m_Right(0), m_Bottom(0),
     m_State(State_Down)
 {
 
@@ -29,15 +31,20 @@ bool SawBladeComponent::VInit(TiXmlElement* pData)
 void SawBladeComponent::VPostInit()
 {
     m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
-    m_pDamageAuraComponent = m_pOwner->GetRawComponent<DamageAuraComponent>(true);
 }
 
 void SawBladeComponent::VPostPostInit()
 {
-    m_pDamageAuraComponent->SetEnabled(false);
+    m_pOwner->GetRawComponent<DamageAuraComponent>(true)->SetEnabled(false);
     m_pAnimationComponent->SetAnimation(m_UpAnimName);
+    m_pAnimationComponent->ResetAnimation();
     m_pAnimationComponent->PauseAnimation();
     m_pAnimationComponent->AddObserver(this);
+    // Il riquadro che taglia e' quello della prima immagine, piu' stretto ai lati e piu' alto
+    EncounterUtil::GetImageArea(m_pOwner.get(), m_Left, m_Top, m_Right, m_Bottom);
+    m_Left += 20;
+    m_Top -= 20;
+    m_Right -= 20;
 }
 
 void SawBladeComponent::VUpdate(uint32 msDiff)
@@ -51,8 +58,12 @@ void SawBladeComponent::VUpdate(uint32 msDiff)
     else if (m_State == State_Up && !m_Cycle.IsOn())
     {
         m_State = State_Lowering;
-        m_pDamageAuraComponent->SetEnabled(false);
         m_pAnimationComponent->SetAnimation(m_DownAnimName);
+    }
+    else if (m_State == State_Up)
+    {
+        EncounterUtil::HitClaw(EncounterUtil::MakeArea(m_pOwner->GetPositionComponent()->GetPosition(),
+            m_Left, m_Top, m_Right, m_Bottom), 10, m_pOwner->GetGUID(), DamageType_Explosion);
     }
 }
 
@@ -62,7 +73,6 @@ void SawBladeComponent::VOnAnimationLooped(Animation* pAnimation)
     {
         // Fanno male solo quando sono fuori del tutto
         m_State = State_Up;
-        m_pDamageAuraComponent->SetEnabled(true);
         m_pAnimationComponent->SetAnimation(m_SpinAnimName);
     }
     else if (m_State == State_Lowering)

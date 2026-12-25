@@ -1,6 +1,7 @@
 #include "FloorSpikeComponent.h"
 #include "AuraComponents/AuraComponent.h"
 #include "PositionComponent.h"
+#include "EncounterUtil.h"
 
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
@@ -13,7 +14,7 @@ const char* FloorSpikeComponent::g_Name = "FloorSpikeComponent";
 FloorSpikeComponent::FloorSpikeComponent()
     :
     m_State(State_Down),
-    m_pDamageAuraComponent(NULL)
+    m_Left(0), m_Top(0), m_Right(0), m_Bottom(0)
 {
 
 }
@@ -33,9 +34,10 @@ bool FloorSpikeComponent::VInit(TiXmlElement* pData)
 
 void FloorSpikeComponent::VPostInit()
 {
-    m_pDamageAuraComponent = m_pOwner->GetRawComponent<DamageAuraComponent>(true);
-    m_pDamageAuraComponent->SetEnabled(false);
+    m_pOwner->GetRawComponent<DamageAuraComponent>(true)->SetEnabled(false);
     m_Frames.Init(m_pOwner.get(), 100);
+    EncounterUtil::GetImageArea(m_pOwner.get(), m_Left, m_Top, m_Right, m_Bottom);
+    m_Top -= 10;
 }
 
 void FloorSpikeComponent::VUpdate(uint32 msDiff)
@@ -57,7 +59,6 @@ void FloorSpikeComponent::VUpdate(uint32 msDiff)
             {
                 // Fanno male solo quando sono usciti del tutto
                 m_State = State_Up;
-                m_pDamageAuraComponent->SetEnabled(true);
             }
             break;
 
@@ -65,9 +66,13 @@ void FloorSpikeComponent::VUpdate(uint32 msDiff)
             if (!m_Cycle.IsOn())
             {
                 m_State = State_Lowering;
-                m_pDamageAuraComponent->SetEnabled(false);
                 m_Frames.Backward();
                 PlayMoveSound(m_DeactivateSound);
+            }
+            else
+            {
+                EncounterUtil::HitClaw(EncounterUtil::MakeArea(m_pOwner->GetPositionComponent()->GetPosition(),
+                    m_Left, m_Top, m_Right, m_Bottom), 10, m_pOwner->GetGUID(), DamageType_Explosion);
             }
             break;
 

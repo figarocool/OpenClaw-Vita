@@ -25,8 +25,8 @@ All files are in the [releases](../../releases).
 | System | File | Tested on |
 |---|---|---|
 | PS Vita | `openclaw.vpk` and `data.zip` | Vita3K emulator |
-| Windows 7, 10, 11 (64-bit) | `OpenClaw-0.3-windows-x64.zip` | Windows 7 and 10 in virtual machines; not on 11 |
-| Linux (64-bit PC) | `OpenClaw-0.3-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 and 24.04, Arch |
+| Windows 7, 10, 11 (64-bit) | `OpenClaw-0.3.1-windows-x64.zip` | Windows 7 and 10 in virtual machines; not on 11 |
+| Linux (64-bit PC) | `OpenClaw-0.3.1-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 and 24.04, Arch |
 | macOS (Apple Silicon) | `OpenClaw-macos-arm64.dmg` | built by GitHub, not tried on a real Mac by us |
 
 The Windows and Linux packages carry the libraries they need. There is no version for Android or ARM Linux.
@@ -55,7 +55,7 @@ Press **F11** or **Alt+Enter** on Windows, Linux and macOS, or use the Options m
 | `MOVIES/claw.fec` | `CLAW.FEC` | movies (optional) |
 | `MUSIC/CLAW4.SF2` | `CLAW4.SF2` | music instruments: without this file there is no music |
 
-If you are updating from version 0.1, replace `ASSETS.ZIP` and `config.xml` too: the old ones do not match this version.
+If you are updating from an older version, always install the VPK **and** the new `ASSETS.ZIP` from `data.zip`: with an old `ASSETS.ZIP` the game closes while loading. From version 0.1 replace `config.xml` too.
 
 ### Controls
 

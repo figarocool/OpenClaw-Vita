@@ -32,6 +32,8 @@ KinematicComponent::~KinematicComponent()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &KinematicComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
 }
 
+static const uint32 STEP_TIME = 16;
+
 bool KinematicComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -56,6 +58,9 @@ bool KinematicComponent::VInit(TiXmlElement* pData)
     // Da punti al secondo a metri al secondo
     m_Speed = Point(m_Properties.speed.x / METERS_TO_PIXELS, m_Properties.speed.y / METERS_TO_PIXELS);
 
+    // La parte dopo la virgola si perde a ogni passo: 200 punti al secondo diventano 3 punti a passo, cioe' 187
+    m_Step = Point(floor(m_Properties.speed.x * STEP_TIME / 1000.0), floor(m_Properties.speed.y * STEP_TIME / 1000.0));
+
     return true;
 }
 
@@ -69,6 +74,7 @@ void KinematicComponent::VPostInit()
     m_InitialPosition = m_pPositionComponent->GetPosition();
     m_LastPosition = m_pPositionComponent->GetPosition();
     m_CurrentSpeed = Point(0, 0);
+    m_Place = m_InitialPosition;
 
     m_bFollowsClock = !m_Properties.hasTriggerBehaviour && !m_Properties.hasStartBehaviour &&
         !m_Properties.hasStopBehaviour && !m_Properties.hasOneWayBehaviour;
@@ -136,6 +142,7 @@ void KinematicComponent::VUpdate(uint32 msDiff)
 
     if (m_bIsDone)
     {
+        Advance(false, msDiff);
         return;
     }
 
@@ -156,19 +163,73 @@ void KinematicComponent::VUpdate(uint32 msDiff)
         (m_Properties.hasStartBehaviour && !bCarrying) ||
         (m_Properties.hasStopBehaviour && bCarrying))
     {
+        Advance(false, msDiff);
+        return;
+    }
+
+    Advance(true, msDiff);
+}
+
+void KinematicComponent::Advance(bool bMoving, uint32 msDiff)
+{
+    if (!bMoving)
+    {
+        m_StartDelay = 2 * STEP_TIME;
+        const Point position = m_pPositionComponent->GetPosition();
+        if (m_CarriedBodiesList.empty() && (fabs(position.x - m_Place.x) > 0.01 || fabs(position.y - m_Place.y) > 0.01))
+        {
+            m_pPhysics->VSetPosition(m_pOwner->GetGUID(), m_Place);
+            m_pPositionComponent->SetPosition(m_Place);
+        }
+    }
+    else if (m_StartDelay > 0)
+    {
+        // Parte due fotogrammi dopo che Claw ci e' salito
+        m_StartDelay -= msDiff;
+        bMoving = false;
+    }
+
+    m_StepTime = bMoving ? m_StepTime + msDiff : 0;
+    for (; m_StepTime >= STEP_TIME; m_StepTime -= STEP_TIME)
+    {
+        ChooseDirection();
+        m_Place.x += m_CurrentSpeed.x;
+        m_Place.y += m_CurrentSpeed.y;
+    }
+    if (bMoving)
+    {
+        ChooseDirection();
+    }
+    else
+    {
         m_CurrentSpeed = Point(0, 0);
-        m_pPhysics->VSetLinearSpeedEx(m_pOwner->GetGUID(), m_CurrentSpeed);
+    }
+
+    // Da qui in poi la velocita' torna in metri al secondo
+    const Point step = m_CurrentSpeed;
+    const double toSpeed = 1000.0 / STEP_TIME / METERS_TO_PIXELS;
+    const double part = m_StepTime / (double)STEP_TIME;
+    m_CurrentSpeed = Point(step.x * toSpeed, step.y * toSpeed);
+    FollowTarget(m_pPhysics.get(), m_pOwner.get(), Point(m_Place.x + step.x * part, m_Place.y + step.y * part), m_CurrentSpeed);
+}
+
+// Mette in m_CurrentSpeed il prossimo passo, in punti
+void KinematicComponent::ChooseDirection()
+{
+    m_CurrentSpeed = Point(0, 0);
+    if (m_bIsDone)
+    {
         return;
     }
 
     // Cambia verso solo quando e' arrivato sia in orizzontale sia in verticale
-    const Point position = m_pPositionComponent->GetPosition();
+    const Point position = m_Place;
     for (int i = 0; i < 2; i++)
     {
         const Point& end = m_bToMax ? m_Properties.maxPosition : m_Properties.minPosition;
         const double sign = m_bToMax ? 1.0 : -1.0;
-        m_CurrentSpeed.x = (end.x - position.x) * sign > 0.0 ? m_Speed.x * sign : 0.0;
-        m_CurrentSpeed.y = (end.y - position.y) * sign > 0.0 ? m_Speed.y * sign : 0.0;
+        m_CurrentSpeed.x = (end.x - position.x) * sign > 0.0 ? m_Step.x * sign : 0.0;
+        m_CurrentSpeed.y = (end.y - position.y) * sign > 0.0 ? m_Step.y * sign : 0.0;
         if (!m_CurrentSpeed.IsZeroXY())
         {
             break;
@@ -181,8 +242,6 @@ void KinematicComponent::VUpdate(uint32 msDiff)
         }
         m_bToMax = !m_bToMax;
     }
-
-    m_pPhysics->VSetLinearSpeedEx(m_pOwner->GetGUID(), m_CurrentSpeed);
 }
 
 void KinematicComponent::RemoveCarriedBody(b2Body* pBody)
@@ -301,6 +360,8 @@ void KinematicComponent::ClawDiedDelegate(IEventDataPtr pEventData)
     }
 
     m_bIsTriggered = false;
+    m_Place = m_InitialPosition;
+    m_StepTime = 0;
     m_bToMax = m_bStartsToMax;
     m_CurrentSpeed = Point(0.0, 0.0);
 

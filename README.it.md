@@ -95,6 +95,9 @@ In `ux0:data/openclaw/config.xml`:
 **Oggetti**
 - Casse, statue e barili al posto esatto dell'originale. Le pile di casse cadono come nell'originale e contengono tutti i loro tesori.
 - Bombe, dinamite e barili feriscono un attimo dopo lo scoppio, come nell'originale.
+- I montacarichi che partono quando Claw ci sale vanno alla velocità dell'originale e partono nello stesso momento. Il punto dove Claw poggia è misurato sull'originale.
+- Molle, spuntoni, lame, dinamite e bombe dei topi confrontati con l'originale, uno accanto all'altro.
+- I tesori escono dalle casse con le velocità originali, e la stella del colpo appare dove la disegna l'originale.
 
 **Immagine e filmati**
 - Inquadratura originale 640x480, ingrandita senza deformarla, con gli indicatori al posto giusto.
@@ -116,6 +119,7 @@ In `ux0:data/openclaw/config.xml`:
 - **Codici dei trucchi**: mancano solo quelli che cambiano la risoluzione (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`), che qui non servono. L'[elenco](README.md#cheat-codes) è nel README in inglese; si scrivono con la tastiera durante il gioco. Con `MPJORDAN` la velocità del salto è quella originale, l'altezza non è stata confrontata.
 - I livelli sono stati provati a pezzi, non ancora giocati per intero dall'inizio alla fine.
 - Alcuni tempi degli oggetti e valori dei bonus non sono ancora stati confrontati con l'originale.
+- Nel livello 3 ci sono almeno due buchi senza niente di mortale in fondo. Nell'originale Claw resta bloccato lì, qui continua a cadere. In entrambi i casi bisogna ricominciare il livello.
 
 ## Compilazione
 

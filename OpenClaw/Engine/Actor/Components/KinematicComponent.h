@@ -46,6 +46,14 @@ private:
     double GetClockPosition(double minPos, double maxPos, double speed, double start, bool bBackwards, double& speedNow);
     void MoveByClock();
     bool m_bFollowsClock;
+
+    // Quelli a comando avanzano a punti interi ogni 16 millesimi, come nell'originale
+    Point m_Place;
+    Point m_Step;
+    uint32 m_StepTime = 0;
+    int m_StartDelay = 0;
+    void Advance(bool bMoving, uint32 msDiff);
+    void ChooseDirection();
     // Gli altri: vanno verso il massimo o verso il minimo
     bool m_bToMax;
     bool m_bStartsToMax;

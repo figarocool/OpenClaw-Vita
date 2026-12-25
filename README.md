@@ -95,6 +95,9 @@ In `ux0:data/openclaw/config.xml`:
 **Objects**
 - Crates, statues and kegs stand exactly where the original puts them. Crate stacks fall as in the original and hold all their treasures.
 - Bombs, dynamite and kegs do damage a moment after the blast, as in the original.
+- Elevators that start when Claw steps on them move at the original speed and leave at the same moment. Where Claw stands on them was measured in the original.
+- Springs, spikes, blades, dynamite and the rats' bombs were compared with the original side by side.
+- Treasures fly out of crates with the original speeds, and the hit star appears where the original draws it.
 
 **Picture and movies**
 - The original 640x480 view, enlarged without distortion, with the status display placed as in the original.
@@ -141,6 +144,7 @@ Type them during the game, on a keyboard, as in the original:
 - Known differences: Enemies now hit Claw about as often as in the original in our side-by-side tests, which cover only part of them; bosses were not measured this way.
 - Sounds have not been compared with the original one by one during play.
 - Some object timings and item values have not been compared with the original yet.
+- Level 3 has at least two pits with nothing deadly at the bottom. In the original Claw gets stuck there; here he keeps falling. Either way the level has to be restarted.
 
 ## Building
 

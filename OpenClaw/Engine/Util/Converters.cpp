@@ -36,7 +36,7 @@ static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
 }
 
 // Dove poggia Claw su ogni piattaforma, livello per livello. Misure prese dall'originale
-static void SetPlatform(TiXmlElement* pActorElem, const std::string& logic, int level)
+static void SetPlatform(TiXmlElement* pActorElem, const std::string& logic, const std::string& imageSet, int level)
 {
     struct Shape { int left; int top; int right; };
     static const Shape s_Elevators[15] = { { -44, -8, 46 },
@@ -50,6 +50,9 @@ static void SetPlatform(TiXmlElement* pActorElem, const std::string& logic, int 
     else if (logic.find("Elevator") != std::string::npos)
     {
         shape = s_Elevators[level];
+        // Due livelli hanno anche un montacarichi di forma diversa
+        if (level == 10 && imageSet == "LEVEL_ELEVATOR1") { shape = { -44, -8, 46 }; }
+        else if (level == 4 && imageSet == "LEVEL_STEPPINGSTONE") { shape = { -16, -1, 16 }; }
     }
     else if (logic.compare(0, 9, "TogglePeg") == 0)
     {
@@ -427,7 +430,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         for (TiXmlNode* pNew = pLastBefore->NextSibling(); pNew != NULL; pNew = pNew->NextSibling())
         {
             SetZone(pNew->ToElement(), logic);
-            SetPlatform(pNew->ToElement(), logic, levelNumber);
+            SetPlatform(pNew->ToElement(), logic, wwdObject->imageSet, levelNumber);
             if (logic == "BreakPlank")
             {
                 pNew->ToElement()->SetAttribute("Plank", "true");

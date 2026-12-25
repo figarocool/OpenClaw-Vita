@@ -4,6 +4,7 @@
 #include "../../../GameApp/BaseGameApp.h"
 #include "../../../GameApp/BaseGameLogic.h"
 #include "../EnemyAI/EnemyAIComponent.h"
+#include "../EnemyAI/EnemyBrain.h"
 
 const char* BaseAuraComponent::g_Name = "BaseAuraComponent";
 const char* DamageAuraComponent::g_Name = "DamageAuraComponent";
@@ -208,6 +209,11 @@ void DamageAuraComponent::VOnAuraApply(Actor* pActorInAura)
         {
             EnemyAIComponent* pEnemyAIComponent = MakeStrongPtr(m_pOwner->GetComponent<EnemyAIComponent>()).get();
             assert(pEnemyAIComponent != NULL);
+            if (pEnemyAIComponent->GetBrain() && pEnemyAIComponent->GetBrain()->HurtsByTouch())
+            {
+                // Il danno per contatto lo fa il cervello, con la regola dell'originale
+                return;
+            }
             if (pEnemyAIComponent->GetCurrentState() == NULL ||
                 pEnemyAIComponent->GetCurrentState()->VGetStateType() == EnemyAIState_None ||
                 pEnemyAIComponent->GetCurrentState()->VGetStateType() == EnemyAIState_Patrolling)

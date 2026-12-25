@@ -296,10 +296,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         m_TakeDamageTimeLeftMs -= msDiff;
         if (m_TakeDamageTimeLeftMs <= 0)
         {
-            if (!m_pPowerupComponent->HasPowerup(PowerupType_Invulnerability))
-            {
-                m_pHealthComponent->SetInvulnerable(false);
-            }
+            m_pHealthComponent->EndProtection();
             m_TakeDamageTimeLeftMs = 0;
         }
     }
@@ -1555,6 +1552,15 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));
 
+        m_pHealthComponent->ProtectAfterHit(damageType, sourceActorId);
+        m_TakeDamageTimeLeftMs = m_TakeDamageDuration;
+        if (m_State == ClawState_TakingDamage)
+        {
+            // Sta gia' barcollando: perde vita ma non ricomincia da capo
+            Util::PlayRandomHitSound();
+            return;
+        }
+
         // A terra il colpo lo spinge via da chi lo ha ferito
         m_KnockbackSpeed = 0.0;
         if (m_pPhysicsComponent->IsOnGround() && m_State != ClawState_HoldingRope)
@@ -1572,8 +1578,6 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
             VDetachFromRope();
         }
 
-        m_pHealthComponent->SetInvulnerable(true);
-        m_TakeDamageTimeLeftMs = m_TakeDamageDuration;
         m_pPhysicsComponent->SetGravityScale(0.0f);
         
         m_State = ClawState_TakingDamage;
@@ -1708,10 +1712,8 @@ bool ClawControllableComponent::IsOnFeet()
 
 bool ClawControllableComponent::CanBeHugged()
 {
-    return !m_bHugged && !m_bFrozen && !IsDying() && !IsCarryingObject() &&
-        m_pPhysicsComponent->IsOnGround() &&
-        m_State != ClawState_TakingDamage && m_State != ClawState_Frozen &&
-        !m_pHealthComponent->IsInvulnerable();
+    // L'originale lo abbraccia anche mentre barcolla per un colpo
+    return !m_bHugged && !IsDying() && m_State != ClawState_Frozen && (m_State == ClawState_TakingDamage || !m_bFrozen);
 }
 
 void ClawControllableComponent::SetHugged(bool bHugged)
@@ -1725,6 +1727,16 @@ void ClawControllableComponent::SetHugged(bool bHugged)
     SetFrozen(bHugged);
     if (bHugged)
     {
+        DropCarriedObject();
+        if (m_State == ClawState_HoldingRope)
+        {
+            VDetachFromRope();
+        }
+        if (m_State == ClawState_TakingDamage)
+        {
+            m_State = ClawState_Standing;
+            m_pPhysicsComponent->RestoreGravityScale();
+        }
         m_pPhysicsComponent->SetVelocity(Point(0, 0));
     }
     else if (!IsDying() && m_State != ClawState_TakingDamage)

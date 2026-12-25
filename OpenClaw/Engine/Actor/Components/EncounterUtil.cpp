@@ -86,7 +86,7 @@ namespace EncounterUtil
         return SDL_HasIntersection(&clawRect, &area) == SDL_TRUE;
     }
 
-    bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId)
+    bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId, DamageType damageType)
     {
         if (!IsClawInArea(area))
         {
@@ -94,7 +94,7 @@ namespace EncounterUtil
         }
 
         shared_ptr<HealthComponent> pHealth = MakeStrongPtr(GetClaw()->GetComponent<HealthComponent>());
-        pHealth->AddHealth(-damage, DamageType_EnemyAura, GetClawPosition(), sourceActorId);
+        pHealth->AddHealth(-damage, damageType, GetClawPosition(), sourceActorId);
         return true;
     }
 

@@ -360,7 +360,8 @@ void TimedTrapComponent::VUpdate(uint32 msDiff)
         EncounterUtil::HitClaw(
             EncounterUtil::MakeArea(position, area.left, area.top, area.right, area.bottom),
             m_Damage,
-            m_pOwner->GetGUID());
+            m_pOwner->GetGUID(),
+            DamageType_Explosion);
     }
 }
 
@@ -655,7 +656,7 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
         }
 
         // Si rompe anche addosso a Claw
-        if (EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -10, -40, 10, 40), m_Damage, m_pOwner->GetGUID()))
+        if (EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -10, -40, 10, 40), m_Damage, m_pOwner->GetGUID(), DamageType_Explosion))
         {
             bFinished = bFinished || m_Order == 0;
         }

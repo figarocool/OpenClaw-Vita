@@ -354,7 +354,7 @@ void GabrielAIStateComponent::UpdateBombs(double seconds)
             continue;
         }
 
-        EncounterUtil::HitClaw(EncounterUtil::MakeArea(bomb.position, -50, -50, 50, 50), BOMB_DAMAGE, m_pOwner->GetGUID());
+        EncounterUtil::HitClaw(EncounterUtil::MakeArea(bomb.position, -50, -50, 50, 50), BOMB_DAMAGE, m_pOwner->GetGUID(), DamageType_Explosion);
         EncounterUtil::PlaySoundAt(std::string("/LEVEL8/SOUNDS/GABRIELBOMB/") + s_Explosions[Util::GetRandomNumber(0, 2)] + ".WAV", bomb.position);
         StrongActorPtr pExplosion = ActorTemplates::CreateRenderedActor(
             bomb.position, "/LEVEL8/IMAGES/GABRIELBOMB/*", "/LEVEL8/ANIS/GABRIELBOMB/EXPLODE.ANI", (zIndexes)1999);

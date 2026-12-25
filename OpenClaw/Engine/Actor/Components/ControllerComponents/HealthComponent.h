@@ -46,14 +46,21 @@ public:
     void ScaleHealth(double factor);
     void SetMaxHealth() { SetCurrentHealth(m_MaxHealth); }
 
-    bool IsInvulnerable() { return m_bInvulnerable; }
+    bool IsInvulnerable() { return m_bInvulnerable || m_bMeleeProtected || m_bHazardProtected; }
     void SetInvulnerable(bool invulnerable) { m_bInvulnerable = invulnerable; }
+
+    // Dopo un colpo Claw e' protetto per un po'. Come nell'originale un colpo ravvicinato protegge solo
+    // dagli altri colpi ravvicinati, gli altri proteggono anche da punte ed esplosioni; i proiettili passano sempre
+    void ProtectAfterHit(DamageType damageType, int sourceActorId);
+    void EndProtection() { m_bMeleeProtected = m_bHazardProtected = false; }
 
 private:
     void BroadcastHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId, bool isInitial = false);
 
     bool m_IsController;
     bool m_bInvulnerable;
+    bool m_bMeleeProtected;
+    bool m_bHazardProtected;
 
     int32 m_MaxHealth;
     int32 m_CurrentHealth;

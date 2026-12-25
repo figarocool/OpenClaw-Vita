@@ -21,7 +21,7 @@ namespace EncounterUtil
     bool IsClawInArea(const SDL_Rect& area);
 
     // Toglie vita a Claw se tocca l'area. Vero se lo ha toccato
-    bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId);
+    bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId, DamageType damageType = DamageType_EnemyAura);
 
     // Suono che si sente meno da lontano
     void PlaySoundAt(const std::string& sound, const Point& position);

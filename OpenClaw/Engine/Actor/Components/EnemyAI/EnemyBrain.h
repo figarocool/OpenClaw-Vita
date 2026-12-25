@@ -49,6 +49,7 @@ struct EnemyKindData;
 class EnemyBrain
 {
 public:
+    bool HurtsByTouch() const;
     EnemyBrain();
 
     bool Init(TiXmlElement* pData);
@@ -125,6 +126,7 @@ private:
     void DecideShooter();
     void DecideCrazyHook();
     void DecidePegLeg();
+    void DecideRedTailPirate();
     void DecideMercat();
     void DecideSiren();
     void DecideTiger();
@@ -188,6 +190,7 @@ private:
     void StrikeFrame();
     void ShootFrame();
     void AreaDamage(const SDL_Rect& rect, int damage);
+    void HurtByTouch();
 
     void Play(const char* pAnimation, bool bRestart = true);
     void Speak(int chance, const std::vector<std::string>& sounds);
@@ -270,6 +273,7 @@ private:
     bool m_bCalling;
     int m_SettleTicks;      // Quando si ferma a terra ricontrolla fin dove puo' camminare
     double m_TargetX;
+    double m_CrabLastX;
     double m_Speed;
     bool m_bJustBorn;
     bool m_bCounter;

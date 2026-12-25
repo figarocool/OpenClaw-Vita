@@ -8,6 +8,7 @@
 #include "../PhysicsComponent.h"
 #include "../PositionComponent.h"
 #include "../RenderComponent.h"
+#include "../EncounterUtil.h"
 
 #include "../../../GameApp/BaseGameApp.h"
 #include "../../../GameApp/BaseGameLogic.h"
@@ -221,7 +222,7 @@ EnemyBrain::EnemyBrain()
     m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
     m_bBitten(false), m_NextAttack(0), m_NextPhase(0), m_Alpha(255), m_bHidden(false), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
     m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
-    m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_Speed(0.0),
+    m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_CrabLastX(0.0), m_Speed(0.0),
     m_bJustBorn(true), m_bCounter(false), m_Reaction(Reaction_None)
 {
 }
@@ -315,13 +316,20 @@ void EnemyBrain::TightenBorders()
     const double x = X();
     const double oldX = m_LastX;
     m_LastX = x;
-    const bool bWalks = m_State == State_Pace || m_State == State_Run || m_State == State_Walk;
+    const bool bWalks = m_State == State_Pace || m_State == State_Run || m_State == State_Walk ||
+        m_State == State_RollForward || m_State == State_RollBackward || m_State == State_StepTo;
     if (!UsesLevelBorders() || !bWalks || x == oldX || fabs(x - oldX) > 20 || !HasFloorTile((int)oldX))
     {
         return;
     }
     int left, right, feet;
     GetBody(left, right, feet);
+    if (m_pKind->kind == EnemyKind_PegLeg)
+    {
+        // Gamba di legno sporge di piu' dietro la schiena
+        left = m_bFacingRight ? -39 : -12;
+        right = m_bFacingRight ? 12 : 39;
+    }
     double stop = x;
     if (x < oldX)
     {
@@ -593,6 +601,32 @@ void EnemyBrain::LaunchTo(const Point& delta)
     m_pPhysics->SetVelocity(Point(speed.x / PIXELS_PER_METER, speed.y / PIXELS_PER_METER));
 }
 
+// I pesci hanno un morso tutto loro
+bool EnemyBrain::HurtsByTouch() const
+{
+    return m_pKind != NULL && m_pKind->kind != EnemyKind_Fish;
+}
+
+// Quando non sta colpendo, l'originale lascia attivo un quadratino al centro del nemico: se Claw ci finisce sopra si fa male
+void EnemyBrain::HurtByTouch()
+{
+    if (!HurtsByTouch() || m_bHidden || m_State == State_Carried ||
+        m_pOwner->GetRawComponent<HealthComponent>(true)->GetHealth() <= 0)
+    {
+        return;
+    }
+    int damage = 10;
+    switch (m_pKind->kind)
+    {
+        case EnemyKind_Rat: case EnemyKind_HermitCrab: damage = 5; break;
+        case EnemyKind_Tiger: damage = 20; break;
+        case EnemyKind_Wolvington: damage = 30; break;
+        default: break;
+    }
+    const SDL_Rect center = { (int)X() - 1, (int)Y() - 1, 3, 3 };
+    EncounterUtil::HitClaw(center, damage, m_pOwner->GetGUID());
+}
+
 void EnemyBrain::AreaDamage(const SDL_Rect& rect, int damage)
 {
     // Le quattro misure sono i lati, non la larghezza
@@ -778,9 +812,21 @@ void EnemyBrain::Home()
         Swim();
         return;
     }
+    const bool bAfterStrike = m_bAnimationEnded && (m_State == State_Strike || m_State == State_Stab);
     SetState(State_Home);
     Move(0);
     m_bCounter = false;
+    if (bAfterStrike)
+    {
+        // Finito il colpo resta nell'ultima posa, senza ricominciare l'animazione
+        shared_ptr<Animation> pAnimation = m_pAnimation->GetCurrentAnimation();
+        const std::vector<AnimationFrame>& frames = pAnimation->GetAnimFrames();
+        if (!frames.empty() && frames.back().command == ANI_FRAME_HOLD_LAST)
+        {
+            pAnimation->SetAnimationFrame((int)frames.size() - 1);
+            pAnimation->Pause();
+        }
+    }
     switch (m_pKind->kind)
     {
         case EnemyKind_Mercat:
@@ -1247,13 +1293,14 @@ void EnemyBrain::TickHug()
         m_NextHugDamage = m_Now + 100;
         StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
         HealthComponent* pHealth = pClaw->GetRawComponent<HealthComponent>(true);
-        if (!g_pApp->GetGameCheats()->clawInvincible && !pHealth->IsInvulnerable())
+        if (!g_pApp->GetGameCheats()->clawInvincible && !g_pApp->GetGameCheats()->clawGodMode &&
+            !pClaw->GetRawComponent<PowerupComponent>(true)->HasPowerup(PowerupType_Invulnerability))
         {
             if (pHealth->GetHealth() <= 1)
             {
                 EndHug();
                 Home();
-                pHealth->AddHealth(-1, DamageType_MeleeAttack, m_ClawPosition, m_pOwner->GetGUID());
+                pHealth->SetCurrentHealth(0);
                 return;
             }
             pHealth->SetCurrentHealth(pHealth->GetHealth() - 1);
@@ -2118,6 +2165,41 @@ void EnemyBrain::DecideCrazyHook()
     }
 }
 
+// Il pirata di Coda Rossa non sta mai fermo: colpisce a raffica, avanza e arretra
+void EnemyBrain::DecideRedTailPirate()
+{
+    const int dice = Random(121);
+    const bool bReady = m_Now >= m_NextAttack;
+    switch (m_Zone)
+    {
+        case 0:
+            Run();
+            return;
+        case 1:
+        case 2:
+            if (!bReady || dice >= 60) { Walk(); return; }
+            Strike();
+            m_NextAttack = m_Now + 2000;
+            return;
+        case 3:
+            if (!bReady || dice >= ATTACK_CHANCE)
+            {
+                if (dice < ATTACK_CHANCE + 30) { StepAhead(); }
+                return;
+            }
+            break;
+        case 4:
+            if (Random(100) < 50) { StepBack(); return; }
+            if (!bReady) { return; }
+            break;
+        default:
+            Pace();
+            return;
+    }
+    Strike();
+    m_NextAttack = m_Now + 250;
+}
+
 void EnemyBrain::DecidePegLeg()
 {
     if (m_bAngry && SeesClaw())
@@ -2313,6 +2395,7 @@ void EnemyBrain::Decide()
             break;
         case EnemyKind_CrazyHook: DecideCrazyHook(); break;
         case EnemyKind_PegLeg: DecidePegLeg(); break;
+        case EnemyKind_RedTailPirate: DecideRedTailPirate(); break;
         case EnemyKind_Mercat: DecideMercat(); break;
         case EnemyKind_Siren: DecideSiren(); break;
         case EnemyKind_Tiger: DecideTiger(); break;
@@ -2738,8 +2821,11 @@ void EnemyBrain::CrabMove(State state, double targetX, int speed)
 
 void EnemyBrain::TickCrab()
 {
+    // Come nell'originale la corsa finisce anche se un muro lo tiene fermo dove era
+    const bool bStuck = m_Now - m_StateStart > 60 && fabs(X() - m_CrabLastX) < 0.5;
+    m_CrabLastX = X();
     const bool bArrived = (m_Speed <= 0 && X() <= m_TargetX) || (m_Speed >= 0 && X() >= m_TargetX) || IsBlocked(m_Speed) ||
-        m_Now - m_StateStart > 4000;
+        bStuck;
     const double clawSide = m_ClawPosition.x >= X() ? 1 : -1;
 
     switch (m_State)
@@ -2858,6 +2944,7 @@ void EnemyBrain::Tick()
     m_Dice = Random(1001);
     TightenBorders();
     UpdateZone();
+    HurtByTouch();
     CheckJumpSwitches();
     TryDodge();
     if (m_pKind->kind == EnemyKind_HermitCrab && m_State != State_Home && m_State != State_Strike)

@@ -3,6 +3,8 @@
 #include "../Physics/ClawPhysics.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
+#include "Components/PositionComponent.h"
+#include "Components/SingleAnimationComponent.h"
 #include "../Events/EventMgr.h"
 #include "../Events/Events.h"
 
@@ -2507,6 +2509,37 @@ namespace ActorTemplates
         }
 
         return CreateAndReturnActor(pActorElem);
+    }
+
+    StrongActorPtr CreateHitBurst(Actor* pVictim, const Point& position, bool isClaw)
+    {
+        static const char* const s_Animations[] = { "SMLHITBURST", "MEDHITBURST", "BIGHITBURST" };
+
+        const Point place(position.x + Util::GetRandomNumber(-4, 4), position.y + Util::GetRandomNumber(-4, 4));
+        const std::string imageSet = isClaw ? "GAME_CLAWHIT" : "GAME_ENEMYHIT";
+        const int32 zCoord = isClaw ? (int32)zIndexes::ClawActor + 1 : (int32)zIndexes::SingleAnimation;
+
+        TiXmlElement* pActorElem = new TiXmlElement("Actor");
+        pActorElem->SetAttribute("Type", imageSet.c_str());
+        pActorElem->LinkEndChild(CreatePositionComponent(place.x, place.y));
+        pActorElem->LinkEndChild(CreateAnimationComponent(
+            std::string("/GAME/ANIS/") + s_Animations[Util::GetRandomNumber(0, 2)] + ".ANI", false));
+        pActorElem->LinkEndChild(CreateActorRenderComponent(imageSet, zCoord));
+        pActorElem->LinkEndChild(new TiXmlElement("SingleAnimationComponent"));
+
+        StrongActorPtr pBurst = CreateAndReturnActor(pActorElem);
+        if (pBurst)
+        {
+            pBurst->GetRawComponent<SingleAnimationComponent>(true)->Follow(pVictim);
+        }
+        return pBurst;
+    }
+
+    StrongActorPtr CreateEnemyHitBurst(Actor* pVictim, double attackY)
+    {
+        const SDL_Rect body = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pVictim->GetGUID(), true);
+        const double y = (std::min)((std::max)(attackY, (double)body.y), (double)(body.y + body.h));
+        return CreateHitBurst(pVictim, Point(pVictim->GetPositionComponent()->GetX(), y), false);
     }
 
     TiXmlElement* CreateXmlData_PickupActor(PickupType pickupType, const Point& position, bool isStatic, const ParamMap& paramMap)

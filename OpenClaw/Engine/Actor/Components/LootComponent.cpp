@@ -33,6 +33,12 @@ void BouncingPickupComponent::VUpdate(uint32 msDiff)
 
     shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
     const uint32 id = m_pOwner->GetGUID();
+    if (m_bHasLaunch)
+    {
+        m_bHasLaunch = false;
+        pPhysics->VSetLinearSpeed(id, m_LaunchSpeed);
+        return;
+    }
     const double speedY = pPhysics->VGetVelocity(id).y;
     if (speedY > 0.1)
     {
@@ -121,8 +127,11 @@ void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
         StrongActorPtr pLoot = ActorTemplates::CreateActorPickup(item, pPositionComponent->GetPosition(), false);
         const bool bMoon = g_pApp->GetGameCheats()->moonGoodies;
         const int speedY = bMoon ? Util::GetRandomNumber(500, 1500) : Util::GetRandomNumber(200, 500);
-        g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(
-            pLoot->GetGUID(), Point(speedX / METERS_TO_PIXELS, -speedY / METERS_TO_PIXELS));
+        const Point speed(speedX / METERS_TO_PIXELS, -speedY / METERS_TO_PIXELS);
+        if (BouncingPickupComponent* pBouncing = pLoot->GetRawComponent<BouncingPickupComponent>())
+        {
+            pBouncing->SetLaunchSpeed(speed);
+        }
         speedX += 25;
     }
 

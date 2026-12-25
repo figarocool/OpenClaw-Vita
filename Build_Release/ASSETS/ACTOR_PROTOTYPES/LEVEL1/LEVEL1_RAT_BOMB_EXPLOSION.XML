@@ -16,7 +16,9 @@
     <SingleAnimationComponent>
     </SingleAnimationComponent>
     <BombBlastComponent>
-        <Delay>100</Delay>
-        <Size>104</Size>
+        <Delay>140</Delay>
+        <!-- Dal centro della bomba quando va verso sinistra -->
+        <ContactArea left="-17" top="33" right="6" bottom="54" />
+        <BlastArea left="-57" top="-7" right="46" bottom="94" />
     </BombBlastComponent>
 </Actor>

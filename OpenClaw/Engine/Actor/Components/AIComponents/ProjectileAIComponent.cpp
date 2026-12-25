@@ -287,7 +287,7 @@ void ProjectileAIComponent::Detonate()
         }
         if (BombBlastComponent* pBlast = pExplosion->GetRawComponent<BombBlastComponent>())
         {
-            pBlast->Start(m_ExplosionDamage, m_SourceActorId);
+            pBlast->Start(m_ExplosionDamage, m_SourceActorId, m_ProjectileSpeed.x > 0);
         }
     }
 }
@@ -317,7 +317,7 @@ void ProjectileAIComponent::OnCollidedWithActor(Actor* pActorWhoWasShot)
             dir = Direction_Left;
         }
 
-        Point contactPoint = Point(areaDamageAABB.x + areaDamageAABB.w / 2, areaDamageAABB.y);
+        Point contactPoint = Point(areaDamageAABB.x + areaDamageAABB.w / 2, areaDamageAABB.y + areaDamageAABB.h / 2);
         if (dir == Direction_Left)
         {
             contactPoint.x = areaDamageAABB.x - areaDamageAABB.w / 2;

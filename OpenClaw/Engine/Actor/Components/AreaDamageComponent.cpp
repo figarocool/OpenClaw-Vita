@@ -111,6 +111,9 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
             }
         }
         
+        // La stella del colpo nasce all'altezza del centro della zona che ferisce
+        contactPoint.y = areaDamageAABB.y + areaDamageAABB.h / 2;
+
         int32 damage = m_Damage;
         if (m_ClawDamage >= 0 && MakeStrongPtr(pActorWhoPickedThis->GetComponent<ClawControllableComponent>()))
         {

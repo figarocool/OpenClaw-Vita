@@ -329,7 +329,7 @@ void MarrowParrotAIStateComponent::VOnResistDamage(DamageType damageType, Point 
     {
         return;
     }
-    ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_RedHitPoint);
+    ActorTemplates::CreateEnemyHitBurst(m_pOwner.get(), impactPoint.y);
     m_Hits++;
     m_Speed = Point(0, 0);
     SetState(ParrotState_Hit, "hit");

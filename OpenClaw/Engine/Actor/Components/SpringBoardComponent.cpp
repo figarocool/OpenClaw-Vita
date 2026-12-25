@@ -69,12 +69,15 @@ void SpringBoardComponent::VOnAnimationFrameChanged(Animation* pAnimation, Anima
 
 void SpringBoardComponent::Launch()
 {
+    // Il soffione spinge per due fotogrammi: Claw arriva un po' piu' in alto
+    const bool bAlwaysMoving = m_Properties.idleAnimName == m_Properties.springAnimName;
+    const int height = (int)m_Properties.springHeight + (bAlwaysMoving ? 22 : 0);
     for (Actor* pStandingActor : m_StandingActorsList)
     {
         auto pPC = pStandingActor->GetPhysicsComponent();
         if (pPC)
         {
-            pPC->SetIsForcedUp(true, (int)m_Properties.springHeight);
+            pPC->SetIsForcedUp(true, height);
         }
     }
 }

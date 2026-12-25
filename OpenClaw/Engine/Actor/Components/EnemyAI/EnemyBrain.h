@@ -50,6 +50,8 @@ class EnemyBrain
 {
 public:
     bool HurtsByTouch() const;
+    // Se quando viene colpito compare la stella
+    bool ShowsHitBurst() const;
     EnemyBrain();
 
     bool Init(TiXmlElement* pData);

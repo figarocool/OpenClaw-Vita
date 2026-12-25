@@ -601,6 +601,12 @@ void EnemyBrain::LaunchTo(const Point& delta)
     m_pPhysics->SetVelocity(Point(speed.x / PIXELS_PER_METER, speed.y / PIXELS_PER_METER));
 }
 
+bool EnemyBrain::ShowsHitBurst() const
+{
+    return m_pKind == NULL || (m_pKind->kind != EnemyKind_Rat && m_pKind->kind != EnemyKind_HermitCrab &&
+        m_pKind->kind != EnemyKind_Fish);
+}
+
 // I pesci hanno un morso tutto loro
 bool EnemyBrain::HurtsByTouch() const
 {

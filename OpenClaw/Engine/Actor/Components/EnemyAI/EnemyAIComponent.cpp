@@ -1,6 +1,7 @@
 #include "EnemyAIComponent.h"
 #include "EnemyAIStateComponent.h"
 #include "EnemyBrain.h"
+#include "PunkRatAIStateComponent.h"
 #include "../RenderComponent.h"
 #include "../PositionComponent.h"
 #include "../ControllerComponents/HealthComponent.h"
@@ -241,7 +242,12 @@ void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, Damage
 
     if (newHealth < oldHealth)
     {
-        ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_RedHitPoint);
+        // Topi, granchi e pesci muoiono senza stella
+        const bool bIsPunkRat = m_pOwner->GetRawComponent<PunkRatAIStateComponent>() != NULL;
+        if (!bIsPunkRat && (m_pBrain == NULL || m_pBrain->ShowsHitBurst()))
+        {
+            ActorTemplates::CreateEnemyHitBurst(m_pOwner.get(), impactPoint.y);
+        }
         PlayHitSounds(damageType);
     }
 }

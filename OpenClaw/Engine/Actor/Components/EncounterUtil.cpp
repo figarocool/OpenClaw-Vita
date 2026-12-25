@@ -113,7 +113,7 @@ namespace EncounterUtil
         }
 
         shared_ptr<HealthComponent> pHealth = MakeStrongPtr(GetClaw()->GetComponent<HealthComponent>());
-        pHealth->AddHealth(-damage, damageType, GetClawPosition(), sourceActorId);
+        pHealth->AddHealth(-damage, damageType, Point(GetClawPosition().x, area.y + area.h / 2), sourceActorId);
         return true;
     }
 

@@ -304,7 +304,7 @@ void OmarAIStateComponent::VOnResistDamage(DamageType damageType, Point impactPo
         return;
     }
 
-    ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_RedHitPoint);
+    ActorTemplates::CreateEnemyHitBurst(m_pOwner.get(), impactPoint.y);
     RemoveShield();
 
     if (pHealth->GetHealth() > SWORD_WOUND)

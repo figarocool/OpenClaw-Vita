@@ -55,12 +55,18 @@ public:
     virtual TiXmlElement* VGenerateXml() override { return NULL; }
     virtual void VUpdate(uint32 msDiff) override;
 
-    void Start(int damage, int sourceActorId);
+    // bMirrored: la bomba andava verso destra, le zone si ribaltano
+    void Start(int damage, int sourceActorId, bool bMirrored = false);
 
 private:
+    void Hurt(const SDL_Rect& area);
+
     int m_Delay;
     int m_Size;
     int m_Damage;
+    bool m_bMirrored;
+    SDL_Rect m_ContactArea; // Ferisce subito, dove la bomba ha toccato. Vuota: niente
+    SDL_Rect m_BlastArea;   // Lo scoppio vero e proprio. Vuota: un quadrato di lato m_Size
     int m_SourceActorId;
 };
 

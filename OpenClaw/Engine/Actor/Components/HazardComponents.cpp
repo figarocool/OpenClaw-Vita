@@ -52,6 +52,9 @@ BombBlastComponent::BombBlastComponent()
     m_Delay(0),
     m_Size(100),
     m_Damage(0),
+    m_bMirrored(false),
+    m_ContactArea({ 0, 0, 0, 0 }),
+    m_BlastArea({ 0, 0, 0, 0 }),
     m_SourceActorId(-1)
 { }
 
@@ -59,13 +62,38 @@ bool BombBlastComponent::VInit(TiXmlElement* pData)
 {
     ParseValueFromXmlElem(&m_Delay, pData->FirstChildElement("Delay"));
     ParseValueFromXmlElem(&m_Size, pData->FirstChildElement("Size"));
+    ParseArea(pData->FirstChildElement("ContactArea"), m_ContactArea);
+    m_BlastArea = { -m_Size / 2, -m_Size / 2, m_Size, m_Size };
+    ParseArea(pData->FirstChildElement("BlastArea"), m_BlastArea);
     return true;
 }
 
-void BombBlastComponent::Start(int damage, int sourceActorId)
+void BombBlastComponent::Start(int damage, int sourceActorId, bool bMirrored)
 {
     m_Damage = damage;
     m_SourceActorId = sourceActorId;
+    m_bMirrored = bMirrored;
+    if (m_ContactArea.w > 0)
+    {
+        // Per Claw il contatto conta come un proiettile: la protezione dopo un colpo non lo ferma
+        const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+        SDL_Rect area = m_ContactArea;
+        area.x = (int)position.x + (m_bMirrored ? -m_ContactArea.x - m_ContactArea.w : m_ContactArea.x);
+        area.y += (int)position.y;
+        EncounterUtil::HitClaw(area, m_Damage, m_pOwner->GetGUID(), DamageType_Bullet);
+        Hurt(m_ContactArea);
+    }
+}
+
+void BombBlastComponent::Hurt(const SDL_Rect& area)
+{
+    Point center(area.x + area.w / 2.0, area.y + area.h / 2.0);
+    if (m_bMirrored)
+    {
+        center.x = -center.x;
+    }
+    ActorTemplates::CreateAreaDamage(m_pOwner->GetPositionComponent()->GetPosition() + center, Point(area.w, area.h), m_Damage,
+        CollisionFlag_Explosion, "Rectangle", DamageType_Explosion, Direction_None, m_SourceActorId);
 }
 
 void BombBlastComponent::VUpdate(uint32 msDiff)
@@ -77,8 +105,7 @@ void BombBlastComponent::VUpdate(uint32 msDiff)
     m_Delay -= msDiff;
     if (m_Delay <= 0)
     {
-        ActorTemplates::CreateAreaDamage(m_pOwner->GetPositionComponent()->GetPosition(), Point(m_Size, m_Size), m_Damage,
-            CollisionFlag_Explosion, "Rectangle", DamageType_Explosion, Direction_None, m_SourceActorId);
+        Hurt(m_BlastArea);
         m_Damage = 0;
     }
 }

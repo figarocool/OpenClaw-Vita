@@ -75,6 +75,7 @@ static void SetPlatform(TiXmlElement* pActorElem, const std::string& logic, int 
     {
         shape = { -32, 10, 24 };
         if (level == 7 || level == 12) { shape = { -24, 89, 23 }; }
+        else if (level == 9) { shape = { -24, 0, 22 }; }
     }
     else if (logic == "WaterRock")
     {

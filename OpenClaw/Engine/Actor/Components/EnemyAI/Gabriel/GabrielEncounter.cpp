@@ -514,7 +514,7 @@ void GabrielAIStateComponent::OnCannonHit()
     {
         Util::PlaySimpleSound(GABRIEL_SOUNDS + "00400023.WAV");
     }
-    ActorTemplates::CreateSingleAnimation(m_pPositionComponent->GetPosition(), AnimationType_RedHitPoint);
+    ActorTemplates::CreateHitBurst(m_pOwner.get(), m_pPositionComponent->GetPosition(), false);
 }
 
 void GabrielAIStateComponent::VOnBossFightStarted()

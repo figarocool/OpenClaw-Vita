@@ -38,9 +38,13 @@ public:
     virtual bool VInit(TiXmlElement* pData) override { return true; }
     virtual TiXmlElement* VGenerateXml() override { return NULL; }
     virtual void VUpdate(uint32 msDiff) override;
+    void SetLaunchSpeed(const Point& speed) { m_LaunchSpeed = speed; m_bHasLaunch = true; }
 
 private:
     bool m_bFalling;
+    // La spinta con cui esce, data al primo giro: prima il corpo non c'e' ancora
+    bool m_bHasLaunch = false;
+    Point m_LaunchSpeed;
     int m_BouncesLeft;
 };
 

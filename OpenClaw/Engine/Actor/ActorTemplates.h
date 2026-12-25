@@ -211,6 +211,10 @@ namespace ActorTemplates
 
     // This represents (or atleast should represent) single animation, e.g. explosion
     StrongActorPtr CreateSingleAnimation(const Point& position, AnimationType animType);
+    // La stella del colpo: resta attaccata a chi e' stato colpito
+    StrongActorPtr CreateHitBurst(Actor* pVictim, const Point& position, bool isClaw);
+    // Lo stesso, all'altezza di chi ha colpito ma sempre sul corpo del nemico
+    StrongActorPtr CreateEnemyHitBurst(Actor* pVictim, double attackY);
 
     ActorFixtureDef XmlToActorFixtureDef(TiXmlElement* pActorFixtureDefElem);
     TiXmlElement* ActorFixtureDefToXml(const ActorFixtureDef* pFixtureDef);

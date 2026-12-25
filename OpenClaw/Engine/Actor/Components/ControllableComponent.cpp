@@ -19,6 +19,7 @@
 #include "EnemyAI/EnemyBrain.h"
 
 #include "../../GameApp/BaseGameApp.h"
+#include "EncounterUtil.h"
 #include "../../GameApp/BaseGameLogic.h"
 #include "../../UserInterface/HumanView.h"
 #include "../../Scene/SceneNodes.h"
@@ -1553,6 +1554,11 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
             return;
         }
 
+        // La stella nasce sul corpo di Claw, all'altezza del colpo, un po' verso chi lo ha ferito
+        const SDL_Rect clawRect = EncounterUtil::GetClawRect();
+        Point burstPlace(m_pPositionComponent->GetX(),
+            (std::min)((std::max)(impactPoint.y, (double)clawRect.y), (double)(clawRect.y + clawRect.h)));
+
         // A terra il colpo lo spinge via da chi lo ha ferito
         m_KnockbackSpeed = 0.0;
         if (m_pPhysicsComponent->IsOnGround() && m_State != ClawState_HoldingRope)
@@ -1562,6 +1568,7 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
                 pSource->GetPositionComponent()->GetX() : impactPoint.x;
             const double speed = 200.0 / METERS_TO_PIXELS;
             m_KnockbackSpeed = sourceX < m_pPositionComponent->GetX() ? speed : -speed;
+            burstPlace.x += m_KnockbackSpeed > 0.0 ? -4 : 4;
         }
 
         // Chi e' appeso alla corda la lascia
@@ -1576,7 +1583,7 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         m_pClawAnimationComponent->SetAnimation(Util::GetRandomNumber(0, 1) == 0 ? "damage1" : "damage2");
 
         // Spawn graphics in the hit point
-        ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_BlueHitPoint);
+        ActorTemplates::CreateHitBurst(m_pOwner.get(), burstPlace, true);
         Util::PlayRandomHitSound();
     }
 }

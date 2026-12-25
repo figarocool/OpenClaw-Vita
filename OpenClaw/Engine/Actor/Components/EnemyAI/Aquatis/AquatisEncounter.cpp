@@ -150,7 +150,7 @@ void AquatisAIStateComponent::OnHitByStalactite()
         return;
     }
 
-    ActorTemplates::CreateSingleAnimation(Point(m_pPositionComponent->GetX(), GetHeadY()), AnimationType_RedHitPoint);
+    ActorTemplates::CreateHitBurst(m_pOwner.get(), Point(m_pPositionComponent->GetX(), GetHeadY()), false);
 
     HealthComponent* pHealth = m_pOwner->GetRawComponent<HealthComponent>(true);
     int newHealth = pHealth->GetHealth() - pHealth->GetMaxHealth() / STALACTITE_COUNT;
@@ -534,7 +534,7 @@ void AquatisTentacleStateComponent::VOnResistDamage(DamageType damageType, Point
         return;
     }
 
-    ActorTemplates::CreateSingleAnimation(impactPoint, AnimationType_RedHitPoint);
+    ActorTemplates::CreateEnemyHitBurst(m_pOwner.get(), impactPoint.y);
     EncounterUtil::PlaySoundAt(TENTACLE_SOUNDS + "TENTDEATH.WAV", m_pPositionComponent->GetPosition());
     SetPhase(Phase_Dying, "killfall", 0);
 }

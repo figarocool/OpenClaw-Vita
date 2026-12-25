@@ -222,7 +222,8 @@ void DamageAuraComponent::VOnAuraApply(Actor* pActorInAura)
             }
         }
 
-        // TODO: In original game this causes the damage impact anim effect
-        pHealthComponent->AddHealth((-1) * m_Damage, DamageType_None, Point(0, 0), m_pOwner->GetGUID());
+        const SDL_Rect area = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(m_pOwner->GetGUID(), false);
+        const Point center(area.x + area.w / 2, area.y + area.h / 2);
+        pHealthComponent->AddHealth((-1) * m_Damage, DamageType_None, center, m_pOwner->GetGUID());
     }
 }

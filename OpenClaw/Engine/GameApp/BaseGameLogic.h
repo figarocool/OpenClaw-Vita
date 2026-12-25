@@ -197,6 +197,7 @@ struct TileDescription
     int insideAttrib;
     int outsideAttrib;
     TileRect rect;
+    bool bUnderPlank;   // Sotto un'asse che si rompe
 };
 
 typedef std::map<int32, TileDescription> TileDescriptionMap;

@@ -142,17 +142,10 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         XML_ADD_TEXT_ELEMENT("TileId", ToStr(tileDescIdx).c_str(), tileDescElem);
         XML_ADD_2_PARAM_ELEMENT("Size", "width", wwdTileDesc.width, "height", wwdTileDesc.height, tileDescElem);
 
-        // This is Monolith's hack which I dont get
-        if (levelNumber == 5 && tileDescIdx == 509)
+        // Le caselle sotto le assi che si rompono: per la fisica ci pensa l'asse, vedi CollideableTileCreatedDelegate
+        if ((levelNumber == 5 && tileDescIdx == 509) || (levelNumber == 11 && tileDescIdx == 39))
         {
-            wwdTileDesc.insideAttrib = WAP_TILE_ATTRIBUTE_CLEAR;
-            wwdTileDesc.outsideAttrib = WAP_TILE_ATTRIBUTE_CLEAR;
-        }
-        // ???????????
-        if (levelNumber == 11 && tileDescIdx == 39)
-        {
-            wwdTileDesc.insideAttrib = WAP_TILE_ATTRIBUTE_CLEAR;
-            wwdTileDesc.outsideAttrib = WAP_TILE_ATTRIBUTE_CLEAR;
+            tileDescElem->SetAttribute("UnderPlank", "true");
         }
 
         if (wwdTileDesc.type == WAP_TILE_TYPE_SINGLE)
@@ -438,6 +431,10 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         {
             SetZone(pNew->ToElement(), logic);
             SetPlatform(pNew->ToElement(), logic, levelNumber);
+            if (logic == "BreakPlank")
+            {
+                pNew->ToElement()->SetAttribute("Plank", "true");
+            }
         }
     }
 

@@ -44,6 +44,7 @@ bool Actor::Init(TiXmlElement* data)
         m_bHasPlatform = true;
         s_Platforms.push_back(this);
     }
+    m_bIsPlank = data->Attribute("Plank") != NULL;
     //_resource = data->Attribute("resource");
 
     /*LOG_TAG("Actor", "Constructor: Initializing actor: " + _name + ", GUID: " + std::to_string(_GUID) +

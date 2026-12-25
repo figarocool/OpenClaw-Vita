@@ -116,7 +116,7 @@ static bool IsClawOnPlatform(b2Contact* pContact)
     {
         return false;
     }
-    return (pFirst->HasPlatform() && pSecond->GetName() == "Claw") || (pSecond->HasPlatform() && pFirst->GetName() == "Claw");
+    return (pFirst->IsIgnoredByClaw() && pSecond->GetName() == "Claw") || (pSecond->IsIgnoredByClaw() && pFirst->GetName() == "Claw");
 }
 
 void PhysicsContactListener::BeginContact(b2Contact* pContact)

@@ -39,6 +39,7 @@ private:
     // Solo per le assi in fila
     bool IsInRow() const { return m_Properties.rowId >= 0; }
     bool IsClawStandingInside() const;
+    void SetTileHidden(bool bHidden);
     void StartWaiting();
     void Crumble();
 

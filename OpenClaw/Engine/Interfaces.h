@@ -656,6 +656,8 @@ public:
     virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) = 0;
     // Tipo del punto: 0 vuoto, 1 solido, 2 terra (solo da sopra), 3 scala, 4 morte
     virtual int VGetTileType(int x, int y) = 0;
+    // Le assi che si rompono tolgono la casella su cui stanno, e la rimettono quando Claw rinasce
+    virtual void VSetTileHidden(int x, int y, bool bHidden) = 0;
 
     virtual void VScaleActor(uint32_t actorId, double scale) = 0;
 };

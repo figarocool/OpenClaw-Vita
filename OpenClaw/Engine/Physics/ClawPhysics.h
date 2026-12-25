@@ -79,11 +79,12 @@ public:
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override;
     virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) override;
     virtual int VGetTileType(int x, int y) override;
+    virtual void VSetTileHidden(int x, int y, bool bHidden) override;
 
     virtual void VScaleActor(uint32_t actorId, double scale) override;
 
 private:
-    struct Tile { SDL_Rect inside; int insideType; int outsideType; };
+    struct Tile { SDL_Rect inside; int insideType; int outsideType; bool bHidden; };
     std::map<uint32_t, Tile> m_Tiles;
     int m_TileWidth = 64;
     int m_TileHeight = 64;
@@ -241,6 +242,7 @@ public:
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override { return false; }
     virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) override { }
     virtual int VGetTileType(int x, int y) override { return 0; }
+    virtual void VSetTileHidden(int x, int y, bool bHidden) override { }
 
     virtual void VScaleActor(uint32_t actorId, double scale) override { }
 };

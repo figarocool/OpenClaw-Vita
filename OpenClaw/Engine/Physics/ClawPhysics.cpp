@@ -1463,7 +1463,7 @@ public:
         // Solo oggetti: per le caselle c'e' VGetTileType
         if (fixture->IsSensor() || fixture->GetBody()->GetType() != b2_staticBody || !fixture->GetBody()->GetUserData() ||
             !(fixture->GetFilterData().categoryBits & (CollisionFlag_Solid | CollisionFlag_Ground)) ||
-            static_cast<Actor*>(fixture->GetBody()->GetUserData())->HasPlatform())
+            static_cast<Actor*>(fixture->GetBody()->GetUserData())->IsIgnoredByClaw())
         {
             return -1.0f;
         }
@@ -1482,7 +1482,16 @@ void ClawPhysics::VSetTile(int left, int top, const SDL_Rect& size, const SDL_Re
     const int tileY = top / size.h;
     m_LastTileX = (std::max)(m_LastTileX, tileX);
     m_LastTileY = (std::max)(m_LastTileY, tileY);
-    m_Tiles[(uint32_t)tileY << 16 | (uint32_t)tileX] = { inside, insideType, outsideType };
+    m_Tiles[(uint32_t)tileY << 16 | (uint32_t)tileX] = { inside, insideType, outsideType, false };
+}
+
+void ClawPhysics::VSetTileHidden(int x, int y, bool bHidden)
+{
+    auto findIt = m_Tiles.find((uint32_t)(y / m_TileHeight) << 16 | (uint32_t)(x / m_TileWidth));
+    if (findIt != m_Tiles.end())
+    {
+        findIt->second.bHidden = bHidden;
+    }
 }
 
 int ClawPhysics::VGetTileType(int x, int y)
@@ -1491,7 +1500,7 @@ int ClawPhysics::VGetTileType(int x, int y)
     x = (std::min)((std::max)(x, 0), (m_LastTileX + 1) * m_TileWidth - 1);
     y = (std::min)((std::max)(y, 0), (m_LastTileY + 1) * m_TileHeight - 1);
     auto findIt = m_Tiles.find((uint32_t)(y / m_TileHeight) << 16 | (uint32_t)(x / m_TileWidth));
-    if (findIt == m_Tiles.end())
+    if (findIt == m_Tiles.end() || findIt->second.bHidden)
     {
         return 0;
     }

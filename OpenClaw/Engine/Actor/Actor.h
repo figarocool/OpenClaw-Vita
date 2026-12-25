@@ -111,6 +111,8 @@ public:
     int GetPlatformLeft() const { return m_PlatformLeft; }
     int GetPlatformTop() const { return m_PlatformTop; }
     int GetPlatformRight() const { return m_PlatformRight; }
+    // Claw non lo tocca con la fisica: ci poggia con la regola delle piattaforme o con le caselle
+    bool IsIgnoredByClaw() const { return m_bHasPlatform || m_bIsPlank; }
     static const std::vector<Actor*>& GetPlatforms() { return s_Platforms; }
 
     //=========================================================================
@@ -124,6 +126,7 @@ public:
 private:
     static std::vector<Actor*> s_Platforms;
     bool m_bHasPlatform = false;
+    bool m_bIsPlank = false;
     int m_PlatformLeft = 0;
     int m_PlatformTop = 0;
     int m_PlatformRight = 0;

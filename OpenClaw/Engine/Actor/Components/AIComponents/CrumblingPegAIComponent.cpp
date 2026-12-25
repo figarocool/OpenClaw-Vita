@@ -75,6 +75,7 @@ void CrumblingPegAIComponent::VOnAnimationFrameChanged(Animation* pAnimation, An
 {
     if (pNewFrame->idx == m_Properties.crumbleFrameIdx)
     {
+        SetTileHidden(true);
         m_pPhysics->VDeactivate(m_pOwner->GetGUID());
     }
     // TODO: VOnAnimationLooped not working prop
@@ -108,13 +109,29 @@ bool CrumblingPegAIComponent::IsClawStandingInside() const
         return false;
     }
 
-    // Tutto dentro l'asse: larga 64 punti, Claw 32
+    // Tutto dentro l'asse. Misure prese dall'originale, diverse nei due livelli che hanno le assi
+    const bool bLevel11 = g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber() == 11;
+    const int left = bLevel11 ? -33 : -40;
+    const int top = bLevel11 ? -87 : -88;
+    const int right = bLevel11 ? 30 : 35;
+    const int bottom = bLevel11 ? 86 : -25;
     const Point claw = pClaw->GetPositionComponent()->GetPosition();
     const Point plank = m_pOwner->GetPositionComponent()->GetPosition();
     const double feet = claw.y + 60.0;
     PhysicsComponent* pPhysics = pClaw->GetRawComponent<PhysicsComponent>();
-    return fabs(claw.x - plank.x) < 16.0 && feet > plank.y - 64.0 && feet < plank.y + 32.0 &&
+    return claw.x - 16.0 > plank.x + left && claw.x + 16.0 < plank.x + right && feet > plank.y + top && feet < plank.y + bottom &&
         pPhysics && pPhysics->IsOnGround() && !pPhysics->IsInAir();
+}
+
+// L'asse sta sopra una casella del livello: quando si rompe sparisce anche quella
+void CrumblingPegAIComponent::SetTileHidden(bool bHidden)
+{
+    if (IsInRow())
+    {
+        const bool bLevel11 = g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber() == 11;
+        const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+        m_pPhysics->VSetTileHidden((int)position.x, (int)position.y - (bLevel11 ? 66 : 60), bHidden);
+    }
 }
 
 void CrumblingPegAIComponent::StartWaiting()
@@ -178,6 +195,7 @@ void CrumblingPegAIComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
     m_bCrumbling = false;
     m_bWaiting = false;
+    SetTileHidden(false);
     shared_ptr<AnimationComponent> pAnimationComponent =
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     pAnimationComponent->GetCurrentAnimation()->Reset();

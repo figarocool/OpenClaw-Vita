@@ -340,6 +340,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             //    but only to parse TileCollisionPrototype from it which is used by physics subsystem
             TileDescription tileDesc;
             tileDesc.tileId = std::stoi(pTileDescElem->FirstChildElement("TileId")->GetText());
+            tileDesc.bUnderPlank = pTileDescElem->Attribute("UnderPlank") != NULL;
 
             TiXmlElement* pTileSizeElem = pTileDescElem->FirstChildElement("Size");
             tileDesc.width = std::stoi(pTileSizeElem->Attribute("width"));
@@ -1255,6 +1256,11 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
     for (int tileIdx = 0; tileIdx < numTiles; tileIdx++)
     {
         m_pPhysics->VSetTile(tileX + tileIdx * tileDesc.width, tileY, tileSize, tileInside, tileDesc.insideAttrib, tileDesc.outsideAttrib);
+    }
+    if (tileDesc.bUnderPlank)
+    {
+        // Il corpo solido per gli altri oggetti lo porta l'asse, che poi si rompe
+        return;
     }
 
     //-------------------------------------------------------------------------

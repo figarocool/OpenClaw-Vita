@@ -1,6 +1,7 @@
 #include "PathElevatorComponent.h"
 #include "PhysicsComponent.h"
 #include "PositionComponent.h"
+#include "PlatformMotion.h"
 
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
@@ -12,10 +13,6 @@ const char* PathElevatorComponent::g_Name = "PathElevatorComponent";
 
 PathElevatorComponent::PathElevatorComponent()
     :
-    m_CurrentDirection(Direction_None),
-    m_StepTime(0),
-    m_StepElapsedDistance(0.0),
-    m_CurrentStepDefIdx(0),
     m_pPhysics(nullptr)
 {
 
@@ -57,42 +54,48 @@ void PathElevatorComponent::VPostInit()
 
     m_LastPosition = pPC->GetPosition();
     m_InitialPosition = pPC->GetPosition();
+}
 
-    int i = 0;
-    Point previousStepPosition = pPC->GetPosition();
-    for (ElevatorStepDef& elevatorStep : m_Properties.elevatorPath)
+Point PathElevatorComponent::GetPathPosition(Point& speedNow)
+{
+    // Ogni passo dura "distanza diviso velocita'", anche le soste
+    const uint32 speed = (uint32)m_Properties.speed;
+    uint32 total = 0;
+    for (const ElevatorStepDef& step : m_Properties.elevatorPath)
     {
-        //assert(elevatorStep.direction != Direction_None && "PathElevator waiting not supported at the moment");
-        if (elevatorStep.direction != Direction_None)
-        {
-            Point dirSpeed = CalculateSpeed(1.0, elevatorStep.direction);
-            Point deltaStep(dirSpeed.x * elevatorStep.stepDeltaDistance, dirSpeed.y * elevatorStep.stepDeltaDistance);
-
-            elevatorStep.destinationPosition = previousStepPosition + deltaStep;
-
-            previousStepPosition = elevatorStep.destinationPosition;
-        }
+        total += (uint32)((step.isWaiting ? step.waitMsTime : step.stepDeltaDistance) * 1000) / speed;
     }
 
-    m_CurrentStepDef = m_Properties.elevatorPath[m_CurrentStepDefIdx];
+    speedNow.Set(0, 0);
+    Point position = m_InitialPosition;
+    if (total == 0)
+    {
+        return position;
+    }
 
-    // From px/s to m/s
-    m_Properties.speed *= g_pApp->GetGlobalOptions()->platformSpeedModifier;
-
-    m_CurrentSpeed = CalculateSpeed(m_Properties.speed, m_CurrentStepDef.direction);
-    m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), m_CurrentSpeed);
+    uint32 time = g_pApp->GetGameLogic()->GetLevelTime() % total;
+    for (const ElevatorStepDef& step : m_Properties.elevatorPath)
+    {
+        const double distance = step.isWaiting ? step.waitMsTime : step.stepDeltaDistance;
+        const uint32 duration = (uint32)(distance * 1000) / speed;
+        const Direction direction = step.isWaiting ? Direction_None : step.direction;
+        const Point unit = CalculateSpeed(1.0, direction);
+        if (time < duration)
+        {
+            const double done = time * speed / 1000.0;
+            speedNow.Set(unit.x * speed / METERS_TO_PIXELS, unit.y * speed / METERS_TO_PIXELS);
+            return position + Point(unit.x * done, unit.y * done);
+        }
+        time -= duration;
+        position += Point(unit.x * distance, unit.y * distance);
+    }
+    return position;
 }
 
 void PathElevatorComponent::VUpdate(uint32 msDiff)
 {
-    if (m_CurrentStepDef.isWaiting)
-    {
-        m_StepTime += msDiff;
-        if (m_StepTime >= m_CurrentStepDef.waitMsTime)
-        {
-            ChangeToNextStep();
-        }
-    }
+    const Point target = GetPathPosition(m_CurrentSpeed);
+    FollowTarget(m_pPhysics.get(), m_pOwner.get(), target, m_CurrentSpeed);
 }
 
 Point PathElevatorComponent::CalculateSpeed(double speed, Direction dir)
@@ -121,70 +124,6 @@ Point PathElevatorComponent::CalculateSpeed(double speed, Direction dir)
     return calculatedSpeed;
 }
 
-void PathElevatorComponent::ChangeToNextStep()
-{
-    if (m_CurrentStepDefIdx == m_Properties.elevatorPath.size() - 1)
-    {
-        if (m_Properties.elevatorPath.size() == 1)
-        {
-            ElevatorStepDef& step = m_Properties.elevatorPath[0];
-            m_pPhysics->VSetPosition(m_pOwner->GetGUID(), m_InitialPosition);
-            m_pOwner->GetPositionComponent()->SetPosition(m_InitialPosition);
-        }
-
-        m_CurrentStepDefIdx = 0;
-    }
-    else
-    {
-        m_CurrentStepDefIdx++;
-    }
-
-    m_CurrentStepDef = m_Properties.elevatorPath[m_CurrentStepDefIdx];
-
-    if (m_CurrentStepDef.direction == Direction_None)
-    {
-        m_CurrentSpeed.Set(0.0, 0.0);
-        m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), m_CurrentSpeed);
-    }
-    else
-    {
-        m_CurrentSpeed = CalculateSpeed(m_Properties.speed, m_CurrentStepDef.direction);
-        m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), m_CurrentSpeed);
-    }
-
-    m_StepTime = 0;
-    m_StepElapsedDistance = 0;
-}
-
-bool PathElevatorComponent::ShouldChangeDirection(const Point& newPosition)
-{
-    // It should change position if it is past its X destination or Y destination
-    Point speedDirection = CalculateSpeed(1.0f, m_CurrentStepDef.direction);
-
-    // Elevator is moving Up
-    if ((speedDirection.y < (-1.0 * DBL_EPSILON) && (newPosition.y < m_CurrentStepDef.destinationPosition.y)))
-    {
-        return true;
-    }
-    // Elevator is moving Down
-    else if ((speedDirection.y > DBL_EPSILON) && (newPosition.y > m_CurrentStepDef.destinationPosition.y))
-    {
-        return true;
-    }
-    // Elevator is moving Left
-    if ((speedDirection.x < (-1.0 * DBL_EPSILON) && (newPosition.x < m_CurrentStepDef.destinationPosition.x)))
-    {
-        return true;
-    }
-    // Elevator is moving Right
-    else if ((speedDirection.x > DBL_EPSILON) && (newPosition.x > m_CurrentStepDef.destinationPosition.x))
-    {
-        return true;
-    }
-
-    return false;
-}
-
 void PathElevatorComponent::AddCarriedBody(b2Body* pBody)
 {
     for (auto iter = m_CarriedBodiesList.begin(); iter != m_CarriedBodiesList.end(); ++iter)
@@ -204,14 +143,6 @@ void PathElevatorComponent::RemoveCarriedBody(b2Body* pBody)
 
 void PathElevatorComponent::OnMoved(Point newPosition)
 {
-    Point positionDelta = Point(newPosition.x - m_LastPosition.x, newPosition.y - m_LastPosition.y);
-
-    m_StepElapsedDistance += max(fabs(positionDelta.x), fabs(positionDelta.y));
-    if (ShouldChangeDirection(newPosition))
-    {
-        ChangeToNextStep();
-    }
-
     if (m_CarriedBodiesList.empty())
     {
         m_LastPosition = newPosition;

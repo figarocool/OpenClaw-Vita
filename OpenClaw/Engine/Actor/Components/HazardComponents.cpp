@@ -48,6 +48,7 @@ TimedTrapComponent::TimedTrapComponent()
     m_Damage(10),
     m_bWaiting(true),
     m_TimeLeft(0),
+    m_bClawWasAlive(true),
     m_pAnimationComponent(NULL),
     m_pRenderComponent(NULL)
 { }
@@ -93,19 +94,27 @@ void TimedTrapComponent::StartWaiting(int delay)
 {
     m_bWaiting = true;
     m_TimeLeft = delay;
-    m_pRenderComponent->SetVisible(false);
+    // Mentre aspetta si vede ferma la prima immagine
+    m_pAnimationComponent->ResetAnimation();
     m_pAnimationComponent->PauseAnimation();
 }
 
 void TimedTrapComponent::VUpdate(uint32 msDiff)
 {
+    // Quelle che girano senza pause ricominciano da capo quando Claw muore
+    const bool bClawAlive = EncounterUtil::IsClawAlive();
+    if (m_bClawWasAlive && !bClawAlive && m_RepeatDelay < 0)
+    {
+        StartWaiting(m_StartDelay);
+    }
+    m_bClawWasAlive = bClawAlive;
+
     if (m_bWaiting)
     {
         m_TimeLeft -= msDiff;
         if (m_TimeLeft <= 0)
         {
             m_bWaiting = false;
-            m_pRenderComponent->SetVisible(true);
             m_pAnimationComponent->ResetAnimation();
             m_pAnimationComponent->ResumeAnimation();
         }
@@ -194,6 +203,7 @@ void LavaHandComponent::VPostInit()
     m_pRenderComponent = m_pOwner->GetRawComponent<ActorRenderComponent>(true);
     m_pAnimationComponent->AddObserver(this);
     Hide();
+    m_TimeSinceHidden = m_Interval; // La prima volta esce subito
 }
 
 void LavaHandComponent::Hide()

@@ -611,47 +611,25 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
         std::string logic = wwdObject->logic;
 
-        Point speed(0, 0);
-        bool hasHorizontalMovement = false;
-        bool hasVerticalMovement = false;
-        if (wwdObject->minX > 0 && wwdObject->maxX > 0)
+        const bool bSimple = logic == "Elevator";
+        Point speed(wwdObject->speedX > 0 ? wwdObject->speedX : 125, wwdObject->speedY > 0 ? wwdObject->speedY : 125);
+        if (!bSimple)
         {
-            hasHorizontalMovement = true;
-        }
-        if (wwdObject->minY > 0 && wwdObject->maxY > 0)
-        {
-            hasVerticalMovement = true;
-        }
+            // Con una sola direzione si muove solo da quella parte
+            const int direction = wwdObject->direction;
+            if (direction == 6 || direction == 4) { speed.y = 0; }
+            if (direction == 8 || direction == 2) { speed.x = 0; }
 
-        if (hasHorizontalMovement)
-        {
-            if (wwdObject->speedX > 0)
-            {
-                speed.x = wwdObject->speedX;
-            }
-            else
-            {
-                speed.x = 125;
-            }
-        }
-        if (hasVerticalMovement)
-        {
-            if (wwdObject->speedY > 0)
-            {
-                speed.y = wwdObject->speedY;
-            }
-            else if (wwdObject->speedX > 0)
-            {
-                speed.y = wwdObject->speedX;
-            }
-            else
-            {
-                speed.y = 125;
-            }
+            // Un limite non scritto e' il punto di partenza
+            if (wwdObject->minX == 0) { wwdObject->minX = wwdObject->x; }
+            if (wwdObject->maxX == 0) { wwdObject->maxX = wwdObject->x; }
+            if (wwdObject->minY == 0) { wwdObject->minY = wwdObject->y; }
+            if (wwdObject->maxY == 0) { wwdObject->maxY = wwdObject->y; }
         }
 
         ElevatorDef elevatorDef;
         elevatorDef.speed = speed;
+        elevatorDef.direction = wwdObject->direction;
         elevatorDef.minPosition.Set(wwdObject->minX, wwdObject->minY);
         elevatorDef.maxPosition.Set(wwdObject->maxX, wwdObject->maxY);
         elevatorDef.hasTriggerBehaviour = logic.find("Trigger") != std::string::npos;
@@ -661,7 +639,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
         Point position(wwdObject->x, wwdObject->y);
 
-        return ActorTemplates::CreateXmlData_ElevatorActor(actorProto, position, tmpImageSet, elevatorDef);
+        TiXmlElement* pElevatorElem = ActorTemplates::CreateXmlData_ElevatorActor(actorProto, position, tmpImageSet, elevatorDef);
+        AddXmlTextElement("Direction", elevatorDef.direction, GetTiXmlElementFromPath(pElevatorElem, "Actor.KinematicComponent"));
+        return pElevatorElem;
     }
     else if (logic.find("TogglePeg") != std::string::npos)
     {
@@ -1001,40 +981,42 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         if (imageSet.find("UP") != std::string::npos)
         {
             shootAnim = "puffdartup";
-            projectileProto = ActorPrototype_Level9_DartProjectile_Up;
-            projectileSpawnOffset.Set(0, 60);
+            // Questa animazione ha un'immagine in meno prima dello sparo
+            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpawnAnimFrameIdx", 2));
+            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Up : ActorPrototype_Level9_DartProjectile_Up;
         }
         else if (imageSet.find("DOWN") != std::string::npos)
         {
             shootAnim = "puffdartdown";
-            projectileProto = ActorPrototype_Level9_DartProjectile_Down;
-            projectileSpawnOffset.Set(0, -60);
+            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Down : ActorPrototype_Level9_DartProjectile_Down;
         }
         else if (imageSet.find("RIGHT") != std::string::npos)
         {
             shootAnim = "puffdartright";
-            projectileProto = ActorPrototype_Level9_DartProjectile_Right;
-            projectileSpawnOffset.Set(-60, 0); 
+            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Right : ActorPrototype_Level9_DartProjectile_Right;
         }
         else if (imageSet.find("LEFT") != std::string::npos)
         {
             shootAnim = "puffdartleft";
-            projectileProto = ActorPrototype_Level9_DartProjectile_Left;
-            projectileSpawnOffset.Set(60, 0);
+            projectileProto = levelNumber == 10 ? ActorPrototype_Level10_DartProjectile_Left : ActorPrototype_Level9_DartProjectile_Left;
         }
 
         if (levelNumber == 14)
         {
-            // Teste di pietra che sputano fuoco
-            bool bLeft = imageSet.find("LEFT") != std::string::npos;
-            shootAnim = bLeft ? "launchleft" : "launchright";
+            // Teste di pietra che sputano fuoco: l'immagine non dice il verso, lo dice il livello
+            bool bLeft = wwdObject->direction != 6;
+            shootAnim = imageSet.find("LEFT") != std::string::npos ? "launchleft" : "launchright";
             projectileProto = bLeft ? ActorPrototype_Level14_FireProjectile_Left : ActorPrototype_Level14_FireProjectile_Right;
-            projectileSpawnOffset.Set(bLeft ? -40 : 40, 0);
-            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.StartSpawnDelay", wwdObject->smarts));
-            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.MinSpawnDelay", wwdObject->speed));
-            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.MaxSpawnDelay", wwdObject->speed));
-            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpeed", wwdObject->speedX));
         }
+
+        // Prima attesa, pausa tra un colpo e l'altro e velocita' sono scritte nel livello
+        const bool bVertical = wwdObject->direction == 2 || wwdObject->direction == 8;
+        const int projectileSpeed = bVertical ? wwdObject->speedY : wwdObject->speedX;
+        const int pause = wwdObject->speed > 0 ? wwdObject->speed : 500;
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.StartSpawnDelay", wwdObject->smarts));
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.MinSpawnDelay", pause));
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.MaxSpawnDelay", pause));
+        xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpeed", projectileSpeed > 0 ? projectileSpeed : 100));
 
         assert(!shootAnim.empty());
         assert(projectileProto != ActorPrototype_None);
@@ -1110,10 +1092,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             pathElevatorDef.elevatorPath.push_back(GetElevatorStepDef(wwdObject->clipRect.right, wwdObject->clipRect.bottom));
         }
 
-        // Default value. First occurance in level 7
         if (pathElevatorDef.speed == 0)
         {
-            pathElevatorDef.speed = 125;
+            pathElevatorDef.speed = 100;
         }
 
         assert(pathElevatorDef.elevatorPath.size() >= 1);
@@ -1228,7 +1209,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         }
 
 
-        int projectileSpawnOffsetX = 32;
+        int projectileSpawnOffsetX = 50;
         if (bIsMirrored)
         {
             xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpawnOffset", "x", projectileSpawnOffsetX * -1, "y", 10));

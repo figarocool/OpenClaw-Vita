@@ -36,6 +36,7 @@ private:
 
     bool m_bWaiting;
     int m_TimeLeft;
+    bool m_bClawWasAlive;
 
     AnimationComponent* m_pAnimationComponent;
     ActorRenderComponent* m_pRenderComponent;

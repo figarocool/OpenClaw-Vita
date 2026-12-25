@@ -10,7 +10,7 @@
 		<AnimationPath>/LEVEL6/ANIS/GROUNDBLOWER.ANI</AnimationPath>
 	</AnimationComponent>
 	<SpringBoardComponent>
-        <SpringFrameIdx>2</SpringFrameIdx>
+        <SpringFrameIdx>0</SpringFrameIdx>
         <SpringDelay>0</SpringDelay>
         <IdleAnimName>groundblower</IdleAnimName>
         <SpringAnimName>groundblower</SpringAnimName>

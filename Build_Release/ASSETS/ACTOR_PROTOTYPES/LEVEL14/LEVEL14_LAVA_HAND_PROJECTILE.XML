@@ -13,7 +13,7 @@
     <ProjectileAIComponent>
         <Damage>10</Damage>
         <ProjectileType>DamageType_Bullet</ProjectileType>
-        <ProjectileSpeed x="5.1600" y="-5.1600" />
+        <ProjectileSpeed x="5.1600" y="-9.1640" />
         <ImpactPrototype>ActorPrototype_Level14_LavaExplosion</ImpactPrototype>
         <ImpactSound>/GAME/SOUNDS/KEGBOOM.WAV</ImpactSound>
     </ProjectileAIComponent>

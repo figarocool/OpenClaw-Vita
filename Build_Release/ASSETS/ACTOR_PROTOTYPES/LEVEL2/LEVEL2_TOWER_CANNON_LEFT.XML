@@ -19,6 +19,8 @@
         <ProjectileSpawnAnimFrameIdx>1</ProjectileSpawnAnimFrameIdx>
         <ProjectilePrototype>ActorPrototype_Level2_CannonBall</ProjectilePrototype>
         <ProjectileDirection>Direction_Left</ProjectileDirection>
-        <ProjectileSpawnOffset x="-20" y="10" />
+        <ProjectileSpawnOffset x="-50" y="10" />
+        <ProjectileSpeed>500</ProjectileSpeed>
+        <FirePeriod>3000</FirePeriod>
     </ProjectileSpawnerComponent>
 </Actor>

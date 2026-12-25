@@ -24,18 +24,13 @@ public:
 
 private:
     Point CalculateSpeed(double speed, Direction dir);
-    void ChangeToNextStep();
-    bool ShouldChangeDirection(const Point& newPosition);
+    // Dove deve stare adesso, contando dall'inizio del livello
+    Point GetPathPosition(Point& speedNow);
 
     // XML data
     PathElevatorDef m_Properties;
 
     // Internal properties
-    ElevatorStepDef m_CurrentStepDef;
-    int m_CurrentStepDefIdx;
-    Direction m_CurrentDirection;
-    int m_StepTime;
-    double m_StepElapsedDistance;
     Point m_LastPosition;
     Point m_CurrentSpeed;
     Point m_InitialPosition;

@@ -1,6 +1,6 @@
 <Actor Type="Level14_FireProjectile_Left" Parent="ActorPrototype_BaseProjectile" ActorPrototypeName="ActorPrototype_Level14_FireProjectile_Left">
     <ActorRenderComponent>
-        <ImagePath>/LEVEL14/IMAGES/PROJECTILES/2/*</ImagePath>
+        <ImagePath>/LEVEL14/IMAGES/PROJECTILES/1/*</ImagePath>
         <Palette>/LEVEL14/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>
     <AnimationComponent>
@@ -11,7 +11,7 @@
         </SpecialAnimation>
     </AnimationComponent>
     <ProjectileAIComponent>
-        <Damage>10</Damage>
+        <Damage>5</Damage>
         <ProjectileType>DamageType_Bullet</ProjectileType>
         <ProjectileSpeed x="-4.0000" y="0.0000" />
     </ProjectileAIComponent>

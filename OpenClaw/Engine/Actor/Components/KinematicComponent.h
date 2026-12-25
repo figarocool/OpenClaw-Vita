@@ -42,6 +42,14 @@ private:
     // Internal state
     Point m_Speed;
 
+    // Ascensori semplici: vanno e vengono seguendo l'orologio del livello
+    double GetClockPosition(double minPos, double maxPos, double speed, double start, bool bBackwards, double& speedNow);
+    void MoveByClock();
+    bool m_bFollowsClock;
+    // Gli altri: vanno verso il massimo o verso il minimo
+    bool m_bToMax;
+    bool m_bStartsToMax;
+
     bool m_bIsTriggered;
     bool m_bIsDone;
 
@@ -49,8 +57,6 @@ private:
     Point m_LastPosition;
 
     Point m_CurrentSpeed;
-    Point m_LastSpeed;
-    Point m_InitialSpeed;
 
     // This is to get aroung Box2D's imperfections
     bool m_bCheckCarriedBodies;

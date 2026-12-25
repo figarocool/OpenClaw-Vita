@@ -12,7 +12,10 @@ ProjectileSpawnerComponent::ProjectileSpawnerComponent()
     :
     m_ActorsInTriggerArea(0),
     m_bReady(false),
-    m_StartDelayLeft(0)
+    m_StartDelayLeft(0),
+    m_PauseLeft(0),
+    m_FirePeriod(0),
+    m_NextFireTime(0)
 {
 
 }
@@ -29,6 +32,7 @@ bool ProjectileSpawnerComponent::VInit(TiXmlElement* pData)
     m_Properties.LoadFromXml(pData, true);
 
     m_StartDelayLeft = m_Properties.startSpawnDelay;
+    ParseValueFromXmlElem(&m_FirePeriod, pData->FirstChildElement("FirePeriod"));
 
     return true;
 }
@@ -82,6 +86,23 @@ void ProjectileSpawnerComponent::VPostPostInit()
 
 void ProjectileSpawnerComponent::VUpdate(uint32 msDiff)
 {
+    if (m_Properties.idleAnim == "INVISIBLE")
+    {
+        if (IsFiring() || m_PauseLeft > 0)
+        {
+            m_PauseLeft -= msDiff;
+            m_bReady = m_PauseLeft <= 0;
+            return;
+        }
+        if (m_ActorsInTriggerArea <= 0)
+        {
+            // Chi entra di nuovo aspetta un'altra volta il primo colpo
+            m_StartDelayLeft = m_Properties.startSpawnDelay;
+            m_bReady = false;
+            return;
+        }
+    }
+
     if (!m_bReady)
     {
         m_StartDelayLeft -= msDiff;
@@ -97,8 +118,11 @@ void ProjectileSpawnerComponent::VUpdate(uint32 msDiff)
 void ProjectileSpawnerComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType)
 {
     m_ActorsInTriggerArea++;
-    m_pARC->SetVisible(true);
-    TryToFire();
+    if (m_Properties.idleAnim != "INVISIBLE")
+    {
+        m_pARC->SetVisible(true);
+        TryToFire();
+    }
     assert(m_ActorsInTriggerArea >= 0);
 }
 
@@ -119,6 +143,8 @@ void ProjectileSpawnerComponent::VOnAnimationLooped(Animation* pAnimation)
     {
         m_pARC->SetVisible(false);
         m_pAnimationComponent->PauseAnimation();
+        m_PauseLeft = m_Properties.minSpawnDelay;
+        return;
     }
     else
     {
@@ -150,8 +176,12 @@ void ProjectileSpawnerComponent::SpawnProjectile()
             // Il verso lo decide gia' il prototipo
             shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
             double speed = m_Properties.projectileSpeed / METERS_TO_PIXELS;
-            bool bLeft = pPhysics->VGetVelocity(pProjectile->GetGUID()).x < 0;
-            pPhysics->VSetLinearSpeed(pProjectile->GetGUID(), Point(bLeft ? -speed : speed, 0));
+            Point velocity = pPhysics->VGetVelocity(pProjectile->GetGUID());
+            const double length = sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
+            if (length > DBL_EPSILON)
+            {
+                pPhysics->VSetLinearSpeed(pProjectile->GetGUID(), Point(velocity.x / length * speed, velocity.y / length * speed));
+            }
         }
     }
 }
@@ -204,15 +234,30 @@ bool ProjectileSpawnerComponent::TryToFire()
         return false;
     }
 
+    if (m_FirePeriod > 0)
+    {
+        const uint32 now = g_pApp->GetGameLogic()->GetLevelTime();
+        if (now < m_NextFireTime)
+        {
+            return false;
+        }
+        m_NextFireTime = now + m_FirePeriod;
+        m_pAnimationComponent->SetAnimation(m_Properties.fireAnim);
+        m_pAnimationComponent->ResumeAnimation();
+        return true;
+    }
+
     // If we can fire, do just that
     if ((m_Properties.isAlwaysOn || m_ActorsInTriggerArea > 0))
     {
+        m_pAnimationComponent->SetAnimation(m_Properties.fireAnim);
         if (m_Properties.idleAnim == "INVISIBLE")
         {
-            m_pARC->SetVisible(false);
+            m_pAnimationComponent->ResetAnimation();
+            m_pAnimationComponent->ResumeAnimation();
+            m_pARC->SetVisible(true);
+            return true;
         }
-
-        m_pAnimationComponent->SetAnimation(m_Properties.fireAnim);
         m_pAnimationComponent->ResumeAnimation();
         int randDelay = Util::GetRandomNumber(m_Properties.minSpawnDelay, m_Properties.maxSpawnDelay);
         m_pAnimationComponent->SetDelay(randDelay);

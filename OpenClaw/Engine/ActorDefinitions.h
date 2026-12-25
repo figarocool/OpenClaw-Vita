@@ -115,6 +115,7 @@ struct ElevatorDef
         hasStartBehaviour = false;
         hasStopBehaviour = false;
         hasOneWayBehaviour = false;
+        direction = 0;
     }
 
     TiXmlElement* ToXml()
@@ -158,6 +159,7 @@ struct ElevatorDef
     bool hasStartBehaviour;
     bool hasStopBehaviour;
     bool hasOneWayBehaviour;
+    int direction;      // verso di partenza, come sul tastierino numerico
 };
 
 //-------------------------------------------------------------------------------------------------

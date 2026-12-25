@@ -54,7 +54,9 @@ void SpringBoardComponent::VPostInit()
 
 void SpringBoardComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
-    if (pNewFrame->idx > pLastFrame->idx)
+    // Il soffione soffia sempre, a giri regolari: spinge chi trova quando l'animazione ricomincia
+    const bool bAlwaysMoving = m_Properties.idleAnimName == m_Properties.springAnimName;
+    if (pNewFrame->idx > pLastFrame->idx || (bAlwaysMoving && pNewFrame->idx != pLastFrame->idx))
     {
         if ((pAnimation->GetName() == m_Properties.springAnimName) && 
             (pNewFrame->idx == m_Properties.springFrameIdx))
@@ -71,7 +73,7 @@ void SpringBoardComponent::VOnAnimationFrameChanged(Animation* pAnimation, Anima
 
             Util::PlaySimpleSound(m_Properties.springSound);
         }
-        if (pAnimation->IsAtLastAnimFrame())
+        if (pAnimation->IsAtLastAnimFrame() && !bAlwaysMoving)
         {
             if (m_StandingActorsList.empty())
             {
@@ -101,7 +103,7 @@ void SpringBoardComponent::VOnAnimationLooped(Animation* pAnimation)
 
 void SpringBoardComponent::OnActorBeginContact(Actor* pActor)
 {
-    if (m_StandingActorsList.empty())
+    if (m_StandingActorsList.empty() && m_Properties.idleAnimName != m_Properties.springAnimName)
     {
         m_pAnimationComponent->SetAnimation(m_Properties.springAnimName);
         m_pAnimationComponent->SetDelay(m_Properties.springDelay);

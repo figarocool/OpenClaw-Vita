@@ -6,6 +6,7 @@
 #include "RenderComponent.h"
 #include "PositionComponent.h"
 #include "PhysicsComponent.h"
+#include "PlatformMotion.h"
 #include "../../Physics/ClawPhysics.h"
 
 #include "../../Events/EventMgr.h"
@@ -15,6 +16,9 @@ const char* KinematicComponent::g_Name = "KinematicComponent";
 
 KinematicComponent::KinematicComponent()
     :
+    m_bFollowsClock(false),
+    m_bToMax(false),
+    m_bStartsToMax(false),
     m_bIsTriggered(false),
     m_bIsDone(false),
     m_bCheckCarriedBodies(false),
@@ -47,8 +51,10 @@ bool KinematicComponent::VInit(TiXmlElement* pData)
     ParseValueFromXmlElem(&m_Properties.hasStopBehaviour, pData->FirstChildElement("HasStopBehaviour"));
     ParseValueFromXmlElem(&m_Properties.hasOneWayBehaviour, pData->FirstChildElement("HasOneWayBehaviour"));
 
-    double platformSpeedModifier = g_pApp->GetGlobalOptions()->platformSpeedModifier;
-    m_Speed = Point(m_Properties.speed.x * platformSpeedModifier, m_Properties.speed.y * platformSpeedModifier);
+    ParseValueFromXmlElem(&m_Properties.direction, pData->FirstChildElement("Direction"));
+
+    // Da punti al secondo a metri al secondo
+    m_Speed = Point(m_Properties.speed.x / METERS_TO_PIXELS, m_Properties.speed.y / METERS_TO_PIXELS);
 
     return true;
 }
@@ -62,29 +68,14 @@ void KinematicComponent::VPostInit()
 
     m_InitialPosition = m_pPositionComponent->GetPosition();
     m_LastPosition = m_pPositionComponent->GetPosition();
-    m_CurrentSpeed = m_Speed;
+    m_CurrentSpeed = Point(0, 0);
 
-    if (m_Properties.hasTriggerBehaviour || m_Properties.hasStartBehaviour)
-    {
-        m_CurrentSpeed = Point(0, 0);
+    m_bFollowsClock = !m_Properties.hasTriggerBehaviour && !m_Properties.hasStartBehaviour &&
+        !m_Properties.hasStopBehaviour && !m_Properties.hasOneWayBehaviour;
 
-        // Precalculate initial speed
-        Point positionDelta = m_Properties.maxPosition - m_Properties.minPosition;
-        Point middlePositionDelta(positionDelta.x / 2.0, positionDelta.y / 2.0);
-        Point middleTrajectoryPosition = m_Properties.minPosition + middlePositionDelta;
-
-        m_LastSpeed = m_Speed;
-        if (m_pPositionComponent->GetPosition().GetX() > middleTrajectoryPosition.x)
-        {
-            m_LastSpeed.SetX(m_Speed.x * -1.0);
-        }
-        if (m_pPositionComponent->GetPosition().GetY() > middleTrajectoryPosition.y)
-        {
-            m_LastSpeed.SetY(m_Speed.y * -1.0);
-        }
-
-        m_InitialSpeed = m_LastSpeed;
-    }
+    const int direction = m_Properties.direction;
+    m_bStartsToMax = direction == 6 || direction == 2 || direction == 3;
+    m_bToMax = m_bStartsToMax;
 }
 
 TiXmlElement* KinematicComponent::VGenerateXml()
@@ -96,62 +87,60 @@ TiXmlElement* KinematicComponent::VGenerateXml()
     return baseElement;
 }
 
+double KinematicComponent::GetClockPosition(double minPos, double maxPos, double speed, double start, bool bBackwards, double& speedNow)
+{
+    const double range = maxPos - minPos + 1.0;
+    speedNow = 0.0;
+    if (range < 2.0 || speed <= 0.0)
+    {
+        return start;
+    }
+
+    double offset = (std::min)((std::max)(start - minPos, 0.0), range);
+    if (bBackwards)
+    {
+        offset += range;
+    }
+    const double now = g_pApp->GetGameLogic()->GetLevelTime() / 1000.0;
+    const double travelled = fmod(offset + now * speed, range * 2.0);
+    if (travelled > range)
+    {
+        speedNow = -speed / METERS_TO_PIXELS;
+        return maxPos - travelled + range;
+    }
+    speedNow = speed / METERS_TO_PIXELS;
+    return minPos + travelled;
+}
+
+void KinematicComponent::MoveByClock()
+{
+    const int direction = m_Properties.direction;
+    const bool bLeft = direction == 7 || direction == 4 || direction == 1;
+    const bool bUp = direction == 7 || direction == 8 || direction == 9;
+
+    Point speed;
+    Point target;
+    target.x = GetClockPosition(m_Properties.minPosition.x, m_Properties.maxPosition.x, m_Properties.speed.x, m_InitialPosition.x, bLeft, speed.x);
+    target.y = GetClockPosition(m_Properties.minPosition.y, m_Properties.maxPosition.y, m_Properties.speed.y, m_InitialPosition.y, bUp, speed.y);
+    m_CurrentSpeed = speed;
+    FollowTarget(m_pPhysics.get(), m_pOwner.get(), target, speed);
+}
+
 void KinematicComponent::VUpdate(uint32 msDiff)
 {
+    if (m_bFollowsClock)
+    {
+        MoveByClock();
+        return;
+    }
+
     if (m_bIsDone)
     {
         return;
     }
 
-    bool directionChanged = false;
-    if (fabs(m_Speed.x) > DBL_EPSILON)
-    {
-        if ((m_CurrentSpeed.x < -1.0 * DBL_EPSILON) && m_pPositionComponent->GetX() < m_Properties.minPosition.x)
-        {
-            m_CurrentSpeed.SetX(m_CurrentSpeed.x * -1.0);
-            directionChanged = true;
-        }
-        else if ((m_CurrentSpeed.x > DBL_EPSILON) && m_pPositionComponent->GetX() > m_Properties.maxPosition.x)
-        {
-            m_CurrentSpeed.SetX(m_CurrentSpeed.x * -1.0);
-            directionChanged = true;
-        }
-    }
-
-    if (fabs(m_Speed.y) > DBL_EPSILON)
-    {
-        if (directionChanged)
-        {
-            m_CurrentSpeed = Point(m_CurrentSpeed.x, m_CurrentSpeed.y * -1.0);
-        }
-        else if ((m_CurrentSpeed.y < -1.0 * DBL_EPSILON) && m_pPositionComponent->GetY() < m_Properties.minPosition.y)
-        {
-            m_CurrentSpeed = Point(m_CurrentSpeed.x, m_CurrentSpeed.y * -1.0);
-            directionChanged = true;
-        }
-        else if ((m_CurrentSpeed.y > DBL_EPSILON) && m_pPositionComponent->GetY() > m_Properties.maxPosition.y)
-        {
-            m_CurrentSpeed = Point(m_CurrentSpeed.x, m_CurrentSpeed.y * -1.0);
-            directionChanged = true;
-        }
-    }
-
-    if (!m_CurrentSpeed.IsZeroXY())
-    {
-        m_LastSpeed = m_CurrentSpeed;
-    }
-
-    if (m_Properties.hasOneWayBehaviour && directionChanged)
-    {
-        m_bIsDone = true;
-        Point zeroSpeed(0, 0);
-        m_pPhysics->VSetLinearSpeedEx(m_pOwner->GetGUID(), zeroSpeed);
-        return;
-    }
-
     // This is to get aroung Box2D's imperfections
-    // When elevator is going down and Claw stands on it, he gets continuously removed and added making elevator 
-    // go slow
+    // When elevator is going down and Claw stands on it, he gets continuously removed and added
     if (m_bCheckCarriedBodies)
     {
         m_TimeSinceLastCarriedBodiesCheck += msDiff;
@@ -159,25 +148,38 @@ void KinematicComponent::VUpdate(uint32 msDiff)
         {
             m_bCheckCarriedBodies = false;
             m_TimeSinceLastCarriedBodiesCheck = 0;
-
-            if (m_Properties.hasStartBehaviour)
-            {
-                if (m_CarriedBodiesList.empty())
-                {
-                    
-                    m_CurrentSpeed = Point(0, 0);
-                }
-                else
-                {
-                    m_CurrentSpeed = m_LastSpeed;
-                }
-            }
         }
     }
 
-    if (m_Properties.hasStartBehaviour)
+    const bool bCarrying = !m_CarriedBodiesList.empty() || m_bCheckCarriedBodies;
+    if ((m_Properties.hasTriggerBehaviour && !m_bIsTriggered) ||
+        (m_Properties.hasStartBehaviour && !bCarrying) ||
+        (m_Properties.hasStopBehaviour && bCarrying))
     {
-        //LOG("Speed: " + m_CurrentSpeed.ToString());
+        m_CurrentSpeed = Point(0, 0);
+        m_pPhysics->VSetLinearSpeedEx(m_pOwner->GetGUID(), m_CurrentSpeed);
+        return;
+    }
+
+    // Cambia verso solo quando e' arrivato sia in orizzontale sia in verticale
+    const Point position = m_pPositionComponent->GetPosition();
+    for (int i = 0; i < 2; i++)
+    {
+        const Point& end = m_bToMax ? m_Properties.maxPosition : m_Properties.minPosition;
+        const double sign = m_bToMax ? 1.0 : -1.0;
+        m_CurrentSpeed.x = (end.x - position.x) * sign > 0.0 ? m_Speed.x * sign : 0.0;
+        m_CurrentSpeed.y = (end.y - position.y) * sign > 0.0 ? m_Speed.y * sign : 0.0;
+        if (!m_CurrentSpeed.IsZeroXY())
+        {
+            break;
+        }
+
+        if (m_Properties.hasOneWayBehaviour)
+        {
+            m_bIsDone = true;
+            break;
+        }
+        m_bToMax = !m_bToMax;
     }
 
     m_pPhysics->VSetLinearSpeedEx(m_pOwner->GetGUID(), m_CurrentSpeed);
@@ -214,7 +216,6 @@ void KinematicComponent::AddCarriedBody(b2Body* pBody)
         m_bIsTriggered = true;
         m_bCheckCarriedBodies = true;
         m_TimeSinceLastCarriedBodiesCheck = 0;
-        m_CurrentSpeed = m_LastSpeed;
     }
     m_CarriedBodiesList.push_back(pBody);
 }
@@ -293,19 +294,15 @@ void KinematicComponent::OnMoved(Point newPosition)
 // After claw dies, set elevators to default position
 void KinematicComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
-    if (m_Properties.hasTriggerBehaviour)
+    if (m_bFollowsClock)
     {
-        m_bIsTriggered = false;
-        m_CurrentSpeed = Point(0, 0);
-        
+        m_CarriedBodiesList.clear();
+        return;
     }
-    if (m_Properties.hasStartBehaviour || 
-        m_Properties.hasTriggerBehaviour || 
-        m_Properties.hasStopBehaviour)
-    {
-        m_CurrentSpeed = Point(0.0, 0.0);
-        m_LastSpeed = m_InitialSpeed;
-    }
+
+    m_bIsTriggered = false;
+    m_bToMax = m_bStartsToMax;
+    m_CurrentSpeed = Point(0.0, 0.0);
 
     m_CarriedBodiesList.clear();
     m_bCheckCarriedBodies = false;

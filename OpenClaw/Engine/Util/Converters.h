@@ -1405,7 +1405,7 @@ inline TiXmlElement* CreateClawActor(WapWwd* pWapWwd)
     pClawActor->LinkEndChild(CreateControllableComponent(true));
     pClawActor->LinkEndChild(CreateAnimationComponent("/CLAW/ANIS/*"));
     pClawActor->LinkEndChild(CreateActorRenderComponent("/CLAW/IMAGES/*", (int32) zIndexes::ClawActor));
-    pClawActor->LinkEndChild(ActorTemplates::CreateFollowableComponent(Point(-5, -80), "/GAME/IMAGES/EXCLAMATION/*", ""));
+    pClawActor->LinkEndChild(ActorTemplates::CreateFollowableComponent(Point(0, -82), "/GAME/IMAGES/EXCLAMATION/*", ""));
 
     TiXmlElement* pScoreComponent = new TiXmlElement("ScoreComponent");
     XML_ADD_TEXT_ELEMENT("Score", "0", pScoreComponent);

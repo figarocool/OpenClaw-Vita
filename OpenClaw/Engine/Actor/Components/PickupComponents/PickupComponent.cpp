@@ -17,6 +17,7 @@
 #include "../../../Scene/SceneNodes.h"
 #include "../../../SoundStrings.h"
 
+#include "../LootComponent.h"
 #include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
 
@@ -84,9 +85,16 @@ void PickupComponent::VPostInit()
         m_PickupArea = { pImage->GetOffsetX() - pImage->GetWidth() / 2, pImage->GetOffsetY() - pImage->GetHeight() / 2,
             pImage->GetWidth(), pImage->GetHeight() };
     }
+
+    // Vita, munizioni, erba gatta e pezzi di mappa messi nel livello si prendono solo toccandoli davvero.
+    // Tutto il resto, e quello che salta fuori dalle casse, da un po' piu' lontano.
+    const bool bTouchOnly = dynamic_cast<HealthPickupComponent*>(this) || dynamic_cast<EndLevelPickupComponent*>(this) ||
+        (dynamic_cast<AmmoPickupComponent*>(this) && m_PickupType != PickupType_Ammo_Dynamite) ||
+        m_PickupType == PickupType_Powerup_Catnip_1 || m_PickupType == PickupType_Powerup_Catnip_2;
+    m_bIsWide = !bTouchOnly || m_pOwner->GetRawComponent<BouncingPickupComponent>() != NULL;
 }
 
-// Come nell'originale: il corpo di Claw, allargato di 6 punti ai lati, 2 sopra e 10 sotto, contro l'immagine
+// Come nell'originale: il corpo di Claw contro l'immagine, allargata di 6 punti ai lati, 10 sopra e 2 sotto se m_bIsWide
 bool PickupComponent::IsClawTouching()
 {
     if (m_PickupArea.w <= 0 || !EncounterUtil::IsClawAlive())
@@ -94,10 +102,13 @@ bool PickupComponent::IsClawTouching()
         return false;
     }
     SDL_Rect claw = EncounterUtil::GetClawRect();
-    claw.x -= 6;
-    claw.w += 12;
-    claw.y -= 2;
-    claw.h += 12;
+    if (m_bIsWide)
+    {
+        claw.x -= 6;
+        claw.w += 12;
+        claw.y -= 2;
+        claw.h += 12;
+    }
     const Point position = m_pOwner->GetPositionComponent()->GetPosition();
     SDL_Rect area = m_PickupArea;
     area.x += (int)position.x;

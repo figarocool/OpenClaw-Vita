@@ -1,4 +1,4 @@
-<Actor Type="LightningSowrd_Projectile" Parent="ActorPrototype_BaseProjectile" ActorPrototypeName="ActorPrototype_LightningSwordProjectile">
+<Actor Type="LightningSword_Projectile" Parent="ActorPrototype_BaseProjectile" ActorPrototypeName="ActorPrototype_LightningSwordProjectile">
 	<ActorRenderComponent>
 		<imgpath>GAME_PROJECTILES_LIGHTNINGSWORD</imgpath>
 		<ImagePath>/GAME/IMAGES/PROJECTILES/LIGHTNINGSWORD/*</ImagePath>
@@ -6,7 +6,7 @@
 	<AnimationComponent>
 		<SpecialAnimation>
 			<Type>cycle</Type>
-			<FrameDuration>75</FrameDuration>
+			<FrameDuration>50</FrameDuration>
 			<HasPositionDelay>false</HasPositionDelay>
 		</SpecialAnimation>
 	</AnimationComponent>
@@ -14,7 +14,8 @@
 		<Damage>25</Damage>
 		<ProjectileType>DamageType_LightningSword</ProjectileType>
 		<!-- CAN BE MODIFIED IN CODE -->
-		<ProjectileSpeed x="9.500000" y="0.000000" /> 
+		<ProjectileSpeed x="9.333333" y="0.000000" /> 
+		<StartDelay>2</StartDelay>
 		<Glow>/GAME/IMAGES/LIGHTFX/FLARE/*</Glow>
 	</ProjectileAIComponent>
 	<PhysicsComponent>

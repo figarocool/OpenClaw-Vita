@@ -42,6 +42,7 @@ protected:
 
 private:
     SDL_Rect m_PickupArea = { 0, 0, 0, 0 };   // La prima immagine, attorno al punto dell'oggetto
+    bool m_bIsWide = true;                    // Si prende anche da un po' piu' lontano
     bool m_bPicked = false;
     bool m_bClawInside = false;
 };

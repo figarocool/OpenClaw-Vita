@@ -55,9 +55,17 @@ void SoundTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedThis, F
         MakeStrongPtr(pActorWhoPickedThis->GetComponent<ClawControllableComponent>(ClawControllableComponent::g_Name));
     assert(pClaw != nullptr);
 
-    SoundInfo soundInfo(m_TriggerSound);
-    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-        new EventData_Request_Play_Sound(soundInfo)));
+    if (m_bActivateDialog)
+    {
+        // Se Claw sta gia' parlando questa frase si perde
+        pClaw->Say(100, m_TriggerSound);
+    }
+    else
+    {
+        SoundInfo soundInfo(m_TriggerSound);
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
+            new EventData_Request_Play_Sound(soundInfo)));
+    }
 
     if (!m_bIsInfinite)
     {
@@ -66,16 +74,6 @@ void SoundTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedThis, F
         {
             shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
             IEventMgr::Get()->VQueueEvent(pEvent);
-        }
-    }
-
-    if (m_bActivateDialog)
-    {
-        shared_ptr<FollowableComponent> pExclamationMark =
-            MakeStrongPtr(pActorWhoPickedThis->GetComponent<FollowableComponent>(FollowableComponent::g_Name));
-        if (pExclamationMark)
-        {
-            pExclamationMark->Activate(2000);
         }
     }
 }

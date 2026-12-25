@@ -1227,7 +1227,9 @@ namespace ActorTemplates
 
         if (!(TryGetValueFromMap(std::string("IsGlitter"), paramMap, std::string("")) == "false"))
         {
-            pActorElem->LinkEndChild(CreateXmlData_GlitterComponent("Glitter_Yellow", isStatic, false));
+            pActorElem->LinkEndChild(CreateXmlData_GlitterComponent(
+                // Il pezzo di mappa e le gemme luccicano di verde
+                (zIndexes)zCoord == zIndexes::EndLevelPickup ? "Glitter_Green" : "Glitter_Yellow", isStatic, false));
         }
 
         if (!isStatic)
@@ -1741,7 +1743,7 @@ namespace ActorTemplates
 
         pActor->LinkEndChild(CreatePositionComponent(position.x, position.y));
         pActor->LinkEndChild(CreateActorRenderComponent(imageSet, (int32) zCoord));
-        pActor->LinkEndChild(CreateCycleAnimationComponent(99, false));
+        pActor->LinkEndChild(CreateCycleAnimationComponent(glitterType == "Glitter_Green" ? 50 : 99, false));
 
         return pActor;
     }

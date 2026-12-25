@@ -15,6 +15,8 @@
 #include "../EnemyAI/Aquatis/AquatisEncounter.h"
 #include "../ExplodeableComponent.h"
 #include "../ControllableComponent.h"
+#include "../AnimationComponent.h"
+#include "../EncounterUtil.h"
 
 #include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
@@ -32,7 +34,9 @@ ProjectileAIComponent::ProjectileAIComponent()
     m_SourceActorId(INVALID_ACTOR_ID),
     m_DetonationTime(0),
     m_bHasDetonationTime(false),
-    m_NumSparkles(0)
+    m_NumSparkles(0),
+    m_LastVelocity(Point(0, 0)),
+    m_BounceCount(0)
 {
     s_Projectiles.push_back(this);
 }
@@ -158,7 +162,8 @@ void ProjectileAIComponent::VUpdate(uint32 msDiff)
     assert(g_pApp->GetHumanView() && g_pApp->GetHumanView()->GetCamera());
 
     Point projectilePos = m_pOwner->GetPositionComponent()->GetPosition();
-    if (!g_pApp->GetHumanView()->GetCamera()->IntersectsWithPoint(projectilePos, 1.25f))
+    // La dinamite scoppia anche fuori dallo schermo
+    if (!m_bHasDetonationTime && !g_pApp->GetHumanView()->GetCamera()->IntersectsWithPoint(projectilePos, 1.25f))
     {
         shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
         IEventMgr::Get()->VQueueEvent(pEvent);
@@ -173,8 +178,10 @@ void ProjectileAIComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    if (!m_IsActive && m_bHasDetonationTime)
+    // La miccia brucia dal momento del lancio
+    if (m_bHasDetonationTime)
     {
+        UpdateBounces();
         m_DetonationTime -= msDiff;
         if (m_DetonationTime <= 0)
         {
@@ -182,6 +189,28 @@ void ProjectileAIComponent::VUpdate(uint32 msDiff)
             m_bHasDetonationTime = false;
         }
     }
+}
+
+void ProjectileAIComponent::UpdateBounces()
+{
+    const uint32 id = m_pOwner->GetGUID();
+    Point velocity = m_pPhysics->VGetVelocity(id);
+    if (m_LastVelocity.y > 0.1 && velocity.y <= 0.01)
+    {
+        // Ha toccato terra: a ogni rimbalzo resta meta' della velocita'
+        velocity = Point(0, 0);
+        if (m_BounceCount < 2)
+        {
+            velocity = Point(m_LastVelocity.x * 0.5, m_LastVelocity.y * -0.5);
+        }
+        m_BounceCount++;
+        m_pPhysics->VSetLinearSpeed(id, velocity);
+        if (AnimationComponent* pAnimation = m_pOwner->GetRawComponent<AnimationComponent>())
+        {
+            pAnimation->SetAnimation("dynamitehorz");
+        }
+    }
+    m_LastVelocity = velocity;
 }
 
 void ProjectileAIComponent::Detonate()
@@ -209,16 +238,17 @@ void ProjectileAIComponent::Detonate()
         AquatisCrackComponent::NotifyExplosion(m_pOwner->GetPositionComponent()->GetPosition());
         ActorTemplates::CreateSingleAnimation(m_pOwner->GetPositionComponent()->GetPosition(), AnimationType_Explosion);
 
-        SoundInfo soundInfo(SOUND_LEVEL1_KEG_EXPLODE);
+        SoundInfo soundInfo("/GAME/SOUNDS/KEGBOOM.WAV");
+        EncounterUtil::ShakeCamera(500);
         //soundInfo.soundSourcePosition = m_pOwner->GetPositionComponent()->GetPosition();
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));
         ActorTemplates::CreateAreaDamage(
             m_pOwner->GetPositionComponent()->GetPosition(),
-            Point(150, 150),
+            Point(100, 100),
             m_ExplosionDamage,
             CollisionFlag_Explosion,
-            "Circle",
+            "Rectangle",
             DamageType_Explosion,
             Direction_None,
             m_SourceActorId);

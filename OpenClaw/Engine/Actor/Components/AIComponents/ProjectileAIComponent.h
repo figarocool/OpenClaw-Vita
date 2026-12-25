@@ -44,6 +44,11 @@ private:
     int m_SourceActorId;
     int m_DetonationTime;
     int m_NumSparkles;
+
+    // Dinamite: rimbalza due volte e poi si ferma
+    void UpdateBounces();
+    Point m_LastVelocity;
+    int m_BounceCount;
     bool m_bDestroyAfterAnimLoop {false};
     std::string m_ImpactPrototype;
     std::string m_ImpactSound;

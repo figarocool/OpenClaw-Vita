@@ -1,5 +1,8 @@
 #include "GameHUD.h"
 #include "../GameApp/BaseGameApp.h"
+#include "../GameApp/BaseGameLogic.h"
+#include "../Actor/Actor.h"
+#include "../Actor/Components/PositionComponent.h"
 #include "../Resource/ResourceCache.h"
 #include "../Scene/SceneNodes.h"
 #include "../Resource/Loaders/PidLoader.h"
@@ -28,7 +31,7 @@
 ScreenElementHUD::ScreenElementHUD()
     :
     m_IsVisible(true),
-    m_pFPSTexture(NULL),
+    m_Fps(0),
     m_pPositionTexture(NULL),
     m_pBossBarTexture(NULL)
 {
@@ -43,7 +46,6 @@ ScreenElementHUD::~ScreenElementHUD()
 
     m_HUDElementsMap.clear();
 
-    SDL_DestroyTexture(m_pFPSTexture);
     SDL_DestroyTexture(m_pPositionTexture);
     SDL_DestroyTexture(m_pBossBarTexture);
 }
@@ -91,6 +93,11 @@ void ScreenElementHUD::VOnLostDevice()
 // Posizioni e distanze dei numeri misurate sul gioco originale a 640x480
 void ScreenElementHUD::VOnRender(uint32 msDiff)
 {
+    if (g_pApp->GetGameCheats()->monolith)
+    {
+        RenderMonolith();
+    }
+
     Point scale = g_pApp->GetScale();
     int cameraWidth = m_pCamera->GetWidth();
 
@@ -156,21 +163,12 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         }
     }
 
-    if (m_pFPSTexture)
-    {
-        SDL_Rect renderRect;
-        SDL_QueryTexture(m_pFPSTexture, NULL, NULL, &renderRect.w, &renderRect.h);
-        renderRect.x = (int)((m_pCamera->GetWidth() / 2) / scale.x - 20);
-        renderRect.y = (int)(15 / scale.y);
-        SDL_RenderCopy(m_pRenderer, m_pFPSTexture, NULL, &renderRect);
-    }
-
     if (m_pPositionTexture)
     {
         SDL_Rect renderRect;
         SDL_QueryTexture(m_pPositionTexture, NULL, NULL, &renderRect.w, &renderRect.h);
-        renderRect.x = (int)(m_pCamera->GetWidth() / scale.x - renderRect.w - 1);
-        renderRect.y = (int)(m_pCamera->GetHeight() / scale.y - renderRect.h - 1);
+        renderRect.x = 0;
+        renderRect.y = (int)(m_pCamera->GetHeight() / scale.y - 28);
         SDL_RenderCopy(m_pRenderer, m_pPositionTexture, NULL, &renderRect);
     }
 
@@ -197,7 +195,7 @@ void ScreenElementHUD::VOnUpdate(uint32 msDiff)
     static int msAccumulation = 0;
     static int framesAccumulation = 0;
 
-    UpdateCameraPosition();
+    UpdateInfoLine();
 
     msAccumulation += msDiff;
     framesAccumulation++;
@@ -282,47 +280,80 @@ void ScreenElementHUD::UpdateStopwatchTime(uint32 newTime)
 
 void ScreenElementHUD::UpdateFPS(uint32 newFPS)
 {
-    if (m_pFPSTexture)
-    {
-        SDL_DestroyTexture(m_pFPSTexture);
-        m_pFPSTexture = NULL;
-    }
-
-    if (!g_pApp->GetGlobalOptions()->showFps)
-    {
-        return;
-    }
-
-    std::string fpsString = "FPS: " + ToStr(newFPS);
-    SDL_Surface* pFPSSurface = TTF_RenderText_Blended(g_pApp->GetConsoleFont(), fpsString.c_str(), { 255, 255, 255, 255 });
-    m_pFPSTexture = SDL_CreateTextureFromSurface(m_pRenderer, pFPSSurface);
-    SDL_FreeSurface(pFPSSurface);
+    m_Fps = newFPS;
 }
 
-void ScreenElementHUD::UpdateCameraPosition()
+// La riga delle informazioni (MPFPS, MPOBJECTS, MPPOS, MPSTOPWATCH), scritta come nell'originale
+void ScreenElementHUD::UpdateInfoLine()
 {
-    if (m_pPositionTexture)
-    {
-        SDL_DestroyTexture(m_pPositionTexture);
-        m_pPositionTexture = NULL;
-    }
+    const GlobalOptions* pOptions = g_pApp->GetGlobalOptions();
+    const GameCheats* pCheats = g_pApp->GetGameCheats();
+    BaseGameLogic* pLogic = g_pApp->GetGameLogic();
 
-    if (!g_pApp->GetGlobalOptions()->showPosition)
+    std::string text;
+    if (!pCheats->noInfo)
+    {
+        if (pOptions->showFps)
+        {
+            text += "Fps = " + ToStr(m_Fps) + " ";
+        }
+        if (pCheats->showObjects)
+        {
+            text += " Objs = " + ToStr(pLogic->GetActorCount()) + " ";
+        }
+        StrongActorPtr pClaw = pLogic->GetClawActor();
+        if (pOptions->showPosition && pClaw)
+        {
+            const Point position = pClaw->GetPositionComponent()->GetPosition();
+            text += " Pos = " + ToStr((int)position.x) + "," + ToStr((int)position.y) + " ";
+        }
+        if (pCheats->showTime)
+        {
+            const uint32 seconds = pLogic->GetLevelTime() / 1000;
+            char buffer[32];
+            snprintf(buffer, sizeof(buffer), " %u:%02u:%02u ", seconds / 3600, seconds / 60 % 60, seconds % 60);
+            text += buffer;
+        }
+    }
+    if (text == m_InfoText)
     {
         return;
     }
 
-    Point scale = g_pApp->GetScale();
+    m_InfoText = text;
+    SDL_DestroyTexture(m_pPositionTexture);
+    m_pPositionTexture = NULL;
+    if (!text.empty())
+    {
+        SDL_Surface* pSurface = TTF_RenderText_Blended(g_pApp->GetConsoleFont(), text.c_str(), { 255, 255, 255, 255 });
+        m_pPositionTexture = SDL_CreateTextureFromSurface(m_pRenderer, pSurface);
+        SDL_FreeSurface(pSurface);
+    }
+}
 
-    Point cameraCenter = Point(m_pCamera->GetPosition().x + (int)((m_pCamera->GetWidth() / 2) / scale.x),
-        m_pCamera->GetPosition().y + (int)((m_pCamera->GetHeight() / 2) / scale.y));
-
-    std::string positionString = "Position: [X = " + ToStr((int)cameraCenter.x) +
-        ", Y = " + ToStr((int)cameraCenter.y) + "]";
-
-    SDL_Surface* pPositionSurface = TTF_RenderText_Blended(g_pApp->GetConsoleFont(), positionString.c_str(), { 255, 255, 255, 255 });
-    m_pPositionTexture = SDL_CreateTextureFromSurface(m_pRenderer, pPositionSurface);
-    SDL_FreeSurface(pPositionSurface);
+// MPMONOLITH: marchi a scacchiera davanti al livello, si muovono un quarto della telecamera e al contrario
+void ScreenElementHUD::RenderMonolith()
+{
+    shared_ptr<Image> pLogo = PidResourceLoader::LoadAndReturnImage("/GAME/IMAGES/MONOLITH/LOGO0.PID", g_pApp->GetCurrentPalette());
+    if (!pLogo)
+    {
+        return;
+    }
+    const SDL_Rect camera = m_pCamera->GetCameraRect();
+    const int w = pLogo->GetWidth(), h = pLogo->GetHeight();
+    const int left = (int)floor((camera.x + camera.w / 2) * -0.25 - camera.w / 2);
+    const int top = (int)floor((camera.y + camera.h / 2) * -0.25 - camera.h / 2);
+    for (int row = (int)floor((double)top / h); row * h < top + camera.h; row++)
+    {
+        for (int col = (int)floor((double)left / w); col * w < left + camera.w; col++)
+        {
+            if (((row + col) & 1) == 0)
+            {
+                SDL_Rect rect = { col * w - left, row * h - top, w, h };
+                SDL_RenderCopy(m_pRenderer, pLogo->GetTexture(), NULL, &rect);
+            }
+        }
+    }
 }
 
 bool ScreenElementHUD::SetElementVisible(const std::string& element, bool visible)

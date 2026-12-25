@@ -2,6 +2,10 @@
 #include "ActorSceneNode.h"
 #include "../Actor/Components/RenderComponent.h"
 #include "../Graphics2D/Image.h"
+#include "../Actor/Actor.h"
+#include "../GameApp/BaseGameApp.h"
+#include "../GameApp/BaseGameLogic.h"
+#include "../Resource/Loaders/PidLoader.h"
 
 SDL2ActorSceneNode::SDL2ActorSceneNode(const uint32 actorId,
     BaseRenderComponent* pRenderComponent,
@@ -34,6 +38,17 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
     if (!arc->IsVisible())
     {
         return;
+    }
+
+    const GameCheats* pCheats = g_pApp->GetGameCheats();
+    if (pCheats->devHeads && actorImage->GetDevHead() >= 0)
+    {
+        static const char* const HEADS[] = { "GOBLE0", "JPL1", "STEPH2" };
+        const std::string path = std::string("/GAME/IMAGES/DEVHEADS/") + HEADS[actorImage->GetDevHead()] + ".PID";
+        if (shared_ptr<Image> pHead = PidResourceLoader::LoadAndReturnImage(path.c_str(), g_pApp->GetCurrentPalette()))
+        {
+            actorImage = pHead;
+        }
     }
 
     shared_ptr<CameraNode> pCamera = pScene->GetCamera();
@@ -69,9 +84,24 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
         return;
     }
 
-    SDL_SetTextureAlphaMod(actorImage->GetTexture(), arc->GetAlpha());
-
+    int alpha = arc->GetAlpha();
     SDL_Color colorMod = arc->GetColorMod();
+    if (pCheats->spookyClaw || pCheats->haunted || pCheats->clawShadow >= 0)
+    {
+        StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+        const bool bIsClaw = pClaw && pClaw->GetGUID() == m_Properties.GetActorId();
+        if (bIsClaw ? pCheats->spookyClaw : pCheats->haunted)
+        {
+            alpha /= 2;
+        }
+        else if (bIsClaw && pCheats->clawShadow >= 0)
+        {
+            alpha = alpha * pCheats->clawShadow / 255;
+            colorMod.r = colorMod.g = colorMod.b = 0;
+        }
+    }
+    SDL_SetTextureAlphaMod(actorImage->GetTexture(), alpha);
+
     SDL_SetTextureColorMod(actorImage->GetTexture(), colorMod.r, colorMod.g, colorMod.b);
 
     SDL_Renderer* renderer = pScene->GetRenderer();

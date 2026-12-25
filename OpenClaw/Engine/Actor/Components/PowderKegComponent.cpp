@@ -9,9 +9,10 @@ const char* PowderKegComponent::g_Name = "PowderKegComponent";
 PowderKegComponent::PowderKegComponent()
     :
     m_ThrowSpeed(Point(7.0, -1.5)),
+    m_ThrowPower(0),
     // Original game: keg's damage is 20
     m_ThrowDamage(20),
-    m_ThrowGravityScale(1.0f),
+    m_ThrowGravityScale(2000.0f / 75.0f / 9.8f),
     m_MaxFlyTime(5000),
     m_State(PowderKegState_Idle),
     m_CarrierActorId(INVALID_ACTOR_ID),
@@ -101,11 +102,7 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
     {
         m_bPendingThrow = false;
 
-        Point speed = m_ThrowSpeed;
-        if (m_ThrowDirection == Direction_Left)
-        {
-            speed.x *= -1.0;
-        }
+        const Point speed = GetThrowSpeed(m_ThrowDirection, m_ThrowPower);
 
         ApplyCarryPosition();
         m_pPhysics->VActivate(kegId);
@@ -220,7 +217,7 @@ void PowderKegComponent::VSetCarryPosition(const Point& position, Direction carr
     m_pAnimationComponent->PauseAnimation();
 }
 
-void PowderKegComponent::VOnThrown(Direction direction)
+void PowderKegComponent::VOnThrown(Direction direction, int power)
 {
     if (m_State != PowderKegState_Carried)
     {
@@ -228,6 +225,7 @@ void PowderKegComponent::VOnThrown(Direction direction)
     }
 
     m_ThrowDirection = direction;
+    m_ThrowPower = power;
     m_bPendingThrow = true;
 }
 

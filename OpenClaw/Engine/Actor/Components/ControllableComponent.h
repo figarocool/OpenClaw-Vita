@@ -179,6 +179,7 @@ public:
     bool IsCarryingObject() { return m_CarriedActorId != INVALID_ACTOR_ID; }
     // Lift / throw button: lifts powder keg / enemy in reach or throws the carried one
     void OnLift();
+    void SetThrowButtonDown(bool bDown) { m_bThrowButtonDown = bDown; }
 
     void OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor);
 
@@ -200,6 +201,8 @@ private:
     // Lift / carry / throw of powder kegs and enemies
     bool TryLiftObject();
     void ThrowCarriedObject();
+    void ReleaseCarriedObject(int power);
+    void UpdateThrowCharge(uint32 msDiff);
     void DropCarriedObject();
     LiftableComponent* GetCarriedObject();
     void UpdateCarriedObjectPosition();
@@ -215,6 +218,9 @@ private:
     double m_KnockbackSpeed;
 
     int m_ThrowingTime;
+    bool m_bThrowButtonDown;
+    bool m_bChargingThrow;
+    int m_ThrowCharge;
     int m_CarriedActorId;
 
     ClawState m_State;

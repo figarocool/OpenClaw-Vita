@@ -6,6 +6,7 @@
 #include "../Actor/Components/ControllerComponents/LifeComponent.h"
 #include "../Actor/Components/ControllerComponents/PowerupComponent.h"
 #include "../Actor/Components/PickupComponents/PickupComponent.h"
+#include "../Actor/Components/EnemyAI/EnemyAIComponent.h"
 #include "../Events/EventMgr.h"
 #include "../Events/Events.h"
 #include "../GameApp/BaseGameApp.h"
@@ -27,7 +28,9 @@ static const char* const s_OtherCodes[] =
 {
     "MPKFA", "MPAPPLE", "MPLOADED", "MPGANDOLF", "MPBLASTER", "MPBUNZ", "MPWIMPY", "MPJORDAN", "MPFREAK", "MPCASPER",
     "MPVADER", "MPPENGUIN", "MPHOTSTUFF", "MPFRANKLIN", "MPPLAYALLDAY", "MPSCULLY", "MPMOULDER", "MPSKINNER",
-    "MPFPS", "MPPOS", "MPSCORPIO", "MPGOBLE", "MPLITH", "MPLOGO", "MPMONOLITH", "NOLITH"
+    "MPFPS", "MPPOS", "MPSCORPIO", "MPGOBLE", "MPLITH", "MPLOGO", "MPMONOLITH", "NOLITH",
+    "MPMOONGOODIES", "MPSUPERTHROW", "MPTOPLESS", "MPMIDLESS", "MPBOTLESS", "MPCULTIST", "MPOBJECTS", "MPNOINFO",
+    "MPSTOPWATCH", "MPDEVHEADS", "MPSPOOKY", "MPSHADOW", "MPHAUNTED"
 };
 
 CheatCodes::CheatCodes() : m_LastKeyTime(0) { }
@@ -164,8 +167,50 @@ void CheatCodes::Execute(const std::string& code)
     else if (code == "MPSCORPIO" || code == "MPGOBLE") { Show("Brian L. Goble is a programming God!", false); }
     else if (code == "MPLITH" || code == "MPLOGO" || code == "MPMONOLITH" || code == "NOLITH")
     {
-        Show("Monolith Rulez!!!", false);
+        cheats.monolith = !cheats.monolith;
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Show_Message("=Monolith Rulez!!!")));
         Util::PlaySimpleSound("/GAME/SOUNDS/MONOLITH.WAV");
+    }
+    else if (code == "MPMOONGOODIES") { Toggle(cheats.moonGoodies, "Moon Goodies Mode", true); }
+    else if (code == "MPSUPERTHROW") { Toggle(cheats.superThrow, "Super Throw Mode", false); }
+    else if (code == "MPTOPLESS") { cheats.hideFront = !cheats.hideFront; Show("Top Plane Toggled", false); }
+    else if (code == "MPMIDLESS") { cheats.hideMain = !cheats.hideMain; Show("Middle Plane Toggled", false); }
+    else if (code == "MPBOTLESS") { cheats.hideBack = !cheats.hideBack; Show("Background Plane Toggled", false); }
+    else if (code == "MPOBJECTS") { Toggle(cheats.showObjects, "Object Count Display", false); }
+    else if (code == "MPSTOPWATCH") { Toggle(cheats.showTime, "Elapsed Time Display", false); }
+    else if (code == "MPNOINFO")
+    {
+        // Nell'originale si sente solo il suono
+        cheats.noInfo = !cheats.noInfo;
+        Util::PlaySimpleSound("/GAME/SOUNDS/MINORCHEAT.WAV");
+    }
+    else if (code == "MPDEVHEADS") { cheats.devHeads = true; Show("Those crazy developers...", false); }
+    else if (code == "MPSPOOKY")
+    {
+        cheats.spookyClaw = !cheats.spookyClaw;
+        cheats.clawShadow = -1;
+        Show(cheats.spookyClaw ? "You're scaring me..." : "Back from the dead?", false);
+    }
+    else if (code == "MPSHADOW")
+    {
+        cheats.clawShadow = cheats.clawShadow >= 0 ? -1 : Util::GetRandomNumber(0, 255);
+        cheats.spookyClaw = false;
+        Show(cheats.clawShadow >= 0 ? "Me and my..." : "Where did the sun go?", false);
+    }
+    else if (code == "MPHAUNTED")
+    {
+        cheats.haunted = !cheats.haunted;
+        Show(cheats.haunted ? "This place is haunted!" : "Nothing to be scared about anymore...", false);
+    }
+    else if (code == "MPCULTIST")
+    {
+        Toggle(cheats.strongEnemies, "Strong Enemy Mode", true);
+        const double factor = cheats.strongEnemies ? 5.0 : 0.2;
+        for (const auto& actor : g_pApp->GetGameLogic()->GetActors())
+        {
+            if (actor.second->GetRawComponent<EnemyAIComponent>() == NULL) { continue; }
+            if (HealthComponent* pHealth = actor.second->GetRawComponent<HealthComponent>()) { pHealth->ScaleHealth(factor); }
+        }
     }
     else if (code == "MPSCULLY")
     {

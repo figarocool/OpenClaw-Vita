@@ -30,6 +30,7 @@ private:
     void ReleaseAllActions();
     bool OnActionDown(KeyBindingAction action);
     bool OnActionUp(KeyBindingAction action);
+    void SetThrowButtonDown(KeyBindingAction action, bool bDown);
 
     bool OnTap(int id, const Touch_TapEvent &evt);
     bool OnJoystick(int id, const Touch_JoystickEvent &evt);

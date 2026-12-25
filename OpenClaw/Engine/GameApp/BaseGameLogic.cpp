@@ -261,6 +261,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     g_pApp->GetAudio()->StopAllSounds();
 
     m_pPhysics.reset(CreateClawPhysics());
+    g_pApp->m_GameCheats.ResetLevelLook();
 
     float loadingProgress = 0.0f;
     float lastProgress = 0.0f;

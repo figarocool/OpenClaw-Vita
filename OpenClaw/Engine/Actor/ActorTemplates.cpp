@@ -1410,15 +1410,14 @@ namespace ActorTemplates
         if (ammoType == AmmoType_Magic) { collisionFlag = CollisionFlag_Magic; }
         else if (ammoType == AmmoType_Dynamite) { collisionFlag = CollisionFlag_Explosion; }
 
-        bool hasInitialImpulse = ammoType == AmmoType_Dynamite;
-        bool hasInitialSpeed = !hasInitialImpulse;
+        const bool isDynamite = ammoType == AmmoType_Dynamite;
 
         int colMask = (CollisionFlag_Crate | CollisionFlag_PowderKeg | CollisionFlag_DynamicActor | CollisionFlag_Solid);
-        int gravityScale = 0.0f;
+        float gravityScale = 0.0f;
         if (ammoType == AmmoType_Dynamite)
         {
             colMask = (CollisionFlag_Solid | CollisionFlag_Ground);
-            gravityScale = 2.0f;
+            gravityScale = 2000.0f / METERS_TO_PIXELS / WORLD_GRAVITY;
             speed = initialImpulse;
             if (direction == Direction_Left)
             {
@@ -1440,14 +1439,14 @@ namespace ActorTemplates
             "Rectangle",   // Body shape - "Rectangle" or "Circle"
             Point(0, 0),   // Size - Leave blank if you want size to be determined by its default image
             gravityScale,          // Gravity scale - set to 0.0f if no gravity is desired
-            hasInitialSpeed,          // Has any initial speed ?
-            hasInitialImpulse,
+            true,          // Has any initial speed ?
+            false,
             speed, // If it does, specify it here
             collisionFlag,  // Collision flag - e.g. What is this actor ?
             colMask,  // Collision mask - e.g. With what does this actor collide with ?
             10.0f,  // Density - determines if this character bounces
-            0.5f, // Friction - with floor and so
-            0.4f)); // Restitution - makes object bounce
+            isDynamite ? 0.0f : 0.5f, // Friction - with floor and so
+            isDynamite ? 0.0f : 0.4f)); // Restitution - makes object bounce
 
         if (ammoType == AmmoType_Magic)
         {
@@ -1456,6 +1455,7 @@ namespace ActorTemplates
         else if (ammoType == AmmoType_Dynamite)
         {
             pActor->LinkEndChild(CreateAnimationComponent("/GAME/ANIS/DYNAMITELIT.ANI", false));
+            XML_ADD_TEXT_ELEMENT("AnimationPath", "/GAME/ANIS/DYNAMITEHORZ.ANI", pActor->LastChild());
         }
 
         std::string projectileTypeStr;
@@ -1479,7 +1479,7 @@ namespace ActorTemplates
         XML_ADD_2_PARAM_ELEMENT("Speed", "x", ToStr(speed.x).c_str(), "y", "0", pProjectileAIComponent);
         if (ammoType == AmmoType_Dynamite)
         {
-            XML_ADD_TEXT_ELEMENT("DetonationTime", "1000", pProjectileAIComponent);
+            XML_ADD_TEXT_ELEMENT("DetonationTime", "1250", pProjectileAIComponent);
             XML_ADD_TEXT_ELEMENT("NumSparkles", "10", pProjectileAIComponent);
         }
         else if (ammoType == AmmoType_Magic)
@@ -2474,8 +2474,8 @@ namespace ActorTemplates
         switch (animType)
         {
             case AnimationType_Explosion:
-                imageSet = "GAME_EXPLOS_FIRE";
-                pActorElem->LinkEndChild(CreateCycleAnimationComponent(50));
+                imageSet = "GAME_DYNAMITEEXPLO";
+                pActorElem->LinkEndChild(CreateCycleAnimationComponent(60));
                 break;
 
             case AnimationType_RedHitPoint:

@@ -97,6 +97,8 @@ public:
 
     // Millisecondi di gioco, fermi quando il gioco e' in pausa
     uint32 GetLevelTime() const { return m_LevelTime; }
+    int GetActorCount() const { return (int)m_ActorMap.size(); }
+    const ActorMap& GetActors() const { return m_ActorMap; }
 
     StrongActorPtr FindActorByName(const std::string& name, bool bIsUnique);
     ActorList FindActorByName(const std::string& name);

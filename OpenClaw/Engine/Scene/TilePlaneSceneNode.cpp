@@ -27,6 +27,15 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     const TilePlaneProperties* pProperties = pRenderComponent->GetTilePlaneProperties();
     const TileImageList* pImageList = pRenderComponent->GetTileImageList();
 
+    // MPTOPLESS, MPMIDLESS e MPBOTLESS
+    const GameCheats* pCheats = g_pApp->GetGameCheats();
+    if ((pProperties->isMainPlane && pCheats->hideMain) ||
+        (!pProperties->isMainPlane && pProperties->name == "Front" && pCheats->hideFront) ||
+        (!pProperties->isMainPlane && pProperties->name != "Front" && pCheats->hideBack))
+    {
+        return;
+    }
+
     shared_ptr<CameraNode> camera = pScene->GetCamera();
     SDL_Renderer* renderer = pScene->GetRenderer();
 

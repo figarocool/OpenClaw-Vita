@@ -40,7 +40,7 @@ public:
     virtual void VOnLifted(int carrierActorId) override;
     virtual Point VGetCarryOffset() const override { return Point(8, -62); }
     virtual void VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead) override;
-    virtual void VOnThrown(Direction direction) override;
+    virtual void VOnThrown(Direction direction, int power) override;
     virtual void VOnDropped() override;
     virtual bool VIsThrown() const override { return m_State == PowderKegState_Thrown; }
     virtual bool VIsImpactFixture(FixtureType fixtureType) const override;
@@ -51,6 +51,7 @@ private:
 
     // XML Data
     Point m_ThrowSpeed;
+    int m_ThrowPower;
     int m_ThrowDamage;
     float m_ThrowGravityScale;
     int m_MaxFlyTime;

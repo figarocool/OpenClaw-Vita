@@ -103,6 +103,15 @@ bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
 
             std::string imageNameKey = StripPathAndExtension(imagePath);
 
+            std::string upperPath = imagePath;
+            std::transform(upperPath.begin(), upperPath.end(), upperPath.begin(), (int(*)(int))std::toupper);
+            if (upperPath.find("GAME/IMAGES/TREASURE/") != std::string::npos)
+            {
+                if (upperPath.find("/GECKOS/") != std::string::npos || upperPath.find("/SCEPTERS/") != std::string::npos) { image->SetDevHead(0); }
+                else if (upperPath.find("/CROSSES/") != std::string::npos) { image->SetDevHead(1); }
+                else if (upperPath.find("/CHALICES/") != std::string::npos) { image->SetDevHead(2); }
+            }
+
             // Check if we dont already have the image loaded
             if (m_ImageMap.count(imageNameKey) > 0)
             {

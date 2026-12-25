@@ -14,8 +14,9 @@ const char* LiftableEnemyComponent::g_Name = "LiftableEnemyComponent";
 LiftableEnemyComponent::LiftableEnemyComponent()
     :
     m_ThrowSpeed(Point(7.0, -1.5)),
+    m_ThrowPower(0),
     m_CarryOffset(Point(5, -78)),
-    m_ThrowGravityScale(1.0f),
+    m_ThrowGravityScale(2000.0f / 75.0f / 9.8f),
     // Original game: thrown enemy loses 4 health, hit enemy loses thrown enemy's attack damage (10 for
     // most enemies)
     m_ThrowDamage(10),
@@ -162,11 +163,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
     {
         m_bPendingThrow = false;
 
-        Point speed = m_ThrowSpeed;
-        if (m_ThrowDirection == Direction_Left)
-        {
-            speed.x *= -1.0;
-        }
+        const Point speed = GetThrowSpeed(m_ThrowDirection, m_ThrowPower);
 
         m_pPhysics->VSetPosition(enemyId, m_CarryPosition);
         m_pPhysics->VActivate(enemyId);
@@ -420,7 +417,7 @@ void LiftableEnemyComponent::VSetCarryPosition(const Point& position, Direction 
     m_pAnimationComponent->ResumeAnimation();
 }
 
-void LiftableEnemyComponent::VOnThrown(Direction direction)
+void LiftableEnemyComponent::VOnThrown(Direction direction, int power)
 {
     if (m_State != LiftableEnemyState_Carried)
     {
@@ -428,6 +425,7 @@ void LiftableEnemyComponent::VOnThrown(Direction direction)
     }
 
     m_ThrowDirection = direction;
+    m_ThrowPower = power;
     m_bPendingThrow = true;
 }
 

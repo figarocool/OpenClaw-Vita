@@ -42,6 +42,8 @@ public:
     void SetCurrentHealth(int32 health);
     int32 GetCurrentHealth() { return m_CurrentHealth; }
     bool HasMaxHealth() { return m_CurrentHealth >= m_MaxHealth; }
+    // MPCULTIST: cambia vita e massimo insieme
+    void ScaleHealth(double factor);
     void SetMaxHealth() { SetCurrentHealth(m_MaxHealth); }
 
     bool IsInvulnerable() { return m_bInvulnerable; }

@@ -1,4 +1,6 @@
 #include "LiftableComponent.h"
+#include "../../GameApp/BaseGameApp.h"
+#include "../../Physics/ClawPhysics.h"
 #include "PositionComponent.h"
 #include "../Actor.h"
 
@@ -69,4 +71,21 @@ LiftableComponent* LiftableComponent::GetLiftable(uint32 actorId)
 {
     auto findIt = s_Liftables.find(actorId);
     return findIt != s_Liftables.end() ? findIt->second : NULL;
+}
+
+Point LiftableComponent::GetThrowSpeed(Direction direction, int power)
+{
+    // Punti al secondo
+    double speedX = 200 + 3 * power;
+    double speedY = -600 - 2 * power;
+    if (g_pApp->GetGameCheats()->superThrow)
+    {
+        speedX = (power + 2) * 100;
+        speedY = -600 - 20 * power;
+    }
+    if (direction == Direction_Left)
+    {
+        speedX = -speedX;
+    }
+    return Point(speedX / METERS_TO_PIXELS, speedY / METERS_TO_PIXELS);
 }

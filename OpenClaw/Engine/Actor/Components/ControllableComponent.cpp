@@ -92,6 +92,9 @@ ClawControllableComponent::ClawControllableComponent()
     m_bHugged = false;
     m_HugKeyPresses = 0;
     m_ThrowingTime = 0;
+    m_bThrowButtonDown = false;
+    m_bChargingThrow = false;
+    m_ThrowCharge = 0;
     m_CarriedActorId = INVALID_ACTOR_ID;
 
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &ClawControllableComponent::BossFightStartedDelegate), EventData_Boss_Fight_Started::sk_EventType);
@@ -398,7 +401,11 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
     {
         if (m_pClawAnimationComponent->GetCurrentAnimationName().find("predynamite") != std::string::npos)
         {
-            m_ThrowingTime += msDiff;
+            // In piedi la carica parte solo quando il braccio e' alzato (quarta immagine)
+            if (IsDucking() || m_pClawAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->idx >= 3)
+            {
+                m_ThrowingTime += msDiff;
+            }
             if (m_ThrowingTime >= 2000)
             {
                 if (IsDucking())
@@ -417,6 +424,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         m_ThrowingTime = 0;
     }
 
+    UpdateThrowCharge(msDiff);
     UpdateCarriedObjectPosition();
 
     //LOG("State: " + ToStr((int)m_State));
@@ -910,18 +918,19 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
             int32 offsetY = -20;
             if (IsDucking()) { offsetY += 40; }
 
-            // Dynamite hacks
+            // Dinamite: velocita' come nell'originale, secondo quanto si e' tenuto premuto
+            // (da 50 a 2000 ms, forza da 0 a 200). In salto vale sempre 500 ms.
             Point initialImpulse(0, 0);
-            if (animName.find("postdynamite") != std::string::npos)
+            if (animName.find("dynamite") != std::string::npos)
             {
-                initialImpulse.Set(10, -10);
-                float factor = (float)m_ThrowingTime / (float)2000.0f;
-                initialImpulse.x *= factor;
-                initialImpulse.y *= factor;
-            }
-            else if (animName == "jumpdynamite")
-            {
-                initialImpulse.Set(3.2, 0);
+                offsetX = m_Direction == Direction_Left ? -60 : 60;
+                offsetY = animName == "jumpdynamite" ? -16 : (IsDucking() ? 12 : -8);
+
+                const int heldTime = animName == "jumpdynamite" ? 500 : m_ThrowingTime;
+                const int power = (std::max)(0, (std::min)(200, (heldTime - 50) * 200 / 1950));
+                // Lancio a 45 gradi che ricade a "power" punti, con una spinta in piu' verso l'alto
+                const double speed = sqrt(2000.0 * power / 2.0);
+                initialImpulse.Set(speed / METERS_TO_PIXELS, -(speed + 2 * power) / METERS_TO_PIXELS);
             }
 
             ActorTemplates::CreateClawProjectile(
@@ -1175,15 +1184,57 @@ void ClawControllableComponent::ThrowCarriedObject()
     }
 
     UpdateCarriedObjectPosition();
-    pLiftable->VOnThrown(m_Direction);
-    m_CarriedActorId = INVALID_ACTOR_ID;
-
     m_pClawAnimationComponent->SetAnimation("throw");
     // Throwing from the air does not stop Claw's jump / fall
-    if (m_State != ClawState_Jumping && m_State != ClawState_Falling)
+    if (m_State == ClawState_Jumping || m_State == ClawState_Falling)
     {
-        m_State = ClawState_Throwing;
+        ReleaseCarriedObject(0);
+        return;
     }
+
+    // Piu' si tiene premuto il tasto, piu' lontano va
+    m_State = ClawState_Throwing;
+    m_bChargingThrow = true;
+    m_ThrowCharge = 0;
+    m_pClawAnimationComponent->PauseAnimation();
+}
+
+void ClawControllableComponent::ReleaseCarriedObject(int power)
+{
+    if (LiftableComponent* pLiftable = GetCarriedObject())
+    {
+        pLiftable->VOnThrown(m_Direction, power);
+    }
+    m_CarriedActorId = INVALID_ACTOR_ID;
+}
+
+void ClawControllableComponent::UpdateThrowCharge(uint32 msDiff)
+{
+    const int MAX_CHARGE = 3000;
+
+    if (!m_bChargingThrow)
+    {
+        return;
+    }
+    if (m_State != ClawState_Throwing || !IsCarryingObject())
+    {
+        // Colpito, caduto, oppure l'oggetto non c'e' piu'
+        m_bChargingThrow = false;
+        if (m_State == ClawState_Throwing)
+        {
+            m_pClawAnimationComponent->ResumeAnimation();
+        }
+        return;
+    }
+    if (m_bThrowButtonDown && m_ThrowCharge < MAX_CHARGE)
+    {
+        m_ThrowCharge += msDiff;
+        return;
+    }
+
+    m_bChargingThrow = false;
+    m_pClawAnimationComponent->ResumeAnimation();
+    ReleaseCarriedObject((std::min)(m_ThrowCharge, MAX_CHARGE) / 30);
 }
 
 void ClawControllableComponent::DropCarriedObject()

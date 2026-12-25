@@ -52,7 +52,8 @@ private:
     void BossHealthChangedDelegate(IEventDataPtr pEvent);
     void BossFightEndedDelegate(IEventDataPtr pEvent);
 
-    void UpdateCameraPosition();
+    void UpdateInfoLine();
+    void RenderMonolith();
 
     bool m_IsVisible;
     shared_ptr<Image> m_ScoreNumbers[SCORE_NUMBERS_COUNT];
@@ -66,7 +67,8 @@ private:
 
     HUDElementsMap m_HUDElementsMap;
 
-    SDL_Texture* m_pFPSTexture;
+    uint32 m_Fps;
+    std::string m_InfoText;
     SDL_Texture* m_pPositionTexture;
     SDL_Texture* m_pBossBarTexture;
 };

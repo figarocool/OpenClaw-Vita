@@ -26,6 +26,10 @@ public:
 
     void SetOffset(int x, int y) { m_OffsetX = x; m_OffsetY = y; }
 
+    // MPDEVHEADS: quale testa disegnare al posto di questa immagine (-1 nessuna)
+    int GetDevHead() const { return m_DevHead; }
+    void SetDevHead(int head) { m_DevHead = head; }
+
     SDL_Rect GetPositonRect(int32_t x, int32_t y);
 
 private:
@@ -37,6 +41,7 @@ private:
     int m_Height;
     int m_OffsetX;
     int m_OffsetY;
+    int m_DevHead = -1;
 };
 
 #endif

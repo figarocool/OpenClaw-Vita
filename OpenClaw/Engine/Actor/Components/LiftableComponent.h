@@ -22,6 +22,9 @@ public:
     // Returns liftable component of given actor or NULL
     static LiftableComponent* GetLiftable(uint32 actorId);
 
+    // Velocita' del lancio secondo la forza, come nell'originale
+    static Point GetThrowSpeed(Direction direction, int power);
+
     uint32 GetLiftableActorId() const { return m_LiftableActorId; }
 
     virtual bool VCanBeLifted() = 0;
@@ -29,7 +32,8 @@ public:
     // Offset from Claw's position (when he faces right) where the carried object is held above his head
     virtual Point VGetCarryOffset() const = 0;
     virtual void VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead) = 0;
-    virtual void VOnThrown(Direction direction) = 0;
+    // power da 0 a 100: quanto a lungo e' stato tenuto premuto il tasto (3 secondi = 100)
+    virtual void VOnThrown(Direction direction, int power) = 0;
     virtual void VOnDropped() = 0;
 
     virtual bool VIsThrown() const = 0;

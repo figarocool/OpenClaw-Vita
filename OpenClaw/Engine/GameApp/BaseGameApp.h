@@ -128,6 +128,20 @@ struct GameCheats
         clawSuperJump = false;
         clawInfiniteLives = false;
         moonGoodies = false;
+        superThrow = false;
+        strongEnemies = false;
+        noInfo = false;
+        showObjects = false;
+        showTime = false;
+        ResetLevelLook();
+    }
+
+    // I codici che cambiano l'aspetto del livello finiscono col livello
+    void ResetLevelLook()
+    {
+        hideFront = hideMain = hideBack = false;
+        spookyClaw = haunted = devHeads = monolith = false;
+        clawShadow = -1;
     }
 
     // Environment
@@ -145,6 +159,19 @@ struct GameCheats
     bool clawSuperJump;
     bool clawInfiniteLives;
     bool moonGoodies;
+    bool superThrow;
+    bool strongEnemies;
+    bool noInfo;
+    bool showObjects;
+    bool showTime;
+    bool hideFront;
+    bool hideMain;
+    bool hideBack;
+    bool spookyClaw;
+    bool haunted;
+    bool devHeads;
+    bool monolith;
+    int clawShadow;     // -1 spento, altrimenti quanto e' scura l'ombra (0-255)
 };
 
 // Put everything you want to be configurable here without
@@ -356,6 +383,7 @@ class BaseGameApp
     // Command handler should have unlimited access
     friend class CommandHandler;
     friend class CheatCodes;
+    friend class BaseGameLogic;
     friend void Loop(void *instance);
 
 public:

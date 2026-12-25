@@ -6,6 +6,8 @@
 #include "../../../Events/Events.h"
 
 #include "../../../GameApp/BaseGameApp.h"
+#include "../../../GameApp/BaseGameLogic.h"
+#include "../EnemyAI/EnemyAIComponent.h"
 
 const char* HealthComponent::g_Name = "HealthComponent";
 
@@ -69,6 +71,16 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
         return;
     }
 
+    // MPCULTIST: i nemici fanno cinque volte il danno
+    if (g_pApp->GetGameCheats()->strongEnemies && health < 0 && m_pOwner->GetRawComponent<ClawControllableComponent>() != NULL)
+    {
+        StrongActorPtr pSource = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(sourceActorId));
+        if (pSource && pSource->GetRawComponent<EnemyAIComponent>() != NULL)
+        {
+            health *= 5;
+        }
+    }
+
     // TODO: Is this against subject-observer pattern ? Seems odd.
     if (AskCanResistDamage(damageType, impactPoint))
     {
@@ -87,6 +99,15 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
         damageType == DamageType_SirenProjectile) // TODO: hacky solution and needs to be fixed somehow: Siren Projectile has 0 damage
     {
         BroadcastHealthChanged(oldHealth, m_CurrentHealth, damageType, impactPoint, sourceActorId);
+    }
+}
+
+void HealthComponent::ScaleHealth(double factor)
+{
+    m_MaxHealth = (int32)ceil(m_MaxHealth * factor);
+    if (m_CurrentHealth > 0)
+    {
+        m_CurrentHealth = (int32)ceil(m_CurrentHealth * factor);
     }
 }
 

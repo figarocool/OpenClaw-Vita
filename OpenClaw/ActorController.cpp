@@ -4,6 +4,9 @@
 #include "Engine/Events/Events.h"
 #include "ClawEvents.h"
 #include "Engine/GameApp/BaseGameApp.h"
+#include "Engine/GameApp/BaseGameLogic.h"
+#include "Engine/Actor/Actor.h"
+#include "Engine/Actor/Components/ControllableComponent.h"
 #include "Engine/UserInterface/Touch/TouchRecognizers/TapRecognizer.h"
 #include "Engine/UserInterface/Touch/TouchRecognizers/JoystickRecognizer.h"
 #include "Engine/UserInterface/Touch/TouchRecognizers/SwipeRecognizer.h"
@@ -108,8 +111,24 @@ void ActorController::OnUpdate(uint32 msDiff)
     }
 }
 
+// Il lancio si carica finche' il tasto resta premuto
+void ActorController::SetThrowButtonDown(KeyBindingAction action, bool bDown)
+{
+    if (action != KeyBindingAction_Attack && action != KeyBindingAction_Lift)
+    {
+        return;
+    }
+    StrongActorPtr pActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(m_pControlledObject->VGetProperties()->GetActorId()));
+    ClawControllableComponent* pClaw = pActor ? pActor->GetRawComponent<ClawControllableComponent>() : NULL;
+    if (pClaw)
+    {
+        pClaw->SetThrowButtonDown(bDown);
+    }
+}
+
 bool ActorController::OnActionDown(KeyBindingAction action)
 {
+    SetThrowButtonDown(action, true);
     switch (action)
     {
         case KeyBindingAction_Fire:
@@ -134,6 +153,7 @@ bool ActorController::OnActionDown(KeyBindingAction action)
 
 bool ActorController::OnActionUp(KeyBindingAction action)
 {
+    SetThrowButtonDown(action, false);
     if (action == KeyBindingAction_Fire)
     {
         shared_ptr<EventData_Actor_Fire_Ended> pFireEndedEvent(new EventData_Actor_Fire_Ended(m_pControlledObject->VGetProperties()->GetActorId()));

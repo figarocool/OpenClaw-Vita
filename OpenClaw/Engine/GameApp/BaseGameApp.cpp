@@ -230,6 +230,9 @@ void BaseGameApp::Terminate()
 } \
 
 
+// Durata di un fotogramma nelle prove a passi, in millesimi
+static int s_StepTime = 16;
+
 bool BaseGameApp::VPerformStartupTests()
 {
     bool bTestsOk = true;
@@ -305,7 +308,7 @@ void BaseGameApp::StepLoop() {
                 m_IsRunning = false;
                 return;
             }
-            elapsedTime = 16;
+            elapsedTime = s_StepTime;
             lastTime = SDL_GetTicks();
         }
 
@@ -478,6 +481,11 @@ bool BaseGameApp::WaitForStep()
         else if (pClaw && sscanf(line, "health %d", &number) == 1)
         {
             pClaw->GetRawComponent<HealthComponent>(true)->SetCurrentHealth(number);
+        }
+        else if (sscanf(line, "millesimi %d", &number) == 1 && number > 0)
+        {
+            // Passi piu' lunghi: come su una macchina lenta
+            s_StepTime = number;
         }
         else if (sscanf(line, "orologio %d", &number) == 1)
         {

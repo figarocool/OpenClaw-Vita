@@ -41,7 +41,15 @@ public:
 
     void SetGravityScale(float gravityScale) { m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), gravityScale); }
     float GetGravityScale() { return m_GravityScale; }
-    void RestoreGravityScale() { m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), m_GravityScale); }
+    // Se Claw e' gia' appoggiato a terra la gravita' resta spenta: accesa per un solo fotogramma, sulle
+    // macchine lente bastava a farlo scendere sotto il bordo del pavimento e cadere per sempre
+    void RestoreGravityScale()
+    {
+        if (!m_bOnTileFloor && m_SupportId == 0 && !m_bOnEdge)
+        {
+            m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), m_GravityScale);
+        }
+    }
     float GetFriction() { return m_Friction; }
     float GetDensity() { return m_Density; }
 

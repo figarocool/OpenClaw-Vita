@@ -1001,8 +1001,8 @@ void HumanView::ClawDiedDelegate(IEventDataPtr pEventData)
     shared_ptr<EventData_Claw_Died> pCastEventData =
         static_pointer_cast<EventData_Claw_Died>(pEventData);
 
-    // Like in the original game, the game is over when Claw loses his last life
-    if (pCastEventData->GetRemainingLives() <= 0)
+    // Come nell'originale, la partita finisce quando Claw muore senza vite di scorta
+    if (pCastEventData->GetRemainingLives() < 0)
     {
         TiXmlElement* pXmlGameOverMenuRoot = XmlResourceLoader::LoadAndReturnRootXmlElement("GAME_OVER_MENU.XML");
         assert(pXmlGameOverMenuRoot != NULL);

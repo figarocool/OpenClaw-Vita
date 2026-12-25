@@ -96,4 +96,7 @@
         <Friction>10.000000</Friction>
         <ClampToGround>false</ClampToGround>
     </PhysicsComponent>
+    <DamageAuraComponent>
+        <Damage>5</Damage>
+    </DamageAuraComponent>
 </Actor>

@@ -66,5 +66,6 @@
         <ActorFixture>
             <Size width="30" height="26" />
         </ActorFixture>
+        <Damage>5</Damage>
     </DamageAuraComponent>
 </Actor>

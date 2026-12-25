@@ -20,7 +20,7 @@
     <TimedTrapComponent>
         <StartDelay>0</StartDelay>
         <RepeatDelay>-1</RepeatDelay>
-        <Damage>10</Damage>
+        <Damage>20</Damage>
         <DamageArea frame="-1" left="-20" top="-60" right="20" bottom="60" />
     </TimedTrapComponent>
 </Actor>

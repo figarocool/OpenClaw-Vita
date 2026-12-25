@@ -122,6 +122,6 @@
             <Density>0.000000</Density>
             <Restitution>0.000000</Restitution>
         </ActorFixture>
-        <Damage>10</Damage>
+        <Damage>5</Damage>
     </DamageAuraComponent>
 </Actor>

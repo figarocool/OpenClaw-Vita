@@ -483,7 +483,8 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     {
         defaultCheckpointSave.checkpointIdx = m_pCurrentLevel->m_LoadedCheckpoint;
         defaultCheckpointSave.health = 100;
-        defaultCheckpointSave.lives = 7;
+        // Come nell'originale: si gioca anche con 0 vite di scorta
+        defaultCheckpointSave.lives = 2;
         defaultCheckpointSave.bulletCount = 10;
         defaultCheckpointSave.magicCount = 5;
         defaultCheckpointSave.dynamiteCount = 3;

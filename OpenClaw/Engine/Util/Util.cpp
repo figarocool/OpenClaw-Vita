@@ -321,9 +321,7 @@ namespace Util
             else if (IsInBetween(tileDesc->rect.left, 0, tileDesc->width - 1) && IsInBetween(tileDesc->rect.top, 0, tileDesc->height - 1) &&
                 (tileDesc->rect.right == tileDesc->width - 1) && IsInBetween(tileDesc->rect.bottom, 0, tileDesc->height - 1))
             {
-                LOG_ERROR("Case 12: Tile " + ToStr(tileDesc->tileId) + " not implemented !");
-                //myfile << "Tile 12" << endl;
-                //assert(false && "Paring rects case: 12");
+                // Se ne occupa il caso generale qui sotto
             }
             // My paper case (13) --- PAPERFIED
             // This yields 4 rectangles
@@ -364,6 +362,34 @@ namespace Util
         else
         {
             assert(false);
+        }
+
+        // Caso generale: il riquadro interno (bordi compresi) e fino a quattro pezzi attorno
+        if (tilePrototype->collisionRectangles.empty() && tileDesc->rect.right >= tileDesc->rect.left &&
+            tileDesc->rect.bottom >= tileDesc->rect.top)
+        {
+            const int left = tileDesc->rect.left;
+            const int top = tileDesc->rect.top;
+            const int right = tileDesc->rect.right + 1;
+            const int bottom = tileDesc->rect.bottom + 1;
+            const int width = tileDesc->width;
+            const int height = tileDesc->height;
+            const SDL_Rect inside = { left, top, right - left, bottom - top };
+            const SDL_Rect outside[] =
+            {
+                { 0, 0, width, top },
+                { 0, bottom, width, height - bottom },
+                { 0, top, left, bottom - top },
+                { right, top, width - right, bottom - top }
+            };
+            tilePrototype->collisionRectangles.push_back({ CollisionType(tileDesc->insideAttrib), inside });
+            for (const SDL_Rect& rect : outside)
+            {
+                if (rect.w > 0 && rect.h > 0)
+                {
+                    tilePrototype->collisionRectangles.push_back({ CollisionType(tileDesc->outsideAttrib), rect });
+                }
+            }
         }
 
         if (tilePrototype->collisionRectangles.empty())

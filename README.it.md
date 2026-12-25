@@ -72,7 +72,7 @@ In `ux0:data/openclaw/config.xml`:
 
 - **Codici dei trucchi**: ci sono quelli principali ([elenco](README.md#cheat-codes)), da scrivere con la tastiera durante il gioco. Mancano `MPMOONGOODIES`, `MPSUPERTHROW`, `MPCULTIST`, `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPOBJECTS`, `MPSTOPWATCH`, `MPNOINFO`, `MPDEVHEADS` e quelli per la risoluzione. Con `MPJORDAN` la velocità del salto è quella originale, l'altezza non è stata confrontata.
 - **Gabriel (livello 8)**: le sue scelte e i suoi tempi non sono ancora stati confrontati con l'originale.
-- Alcuni tempi degli oggetti, velocità dei proiettili, valori dei bonus e il numero di vite iniziali non sono ancora stati confrontati con l'originale.
+- Alcuni tempi degli oggetti, velocità dei proiettili e valori dei bonus non sono ancora stati confrontati con l'originale.
 
 ## Compilazione
 

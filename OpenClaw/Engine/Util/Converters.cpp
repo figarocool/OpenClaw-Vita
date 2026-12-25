@@ -35,6 +35,60 @@ static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
     pActorElem->SetAttribute("ZoneHeight", bFar ? 960 : bMiddle ? 600 : 311);
 }
 
+// Dove poggia Claw su ogni piattaforma, livello per livello. Misure prese dall'originale
+static void SetPlatform(TiXmlElement* pActorElem, const std::string& logic, int level)
+{
+    struct Shape { int left; int top; int right; };
+    static const Shape s_Elevators[15] = { { -44, -8, 46 },
+        { -32, -8, 36 }, { -44, -8, 46 }, { -34, -16, 36 }, { -44, -18, 46 }, { -27, -5, 27 }, { -36, -3, 35 }, { -60, 70, 74 },
+        { -44, -8, 46 }, { -44, -8, 46 }, { -88, -20, 94 }, { -32, -6, 30 }, { -22, -18, 18 }, { -44, -8, 46 }, { -34, -6, 23 } };
+    Shape shape;
+    if (logic == "MarrowFloor")
+    {
+        shape = { -88, -20, 94 };
+    }
+    else if (logic.find("Elevator") != std::string::npos)
+    {
+        shape = s_Elevators[level];
+    }
+    else if (logic.compare(0, 9, "TogglePeg") == 0)
+    {
+        shape = { -24, -8, 24 };
+        if (level == 2) { shape = { -24, -6, 38 }; }
+        else if (level == 5) { shape = { -27, -6, 25 }; }
+        else if (level == 8) { shape = { -24, -8, 32 }; }
+        else if (level == 11) { shape = { -32, -6, 30 }; }
+        else if (level == 14) { shape = { -34, -6, 24 }; }
+    }
+    else if (logic.compare(0, 12, "CrumblingPeg") == 0)
+    {
+        shape = { -24, -46, 24 };
+        if (level == 6) { shape = { -36, -32, 35 }; }
+    }
+    else if (logic.compare(0, 13, "SteppingStone") == 0)
+    {
+        shape = { -16, -1, 16 };
+        if (level == 7) { shape = { -7, -10, 22 }; }
+        else if (level == 8) { shape = { -24, -10, 30 }; }
+    }
+    else if (logic == "SpringBoard")
+    {
+        shape = { -32, 10, 24 };
+        if (level == 7 || level == 12) { shape = { -24, 89, 23 }; }
+    }
+    else if (logic == "WaterRock")
+    {
+        shape = { -25, 90, 25 };
+    }
+    else
+    {
+        return;
+    }
+    pActorElem->SetAttribute("PlatformLeft", shape.left);
+    pActorElem->SetAttribute("PlatformTop", shape.top);
+    pActorElem->SetAttribute("PlatformRight", shape.right);
+}
+
 TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 {
     EnemyBrain::ClearJumpSwitches();
@@ -383,6 +437,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         for (TiXmlNode* pNew = pLastBefore->NextSibling(); pNew != NULL; pNew = pNew->NextSibling())
         {
             SetZone(pNew->ToElement(), logic);
+            SetPlatform(pNew->ToElement(), logic, levelNumber);
         }
     }
 

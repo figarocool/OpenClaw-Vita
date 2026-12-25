@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <memory>
 #include <map>
+#include <vector>
 
 #include "../SharedDefines.h"
 
@@ -105,6 +106,13 @@ public:
     bool IsSleeping() const { return m_bSleeping; }
     void SetSleeping(bool bSleeping);
 
+    // Piattaforma su cui Claw puo' stare: bordo sinistro, riga di sopra e bordo destro attorno al suo punto
+    bool HasPlatform() const { return m_bHasPlatform; }
+    int GetPlatformLeft() const { return m_PlatformLeft; }
+    int GetPlatformTop() const { return m_PlatformTop; }
+    int GetPlatformRight() const { return m_PlatformRight; }
+    static const std::vector<Actor*>& GetPlatforms() { return s_Platforms; }
+
     //=========================================================================
     // Some components are accessed REALLY often so it makes sense to just
     // put them here and dont use the templated GetComponent method
@@ -114,6 +122,11 @@ public:
     inline shared_ptr<PhysicsComponent> GetPhysicsComponent() { return m_pPhysicsComponent; }
 
 private:
+    static std::vector<Actor*> s_Platforms;
+    bool m_bHasPlatform = false;
+    int m_PlatformLeft = 0;
+    int m_PlatformTop = 0;
+    int m_PlatformRight = 0;
     int m_ZoneWidth = 0;
     int m_ZoneHeight = 0;
     bool m_bSleeping = false;

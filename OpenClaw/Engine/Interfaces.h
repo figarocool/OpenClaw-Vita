@@ -624,6 +624,7 @@ public:
     // Physics actor states
     virtual void VStopActor(uint32_t actorId) = 0;
     virtual Point VGetVelocity(uint32_t actorId) = 0;
+    virtual class b2Body* VGetActorBody(uint32_t actorId) = 0;
     virtual void SetVelocity(uint32_t actorId, const Point& velocity) = 0;
     virtual void VTranslate(uint32_t actorId, const Point& dir) = 0;
     virtual void VSetLinearSpeed(uint32_t actorId, const Point& speed) = 0;

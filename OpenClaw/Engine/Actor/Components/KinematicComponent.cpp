@@ -259,7 +259,7 @@ void KinematicComponent::OnMoved(Point newPosition)
             shared_ptr<PhysicsComponent> pPhysicsComponent = pActor->GetPhysicsComponent();
 
             // Provide sanity check
-            if (pPhysicsComponent && pPhysicsComponent->GetNumFootContacts() == 0)
+            if (pPhysicsComponent && pPhysicsComponent->GetNumFootContacts() == 0 && !pPhysicsComponent->IsSupportedBy(m_pOwner->GetGUID()))
             {
                 RemoveCarriedBody(pCarriedBody);
                 continue;

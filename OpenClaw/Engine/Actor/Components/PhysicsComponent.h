@@ -66,7 +66,9 @@ public:
     void OnDetachedFromRope();
 
     int32 GetNumFootContacts() { return m_NumFootContacts; }
-    bool IsOnGround() { return m_NumFootContacts > 0 || m_bOnEdge || m_bOnTileFloor; }
+    bool IsOnGround() { return m_NumFootContacts > 0 || m_bOnEdge || m_bOnTileFloor || m_SupportId != 0; }
+    bool IsSupportedBy(uint32 actorId) const { return actorId != 0 && m_SupportId == actorId; }
+    void FollowSupport();
     bool IsInAir() { return m_IsFalling || m_IsJumping; }
     bool IsFalling() { return m_IsFalling; }
     bool IsJumping() { return m_IsJumping; }
@@ -207,6 +209,13 @@ private:
     void MoveThroughTiles(int& x, int& y, int targetX, int targetY);
     void StepThroughTiles(int& x, int& y, int targetX, int targetY);
     void HoldOnTiles(uint32 msDiff);
+    // Piattaforme: Claw ci poggia sopra con la regola dell'originale, senza contatti fisici
+    void SetSupport(Actor* pPlatform);
+    void UpdateSupport();
+    bool IsOverPlatform(Actor* pPlatform, int x, int& standY);
+    void LandOnPlatform(int x, int oldY, int& newY, uint32 msDiff);
+    uint32 m_SupportId = 0;
+    Point m_SupportPosition;
     bool m_bFollowsTiles = false;
     bool m_bOnTileFloor = false;
     bool m_bLanded = false;

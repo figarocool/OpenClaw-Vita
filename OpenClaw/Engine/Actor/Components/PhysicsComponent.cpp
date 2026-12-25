@@ -6,6 +6,11 @@
 #include "../../Graphics2D/Image.h"
 
 #include "PositionComponent.h"
+#include "KinematicComponent.h"
+#include "PathElevatorComponent.h"
+#include "SpringBoardComponent.h"
+#include "SteppingGroundComponent.h"
+#include "AIComponents/CrumblingPegAIComponent.h"
 #include "ControllableComponent.h"
 #include "ControllerComponents/PowerupComponent.h"
 
@@ -479,6 +484,156 @@ void PhysicsComponent::MoveThroughTiles(int& x, int& y, int targetX, int targetY
     }
 }
 
+static Point RoundPoint(const Point& point)
+{
+    return Point(floor(point.x + 0.5), floor(point.y + 0.5));
+}
+
+// I corpi fermi possono avere il centro spostato: per loro vale il punto dell'oggetto
+static Point GetPlatformPosition(IGamePhysics* pPhysics, Actor* pPlatform)
+{
+    const bool bMoves = pPlatform->GetRawComponent<KinematicComponent>() || pPlatform->GetRawComponent<PathElevatorComponent>();
+    return RoundPoint(bMoves ? pPhysics->VGetPosition(pPlatform->GetGUID()) : pPlatform->GetPositionComponent()->GetPosition());
+}
+
+static Actor* FindPlatform(uint32 actorId)
+{
+    for (Actor* pPlatform : Actor::GetPlatforms())
+    {
+        if (pPlatform->GetGUID() == actorId)
+        {
+            return pPlatform;
+        }
+    }
+    return NULL;
+}
+
+// Claw tocca la piattaforma se i suoi 33 punti di larghezza passano sopra la riga
+bool PhysicsComponent::IsOverPlatform(Actor* pPlatform, int x, int& standY)
+{
+    const uint32 id = pPlatform->GetGUID();
+    if (pPlatform->IsSleeping() || !m_pPhysics->VIsActive(id))
+    {
+        return false;
+    }
+    const Point position = GetPlatformPosition(m_pPhysics.get(), pPlatform);
+    standY = (int)position.y + pPlatform->GetPlatformTop() - 1 - CLAW_BOTTOM;
+    return x + CLAW_SIDE >= position.x + pPlatform->GetPlatformLeft() && x - CLAW_SIDE <= position.x + pPlatform->GetPlatformRight();
+}
+
+// Avvisa la piattaforma quando Claw sale e quando scende
+void PhysicsComponent::SetSupport(Actor* pPlatform)
+{
+    const uint32 newId = pPlatform ? pPlatform->GetGUID() : 0;
+    if (newId == m_SupportId)
+    {
+        return;
+    }
+    b2Body* pBody = m_pPhysics->VGetActorBody(m_pOwner->GetGUID());
+    if (Actor* pOld = FindPlatform(m_SupportId))
+    {
+        if (auto pElevator = pOld->GetRawComponent<KinematicComponent>()) { pElevator->RemoveCarriedBody(pBody); }
+        if (auto pSpring = pOld->GetRawComponent<SpringBoardComponent>()) { pSpring->OnActorEndContact(m_pOwner.get()); }
+    }
+    m_SupportId = newId;
+    if (pPlatform)
+    {
+        m_SupportPosition = GetPlatformPosition(m_pPhysics.get(), pPlatform);
+        if (auto pElevator = pPlatform->GetRawComponent<KinematicComponent>()) { pElevator->AddCarriedBody(pBody); }
+        if (auto pSpring = pPlatform->GetRawComponent<SpringBoardComponent>()) { pSpring->OnActorBeginContact(m_pOwner.get()); }
+        if (auto pPeg = pPlatform->GetRawComponent<CrumblingPegAIComponent>()) { pPeg->OnContact(pBody); }
+        if (auto pStone = pPlatform->GetRawComponent<SteppingGroundComponent>()) { pStone->OnActorContact(m_pOwner.get()); }
+    }
+}
+
+// Controlla che Claw stia ancora sulla sua piattaforma, o se ne tocca un'altra alla stessa altezza
+void PhysicsComponent::UpdateSupport()
+{
+    if (m_AirState == AirState_Jump || m_IsClimbing || m_pControllableComponent->VIsAttachedToRope() || m_pControllableComponent->IsDying())
+    {
+        SetSupport(NULL);
+        return;
+    }
+    const Point position = RoundPoint(m_pPhysics->VGetPosition(m_pOwner->GetGUID()));
+    int standY = 0;
+    Actor* pCurrent = FindPlatform(m_SupportId);
+    if (pCurrent && IsOverPlatform(pCurrent, (int)position.x, standY) && abs(standY - (int)position.y) <= 1)
+    {
+        return;
+    }
+    Actor* pFound = NULL;
+    for (Actor* pPlatform : Actor::GetPlatforms())
+    {
+        if (m_AirState == AirState_None && IsOverPlatform(pPlatform, (int)position.x, standY) && standY == (int)position.y)
+        {
+            pFound = pPlatform;
+            break;
+        }
+    }
+    SetSupport(pFound);
+}
+
+// In caduta si ferma sulla prima riga che i piedi attraversano
+void PhysicsComponent::LandOnPlatform(int x, int oldY, int& newY, uint32 msDiff)
+{
+    Actor* pFound = NULL;
+    for (Actor* pPlatform : Actor::GetPlatforms())
+    {
+        int standY = 0;
+        if (!IsOverPlatform(pPlatform, x, standY) || standY > newY)
+        {
+            continue;
+        }
+        // Una piattaforma che sale puo' avere gia' passato i piedi
+        const double rise = -m_pPhysics->VGetVelocity(pPlatform->GetGUID()).y * METERS_TO_PIXELS * msDiff / 1000.0;
+        if (oldY <= standY + (int)ceil((std::max)(0.0, rise)))
+        {
+            newY = standY;
+            pFound = pPlatform;
+        }
+    }
+    if (pFound)
+    {
+        m_bLanded = true;
+        SetSupport(pFound);
+    }
+}
+
+// Dopo il passo della fisica la piattaforma si e' mossa: Claw si sposta degli stessi punti
+void PhysicsComponent::FollowSupport()
+{
+    Actor* pPlatform = FindPlatform(m_SupportId);
+    if (!pPlatform)
+    {
+        return;
+    }
+    const uint32 actorId = m_pOwner->GetGUID();
+    const Point platform = GetPlatformPosition(m_pPhysics.get(), pPlatform);
+    const int moveX = (int)(platform.x - m_SupportPosition.x);
+    const int moveY = (int)(platform.y - m_SupportPosition.y);
+    m_SupportPosition = platform;
+    if ((moveX == 0 && moveY == 0) || abs(moveX) > 32 || abs(moveY) > 32)
+    {
+        return;
+    }
+    const Point position = RoundPoint(m_pPhysics->VGetPosition(actorId));
+    int x = (int)position.x;
+    int y = (int)position.y;
+    if (moveX != 0 && !IsWallAt(x + moveX + (moveX > 0 ? CLAW_SIDE : -CLAW_SIDE), y))
+    {
+        x += moveX;
+    }
+    if (moveY < 0)
+    {
+        y += moveY;
+    }
+    for (int i = 0; i < moveY && !HasTileFloor(x, y); i++)
+    {
+        y++;
+    }
+    m_pPhysics->VSetPosition(actorId, Point(x, y));
+}
+
 // Fermo a terra mentre attacca, si abbassa o viene colpito
 void PhysicsComponent::HoldOnTiles(uint32 msDiff)
 {
@@ -487,7 +642,7 @@ void PhysicsComponent::HoldOnTiles(uint32 msDiff)
     const int x = (int)floor(position.x + 0.5);
     const int y = (int)floor(position.y + 0.5);
     m_bOnTileFloor = HasTileFloor(x, y);
-    if (!m_bOnTileFloor || msDiff == 0 || m_pMovingPlatformContact)
+    if ((!m_bOnTileFloor && m_SupportId == 0) || msDiff == 0 || m_pMovingPlatformContact)
     {
         return;
     }
@@ -523,9 +678,9 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     m_bFollowsTiles = true;
     m_bOnTileFloor = m_AirState != AirState_Jump && HasTileFloor(tileX, tileY);
     // Oggetti su cui si puo' stare: in caduta contano solo se lo hanno davvero fermato
-    const bool bOnActor = m_bOnEdge || m_bOnActorFloor || !m_OverlappingKinematicBodiesList.empty();
+    const bool bOnActor = m_SupportId != 0 || m_bOnEdge || m_bOnActorFloor || !m_OverlappingKinematicBodiesList.empty();
     const bool bGround = m_AirState == AirState_Fall
-        ? m_bLanded || (bOnActor && (m_bOnEdge || y < m_ExpectedY - 1.0))
+        ? m_bLanded || (bOnActor && (m_bOnEdge || y < m_ExpectedY - 1.0) && m_SupportId == 0)
         : m_AirState == AirState_None && (m_bOnTileFloor || bOnActor);
 
     // In che stato si trova
@@ -620,7 +775,7 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
         const bool bHeld = m_bOnEdge && velocity.y >= 0;
         m_pPhysics->VSetGravityScale(actorId, bHeld ? 0.0f : m_GravityScale);
 
-        const bool bOnTiles = m_bOnTileFloor && !m_pMovingPlatformContact;
+        const bool bOnTiles = (m_bOnTileFloor || m_SupportId != 0) && !m_pMovingPlatformContact;
         const int startX = tileX;
         const int groundY = tileY;
         const int wantedX = (int)floor(position.x + velocity.x * METERS_TO_PIXELS * seconds + 0.5);
@@ -665,11 +820,16 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     m_AirY += distance;
     m_AirSpeed = (std::min)(1000.0, m_AirSpeed + CLAW_GRAVITY * seconds);
     double newY = y + RoundLikeOriginal(distance, m_RestY);
+    const int oldTileY = tileY;
     if (m_AirState == AirState_Jump && (m_AirSpeed >= 0 || newY < m_JumpTargetY))
     {
         newY = m_JumpTargetY;
     }
     MoveThroughTiles(tileX, tileY, (int)floor(position.x + velocity.x * METERS_TO_PIXELS * seconds + 0.5), (int)floor(newY + 0.5));
+    if (m_AirState == AirState_Fall)
+    {
+        LandOnPlatform(tileX, oldTileY, tileY, msDiff);
+    }
     velocity.x = (tileX - position.x) / seconds / METERS_TO_PIXELS;
     newY = tileY;
     m_ExpectedY = newY;
@@ -706,7 +866,7 @@ void PhysicsComponent::UpdateEdgeSupport()
     m_bOnActorFloor = false;
 
     if (GetVelocity().y > -1.0 && !m_IsClimbing && !m_bIsForcedUp && !m_pMovingPlatformContact &&
-        m_OverlappingKinematicBodiesList.empty() && !m_pControllableComponent->VIsAttachedToRope() &&
+        m_OverlappingKinematicBodiesList.empty() && m_SupportId == 0 && !m_pControllableComponent->VIsAttachedToRope() &&
         m_pControllableComponent->InPhysicsCapableState())
     {
         // Solo un piano che i piedi hanno appena attraversato dall'alto
@@ -765,6 +925,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
     assert(m_NumFootContacts >= 0);
     m_bFollowsTiles = false;
     m_bOnTileFloor = false;
+    UpdateSupport();
     if (m_AirState != AirState_Jump)
     {
         UpdateEdgeSupport();

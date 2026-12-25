@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <tinyxml.h>
 
 #include "../SharedDefines.h"
@@ -8,6 +9,8 @@
 
 #include "Components/PositionComponent.h"
 #include "Components/PhysicsComponent.h"
+
+std::vector<Actor*> Actor::s_Platforms;
 
 Actor::Actor(uint32 actorGUID)
 {
@@ -34,6 +37,13 @@ bool Actor::Init(TiXmlElement* data)
     }
     data->Attribute("ZoneWidth", &m_ZoneWidth);
     data->Attribute("ZoneHeight", &m_ZoneHeight);
+    if (data->Attribute("PlatformTop", &m_PlatformTop) != NULL)
+    {
+        data->Attribute("PlatformLeft", &m_PlatformLeft);
+        data->Attribute("PlatformRight", &m_PlatformRight);
+        m_bHasPlatform = true;
+        s_Platforms.push_back(this);
+    }
     //_resource = data->Attribute("resource");
 
     /*LOG_TAG("Actor", "Constructor: Initializing actor: " + _name + ", GUID: " + std::to_string(_GUID) +
@@ -66,6 +76,7 @@ void Actor::Destroy()
     //LOG("Destroying actor: " + _name);
     // Remove references (Actor has components and Component has an owner)
     // This actor and component won't be freed without it!
+    s_Platforms.erase(std::remove(s_Platforms.begin(), s_Platforms.end(), this), s_Platforms.end());
     m_pPositionComponent.reset();
     m_pPhysicsComponent.reset();
     _components.clear();

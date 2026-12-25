@@ -216,6 +216,15 @@ bool ClawPhysics::VInitialize()
 //
 void ClawPhysics::VSyncVisibleScene()
 {
+    // Prima Claw segue la piattaforma su cui sta
+    if (StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor())
+    {
+        if (pClaw->GetPhysicsComponent())
+        {
+            pClaw->GetPhysicsComponent()->FollowSupport();
+        }
+    }
+
     // check all the existing actor's bodies for changes. 
     //  If there is a change, send the appropriate event for the game system.
 
@@ -1453,7 +1462,8 @@ public:
     {
         // Solo oggetti: per le caselle c'e' VGetTileType
         if (fixture->IsSensor() || fixture->GetBody()->GetType() != b2_staticBody || !fixture->GetBody()->GetUserData() ||
-            !(fixture->GetFilterData().categoryBits & (CollisionFlag_Solid | CollisionFlag_Ground)))
+            !(fixture->GetFilterData().categoryBits & (CollisionFlag_Solid | CollisionFlag_Ground)) ||
+            static_cast<Actor*>(fixture->GetBody()->GetUserData())->HasPlatform())
         {
             return -1.0f;
         }

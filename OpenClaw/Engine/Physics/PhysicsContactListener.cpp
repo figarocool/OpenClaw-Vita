@@ -107,8 +107,25 @@ static bool IsTriggerFixture(FixtureType fixtureType)
 // PhysicsContactListener::BeginContact
 //
 
+// Claw sulle piattaforme non usa i contatti: se ne occupa PhysicsComponent
+static bool IsClawOnPlatform(b2Contact* pContact)
+{
+    Actor* pFirst = static_cast<Actor*>(pContact->GetFixtureA()->GetBody()->GetUserData());
+    Actor* pSecond = static_cast<Actor*>(pContact->GetFixtureB()->GetBody()->GetUserData());
+    if (!pFirst || !pSecond || pContact->GetFixtureA()->IsSensor() || pContact->GetFixtureB()->IsSensor())
+    {
+        return false;
+    }
+    return (pFirst->HasPlatform() && pSecond->GetName() == "Claw") || (pSecond->HasPlatform() && pFirst->GetName() == "Claw");
+}
+
 void PhysicsContactListener::BeginContact(b2Contact* pContact)
 {
+    if (IsClawOnPlatform(pContact))
+    {
+        pContact->SetEnabled(false);
+        return;
+    }
     b2Fixture* pFixtureA = pContact->GetFixtureA();
     b2Fixture* pFixtureB = pContact->GetFixtureB();
 
@@ -634,6 +651,11 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
 
 void PhysicsContactListener::EndContact(b2Contact* pContact)
 {
+    if (IsClawOnPlatform(pContact))
+    {
+        pContact->SetEnabled(false);
+        return;
+    }
     b2Fixture* pFixtureA = pContact->GetFixtureA();
     b2Fixture* pFixtureB = pContact->GetFixtureB();
 
@@ -824,6 +846,11 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
 
 void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold)
 {
+    if (IsClawOnPlatform(pContact))
+    {
+        pContact->SetEnabled(false);
+        return;
+    }
     // Quando Claw segue le regole dell'originale, muri e soffitti li controlla PhysicsComponent
     b2Fixture* pTile = pContact->GetFixtureA();
     b2Fixture* pOther = pContact->GetFixtureB();

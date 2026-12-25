@@ -51,6 +51,7 @@ public:
     // Physics actor states
     virtual void VStopActor(uint32_t actorId) override;
     virtual Point VGetVelocity(uint32_t actorId) override;
+    virtual b2Body* VGetActorBody(uint32_t actorId) override { return FindBox2DBody(actorId); }
     virtual void SetVelocity(uint32_t actorId, const Point& velocity) override;
     virtual void VTranslate(uint32_t actorId, const Point& dir) override;
     virtual void VAddLinearSpeed(uint32_t actorId, const Point& speedIncrement) override;
@@ -212,6 +213,7 @@ public:
     // Physics actor states
     virtual void VStopActor(uint32_t actorId) override { }
     virtual Point VGetVelocity(uint32_t actorId) override { return Point(); }
+    virtual b2Body* VGetActorBody(uint32_t actorId) override { return NULL; }
     virtual void SetVelocity(uint32_t actorId, const Point& velocity) override { }
     virtual void VTranslate(uint32_t actorId, const Point& dir) override { }
     virtual void VAddLinearSpeed(uint32_t actorId, const Point& speedIncrement) override { }

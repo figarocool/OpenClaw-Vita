@@ -4,109 +4,90 @@
 #include "../EnemyAIStateComponent.h"
 #include "../../TriggerComponents/TriggerComponent.h"
 
-enum GabrielActionType
-{
-    GabrielActionType_None,
-    GabrielActionType_ThrowBombs,
-    GabrielActionType_SummonPirate,
-    GabrielActionType_FireCannon
-};
-
-// I can hardcode this, no point to make this data driven
-struct GabrielAction
-{
-    GabrielAction()
-    {
-        actionType = GabrielActionType_None;
-        probability = 0;
-        reuseTime = 0;
-        timeSinceLastUse = 0;
-    }
-
-    bool CanBeUsed()
-    {
-        return reuseTime < timeSinceLastUse;
-    }
-
-    GabrielActionType actionType;
-    int probability;
-    int reuseTime;
-    int timeSinceLastUse;
-};
-
-typedef std::vector<GabrielAction> GabrielActionList;
-
 class GabrielCannonComponent;
 class FollowableComponent;
+
+// Gabriel (livello 8), con le regole dell'originale: a ogni attesa sceglie alla pari
+// tra bombe, pirata e cannone. Lo feriscono solo le sue cannonate: ne servono cinque.
 class GabrielAIStateComponent : public BaseBossAIStateComponennt, public AnimationObserver
 {
 public:
     GabrielAIStateComponent();
-    virtual ~GabrielAIStateComponent();
 
     static const char* g_Name;
     virtual const char* VGetName() const override { return g_Name; }
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
-
     virtual void VOnWorldFinishedLoading() override;
 
     // EnemyAIStateComponent API
-
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainGabriel; }
-
     virtual void VUpdate(uint32 msDiff) override;
-
-    // Can enemy enter this state ?
     virtual bool VCanEnter() override { return true; }
 
-    //virtual int VGetPriority() override;
-
     // AnimationObserver API
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
-    virtual void VOnAnimationLooped(Animation* pAnimation) override;
+    virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
 
     // HealthObserver API
-    virtual void VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId) override;
+    virtual bool VCanResistDamage(DamageType damageType, Point impactPoint) override { return true; }
+    virtual void VOnResistDamage(DamageType damageType, Point impactPoint) override;
+
+    // Colpito dal suo cannone
+    void OnCannonHit();
+    double GetY();
+    bool IsInFight() const { return m_IsActive && m_bBossFightStarted && !IsDying(); }
 
 protected:
     virtual void VOnBossFightStarted() override;
     virtual void VOnBossFightEnded(bool isBossDead) override;
 
 private:
-    std::string m_IdleAnim;
-    std::string m_ThrowBombAnim;
-    std::string m_FireCannonAnim;
-    std::string m_SpawnPirateAnim;
+    enum Phase
+    {
+        Phase_Idle, Phase_Bombs, Phase_Pirate, Phase_Cannon, Phase_Blocked, Phase_Hit,
+        Phase_DeathTalk, Phase_DeathJump, Phase_DeathLand, Phase_DeathLast, Phase_Gone
+    };
 
-    SoundList m_ThrowBombSoundList;
-    SoundList m_SpawnPirateSoundList;
-    SoundList m_FireCannonSoundList;
+    // Bombe in volo e pirati che saltano giu' dalla nave
+    struct Flying { uint32 actorId; Point position; Point speed; bool bJumping; };
 
-    int m_ThrowBombAnimFrameIdx;
-    int m_FireCannonAnimFrameIdx;
+    bool IsDying() const { return m_Phase >= Phase_DeathTalk; }
+    void SetPhase(Phase phase, const std::string& animation, int duration, int delay = 0);
+    void StartIdle();
+    void StartBombs();
+    void StartPirate();
+    void StartCannon();
+    void EndPhase();
+    void ThrowBombs();
+    void CallPirate();
+    void UpdateBombs(double seconds);
+    void UpdateArrivals(double seconds);
+    int CountPirates();
+    void ClearHelpers();
+    int Say(const char* pSound);
 
-    int m_NumThrownBombs;
-    int m_NumSpawnedPirates;
-    int m_BombDamage;
-
-    int m_ActionMinInterval;
-    int m_ActionMaxInterval;
-
-    GabrielActionList m_GabrielActionList;
-
-    //------------------------------------
     GabrielCannonComponent* m_pGabrielCannonComponent;
-    AnimationComponent* m_pAnimationComponent;
     FollowableComponent* m_pQuestionMark;
 
-    int m_TimeSinceLastAction;
-    int m_CurrActionDelay;
+    Phase m_Phase;
+    int m_Time;          // da quando la fase e' iniziata
+    int m_Delay;         // attesa prima che parta l'animazione
+    int m_Duration;      // attesa piu' animazione
+    int m_FlipTime;
+    int m_BlockCooldown;
+    int m_CannonHits;
+    bool m_bEventDone;
+    Point m_Home;
+    Point m_FallPosition;
+    Point m_FallSpeed;
 
-    bool m_bShouldThrowBombs;
+    std::vector<Flying> m_Bombs;
+    std::vector<Flying> m_Arrivals;
+    std::vector<uint32> m_Pirates;
+    std::vector<std::pair<uint32, int> > m_Explosions;   // chi e tempo rimasto
 };
 
 class GabrielCannonButtonComponent : public ActorComponent, public TriggerObserver
@@ -140,7 +121,7 @@ private:
     ActorRenderComponent* m_pRenderComponent;
 };
 
-class GabrielCannonComponent : public ActorComponent, public AnimationObserver
+class GabrielCannonComponent : public ActorComponent
 {
 public:
     GabrielCannonComponent();
@@ -155,19 +136,22 @@ public:
 
     virtual void VOnWorldFinishedLoading() override;
 
+    // Gabriel tira la leva
     void Fire();
-    void Rise();
-    bool IsReadyToFire();
-
-    // AnimationObserver API
-    virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
-    virtual void VOnAnimationLooped(Animation* pAnimation) override;
-    virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
-    virtual void VOnAnimationChanged(Animation* pOldAnimation, Animation* pNewAnimation) override;
+    // Claw preme il pulsante. Falso se era gia' premuto
+    bool Press();
 
 private:
+    enum State { State_Home, State_Rising, State_Dropping, State_Firing };
+
     void BossFightStartedDelegate(IEventDataPtr pEvent);
     void BossFightEndedDelegate(IEventDataPtr pEvent);
+
+    void SetState(State state, const std::string& animation, int duration);
+    void Reset();
+    void Shoot();
+    void UpdateSwitch(uint32 msDiff);
+    void UpdateBall(uint32 msDiff);
 
     std::string m_HorizontalFireAnim;
     std::string m_VerticalFireAnim;
@@ -178,17 +162,25 @@ private:
     std::string m_CannonRiseSound;
     std::string m_CannonDropSound;
 
-    int m_HorizontalFireAnimIdx;
-    int m_VerticalFireAnimIdx;
-
     //-----------
     GabrielCannonButtonComponent* m_pCannonButton;
-    HealthComponent* m_pGabrielHealthComponent;
+    GabrielAIStateComponent* m_pGabriel;
     AnimationComponent* m_pAnimationComponent;
-    bool m_bQueuedRise;
+
+    State m_State;
+    int m_TimeLeft;
+    bool m_bActive;
+    bool m_bPressed;
+    bool m_bFireRequested;
+    bool m_bFired;
+    bool m_bVertical;
+
     int m_SwitchTime;
     uint32 m_SwitchId;
-    bool m_bActive;
+
+    // Palla sparata in su
+    uint32 m_BallId;
+    Point m_BallPosition;
 };
 
 #endif

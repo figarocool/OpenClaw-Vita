@@ -90,7 +90,6 @@ Type them during the game, on a keyboard, as in the original:
 ## What is still different
 
 - **Cheat codes**: these do not work yet: `MPMOONGOODIES`, `MPSUPERTHROW`, `MPCULTIST`, `MPSPOOKY`, `MPSHADOW`, `MPHAUNTED`, `MPTOPLESS`, `MPMIDLESS`, `MPBOTLESS`, `MPOBJECTS`, `MPSTOPWATCH`, `MPNOINFO`, `MPDEVHEADS` and the video mode codes. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
-- **Gabriel (level 8)**: his choices and timings have not been compared with the original yet.
 - Some object timings, projectile speeds and item values have not been compared with the original yet.
 
 ## Building

@@ -627,10 +627,19 @@ bool ClawControllableComponent::IsTeetering()
     }
 
     const Point position = m_pPositionComponent->GetPosition();
-    const bool bFacesLeft = m_Direction == Direction_Left;
+    // Sul bordo guarda sempre verso il vuoto, da qualunque parte arrivi
+    const auto faceTheVoid = [this]()
+    {
+        const Direction direction = m_bTeetersLeft ? Direction_Left : Direction_Right;
+        if (m_bTeeters && m_Direction != direction)
+        {
+            VOnDirectionChange(direction);
+        }
+        return m_bTeeters;
+    };
     if (fabs(position.x - m_TeeterCheck.x) < 0.5 && fabs(position.y - m_TeeterCheck.y) < 0.5)
     {
-        return m_bTeeters && bFacesLeft == m_bTeetersLeft;
+        return faceTheVoid();
     }
     m_TeeterCheck = position;
     m_bTeeters = false;
@@ -656,10 +665,9 @@ bool ClawControllableComponent::IsTeetering()
         }
     }
 
-    // Solo se guarda verso il vuoto
     m_bTeeters = true;
     m_bTeetersLeft = bRight;
-    return bFacesLeft == m_bTeetersLeft;
+    return faceTheVoid();
 }
 
 // Una frase alla volta: se sta gia' parlando lascia perdere

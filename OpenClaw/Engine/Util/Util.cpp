@@ -67,21 +67,8 @@ namespace Util
     {
         assert(num >= 0 && num < 1000);
 
-        std::stringstream ss;
-        if (num >= 100)
-        {
-            ss << num;
-        }
-        else if (num >= 10)
-        {
-            ss << (int32_t)0 << num;
-        }
-        else
-        {
-            ss << (int32_t)0 << (int32_t)0 << num;
-        }
-
-        return ss.str();
+        const char digits[] = { (char)('0' + num / 100 % 10), (char)('0' + num / 10 % 10), (char)('0' + num % 10) };
+        return std::string(digits, 3);
     }
 
     SDL_Rect WwdRectToSDLRect(WwdRect& rect)

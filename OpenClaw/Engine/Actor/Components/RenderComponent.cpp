@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 
 const char* ActorRenderComponent::g_Name = "ActorRenderComponent";
 const char* TilePlaneRenderComponent::g_Name = "TilePlaneRenderComponent";
@@ -25,6 +26,97 @@ const char* HUDRenderComponent::g_Name = "HUDRenderComponent";
 // BaseRenderComponent Implementation
 //
 //=================================================================================================
+
+// Un'immagine di un personaggio: quale file, con che nome la cerca l'animazione
+struct ImageToLoad
+{
+    std::string path;
+    std::string fileName;   // Nome del file senza cartella
+    std::string key;        // Nome usato dal personaggio, di solito frameXXX
+    int devHead;            // Gruppo del tesoro, -1 se non serve
+};
+
+// Le immagini che corrispondono a un percorso come /GAME/IMAGES/TREASURE/COINS/*.PID.
+// I file dell'archivio non cambiano: l'elenco si prepara la prima volta e poi si riusa. Rifarlo per ogni
+// moneta che usciva da un nemico era una delle cause degli scatti sulla Vita
+static const std::vector<ImageToLoad>& GetImagesToLoad(const std::string& imagesPath, bool bAlwaysRename)
+{
+    static std::map<std::pair<std::string, bool>, std::vector<ImageToLoad>> s_KnownPaths;
+    const auto pathKey = std::make_pair(imagesPath, bAlwaysRename);
+    auto known = s_KnownPaths.find(pathKey);
+    if (known != s_KnownPaths.end())
+    {
+        return known->second;
+    }
+
+    // Solo i file di questa cartella, non quelli delle cartelle dentro
+    const std::string imageDir = imagesPath.substr(0, imagesPath.find_last_of("/"));
+    const std::vector<std::string> allPathNames = g_pApp->GetResourceCache()->GetAllFilesInDirectory(imageDir.c_str());
+
+    std::string pattern(imagesPath);
+    std::transform(pattern.begin(), pattern.end(), pattern.begin(), (int(*)(int)) std::tolower);
+    std::vector<std::string> matchingPathNames;
+    for (const std::string& imagePath : allPathNames)
+    {
+        if (WildcardMatch(pattern.c_str(), imagePath.c_str()))
+        {
+            matchingPathNames.push_back(imagePath);
+        }
+    }
+
+    // Alcune decorazioni hanno una sola immagine senza numero (es. GONG/GONG.PID)
+    if (matchingPathNames.empty() &&
+        pattern.size() > 6 && pattern.compare(pattern.size() - 6, 6, "*1.pid") == 0)
+    {
+        for (const std::string& imagePath : allPathNames)
+        {
+            if (WildcardMatch("*.pid", imagePath.c_str()))
+            {
+                matchingPathNames.push_back(imagePath);
+                break;
+            }
+        }
+    }
+
+    std::vector<ImageToLoad> images;
+    for (const std::string& imagePath : matchingPathNames)
+    {
+        // Only load known image formats
+        if (!WildcardMatch("*.pid", imagePath.c_str()))
+        {
+            continue;
+        }
+
+        ImageToLoad toLoad;
+        toLoad.path = imagePath;
+        toLoad.fileName = StripPathAndExtension(imagePath);
+        toLoad.key = toLoad.fileName;
+        toLoad.devHead = -1;
+
+        std::string upperPath = imagePath;
+        std::transform(upperPath.begin(), upperPath.end(), upperPath.begin(), (int(*)(int))std::toupper);
+        if (upperPath.find("GAME/IMAGES/TREASURE/") != std::string::npos)
+        {
+            if (upperPath.find("/GECKOS/") != std::string::npos || upperPath.find("/SCEPTERS/") != std::string::npos) { toLoad.devHead = 0; }
+            else if (upperPath.find("/CROSSES/") != std::string::npos) { toLoad.devHead = 1; }
+            else if (upperPath.find("/CHALICES/") != std::string::npos) { toLoad.devHead = 2; }
+        }
+
+        // Il nome diventa sempre frameXXX, qualunque sia quello del file
+        if (toLoad.fileName.length() > 3 /* Hack for checkpointflag */ || bAlwaysRename)
+        {
+            std::string number = toLoad.fileName;
+            number.erase(std::remove_if(number.begin(), number.end(), (int(*)(int))std::isalpha), number.end());
+            if (!number.empty())
+            {
+                toLoad.key = "frame" + Util::ConvertToThreeDigitsString(std::stoi(number));
+            }
+        }
+        images.push_back(toLoad);
+    }
+
+    return s_KnownPaths.insert(std::make_pair(pathKey, images)).first->second;
+}
 
 bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
 {
@@ -44,110 +136,31 @@ bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
         const char* imagesPath = pImagePathElem->GetText();
         assert(imagesPath != NULL);
 
-        // Get all files residing in given directory
-        // !!! THIS ASSUMES THAT WE ONLY WANT IMAGES FROM THIS DIRECTORY. IT IGNORES ALL NESTED DIRECTORIES !!!
-        // Maybe add recursive algo to libwap
-        std::string imageDir = std::string(imagesPath);
-        //imageDir = imageDir.substr(0, imageDir.find("*")); // Get rid of everything after '*' including '*'
-        imageDir = imageDir.substr(0, imageDir.find_last_of("/")); // Get rid of filenames - get just path to the final directory
-        std::vector<std::string> matchingPathNames =
-            g_pApp->GetResourceCache()->GetAllFilesInDirectory(imageDir.c_str());
+        const char* actorType = pXmlData->Parent()->ToElement()->Attribute("Type");
+        const bool bAlwaysRename = actorType != NULL && strcmp(actorType, "GAME_CHECKPOINTFLAG") == 0;
 
-        // Remove all images which dont conform to the given pattern
-        // This affects probably only object with "DoNothing" logic
-        // Compute everything in lowercase to assure compatibility with everything in the engine
-        std::string imageDirLowercase(imagesPath);
-        std::transform(imageDirLowercase.begin(), imageDirLowercase.end(), imageDirLowercase.begin(), (int(*)(int)) std::tolower);
-        //LOG("ImageDir: " + imageDir);
-        const std::vector<std::string> allPathNames = matchingPathNames;
-        for (auto iter = matchingPathNames.begin(); iter != matchingPathNames.end(); /*++iter*/)
+        for (const ImageToLoad& toLoad : GetImagesToLoad(imagesPath, bAlwaysRename))
         {
-            if (!WildcardMatch(imageDirLowercase.c_str(), (*iter).c_str()))
-            {
-                iter = matchingPathNames.erase(iter);
-            }
-            else
-            {
-                iter++;
-            }
-        }
-
-        // Alcune decorazioni hanno una sola immagine senza numero (es. GONG/GONG.PID)
-        if (matchingPathNames.empty() &&
-            imageDirLowercase.size() > 6 && imageDirLowercase.compare(imageDirLowercase.size() - 6, 6, "*1.pid") == 0)
-        {
-            for (const std::string& imagePath : allPathNames)
-            {
-                if (WildcardMatch("*.pid", imagePath.c_str()))
-                {
-                    matchingPathNames.push_back(imagePath);
-                    break;
-                }
-            }
-        }
-
-        for (std::string& imagePath : matchingPathNames)
-        {
-            // Only load known image formats
-            if (!WildcardMatch("*.pid", imagePath.c_str()))
-            {
-                continue;
-            }
-
-            shared_ptr<Image> image = PidResourceLoader::LoadAndReturnImage(imagePath.c_str(), palette);
+            shared_ptr<Image> image = PidResourceLoader::LoadAndReturnImage(toLoad.path.c_str(), palette);
             if (!image)
             {
-                LOG_WARNING("Failed to load image: " + imagePath);
+                LOG_WARNING("Failed to load image: " + toLoad.path);
                 return false;
             }
 
-            std::string imageNameKey = StripPathAndExtension(imagePath);
-
-            std::string upperPath = imagePath;
-            std::transform(upperPath.begin(), upperPath.end(), upperPath.begin(), (int(*)(int))std::toupper);
-            if (upperPath.find("GAME/IMAGES/TREASURE/") != std::string::npos)
+            if (toLoad.devHead >= 0)
             {
-                if (upperPath.find("/GECKOS/") != std::string::npos || upperPath.find("/SCEPTERS/") != std::string::npos) { image->SetDevHead(0); }
-                else if (upperPath.find("/CROSSES/") != std::string::npos) { image->SetDevHead(1); }
-                else if (upperPath.find("/CHALICES/") != std::string::npos) { image->SetDevHead(2); }
+                image->SetDevHead(toLoad.devHead);
             }
 
             // Check if we dont already have the image loaded
-            if (m_ImageMap.count(imageNameKey) > 0)
+            if (m_ImageMap.count(toLoad.fileName) > 0)
             {
-                LOG_WARNING("Trying to load existing image: " + imagePath);
+                LOG_WARNING("Trying to load existing image: " + toLoad.path);
                 continue;
             }
 
-            // HACK: all animation frames should be in format frameXXX
-            /*if (imageNameKey.find("chest") != std::string::npos)
-            {
-                imageNameKey.replace(0, 5, "frame");
-            }
-            // HACK: all animation frames should be in format frameXXX (length = 8)
-            if (imageNameKey.find("frame") != std::string::npos && imageNameKey.length() != 8)
-            {
-                int imageNameNumStr = std::stoi(std::string(imageNameKey).erase(0, 5));
-                imageNameKey = "frame" + Util::ConvertToThreeDigitsString(imageNameNumStr);
-            }*/
-            // Just reconstruct it...
-            if (imageNameKey.length() > 3 /* Hack for checkpointflag */ || 
-                std::string(pXmlData->Parent()->ToElement()->Attribute("Type")) == "GAME_CHECKPOINTFLAG")
-            {
-                std::string tmp = imageNameKey;
-                tmp.erase(std::remove_if(tmp.begin(), tmp.end(), (int(*)(int))std::isalpha), tmp.end());
-                if (!tmp.empty())
-                {
-                    int imageNum = std::stoi(tmp);
-                    imageNameKey = "frame" + Util::ConvertToThreeDigitsString(imageNum);
-                }
-                else
-                {
-                    //LOG(imagePath);
-                }
-            }
-
-            m_ImageMap.insert(std::make_pair(imageNameKey, image));
+            m_ImageMap.insert(std::make_pair(toLoad.key, image));
         }
     }
 

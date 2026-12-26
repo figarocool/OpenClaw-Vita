@@ -2241,6 +2241,19 @@ TiXmlElement* BaseGameApp::GetReusableActorElem(ActorPrototype proto)
     return pElem;
 }
 
+void BaseGameApp::PrepareLevelActors(int level)
+{
+    const std::string prefix = "ActorPrototype_Level" + ToStr(level) + "_";
+    for (auto& proto : m_ActorXmlPrototypeMap)
+    {
+        const char* pName = proto.second->Attribute("ActorPrototypeName");
+        if (pName != NULL && std::string(pName).find(prefix) == 0)
+        {
+            GetReusableActorElem(proto.first);
+        }
+    }
+}
+
 void BaseGameApp::ClearPrototypeCopies()
 {
     for (auto* pMap : { &m_MergedPrototypeMap, &m_ReusableActorMap })

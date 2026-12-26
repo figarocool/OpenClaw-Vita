@@ -285,6 +285,17 @@ std::shared_ptr<ResourceHandle> ResourceCache::GetHandle(Resource* r)
     return handle;
 }
 
+std::shared_ptr<ResourceHandle> ResourceCache::Reuse(const std::weak_ptr<ResourceHandle>& known)
+{
+    std::shared_ptr<ResourceHandle> handle = known.lock();
+    if (handle && handle->m_bInCache)
+    {
+        Update(handle);
+        return handle;
+    }
+    return nullptr;
+}
+
 std::shared_ptr<ResourceHandle> ResourceCache::Load(Resource* r)
 {
     SpeedLog::WorkTimer timer(SpeedLog::Work_File, r->GetName().c_str());
@@ -377,6 +388,8 @@ std::shared_ptr<ResourceHandle> ResourceCache::Load(Resource* r)
 
     _lruList.push_front(handle);
     _resourceMap[r->GetName()] = _lruList.begin();
+    handle->m_Place = _lruList.begin();
+    handle->m_bInCache = true;
 
     return handle;
 }
@@ -389,8 +402,8 @@ std::shared_ptr<ResourceHandle> ResourceCache::Find(Resource* r)
 
 void ResourceCache::Update(std::shared_ptr<ResourceHandle> handle)
 {
-    // Va in cima alla lista senza cercarla: la mappa ne sa gia' il posto
-    _lruList.splice(_lruList.begin(), _lruList, _resourceMap[handle->GetName()]);
+    // Va in cima alla lista senza cercarla: sa gia' il suo posto
+    _lruList.splice(_lruList.begin(), _lruList, handle->m_Place);
 }
 
 char* ResourceCache::Allocate(uint32 size, bool bOnlyCount)
@@ -419,6 +432,7 @@ void ResourceCache::FreeOneResource()
     shared_ptr<ResourceHandle> handle = *gonner;
 
     _lruList.pop_back();
+    handle->m_bInCache = false;
     _resourceMap.erase(handle->GetName());
 }
 
@@ -450,6 +464,7 @@ void ResourceCache::FlushLevel()
         else
         {
             _resourceMap.erase(name);
+            (*it)->m_bInCache = false;
             it = _lruList.erase(it);
         }
     }
@@ -484,6 +499,7 @@ void ResourceCache::Free(std::shared_ptr<ResourceHandle> gonner)
     auto found = _resourceMap.find(gonner->GetName());
     if (found != _resourceMap.end())
     {
+        gonner->m_bInCache = false;
         _lruList.erase(found->second);
         _resourceMap.erase(found);
     }

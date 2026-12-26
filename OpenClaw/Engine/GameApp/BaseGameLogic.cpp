@@ -527,6 +527,9 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     }
     LOG("Immagini pronte: " + ToStr(numImages) + " in " + ToStr((int)(SDL_GetTicks() - imagesStart)) + " ms");
 
+    // Anche le schede di chi puo' nascere in questo livello: se no la prima tana di granchi le univa in partita
+    g_pApp->PrepareLevelActors(m_pCurrentLevel->GetLevelNumber());
+
     // Con lo stesso nome usato all'arrivo del boss (HumanView::ActorEnteredBossAreaDelegate), senza barra davanti
     if (!g_pApp->GetResourceCache()->Match("/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/MUSIC/BOSS.XMI").empty())
     {

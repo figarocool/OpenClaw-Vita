@@ -34,12 +34,13 @@ struct ImageToLoad
     std::string fileName;   // Nome del file senza cartella
     std::string key;        // Nome usato dal personaggio, di solito frameXXX
     int devHead;            // Gruppo del tesoro, -1 se non serve
+    std::weak_ptr<ResourceHandle> handle;   // Dove sta in memoria dopo la prima volta
 };
 
 // Le immagini che corrispondono a un percorso come /GAME/IMAGES/TREASURE/COINS/*.PID.
 // I file dell'archivio non cambiano: l'elenco si prepara la prima volta e poi si riusa. Rifarlo per ogni
 // moneta che usciva da un nemico era una delle cause degli scatti sulla Vita
-static const std::vector<ImageToLoad>& GetImagesToLoad(const std::string& imagesPath, bool bAlwaysRename)
+static std::vector<ImageToLoad>& GetImagesToLoad(const std::string& imagesPath, bool bAlwaysRename)
 {
     static std::map<std::pair<std::string, bool>, std::vector<ImageToLoad>> s_KnownPaths;
     const auto pathKey = std::make_pair(imagesPath, bAlwaysRename);
@@ -118,6 +119,24 @@ static const std::vector<ImageToLoad>& GetImagesToLoad(const std::string& images
     return s_KnownPaths.insert(std::make_pair(pathKey, images)).first->second;
 }
 
+// Un granchio ha una quarantina di immagini gia' pronte: cercarle ogni volta per nome era meta' della sua nascita
+static shared_ptr<Image> GetKnownImage(ImageToLoad& toLoad, WapPal* pPalette)
+{
+    if (shared_ptr<ResourceHandle> pHandle = g_pApp->GetResourceCache()->Reuse(toLoad.handle))
+    {
+        shared_ptr<PidResourceExtraData> pData = std::static_pointer_cast<PidResourceExtraData>(pHandle->GetExtraData());
+        if (pData && pData->GetImage())
+        {
+            return pData->GetImage();
+        }
+    }
+
+    shared_ptr<Image> pImage = PidResourceLoader::LoadAndReturnImage(toLoad.path.c_str(), pPalette);
+    Resource resource(toLoad.path);
+    toLoad.handle = g_pApp->GetResourceCache()->GetHandle(&resource);
+    return pImage;
+}
+
 bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
 {
     assert(pXmlData != NULL);
@@ -139,9 +158,9 @@ bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
         const char* actorType = pXmlData->Parent()->ToElement()->Attribute("Type");
         const bool bAlwaysRename = actorType != NULL && strcmp(actorType, "GAME_CHECKPOINTFLAG") == 0;
 
-        for (const ImageToLoad& toLoad : GetImagesToLoad(imagesPath, bAlwaysRename))
+        for (ImageToLoad& toLoad : GetImagesToLoad(imagesPath, bAlwaysRename))
         {
-            shared_ptr<Image> image = PidResourceLoader::LoadAndReturnImage(toLoad.path.c_str(), palette);
+            shared_ptr<Image> image = GetKnownImage(toLoad, palette);
             if (!image)
             {
                 LOG_WARNING("Failed to load image: " + toLoad.path);

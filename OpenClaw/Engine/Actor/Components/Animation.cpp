@@ -61,6 +61,16 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
     _name = animationName;
     m_pOwner = owner;
 
+    // Lo stesso file da' sempre gli stessi fotogrammi: si leggono la prima volta e poi si copiano
+    static std::map<std::string, std::vector<AnimationFrame>> s_KnownFrames;
+    auto known = s_KnownFrames.find(resourcePath);
+    if (known != s_KnownFrames.end())
+    {
+        _animationFrames = known->second;
+        _currentAnimationFrame = _animationFrames[0];
+        return true;
+    }
+
     // Load animation frame from WapAni
     uint32 numAnimFrames = wapAni->animationFramesCount;
     AniAnimationFrame* aniAnimFrames = wapAni->animationFrames;
@@ -127,6 +137,7 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
         LOG_ERROR("Animation: " + _name + " has no animation frames");
         return false;
     }
+    s_KnownFrames[resourcePath] = _animationFrames;
 
     _currentAnimationFrame = _animationFrames[0];
 

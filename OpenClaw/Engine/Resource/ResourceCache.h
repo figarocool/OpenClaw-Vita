@@ -155,6 +155,9 @@ protected:
     ResourceCache* _resourceCache;
 
 private:
+    friend class ResourceCache;
+    bool m_bInCache = false;                                            // Falso se la cache l'ha gia' scartata
+    std::list<std::shared_ptr<ResourceHandle>>::iterator m_Place;       // Dove sta nella lista della cache
 };
 
 typedef std::list<std::shared_ptr<ResourceHandle>> ResourceHandleList;
@@ -174,6 +177,8 @@ public:
     void RegisterLoader(std::shared_ptr<IResourceLoader> loader);
 
     std::shared_ptr<ResourceHandle> GetHandle(Resource* r);
+    // Come GetHandle per chi ce l'aveva gia', senza cercarlo per nome. Vuoto se nel frattempo e' stato scartato
+    std::shared_ptr<ResourceHandle> Reuse(const std::weak_ptr<ResourceHandle>& known);
 
     int32 Preload(const std::string pattern, void(*progressCallback)(int32, bool &));
     std::vector<std::string> Match(const std::string pattern);

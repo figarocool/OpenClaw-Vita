@@ -469,6 +469,7 @@ public:
     // La scheda di chi nasce sempre uguale e cambia solo posto. Resta del gioco: non va cancellata,
     // e chi la usa deve scriverci la posizione ogni volta
     TiXmlElement* GetReusableActorElem(ActorPrototype proto);
+    void PrepareLevelActors(int level);
 
     const shared_ptr<LevelMetadata> GetLevelMetadata(int levelNumber) const;
 

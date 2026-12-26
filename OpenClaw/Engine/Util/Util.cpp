@@ -2,6 +2,7 @@
 #include <psp2/display.h>
 #include <psp2/kernel/threadmgr.h>
 #endif
+#include "../GameApp/TestPlayer.h"
 #include "SpeedLog.h"
 #include <assert.h>
 #include <string>
@@ -633,6 +634,10 @@ namespace Util
         // Si lavora con un'immagine di anticipo: se un fotogramma dura piu' di un giro di schermo si mostra
         // quella di scorta e nessuno se ne accorge. La coda della scheda video ne mostra una per giro
         SpeedLog::Timer timer(SpeedLog::Part_Wait);
+        if (TestPlayer::Get().IsFast())
+        {
+            return;
+        }
         if (SpeedLog::Get().IsActive())
         {
             static SDL_Thread* s_pWatcher = SDL_CreateThread(CountRepeatedFrames, "ripetute", NULL);

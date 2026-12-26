@@ -334,6 +334,11 @@ void BaseGameApp::StepLoop() {
             // (OPENCLAW_PASSO cambia la durata di un fotogramma, per imitare una macchina lenta)
             static const char* s_pStep = SDL_getenv("OPENCLAW_PASSO");
             elapsedTime = s_pStep ? std::atoi(s_pStep) : 16;
+#else
+            if (TestPlayer::Get().IsFast())
+            {
+                elapsedTime = 17;
+            }
 #endif
             if (!TestPlayer::Get().Update(elapsedTime))
             {

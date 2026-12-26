@@ -32,11 +32,13 @@ TestPlayer::TestPlayer()
 #ifdef VITA
     if (FILE* pWanted = fopen("ux0:data/openclaw/gioca.txt", "r"))
     {
-        if (fscanf(pWanted, "%d %d", &m_MaxSeconds, &m_FirstPlace) < 1)
+        int fast = 0;
+        if (fscanf(pWanted, "%d %d %d", &m_MaxSeconds, &m_FirstPlace, &fast) < 1)
         {
             m_MaxSeconds = 0;
         }
         fclose(pWanted);
+        m_bFast = fast != 0;
         m_bActive = true;
     }
 #else

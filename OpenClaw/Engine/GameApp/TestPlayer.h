@@ -12,13 +12,16 @@
 // oggetto, combatte ogni nemico e alla fine chiude il gioco. Non cammina davvero: vola da un posto
 // all'altro alla velocita' di una corsa, cosi' lo schermo scorre come in una partita e non si perde mai.
 // Si accende sulla Vita con il file gioca.txt nella cartella del gioco, su PC con OPENCLAW_GIOCA.
-// Dentro ci va "SECONDI POSTO": quanto giocare (0 = tutto il livello) e da quale posto partire.
+// Dentro ci va "SECONDI POSTO VELOCE": quanto giocare (0 = tutto il livello), da quale posto partire
+// e, solo sulla Vita, 1 per non aspettare lo schermo (si cercano i fotogrammi LUNGO in meno tempo).
 class TestPlayer
 {
 public:
     static TestPlayer& Get();
 
     bool IsActive() const { return m_bActive; }
+    // Prova veloce sulla Vita: gli stessi passi di gioco, ma senza aspettare lo schermo fra uno e l'altro
+    bool IsFast() const { return m_bActive && m_bFast; }
     // Prima di ogni giro. Falso quando ha finito il livello
     bool Update(uint32_t msDiff);
 
@@ -38,6 +41,7 @@ private:
 
     bool m_bActive = false;
     bool m_bPlanned = false;
+    bool m_bFast = false;
     std::vector<Place> m_Route;
     size_t m_Next = 0;
     int m_FightTime = -1;       // -1 = sta volando

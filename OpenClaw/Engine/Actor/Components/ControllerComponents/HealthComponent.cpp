@@ -124,6 +124,7 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
     }
 
     // TODO: Is this against subject-observer pattern ? Seems odd.
+    m_IncomingDamage = health;
     if (AskCanResistDamage(damageType, impactPoint))
     {
         NotifyResistDamage(damageType, impactPoint);

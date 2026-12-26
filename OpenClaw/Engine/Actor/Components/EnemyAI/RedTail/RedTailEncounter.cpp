@@ -2,6 +2,7 @@
 
 #include "../EnemyAIComponent.h"
 #include "../../ControllerComponents/HealthComponent.h"
+#include "../../ControllableComponent.h"
 #include "../../EncounterUtil.h"
 #include "../../PhysicsComponent.h"
 #include "../../PositionComponent.h"
@@ -27,25 +28,47 @@ static const int ARENA_TOP = 1920;
 static const int ARENA_BOTTOM = 2150;
 static const double WIND_SPEED = -300;
 static const int WIND_DURATION = 5000;
+static const double PLATFORM_X = 37500;
+// Il centro di Red Tail quando sta per terra
+static const double GROUND_Y = ARENA_BOTTOM - 55;
+static const double RUN_SPEED = 250;
 static const double SLIDE_SPEED = 280;
-static const int JUMP_TIME = 600;
+static const double GRAVITY = 2000;
+static const int HIT_DAMAGE = 10;
+static const double KNOCKBACK_SPEED = 200;
+static const double KNOCKBACK_FRICTION = 25 * 60;
 
 //=====================================================================================================================
 // RedTailAIStateComponent
+//
+// Le regole, le probabilita' e i tempi vengono dal codice del gioco originale.
 //=====================================================================================================================
 
 RedTailAIStateComponent::RedTailAIStateComponent()
     :
     BaseBossAIStateComponennt("RedTailAIStateComponent"),
-    m_Phase(Phase_Idle),
-    m_TimeLeft(0),
-    m_HurtCooldown(0),
-    m_bHitDone(false),
+    m_Phase(Phase_Home),
+    m_Action(Action_None),
+    m_pHealth(NULL),
+    m_Wait(0),
+    m_AttackDelay(0),
+    m_Invulnerable(0),
+    m_Hits(0),
+    m_bDodge(false),
+    m_bBlock(false),
+    m_bFallToDeath(false),
+    m_bReadyToDie(false),
     m_bShotDone(false),
-    m_bOnPlatform(true),
-    m_GroundY(0),
+    m_bThroughFloor(false),
+    m_bJumpingUp(false),
     m_SlideEndX(0)
 { }
+
+// Un numero da 0 a count - 1
+static int Random(int count)
+{
+    return Util::GetRandomNumber(0, count - 1);
+}
 
 bool RedTailAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
@@ -57,6 +80,7 @@ void RedTailAIStateComponent::VPostInit()
 {
     BaseBossAIStateComponennt::VPostInit();
     m_pAnimationComponent->AddObserver(this);
+    m_pHealth = m_pOwner->GetRawComponent<HealthComponent>(true);
 }
 
 void RedTailAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
@@ -69,139 +93,399 @@ void RedTailAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextStat
     m_IsActive = false;
 }
 
-void RedTailAIStateComponent::SetPhase(Phase phase, const std::string& animation, int duration)
+//---------------------------------------------------------------------------------------------------------------------
+// Dove sono lui e Claw
+//---------------------------------------------------------------------------------------------------------------------
+
+bool RedTailAIStateComponent::IsOnGround() const
 {
-    m_Phase = phase;
-    m_TimeLeft = duration;
-    m_bHitDone = false;
-    m_bShotDone = false;
-    EncounterUtil::PlayAnimation(m_pAnimationComponent, animation);
+    return m_Phase != Phase_Jump && m_Phase != Phase_Fall && m_pPositionComponent->GetY() > ARENA_TOP;
 }
 
-void RedTailAIStateComponent::FaceClaw()
+bool RedTailAIStateComponent::IsClawDown() const
 {
-    m_pRenderComponent->SetMirrored(EncounterUtil::GetClawPosition().x > m_pPositionComponent->GetX());
+    return EncounterUtil::GetClawPosition().y > ARENA_TOP;
+}
+
+bool RedTailAIStateComponent::IsSameHeight() const
+{
+    return IsClawDown() == IsOnGround();
+}
+
+bool RedTailAIStateComponent::IsClawRight() const
+{
+    return EncounterUtil::GetClawPosition().x > m_pPositionComponent->GetX();
+}
+
+bool RedTailAIStateComponent::IsFacingRight() const
+{
+    return m_pRenderComponent->IsMirrored();
+}
+
+void RedTailAIStateComponent::Face(bool bRight)
+{
+    m_pRenderComponent->SetMirrored(bRight);
+}
+
+// Cinque riquadri attorno a lui: 4 e' a contatto, 0 e' lontano, 5 e' fuori da tutto
+int RedTailAIStateComponent::GetZone() const
+{
+    static const int WIDTH[] = { 2000, 600, 300, 200, 100 };
+    static const int HEIGHT = 1000;
+    if (!EncounterUtil::IsClawAlive())
+    {
+        return 5;
+    }
+    const Point claw = EncounterUtil::GetClawPosition();
+    const Point position = m_pPositionComponent->GetPosition();
+    if (fabs(claw.y - position.y) < HEIGHT &&
+        claw.x >= ARENA_LEFT - WIDTH[3] && claw.x < ARENA_RIGHT + WIDTH[3])
+    {
+        for (int zone = 4; zone >= 0; zone--)
+        {
+            if (claw.x >= position.x - WIDTH[zone] && claw.x < position.x + WIDTH[zone])
+            {
+                return zone;
+            }
+        }
+    }
+    return 5;
+}
+
+double RedTailAIStateComponent::GetSupportY() const
+{
+    const Point position = m_pPositionComponent->GetPosition();
+    if (position.y <= m_DefaultPosition.y + 1)
+    {
+        // Sopra la piattaforma
+        const double feet = EncounterUtil::FindGroundY(m_DefaultPosition, 200) - m_DefaultPosition.y;
+        const double support = EncounterUtil::FindGroundY(position, 400) - feet;
+        if (support < ARENA_TOP)
+        {
+            return support;
+        }
+    }
+    return GROUND_Y;
+}
+
+bool RedTailAIStateComponent::MoveBy(double deltaX)
+{
+    Point position = m_pPositionComponent->GetPosition();
+    position.x = (std::max)((double)ARENA_LEFT, (std::min)((double)ARENA_RIGHT, position.x + deltaX));
+    EncounterUtil::MoveActor(m_pOwner.get(), position);
+    return (deltaX < 0 && position.x <= ARENA_LEFT) || (deltaX > 0 && position.x >= ARENA_RIGHT);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+// Scelte
+//---------------------------------------------------------------------------------------------------------------------
+
+void RedTailAIStateComponent::SetPhase(Phase phase, const char* pAnimation)
+{
+    m_Phase = phase;
+    m_bShotDone = false;
+    m_Speed = Point(0, 0);
+    EncounterUtil::PlayAnimation(m_pAnimationComponent, pAnimation);
+}
+
+void RedTailAIStateComponent::Home(int wait)
+{
+    SetPhase(Phase_Home, "idle");
+    m_Wait = wait;
+}
+
+void RedTailAIStateComponent::SetAttackDelay()
+{
+    m_AttackDelay = 1000 + Random(501);
+}
+
+void RedTailAIStateComponent::DoAction(Action action)
+{
+    switch (action)
+    {
+        case Action_Wind: Wind(); break;
+        case Action_Pistol: Pistol(); break;
+        case Action_Knives: Knives(); break;
+        case Action_Slide: Slide(); break;
+        case Action_Kick: Kick(); break;
+        case Action_Die:
+            m_bReadyToDie = true;
+            m_pHealth->AddHealth(-m_pHealth->GetCurrentHealth(), DamageType_MeleeAttack,
+                m_pPositionComponent->GetPosition(), EncounterUtil::GetClaw() ? EncounterUtil::GetClaw()->GetGUID() : -1);
+            break;
+        default: Home(); break;
+    }
+}
+
+void RedTailAIStateComponent::Decide()
+{
+    const int roll = Random(101);
+    switch (GetZone())
+    {
+        case 1: case 2: case 3:
+            if (roll < 90) { ChooseAttack(); }
+            else { Jump(Action_None); }
+            break;
+        case 4:
+            if (IsSameHeight())
+            {
+                if (roll < 33) { Kick(); }
+                else if (roll < 66) { Slide(); }
+                else { Jump(Action_None); }
+            }
+            else
+            {
+                if (roll < 45) { Knives(); }
+                else if (roll < 80) { Wind(); }
+                else { Jump(Action_None); }
+            }
+            break;
+        default:
+            Run(Action_None);
+            break;
+    }
+}
+
+void RedTailAIStateComponent::ChooseAttack()
+{
+    if (m_AttackDelay > 0)
+    {
+        Home();
+        return;
+    }
+
+    const int roll = Random(101);
+    switch (GetZone())
+    {
+        case 0: case 1:
+            if (roll < 40) { Knives(); }
+            else if (roll < 80) { Pistol(); }
+            else if (roll < 90 && IsClawDown()) { Slide(); }
+            else { Wind(); }
+            break;
+        case 2: case 3:
+            if (roll < 20) { Knives(); }
+            else if (roll < 40) { Pistol(); }
+            else if (roll < 80 && IsClawDown()) { Slide(); }
+            else { Wind(); }
+            break;
+        case 4:
+            if (roll < 70) { Kick(); }
+            else { Wind(); }
+            break;
+        default:
+            Home();
+            break;
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+// Mosse
+//---------------------------------------------------------------------------------------------------------------------
+
+void RedTailAIStateComponent::Run(Action action)
+{
+    if (m_Phase != Phase_Run)
+    {
+        SetPhase(Phase_Run, "fastadvance");
+    }
+    FaceClaw();
+    m_Action = action;
+}
+
+void RedTailAIStateComponent::Knives()
+{
+    FaceClaw();
+    if (IsSameHeight())
+    {
+        if (GetZone() == 4) { Kick(); }
+        else { Pistol(); }
+        return;
+    }
+    SetPhase(Phase_Knives, IsClawDown() ? "strike2" : "strike3");
+    SetAttackDelay();
+    Taunt();
+}
+
+void RedTailAIStateComponent::Pistol()
+{
+    // Prima si mette alla sua altezza
+    if (!IsSameHeight())
+    {
+        Jump(Action_Pistol);
+        return;
+    }
+    SetPhase(Phase_Pistol, "strike4");
+    SetAttackDelay();
+    FaceClaw();
+    Taunt();
+}
+
+void RedTailAIStateComponent::Kick()
+{
+    if (!IsSameHeight())
+    {
+        Jump(Action_Kick);
+        return;
+    }
+    if (GetZone() != 4)
+    {
+        Run(Action_Kick);
+        return;
+    }
+    SetPhase(Phase_Kick, "strike8");
+    SetAttackDelay();
+}
+
+void RedTailAIStateComponent::Slide()
+{
+    if (!IsClawDown())
+    {
+        ChooseAttack();
+        return;
+    }
+    if (!IsOnGround())
+    {
+        JumpDown(Action_Slide);
+        return;
+    }
+    if (GetZone() != 4)
+    {
+        Run(Action_Slide);
+        return;
+    }
+    FaceClaw();
+    SetPhase(Phase_Slide, "strike7");
+    SetAttackDelay();
+    m_Speed.x = IsFacingRight() ? SLIDE_SPEED : -SLIDE_SPEED;
+    m_SlideEndX = EncounterUtil::GetClawPosition().x + (IsFacingRight() ? 150 : -150);
+    Taunt();
+    Util::PlaySimpleSound(RED_TAIL_SOUNDS + "RTSLIDE.WAV");
+}
+
+// Il vento parte solo dalla piattaforma, con Claw per terra
+void RedTailAIStateComponent::Wind()
+{
+    if (!IsClawDown() || RedTailWindComponent::IsBlowing())
+    {
+        ChooseAttack();
+        return;
+    }
+    if (IsOnGround())
+    {
+        JumpUp(Action_Wind);
+        return;
+    }
+    SetPhase(Phase_Wind, "strike6");
+    Face(true);
+    Util::PlaySimpleSound(RED_TAIL_SOUNDS + (Random(2) == 0 ? "01040012.WAV" : "01040020.WAV"));
+    RedTailWindComponent::Blow();
+}
+
+void RedTailAIStateComponent::Jump(Action action)
+{
+    if (IsOnGround()) { JumpUp(action); }
+    else { JumpDown(action); }
+}
+
+void RedTailAIStateComponent::JumpUp(Action action)
+{
+    m_Action = action;
+    SetPhase(Phase_Jump, "jump");
+    m_bJumpingUp = true;
+    Launch(Point(PLATFORM_X, ARENA_TOP - 150));
+    if (fabs(m_Speed.x) > 1)
+    {
+        Face(m_Speed.x > 0);
+    }
+}
+
+void RedTailAIStateComponent::JumpDown(Action action)
+{
+    m_Action = action;
+    SetPhase(Phase_Jump, "jump");
+    m_bJumpingUp = false;
+    Launch(Point(37350 + Random(301), ARENA_BOTTOM));
+}
+
+// Il salto che arriva al bersaglio con meno slancio possibile
+void RedTailAIStateComponent::Launch(const Point& target)
+{
+    const Point position = m_pPositionComponent->GetPosition();
+    const Point delta(target.x - position.x, target.y - position.y);
+    const double distance = sqrt(delta.x * delta.x + delta.y * delta.y);
+    const double time = (std::max)(0.05, sqrt(2.0 * distance / GRAVITY));
+    m_Speed = Point(delta.x / time, delta.y / time - GRAVITY * time / 2.0);
+    m_bThroughFloor = true;
+    Util::PlaySimpleSound(RED_TAIL_SOUNDS + "RTJUMP.WAV");
+}
+
+void RedTailAIStateComponent::Land()
+{
+    const Action action = m_Action;
+    m_bThroughFloor = false;
+    m_Action = Action_None;
+    m_Phase = Phase_Home;
+    m_Speed = Point(0, 0);
+    // La scelta seguente arriva dopo mezzo secondo, se l'azione rimasta in sospeso non parte
+    DoAction(action);
+}
+
+void RedTailAIStateComponent::HoldFrame(uint32 imageId)
+{
+    shared_ptr<Animation> pAnimation = m_pAnimationComponent->GetCurrentAnimation();
+    if (!pAnimation->IsPaused() && pAnimation->GetCurrentAnimationFrame()->imageId == (int)imageId)
+    {
+        pAnimation->Pause();
+    }
 }
 
 // Una battuta ogni quattro attacchi
 void RedTailAIStateComponent::Taunt()
 {
     static const std::vector<std::string> s_Taunts = { "01040022.WAV", "01040023.WAV", "01040025.WAV", "01040001.WAV" };
-    if (Util::RollDice(25))
+    if (Random(101) < 25)
     {
-        Util::PlaySimpleSound(RED_TAIL_SOUNDS + s_Taunts[Util::GetRandomNumber(0, 3)]);
+        Util::PlaySimpleSound(RED_TAIL_SOUNDS + s_Taunts[Random(4)]);
     }
 }
 
-void RedTailAIStateComponent::StartJump(const Point& destination)
-{
-    m_JumpFrom = m_pPositionComponent->GetPosition();
-    m_JumpTo = destination;
-    m_pRenderComponent->SetMirrored(m_JumpTo.x > m_JumpFrom.x);
-    SetPhase(Phase_Jump, "jump", JUMP_TIME);
-    Util::PlaySimpleSound(RED_TAIL_SOUNDS + "RTJUMP.WAV");
-}
-
-void RedTailAIStateComponent::ChooseAttack()
-{
-    if (!EncounterUtil::IsClawAlive())
-    {
-        SetPhase(Phase_Idle, "idle", 500);
-        return;
-    }
-
-    FaceClaw();
-
-    Point position = m_pPositionComponent->GetPosition();
-    Point claw = EncounterUtil::GetClawPosition();
-    double distance = fabs(claw.x - position.x);
-    bool bSameHeight = fabs(claw.y - position.y) < 80;
-    int roll = Util::GetRandomNumber(1, 100);
-
-    if (m_bOnPlatform)
-    {
-        // Dall'alto lancia i coltelli oppure scende
-        if (roll <= 50)
-        {
-            m_bOnPlatform = false;
-            StartJump(Point(37350 + Util::GetRandomNumber(0, 300), m_GroundY));
-        }
-        else
-        {
-            SetPhase(Phase_Knives, "strike2", 0);
-            Taunt();
-        }
-        return;
-    }
-
-    if (roll > 85)
-    {
-        m_bOnPlatform = true;
-        StartJump(m_DefaultPosition);
-        return;
-    }
-
-    roll = Util::GetRandomNumber(1, 100);
-    if (distance < 110 && bSameHeight && roll <= 70)
-    {
-        SetPhase(Phase_Kick, "strike8", 0);
-        return;
-    }
-
-    bool bFar = distance > 300;
-    int knives = bFar ? 40 : 20;
-    int pistol = knives + (bFar ? 40 : 20);
-    int slide = pistol + (bFar ? 10 : 40);
-    if (roll <= knives)
-    {
-        SetPhase(Phase_Knives, "strike2", 0);
-        Taunt();
-    }
-    else if (roll <= pistol)
-    {
-        SetPhase(Phase_Pistol, "strike4", 0);
-        Taunt();
-    }
-    else if (roll <= slide)
-    {
-        bool bToRight = claw.x > position.x;
-        m_SlideEndX = claw.x + (bToRight ? 150 : -150);
-        m_SlideEndX = std::max<double>(ARENA_LEFT + 60, std::min<double>(ARENA_RIGHT - 60, m_SlideEndX));
-        m_pRenderComponent->SetMirrored(m_SlideEndX > position.x);
-        SetPhase(Phase_Slide, "strike7", 4000);
-        Util::PlaySimpleSound(RED_TAIL_SOUNDS + "RTSLIDE.WAV");
-        Taunt();
-    }
-    else
-    {
-        SetPhase(Phase_Wind, "strike6", 1000);
-        Util::PlaySimpleSound(RED_TAIL_SOUNDS + (Util::RollDice(50) ? "01040012.WAV" : "01040020.WAV"));
-        RedTailWindComponent::Blow();
-    }
-}
-
+// Tre coltelli a ventaglio, quando finisce il gesto
 void RedTailAIStateComponent::ThrowKnives()
 {
-    bool bRight = m_pRenderComponent->IsMirrored();
-    Point position = m_pPositionComponent->GetPosition() + Point(bRight ? 35 : -35, 4);
-
-    // Tre coltelli a ventaglio: verso il basso dalla piattaforma, verso l'alto da terra
-    double speedY = m_bOnPlatform ? 300 : 0;
-    for (int knifeIdx = 0; knifeIdx < 3; knifeIdx++)
+    const bool bRight = IsFacingRight();
+    const Point position = m_pPositionComponent->GetPosition() + Point(bRight ? 35 : -35, 4);
+    const double speedX = bRight ? 250 : -250;
+    const double speedY = IsClawDown() ? 300 : -300;
+    const Point speeds[] = { Point(speedX, speedY), Point(speedX - 150, speedY), Point(speedX - 150, speedY - 150) };
+    for (const Point& speed : speeds)
     {
         StrongActorPtr pKnife = ActorTemplates::CreateActor_Projectile(
             ActorPrototype_Level13_RedTailKnife, position,
             bRight ? Direction_Right : Direction_Left, m_pOwner->GetGUID());
         if (pKnife)
         {
-            Point speed(bRight ? 250 : -250, speedY);
             g_pApp->GetGameLogic()->VGetGamePhysics()->VSetLinearSpeed(
                 pKnife->GetGUID(), Point(speed.x / METERS_TO_PIXELS, speed.y / METERS_TO_PIXELS));
         }
-        speedY -= 150;
     }
     Util::PlaySimpleSound(RED_TAIL_SOUNDS + "3KNIVES.WAV");
 }
+
+void RedTailAIStateComponent::Shoot()
+{
+    const bool bRight = IsFacingRight();
+    ActorTemplates::CreateActor_Projectile(
+        ActorPrototype_Level13_RedTailBullet,
+        m_pPositionComponent->GetPosition() + Point(bRight ? 66 : -66, -9),
+        bRight ? Direction_Right : Direction_Left,
+        m_pOwner->GetGUID());
+    Util::PlaySimpleSound(RED_TAIL_SOUNDS + "FLAREGUN3.WAV");
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+// Aggiornamento
+//---------------------------------------------------------------------------------------------------------------------
 
 void RedTailAIStateComponent::VUpdate(uint32 msDiff)
 {
@@ -210,143 +494,250 @@ void RedTailAIStateComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    m_TimeLeft -= msDiff;
-    m_HurtCooldown -= msDiff;
+    const double seconds = msDiff / 1000.0;
+    m_Wait -= msDiff;
+    m_AttackDelay -= msDiff;
+    m_Invulnerable -= msDiff;
 
-    Point position = m_pPositionComponent->GetPosition();
+    // Risposte ai colpi, decise mentre arrivava il colpo
+    if (m_bFallToDeath)
+    {
+        m_bFallToDeath = false;
+        JumpDown(Action_Die);
+        return;
+    }
+    if (m_bDodge)
+    {
+        m_bDodge = false;
+        if (IsClawDown() == IsOnGround())
+        {
+            Jump(Action_None);
+        }
+        else
+        {
+            // E' gia' dalla parte giusta
+            Home();
+        }
+        return;
+    }
+    if (m_bBlock)
+    {
+        m_bBlock = false;
+        FaceClaw();
+        SetPhase(Phase_Block, "block");
+        m_Wait = 50;
+        return;
+    }
+
+    const uint32 imageId = m_pAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId;
+    const Point position = m_pPositionComponent->GetPosition();
+    if (!(m_Phase == Phase_Kick && imageId == 402) && !(m_Phase == Phase_Slide && imageId == 302))
+    {
+        // Quando non colpisce resta attivo un quadratino al centro: se Claw ci finisce sopra si fa male
+        EncounterUtil::HitClaw({ (int)position.x - 1, (int)position.y - 1, 2, 2 }, HIT_DAMAGE, m_pOwner->GetGUID());
+    }
     switch (m_Phase)
     {
-        case Phase_Idle:
+        case Phase_Home:
+            FaceClaw();
+            if (m_Wait <= 0)
+            {
+                Decide();
+            }
+            break;
+
+        case Phase_Run:
         {
             FaceClaw();
-            if (m_TimeLeft <= 0)
+            const Action action = m_Action;
+            if (GetZone() == 4 || MoveBy((IsFacingRight() ? RUN_SPEED : -RUN_SPEED) * seconds))
             {
-                ChooseAttack();
+                DoAction(action);
+            }
+            else if (m_pPositionComponent->GetY() < ARENA_TOP && GetSupportY() > m_pPositionComponent->GetY() + 5)
+            {
+                // E' finita la piattaforma
+                m_Phase = Phase_Fall;
+                m_bThroughFloor = false;
+                m_Speed = Point(0, 0);
             }
             break;
         }
+
         case Phase_Kick:
-        {
-            int imageId = m_pAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->imageId;
-            if (!m_bHitDone && imageId == 402)
+            if (imageId == 402)
             {
-                m_bHitDone = EncounterUtil::HitClaw(
-                    EncounterUtil::MakeArea(position, -56, -28, 0, 22, m_pRenderComponent->IsMirrored()),
-                    20, m_pOwner->GetGUID());
+                EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -56, -28, 0, 22, IsFacingRight()),
+                    HIT_DAMAGE, m_pOwner->GetGUID());
             }
             break;
-        }
+
         case Phase_Slide:
         {
-            double direction = m_SlideEndX > position.x ? 1.0 : -1.0;
-            double step = SLIDE_SPEED * msDiff / 1000.0;
-            bool bArrived = fabs(m_SlideEndX - position.x) <= step;
-            position.x = bArrived ? m_SlideEndX : position.x + direction * step;
-            EncounterUtil::MoveActor(m_pOwner.get(), position);
+            // Dopo la spinta resta disteso
+            HoldFrame(302);
+            const bool bAtBorder = MoveBy(m_Speed.x * seconds);
+            if (imageId == 302)
+            {
+                EncounterUtil::HitClaw(EncounterUtil::MakeArea(
+                    m_pPositionComponent->GetPosition(), -52, -17, 51, 41, IsFacingRight()), HIT_DAMAGE, m_pOwner->GetGUID());
+            }
+            // Appena ha superato Claw si rialza
+            const double x = m_pPositionComponent->GetX();
+            if (bAtBorder || (IsClawRight() ? x >= m_SlideEndX : x <= m_SlideEndX))
+            {
+                Home();
+            }
+            break;
+        }
 
-            if (!m_bHitDone)
-            {
-                m_bHitDone = EncounterUtil::HitClaw(
-                    EncounterUtil::MakeArea(position, -52, -17, 51, 41), 10, m_pOwner->GetGUID());
-            }
-            if (bArrived || m_TimeLeft <= 0)
-            {
-                SetPhase(Phase_Idle, "idle", 1000);
-            }
-            break;
-        }
-        case Phase_Wind:
-        {
-            if (m_TimeLeft <= 0)
-            {
-                SetPhase(Phase_Idle, "idle", Util::GetRandomNumber(1000, 1500));
-            }
-            break;
-        }
         case Phase_Jump:
+        case Phase_Fall:
         {
-            // Arco tra i due punti
-            double progress = (std::min)(1.0, 1.0 - m_TimeLeft / (double)JUMP_TIME);
-            Point next = m_JumpFrom + Point((m_JumpTo.x - m_JumpFrom.x) * progress, (m_JumpTo.y - m_JumpFrom.y) * progress);
-            next.y -= 90 * 4 * progress * (1 - progress);
-            EncounterUtil::MoveActor(m_pOwner.get(), next);
-            if (progress >= 1.0)
+            m_Speed.y += GRAVITY * seconds;
+            Point next(position.x + m_Speed.x * seconds, position.y + m_Speed.y * seconds);
+            next.x = (std::max)((double)ARENA_LEFT, (std::min)((double)ARENA_RIGHT, next.x));
+            if (m_bThroughFloor && (m_bJumpingUp ? next.y < ARENA_TOP - 75 : next.y > 2000))
             {
-                SetPhase(Phase_Idle, "idle", 500);
+                m_bThroughFloor = false;
+            }
+            const double support = m_bThroughFloor ? GROUND_Y : GetSupportY();
+            const bool bLanded = m_Speed.y > 0 && next.y >= support;
+            if (bLanded)
+            {
+                next.y = support;
+            }
+            EncounterUtil::MoveActor(m_pOwner.get(), next);
+            if (bLanded)
+            {
+                Land();
             }
             break;
         }
+
+        case Phase_Block:
+            if (m_Wait <= 0)
+            {
+                Home();
+            }
+            break;
+
+        case Phase_Hurt:
+        {
+            // Scivola indietro e rallenta
+            const double slowdown = KNOCKBACK_FRICTION * seconds;
+            m_Speed.x = m_Speed.x > 0 ? (std::max)(0.0, m_Speed.x - slowdown) : (std::min)(0.0, m_Speed.x + slowdown);
+            MoveBy(m_Speed.x * seconds);
+            break;
+        }
+
         case Phase_Knives:
         case Phase_Pistol:
-        case Phase_Hurt:
+        case Phase_Wind:
             break;
     }
 }
 
 void RedTailAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
-    if (!m_IsActive || !m_bBossFightStarted || m_bShotDone)
-    {
-        return;
-    }
-
-    if (m_Phase == Phase_Knives && pNewFrame->imageId == 204)
+    if (m_IsActive && m_bBossFightStarted && !m_bShotDone && m_Phase == Phase_Pistol && pNewFrame->imageId == 209)
     {
         m_bShotDone = true;
-        ThrowKnives();
-    }
-    else if (m_Phase == Phase_Pistol && pNewFrame->imageId == 209)
-    {
-        m_bShotDone = true;
-        bool bRight = m_pRenderComponent->IsMirrored();
-        ActorTemplates::CreateActor_Projectile(
-            ActorPrototype_Level13_RedTailBullet,
-            m_pPositionComponent->GetPosition() + Point(bRight ? 66 : -66, -9),
-            bRight ? Direction_Right : Direction_Left,
-            m_pOwner->GetGUID());
-        Util::PlaySimpleSound(RED_TAIL_SOUNDS + "FLAREGUN3.WAV");
+        Shoot();
     }
 }
 
 void RedTailAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
-    if (!m_IsActive || !m_bBossFightStarted)
+    if (m_IsActive && m_bBossFightStarted)
     {
-        return;
-    }
-
-    if (m_Phase == Phase_Knives || m_Phase == Phase_Pistol || m_Phase == Phase_Kick)
-    {
-        SetPhase(Phase_Idle, "idle", Util::GetRandomNumber(1000, 1500));
-    }
-    else if (m_Phase == Phase_Hurt)
-    {
-        SetPhase(Phase_Idle, "idle", 300);
+        EndAnimation();
     }
 }
 
+void RedTailAIStateComponent::EndAnimation()
+{
+    switch (m_Phase)
+    {
+        case Phase_Knives:
+            ThrowKnives();
+            Home();
+            break;
+        case Phase_Pistol:
+        case Phase_Kick:
+            Home();
+            break;
+        case Phase_Wind:
+            Home(2000 + Random(501));
+            break;
+        case Phase_Hurt:
+            // Colpito in aria: finisce di cadere
+            if (GetSupportY() > m_pPositionComponent->GetY() + 1)
+            {
+                m_Phase = Phase_Fall;
+                m_Speed = Point(0, 0);
+            }
+            else
+            {
+                Home();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+// Colpi ricevuti
+//---------------------------------------------------------------------------------------------------------------------
+
 bool RedTailAIStateComponent::VCanResistDamage(DamageType damageType, Point impactPoint)
 {
-    // Para sempre i colpi di pistola
-    return !m_bBossFightStarted || m_HurtCooldown > 0 || damageType == DamageType_Bullet;
+    if (m_bReadyToDie)
+    {
+        return false;
+    }
+    if (!m_IsActive || !m_bBossFightStarted || m_bFallToDeath || m_Action == Action_Die)
+    {
+        return true;
+    }
+    if (damageType == DamageType_Bullet || damageType == DamageType_Magic)
+    {
+        // Colpi di pistola e magie li para sempre
+        m_bBlock = m_Phase != Phase_Jump && m_Phase != Phase_Fall && m_Phase != Phase_Hurt;
+        return true;
+    }
+    if (m_Invulnerable > 0)
+    {
+        return true;
+    }
+    if (damageType == DamageType_MeleeAttack && ++m_Hits >= 3)
+    {
+        // Uno su tre va a vuoto e lo fa saltare via
+        m_Hits = 0;
+        m_bDodge = m_Phase != Phase_Jump && m_Phase != Phase_Fall && m_Phase != Phase_Hurt;
+        return true;
+    }
+    if (m_pHealth->IsIncomingDamageLethal() && !IsOnGround())
+    {
+        // Muore soltanto per terra: prima salta giu'
+        m_bFallToDeath = true;
+        return true;
+    }
+    return false;
 }
 
 void RedTailAIStateComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
-    if (m_IsActive && m_bBossFightStarted && damageType == DamageType_Bullet)
+    if (!m_bBlock)
     {
-        Util::PlaySimpleSound(RED_TAIL_SOUNDS + "BLOCK2.WAV");
-        if (Util::RollDice(33))
-        {
-            static const std::vector<std::string> s_Blocks = { "01040004.WAV", "01040002.WAV", "BLOCK2.WAV" };
-            Util::PlaySimpleSound(RED_TAIL_SOUNDS + s_Blocks[Util::GetRandomNumber(0, 2)]);
-        }
-        if (m_Phase == Phase_Idle)
-        {
-            FaceClaw();
-            m_pAnimationComponent->SetAnimation("block");
-            m_TimeLeft = (std::max)(m_TimeLeft, 300);
-        }
+        return;
+    }
+    Util::PlaySimpleSound(RED_TAIL_SOUNDS + "BLOCK2.WAV");
+    if (Random(101) < 33)
+    {
+        static const std::vector<std::string> s_Blocks = { "01040004.WAV", "01040002.WAV", "BLOCK2.WAV" };
+        Util::PlaySimpleSound(RED_TAIL_SOUNDS + s_Blocks[Random(3)]);
     }
 }
 
@@ -354,15 +745,25 @@ void RedTailAIStateComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth,
 {
     BaseBossAIStateComponennt::VOnHealthChanged(oldHealth, newHealth, damageType, impactPoint, sourceActorId);
 
-    if (m_IsActive && m_bBossFightStarted && newHealth > 0 && newHealth < oldHealth)
+    if (!m_IsActive || !m_bBossFightStarted || newHealth <= 0 || newHealth >= oldHealth)
     {
-        m_HurtCooldown = 600;
-        // Un colpo non lo ferma mentre salta o scivola
-        if (m_Phase != Phase_Jump && m_Phase != Phase_Slide)
-        {
-            SetPhase(Phase_Hurt, Util::RollDice(50) ? "hithigh" : "hitlow", 0);
-        }
+        return;
     }
+
+    m_Invulnerable = 300;
+    if (m_Phase == Phase_Hurt)
+    {
+        // Un secondo colpo mentre sta ancora indietreggiando lo fa riprendere
+        EndAnimation();
+        return;
+    }
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    const bool bHigh = damageType == DamageType_MeleeAttack && pClaw &&
+        pClaw->GetRawComponent<ClawControllableComponent>(true)->IsUppercut();
+    SetPhase(Phase_Hurt, bHigh ? "hithigh" : "hitlow");
+    FaceClaw();
+    m_Speed.x = IsFacingRight() ? -KNOCKBACK_SPEED : KNOCKBACK_SPEED;
+    Util::PlaySimpleSound(RED_TAIL_SOUNDS + (bHigh ? "01040007.WAV" : "01040006.WAV"));
 }
 
 void RedTailAIStateComponent::VOnBossFightStarted()
@@ -370,17 +771,12 @@ void RedTailAIStateComponent::VOnBossFightStarted()
     // Per rinnovare i contatti dopo la morte di Claw
     g_pApp->GetGameLogic()->VGetGamePhysics()->VActivate(m_pOwner->GetGUID());
 
-    // Da terra il suo centro sta alla stessa distanza dal suolo che ha sulla piattaforma
-    double halfHeight = EncounterUtil::FindGroundY(m_DefaultPosition, 200) - m_DefaultPosition.y;
-    if (halfHeight < 20 || halfHeight > 100)
-    {
-        halfHeight = 60;
-    }
-    m_GroundY = EncounterUtil::FindGroundY(Point(37500, ARENA_BOTTOM - 110), 400) - halfHeight;
-
-    m_bOnPlatform = true;
-    m_HurtCooldown = 0;
-    SetPhase(Phase_Idle, "idle", 1000);
+    m_Action = Action_None;
+    m_AttackDelay = 0;
+    m_Invulnerable = 0;
+    m_Hits = 0;
+    m_bDodge = m_bBlock = m_bFallToDeath = m_bReadyToDie = m_bThroughFloor = false;
+    Home();
 }
 
 void RedTailAIStateComponent::VOnBossFightEnded(bool isBossDead)
@@ -394,7 +790,7 @@ void RedTailAIStateComponent::VOnBossFightEnded(bool isBossDead)
     }
     else
     {
-        m_Phase = Phase_Idle;
+        m_Phase = Phase_Home;
         g_pApp->GetGameLogic()->VGetGamePhysics()->VDeactivate(m_pOwner->GetGUID());
     }
 }

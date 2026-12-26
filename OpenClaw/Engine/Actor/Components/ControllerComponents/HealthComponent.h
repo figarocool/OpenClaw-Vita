@@ -41,6 +41,8 @@ public:
     void AddHealth(int32 health, DamageType damageType, Point impactPoint, int sourceActorId);
     void SetCurrentHealth(int32 health);
     int32 GetCurrentHealth() { return m_CurrentHealth; }
+    // Vero se il colpo che sta arrivando adesso lo ucciderebbe
+    bool IsIncomingDamageLethal() const { return m_CurrentHealth + m_IncomingDamage <= 0; }
     bool HasMaxHealth() { return m_CurrentHealth >= m_MaxHealth; }
     // MPCULTIST: cambia vita e massimo insieme
     void ScaleHealth(double factor);
@@ -64,6 +66,7 @@ private:
 
     int32 m_MaxHealth;
     int32 m_CurrentHealth;
+    int32 m_IncomingDamage = 0;
 };
 
 #endif

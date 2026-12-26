@@ -182,6 +182,8 @@ private:
     void JumpBack();
     void Block();
     void Hit(bool bMelee);
+    bool SlidesWhenBlocking() const;
+    void SlowDown();
     void Roll(bool bForward);
     void Lunge();
     void Stab(int times);
@@ -267,7 +269,8 @@ private:
     int m_StabsLeft;
     int m_HugKeys;
     int m_NextHugDamage;
-    int m_Dice;             // Tirato a ogni scatto, da 0 a 1000
+    int m_Dice;             // Da 0 a 1000. Fra un tiro e l'altro vale NO_DICE, che non fa scattare niente
+    int m_DiceTimer;        // Millesimi che mancano al prossimo tiro
     SDL_Rect m_BossRect;
     int m_BossDamage;
     int m_HealthMark;

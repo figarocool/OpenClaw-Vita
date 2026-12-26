@@ -166,6 +166,11 @@ public:
     // Quello che i nemici guardano per decidere cosa fare
     bool IsFacingRight() const { return m_Direction == Direction_Right; }
     bool IsAttackingWithSword() const;
+    bool IsAboutToHit() const;
+    // Pugno, montante o calcio, cioe' senza spada
+    bool IsPunching() const;
+    // Il montante: e' l'unico colpo che fa piegare all'indietro la testa dei nemici
+    bool IsUppercut() const;
     // In piedi per terra, ne' accucciato ne' in aria
     bool IsOnFeet();
 

@@ -1737,11 +1737,30 @@ bool ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Act
 // Quello che serve ai nemici
 //=====================================================================================================================
 
+// Come nell'originale: i nemici vedono arrivare il colpo solo finche' non e' partito
 bool ClawControllableComponent::IsAttackingWithSword() const
 {
-    return m_State == ClawState_Attacking ||
+    return m_FramesSinceAttack < 0 && (m_State == ClawState_Attacking ||
         m_State == ClawState_JumpAttacking ||
-        (m_State == ClawState_DuckAttacking && m_pClawAnimationComponent->GetCurrentAnimationName() == "duckswipe");
+        (m_State == ClawState_DuckAttacking && m_pClawAnimationComponent->GetCurrentAnimationName() == "duckswipe"));
+}
+
+// Vale per ogni arma: anche la pistola, la magia e la dinamite fanno scansare i nemici
+bool ClawControllableComponent::IsAboutToHit() const
+{
+    return IsAttackingWithSword() || (m_FramesSinceAttack < 0 && (m_State == ClawState_Shooting ||
+        m_State == ClawState_DuckShooting || m_State == ClawState_JumpShooting));
+}
+
+bool ClawControllableComponent::IsPunching() const
+{
+    const std::string name = m_pClawAnimationComponent->GetCurrentAnimationName();
+    return m_State == ClawState_Attacking && (name == "punch" || name == "uppercut" || name == "kick");
+}
+
+bool ClawControllableComponent::IsUppercut() const
+{
+    return m_State == ClawState_Attacking && m_pClawAnimationComponent->GetCurrentAnimationName() == "uppercut";
 }
 
 bool ClawControllableComponent::IsOnFeet()

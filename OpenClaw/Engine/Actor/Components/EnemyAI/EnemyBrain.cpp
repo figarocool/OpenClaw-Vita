@@ -157,12 +157,12 @@ static const EnemyKindData s_Kinds[] =
 
     { "LaRaux", EnemyKind_LaRaux, { 500, 300, 300, 150, 100 }, { 20, 20, 20, 20, 20 }, 120, 60, false, 0,
       "strike", { -117, -4, -30, 21 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
-      "home", "idle", "blockhigh",
+      "home", "idle", "blocklow",
       "RAUX", 0, "", 50, "00840003", "", "", "BLOCK1;BLOCK2", 0, "" },
 
     { "Katherine", EnemyKind_Katherine, { 500, 200, 200, 100, 50 }, { 40, 40, 40, 40, 40 }, 200, 200, false, 0,
       "strike1", { -175, -22, -13, 9 }, NULL, NO_RECT, NULL, NULL, 0, 0, 0,
-      "home", "idle", "blockhigh",
+      "home", "idle", "blocklow",
       "KATHERINE", 0, "", 100, "00470018", "", "", "BLOCK1;BLOCK2", 0, "" },
 
     { "Wolvington", EnemyKind_Wolvington, { 500, 300, 200, 56, 56 }, { 40, 40, 40, 40, 40 }, 120, 60, false, 0,
@@ -184,6 +184,9 @@ static const double PIXELS_PER_METER = 75.0;
 static const double JUMP_GRAVITY = 2000.0;
 static const int ATTACK_CHANCE = 99;
 static const int KNOCKBACK_SPEED = 200;
+// L'originale tira i dadi solo ogni 33 millesimi: negli altri fotogrammi nessuno para, salta o cambia idea
+static const int DICE_INTERVAL = 33;
+static const int NO_DICE = 0x1fffffff;
 
 // Numero a caso da 0 a max - 1
 static int Random(int max)
@@ -221,7 +224,7 @@ EnemyBrain::EnemyBrain()
     m_TickRest(0.0), m_ExactNow(100000.0), m_StillTicks(0), m_LastSwitch(-1), m_bNeedsBorders(false), m_bSecondIdle(false), m_LastX(0.0),
     m_Left(0), m_Right(0), m_Zone(6), m_ZoneExitTime(-1), m_Now(100000), m_StateStart(0), m_Wait(0),
     m_bBitten(false), m_NextAttack(0), m_NextPhase(0), m_Alpha(255), m_bHidden(false), m_NextShot(0), m_NextDodge(0), m_NextIdleAnimation(0), m_DodgeChance(0), m_InvulnerableUntil(0),
-    m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
+    m_RageUntil(0), m_ShotsLeft(0), m_StabsLeft(0), m_Dice(0), m_DiceTimer(0), m_BossRect(NO_RECT), m_BossDamage(0), m_HealthMark(100),
     m_StartY(0.0), m_CallOffset(0.0), m_bCalling(false), m_SettleTicks(0), m_HugKeys(0), m_NextHugDamage(0), m_TargetX(0.0), m_CrabLastX(0.0), m_Speed(0.0),
     m_bJustBorn(true), m_bCounter(false), m_Reaction(Reaction_None)
 {
@@ -757,10 +760,10 @@ bool EnemyBrain::SeesClaw()
     return pPhysics->VGetTileType(target, y) != CollisionType_Solid;
 }
 
-// Claw sta menando la spada verso di me
+// Claw sta per colpire dalla mia parte, con la spada o con un'altra arma
 bool EnemyBrain::IsClawAttackingMe()
 {
-    return m_pClaw != NULL && m_pClaw->IsAttackingWithSword() && m_pClaw->IsFacingRight() != m_bFacingRight;
+    return m_pClaw != NULL && m_pClaw->IsAboutToHit() && m_pClaw->IsFacingRight() != m_bFacingRight;
 }
 
 // Quasi tutti saltano indietro quando vedono arrivare la spada, ma ogni volta con meno voglia
@@ -1091,6 +1094,10 @@ void EnemyBrain::Block()
     Move(0);
     Face();
     Play(m_pKind->pBlockAnimation ? m_pKind->pBlockAnimation : "home");
+    if (SlidesWhenBlocking())
+    {
+        Move(m_bFacingRight ? -KNOCKBACK_SPEED : KNOCKBACK_SPEED);
+    }
     if (m_pKind->kind == EnemyKind_Wolvington)
     {
         Util::PlaySimpleSound(m_LevelPath + "/SOUNDS/BLOCK2.WAV");
@@ -1107,12 +1114,29 @@ void EnemyBrain::Block()
     }
 }
 
+// I capi e i pirati di Red Tail parando scivolano indietro, e intanto non si possono colpire
+bool EnemyBrain::SlidesWhenBlocking() const
+{
+    return IsBoss() || m_pKind->kind == EnemyKind_RedTailPirate;
+}
+
+// Scivola all'indietro sempre piu' piano
+void EnemyBrain::SlowDown()
+{
+    if (fabs(m_Speed) > 0)
+    {
+        double speed = m_Speed > 0 ? max(0.0, m_Speed - 25) : std::min(0.0, m_Speed + 25);
+        Move(IsBlocked(speed) ? 0 : speed);
+    }
+}
+
 void EnemyBrain::Hit(bool bMelee)
 {
     SetState(State_Hit);
     Face();
     std::string low("hitlow");
-    Play(bMelee && !m_bDucking ? "hithigh" : (m_pAnimation->HasAnimation(low) ? "hitlow" : "hithigh"));
+    const bool bHigh = bMelee && m_pClaw != NULL && m_pClaw->IsUppercut();
+    Play(bHigh ? "hithigh" : (m_pAnimation->HasAnimation(low) ? "hitlow" : "hithigh"));
 
     // L'uncino non indietreggia, gli altri si'
     if (m_pKind->kind == EnemyKind_CrazyHook)
@@ -1519,6 +1543,10 @@ bool EnemyBrain::ResistsDamage(DamageType damageType)
     const bool bMelee = damageType == DamageType_MeleeAttack;
     const bool bShot = damageType == DamageType_Bullet || damageType == DamageType_Magic;
     if (m_State == State_WaitParrot || m_State == State_Carried)
+    {
+        return true;
+    }
+    if ((m_State == State_Block && SlidesWhenBlocking()) || m_State == State_JumpBack || m_State == State_Flip)
     {
         return true;
     }
@@ -1934,7 +1962,8 @@ void EnemyBrain::ReactToSword()
             if (m_Dice < 200) { Flip(); }
             break;
         case EnemyKind_Wolvington:
-            if (Random(100) < 50) { JumpBack(); }
+            // Pugni e calci non li scansa
+            if (m_pClaw->IsAttackingWithSword() && !m_pClaw->IsPunching() && Random(100) < 50) { JumpBack(); }
             break;
         case EnemyKind_Marrow:
             if (m_Dice < 200) { JumpBack(); }
@@ -1998,7 +2027,7 @@ void EnemyBrain::DecideWolvington()
     {
         if (m_Dice < 300) { Magic(); }
         else if (m_Dice < 400) { RunUppercut(); }
-        else { Walk(); }
+        else if (m_Dice != NO_DICE) { Walk(); }
     }
     else if (m_Zone <= 4)
     {
@@ -2453,6 +2482,10 @@ void EnemyBrain::DecideIdle()
         case EnemyKind_Officer: case EnemyKind_CutThroat: case EnemyKind_Mercat: chance = 20; break;
         case EnemyKind_Soldier: case EnemyKind_LaRaux: case EnemyKind_Katherine: case EnemyKind_Marrow: chance = 5; break;
         default: chance = 1; outOf = 201; break;
+    }
+    if (chance == 5 && m_Dice == NO_DICE)
+    {
+        return;
     }
     if (Random(outOf) < chance)
     {
@@ -2946,9 +2979,12 @@ void EnemyBrain::Update(uint32 msDiff)
 
 void EnemyBrain::Tick()
 {
+    const int before = m_Now;
     m_ExactNow += TICK_MS;
     m_Now = (int)m_ExactNow;
-    m_Dice = Random(1001);
+    if (m_DiceTimer <= 0) { m_DiceTimer = DICE_INTERVAL; }
+    else { m_DiceTimer = (std::max)(0, m_DiceTimer - (m_Now - before)); }
+    m_Dice = m_DiceTimer == 0 ? Random(1001) : NO_DICE;
     if (m_bFirstTick)
     {
         m_bFirstTick = false;
@@ -3145,17 +3181,13 @@ void EnemyBrain::Tick()
         }
 
         case State_Block:
+            if (SlidesWhenBlocking()) { SlowDown(); }
             if (m_Wait > 0 ? m_Now - m_StateStart >= m_Wait : m_bAnimationEnded) { Home(); }
             break;
 
         case State_Hit:
         {
-            // Scivola all'indietro sempre piu' piano
-            if (fabs(m_Speed) > 0)
-            {
-                double speed = m_Speed > 0 ? max(0.0, m_Speed - 25) : std::min(0.0, m_Speed + 25);
-                Move(IsBlocked(speed) ? 0 : speed);
-            }
+            SlowDown();
             if (m_bAnimationEnded) { EndHit(); }
             break;
         }

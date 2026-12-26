@@ -538,6 +538,13 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     {
         for (const std::string& name : g_pApp->GetResourceCache()->Match(pattern))
         {
+            // Le immagini vanno anche preparate, non solo lette: la bomba dei topi del livello 6 ne ha 23
+            const std::string extension = name.length() > 4 ? name.substr(name.length() - 4) : "";
+            if (extension == ".pid" || extension == ".PID")
+            {
+                PidResourceLoader::LoadAndReturnImage(name.c_str(), g_pApp->GetCurrentPalette());
+                continue;
+            }
             Resource resource(name);
             g_pApp->GetResourceCache()->GetHandle(&resource);
         }

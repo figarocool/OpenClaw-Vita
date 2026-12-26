@@ -319,7 +319,7 @@ namespace ActorTemplates
     // Helper functions
     //=====================================================================================================================
 
-    StrongActorPtr CreateAndReturnActor(TiXmlElement* pData)
+    StrongActorPtr CreateAndReturnActor(TiXmlElement* pData, bool bDeleteData = true)
     {
         assert(pData && "Failed to create xml data for actor");
 
@@ -330,7 +330,10 @@ namespace ActorTemplates
         shared_ptr<EventData_New_Actor> pNewActorEvent(new EventData_New_Actor(pActor->GetGUID()));
         IEventMgr::Get()->VQueueEvent(pNewActorEvent);
 
-        SAFE_DELETE(pData);
+        if (bDeleteData)
+        {
+            SAFE_DELETE(pData);
+        }
 
         return pActor;
     }
@@ -2184,7 +2187,10 @@ namespace ActorTemplates
 
     StrongActorPtr CreateActor(ActorPrototype proto, const Point& position)
     {
-        return CreateAndReturnActor(CreateXmlData_Actor(proto, position));
+        TiXmlElement* pActorElem = g_pApp->GetReusableActorElem(proto);
+        DO_AND_CHECK(SetTiXmlNode2Attribute(pActorElem, "Actor.PositionComponent.Position",
+            "x", (int)position.x, "y", (int)position.y));
+        return CreateAndReturnActor(pActorElem, false);
     }
 
     StrongActorPtr CreateActor_Projectile(ActorPrototype proto, const Point& position, Direction dir, int sourceActorId)

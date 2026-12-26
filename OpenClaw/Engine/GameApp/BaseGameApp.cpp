@@ -211,6 +211,7 @@ void BaseGameApp::Terminate()
     SDL_DestroyRenderer(m_pRenderer);
     SDL_DestroyWindow(m_pWindow);
 
+    ClearPrototypeCopies();
     for (auto &actorProto : m_ActorXmlPrototypeMap) {
         delete actorProto.second;
     }
@@ -1837,6 +1838,7 @@ bool BaseGameApp::ReadActorXmlPrototypes(GameOptions& gameOptions)
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, ">>>>> Loading actor prototypes...");
 
     // In case of reload
+    ClearPrototypeCopies();
     if (!m_ActorXmlPrototypeMap.empty())
     {
         LOG_TRACE("Detected reload of actor prototypes !");
@@ -2217,7 +2219,41 @@ private:
 };
 
 // Remark: Caller is getting a NEW copy of the prototype -> caller is responsible for freeing this copy !
+// Unire un nemico alla scheda di base durava 1.6 millesimi sulla Vita, e tre granchi escono insieme dalla tana:
+// l'unione da' sempre lo stesso risultato, si fa una volta e poi si copia
 TiXmlElement* BaseGameApp::GetActorPrototypeElem(ActorPrototype proto)
+{
+    TiXmlElement*& pMerged = m_MergedPrototypeMap[proto];
+    if (pMerged == NULL)
+    {
+        pMerged = MergeActorPrototype(proto);
+    }
+    return pMerged->Clone()->ToElement();
+}
+
+TiXmlElement* BaseGameApp::GetReusableActorElem(ActorPrototype proto)
+{
+    TiXmlElement*& pElem = m_ReusableActorMap[proto];
+    if (pElem == NULL)
+    {
+        pElem = GetActorPrototypeElem(proto);
+    }
+    return pElem;
+}
+
+void BaseGameApp::ClearPrototypeCopies()
+{
+    for (auto* pMap : { &m_MergedPrototypeMap, &m_ReusableActorMap })
+    {
+        for (auto& proto : *pMap)
+        {
+            delete proto.second;
+        }
+        pMap->clear();
+    }
+}
+
+TiXmlElement* BaseGameApp::MergeActorPrototype(ActorPrototype proto)
 {
     auto findIt = m_ActorXmlPrototypeMap.find(proto);
     if (findIt == m_ActorXmlPrototypeMap.end())

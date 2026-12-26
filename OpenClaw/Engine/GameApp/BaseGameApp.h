@@ -466,6 +466,10 @@ public:
 
     TiXmlElement* GetActorPrototypeElem(ActorPrototype proto);
 
+    // La scheda di chi nasce sempre uguale e cambia solo posto. Resta del gioco: non va cancellata,
+    // e chi la usa deve scriverci la posizione ogni volta
+    TiXmlElement* GetReusableActorElem(ActorPrototype proto);
+
     const shared_ptr<LevelMetadata> GetLevelMetadata(int levelNumber) const;
 
     void RegisterTouchRecognizers(ITouchHandler &touchHandler);
@@ -528,6 +532,11 @@ private:
     DebugOptions m_DebugOptions;
 
     ActorXmlPrototypeMap m_ActorXmlPrototypeMap;
+    std::map<ActorPrototype, TiXmlElement*> m_MergedPrototypeMap;      // Schede gia' unite a quelle da cui derivano
+    std::map<ActorPrototype, TiXmlElement*> m_ReusableActorMap;   // Vedi GetReusableActorElem
+
+    TiXmlElement* MergeActorPrototype(ActorPrototype proto);
+    void ClearPrototypeCopies();
     LevelMetadataMap m_LevelMetadataMap;
 };
 

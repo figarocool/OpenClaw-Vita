@@ -569,7 +569,7 @@ void b2World::Solve(const b2TimeStep& step)
 		}
 
 		// Look for new contacts.
-		m_contactManager.FindNewContacts();
+		m_contactManager.FindNewContacts(m_bodyList);
 		m_profile.broadphase = timer.GetMilliseconds();
 	}
 }
@@ -944,7 +944,7 @@ void b2World::SolveTOI(const b2TimeStep& step)
 
 		// Commit fixture proxy movements to the broad-phase so that new contacts are created.
 		// Also, some contacts can be destroyed.
-		m_contactManager.FindNewContacts();
+		m_contactManager.FindNewContacts(m_bodyList);
 
 		if (m_subStepping)
 		{
@@ -962,7 +962,7 @@ void b2World::Step(float32 dt, int32 velocityIterations, int32 positionIteration
 	// If new fixtures were added, we need to find the new contacts.
 	if (m_flags & e_newFixture)
 	{
-		m_contactManager.FindNewContacts();
+		m_contactManager.FindNewContacts(m_bodyList);
 		m_flags &= ~e_newFixture;
 	}
 

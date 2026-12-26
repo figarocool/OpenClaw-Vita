@@ -169,9 +169,37 @@ void b2ContactManager::Collide()
 	}
 }
 
-void b2ContactManager::FindNewContacts()
+bool b2ContactManager::IsDynamic(void* proxyUserData)
 {
-	m_broadPhase.UpdatePairs(this);
+	return ((b2FixtureProxy*)proxyUserData)->fixture->GetBody()->GetType() == b2_dynamicBody;
+}
+
+// OpenClaw: quando Claw rinasce altrove si svegliano centinaia di oggetti fermi. Cercare i vicini di ognuno fra
+// tutti i muri del livello durava 10 millesimi sulla Vita; per loro contano solo gli oggetti che si muovono,
+// che sono pochi: si mettono in un elenco e si guardano solo quelli. Le coppie trovate sono le stesse
+void b2ContactManager::FindNewContacts(b2Body* bodyList)
+{
+	const int32 kManyMoved = 24;
+	m_dynamicProxies.clear();
+	const bool useList = m_broadPhase.GetMoveCount() >= kManyMoved;
+	if (useList)
+	{
+		for (b2Body* body = bodyList; body; body = body->GetNext())
+		{
+			if (body->GetType() != b2_dynamicBody)
+			{
+				continue;
+			}
+			for (b2Fixture* fixture = body->GetFixtureList(); fixture; fixture = fixture->GetNext())
+			{
+				for (int32 i = 0; i < fixture->m_proxyCount; ++i)
+				{
+					m_dynamicProxies.push_back(fixture->m_proxies[i].proxyId);
+				}
+			}
+		}
+	}
+	m_broadPhase.UpdatePairs(this, useList ? &m_dynamicProxies : NULL);
 }
 
 void b2ContactManager::AddPair(void* proxyUserDataA, void* proxyUserDataB)

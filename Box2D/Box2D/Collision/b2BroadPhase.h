@@ -23,6 +23,7 @@
 #include <Box2D/Collision/b2Collision.h>
 #include <Box2D/Collision/b2DynamicTree.h>
 #include <algorithm>
+#include <vector>
 
 struct b2Pair
 {
@@ -72,8 +73,12 @@ public:
 	int32 GetProxyCount() const;
 
 	/// Update the pairs. This results in pair callbacks. This can only add pairs.
+	/// OpenClaw: con l'elenco degli oggetti che si muovono, quelli fermi cercano i vicini solo li'
 	template <typename T>
-	void UpdatePairs(T* callback);
+	void UpdatePairs(T* callback, const std::vector<int32>* dynamicProxies);
+
+	/// Quanti oggetti devono cercare i vicini
+	int32 GetMoveCount() const { return m_moveCount; }
 
 	/// Query an AABB for overlapping proxies. The callback class
 	/// is called for each proxy that overlaps the supplied AABB.
@@ -182,16 +187,18 @@ inline float32 b2BroadPhase::GetTreeQuality() const
 }
 
 template <typename T>
-void b2BroadPhase::UpdatePairs(T* callback)
+void b2BroadPhase::UpdatePairs(T* callback, const std::vector<int32>* dynamicProxies)
 {
 	// Reset pair buffer
 	m_pairCount = 0;
 
 	// Perform tree queries for all moving proxies.
+	// OpenClaw: un oggetto spostato piu' volte e' in lista piu' volte (Claw che rinasce, anche 400): basta una ricerca
+	std::sort(m_moveBuffer, m_moveBuffer + m_moveCount);
 	for (int32 i = 0; i < m_moveCount; ++i)
 	{
 		m_queryProxyId = m_moveBuffer[i];
-		if (m_queryProxyId == e_nullProxy)
+		if (m_queryProxyId == e_nullProxy || (i > 0 && m_queryProxyId == m_moveBuffer[i - 1]))
 		{
 			continue;
 		}
@@ -199,6 +206,18 @@ void b2BroadPhase::UpdatePairs(T* callback)
 		// We have to query the tree with the fat AABB so that
 		// we don't fail to create a pair that may touch later.
 		const b2AABB& fatAABB = m_tree.GetFatAABB(m_queryProxyId);
+
+		if (dynamicProxies && !callback->IsDynamic(m_tree.GetUserData(m_queryProxyId)))
+		{
+			for (size_t k = 0; k < dynamicProxies->size(); ++k)
+			{
+				if (b2TestOverlap(m_tree.GetFatAABB((*dynamicProxies)[k]), fatAABB))
+				{
+					QueryCallback((*dynamicProxies)[k]);
+				}
+			}
+			continue;
+		}
 
 		// Query tree, create pairs and add them pair buffer.
 		m_tree.Query(this, fatAABB);

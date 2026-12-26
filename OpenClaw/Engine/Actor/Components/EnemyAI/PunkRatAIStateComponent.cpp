@@ -175,8 +175,13 @@ void PunkRatAIStateComponent::FireCannon()
     const Point position(m_Start.x + (m_bFiresLeft ? -70 : 50), m_Start.y + 25);
     if (EncounterUtil::IsNearCamera(position))
     {
-        ActorTemplates::CreateActor_Projectile(
+        StrongActorPtr pBall = ActorTemplates::CreateActor_Projectile(
             m_ProjectileActorPrototype, position, m_bFiresLeft ? Direction_Left : Direction_Right, m_pOwner->GetGUID());
+        if (ActorRenderComponent* pRender = pBall ? pBall->GetRawComponent<ActorRenderComponent>() : NULL)
+        {
+            // La palla esce dal cannone, che sta gia' un gradino dietro al topo
+            pRender->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner) - 2);
+        }
     }
 }
 

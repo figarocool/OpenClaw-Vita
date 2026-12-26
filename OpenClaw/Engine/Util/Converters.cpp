@@ -30,7 +30,7 @@ static void SetDepth(TiXmlElement* pActorElem, const std::string& logic, int lev
         { "SpecialPowerup", 1000 }, { "SpringBoard", 2000 }, { "StartSteppingStone", 2000 },
         { "SteppingStone", 2000 }, { "SteppingStone2", 2000 }, { "SteppingStone3", 2000 },
         { "SteppingStone4", 2000 }, { "TogglePeg", 2000 }, { "TogglePeg2", 2000 }, { "TogglePeg3", 2000 },
-        { "TogglePeg4", 2000 }, { "TowerCannonLeft", 3990 }, { "TowerCannonRight", 3990 },
+        { "TProjectile", 4010 }, { "TogglePeg4", 2000 }, { "TowerCannonLeft", 3990 }, { "TowerCannonRight", 3990 },
         { "TreasurePowerup", 1000 }
     };
 

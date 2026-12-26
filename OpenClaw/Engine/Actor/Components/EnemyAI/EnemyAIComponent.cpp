@@ -3,6 +3,7 @@
 #include "EnemyBrain.h"
 #include "PunkRatAIStateComponent.h"
 #include "../RenderComponent.h"
+#include "../../ActorTemplates.h"
 #include "../PositionComponent.h"
 #include "../ControllerComponents/HealthComponent.h"
 #include "../PhysicsComponent.h"
@@ -31,7 +32,9 @@ EnemyAIComponent::EnemyAIComponent()
     m_bFallAfterDeath(true),
     m_pBrain(NULL),
     m_TimeSinceLastSpeechSound(0),
-    m_MinTimeIntervalForSpeechSound(0)
+    m_MinTimeIntervalForSpeechSound(0),
+    m_bDepthFollowsClaw(false),
+    m_DepthOffset(0)
 {
 
 }
@@ -99,6 +102,12 @@ void EnemyAIComponent::VPostInit()
     m_pPositionComponent = m_pOwner->GetPositionComponent();
     assert(m_pRenderComponent);
     assert(m_pPositionComponent);
+
+    // Omar, il pappagallo e il topo del cannone restano sempre alla loro profondita'. Il gabbiano segue Claw appena si sveglia
+    const int depth = m_pRenderComponent->GetZCoord();
+    const bool bSeagull = m_pOwner->GetName().find("Seagull") != std::string::npos;
+    m_DepthOffset = bSeagull ? 0 : depth - (int)zIndexes::ClawActor;
+    m_bDepthFollowsClaw = m_DepthOffset >= 0 && m_DepthOffset < 100;
 
     shared_ptr<HealthComponent> pHealthComp = 
         MakeStrongPtr(m_pOwner->GetComponent<HealthComponent>(HealthComponent::g_Name));
@@ -180,6 +189,34 @@ void EnemyAIComponent::VUpdate(uint32 msDiff)
     else
     {
         m_TimeSinceLastSpeechSound += msDiff;
+        UpdateDepth();
+    }
+}
+
+void EnemyAIComponent::UpdateDepth()
+{
+    if (!m_bDepthFollowsClaw)
+    {
+        return;
+    }
+    if (m_bLifted)
+    {
+        m_pRenderComponent->SetZCoord((int32)zIndexes::ClawActor + 1);
+        return;
+    }
+
+    if (m_pBrain != NULL)
+    {
+        int left, right, feet;
+        m_pBrain->GetBody(left, right, feet);
+        m_pRenderComponent->PlaceAroundClaw(m_DepthOffset, m_pPositionComponent->GetY() + feet);
+        return;
+    }
+    // I capi con una scena tutta loro: i piedi sono il fondo del corpo
+    const SDL_Rect body = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(m_pOwner->GetGUID(), true);
+    if (body.h > 0)
+    {
+        m_pRenderComponent->PlaceAroundClaw(m_DepthOffset, body.y + body.h);
     }
 }
 
@@ -218,6 +255,10 @@ void EnemyAIComponent::VOnHealthBelowZero(DamageType damageType, int sourceActor
     StrongActorPtr pClawActor = g_pApp->GetGameLogic()->GetClawActor();
     const bool bClawIsLeft = !pClawActor || pClawActor->GetPositionComponent()->GetX() < m_pPositionComponent->GetX();
     m_DeathSpeed = Point(bClawIsLeft ? 150 : -150, -700);
+    if (m_bFallAfterDeath)
+    {
+        m_pRenderComponent->SetZCoord((int32)zIndexes::DyingActor);
+    }
 }
 
 void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId)
@@ -596,4 +637,4 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
     }
 
     return found;
-}*/
+}*/

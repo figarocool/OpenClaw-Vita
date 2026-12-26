@@ -6,7 +6,7 @@
         <Visible>true</Visible>
         <Mirrored>false</Mirrored>
         <Inverted>false</Inverted>
-        <ZCoord>4000</ZCoord>
+        <ZCoord>4010</ZCoord>
         <ImagePath>/LEVEL13/IMAGES/REDTAIL/*</ImagePath>
         <Palette>/LEVEL13/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>

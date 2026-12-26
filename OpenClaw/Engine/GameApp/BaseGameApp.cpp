@@ -609,7 +609,8 @@ void BaseGameApp::ReportObjects()
         }
         HealthComponent* pHealth = pActor->GetRawComponent<HealthComponent>();
         line += (bFirst ? "[" : ",[") + ToStr(entry.first) + ",\"" + pActor->GetName() + "\"," + ToStr((int)position.x) + "," +
-            ToStr((int)position.y) + "," + ToStr(image) + "," + ToStr(pHealth ? pHealth->GetHealth() : -1) + ",\"" + animation + "\"]";
+            ToStr((int)position.y) + "," + ToStr(image) + "," + ToStr(pHealth ? pHealth->GetHealth() : -1) + ",\"" + animation + "\"," +
+            ToStr(ActorRenderComponent::GetDepthOf(pActor)) + "]";
         bFirst = false;
     }
     printf("%s]}\n", line.c_str());

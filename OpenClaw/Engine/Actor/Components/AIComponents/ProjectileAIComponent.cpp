@@ -161,6 +161,8 @@ void ProjectileAIComponent::AddSparkle()
     StrongActorPtr pSparkle = ActorTemplates::CreatePowerupSparkleActor(50);
     assert(pSparkle);
 
+    // Le scintille stanno appena dietro al colpo che le lascia
+    pSparkle->GetRawComponent<ActorRenderComponent>(true)->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner) - 1);
     PowerupSparkleAIComponent* pSparkleAI = pSparkle->GetRawComponent<PowerupSparkleAIComponent>(true);
     pSparkleAI->SetTargetSize(m_pOwner->GetPhysicsComponent()->GetBodySize());
     pSparkleAI->SetTargetPositionComponent(m_pOwner->GetPositionComponent().get());
@@ -173,6 +175,8 @@ void ProjectileAIComponent::UpdateTrail(uint32 msDiff)
 {
     if (m_pGlow)
     {
+        // Il colpo prende la profondita' di chi lo tira solo dopo essere nato
+        m_pGlow->GetRawComponent<ActorRenderComponent>(true)->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner) - 1);
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Teleport_Actor(
             m_pGlow->GetGUID(), m_pOwner->GetPositionComponent()->GetPosition())));
     }
@@ -281,6 +285,17 @@ void ProjectileAIComponent::Detonate()
         pExplosion->GetRawComponent<BombBlastComponent>(true)->Start(m_Damage, INVALID_ACTOR_ID);
     }
 
+    // L'originale non crea un altro oggetto: lo scoppio resta alla profondita' del colpo
+    const auto placeExplosion = [&]()
+    {
+        ActorRenderComponent* pRender = pExplosion ? pExplosion->GetRawComponent<ActorRenderComponent>() : NULL;
+        if (pRender)
+        {
+            pRender->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner));
+        }
+    };
+    placeExplosion();
+
     if (m_DamageType == DamageType_Explosion)
     {
         // Le bombe di topi e granchi hanno la loro esplosione e non scuotono lo schermo
@@ -290,6 +305,7 @@ void ProjectileAIComponent::Detonate()
             pExplosion = ActorTemplates::CreateSingleAnimation(position, AnimationType_Explosion);
             EncounterUtil::ShakeCamera(500);
             Util::PlaySimpleSound("/GAME/SOUNDS/KEGBOOM.WAV");
+            placeExplosion();
         }
         if (BombBlastComponent* pBlast = pExplosion->GetRawComponent<BombBlastComponent>())
         {

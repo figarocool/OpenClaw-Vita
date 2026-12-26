@@ -6,6 +6,7 @@
 #include "../../Resource/Loaders/PidLoader.h"
 
 #include "PositionComponent.h"
+#include "../ActorTemplates.h"
 
 #include "../../Scene/ActorSceneNode.h"
 #include "../../UserInterface/HumanView.h"
@@ -384,8 +385,28 @@ int32 ActorRenderComponent::GetDepthOf(const shared_ptr<Actor>& pActor)
     return pRender ? pRender->GetZCoord() : 0;
 }
 
+void ActorRenderComponent::PlaceAroundClaw(int32 offset, double feetY)
+{
+    static const int CLAW_FEET = 60;
+    static const int BEHIND_CLAW = 101;
+
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    if (!pClaw)
+    {
+        return;
+    }
+
+    // Due punti di tolleranza: sullo stesso pavimento si sta sempre davanti
+    const bool bBehind = pClaw->GetPositionComponent()->GetY() + CLAW_FEET > feetY + 2;
+    SetZCoord((int32)zIndexes::ClawActor + offset - (bBehind ? BEHIND_CLAW : 0));
+}
+
 void ActorRenderComponent::SetZCoord(int32 zCoord)
 {
+    if (zCoord == m_ZCoord)
+    {
+        return;
+    }
     m_ZCoord = zCoord;
     if (g_pApp->GetHumanView() && g_pApp->GetHumanView()->GetScene())
     {

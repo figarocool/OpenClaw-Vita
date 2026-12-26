@@ -82,6 +82,7 @@ void FollowableComponent::VUpdate(uint32 msDiff)
     if (m_CurrentMsDuration < m_MsDuration)
     {
         m_CurrentMsDuration += msDiff;
+        m_pTargetRenderComponent->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner) + 1);
 
         Point ownerPos = m_pPositionComponent->GetPosition();
         m_pTargetPositionComponent->SetPosition(ownerPos.x + m_Offset.x, ownerPos.y + m_Offset.y);

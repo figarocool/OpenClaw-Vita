@@ -263,7 +263,7 @@ void ClawControllableComponent::VPostPostInit()
 // telecamera non lo segue. Tempi e velocita' misurati sull'originale
 static const int FALL_DEATH_STILL_MS = 736;
 static const int FALL_DEATH_TOTAL_MS = 1670;
-static const int FALL_DEATH_DEPTH = 8500;
+static const int FALL_DEATH_DEPTH = (int)zIndexes::DyingActor;
 
 void ClawControllableComponent::UpdateFallDeath(uint32 msDiff)
 {

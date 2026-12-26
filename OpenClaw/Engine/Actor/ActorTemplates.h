@@ -141,10 +141,11 @@ enum class zIndexes : int32 {
     WarpPickup = 4001,
     ClawActor = 4000,
     ClawThrownProjectile = 4001,
-    EnemyHitBurst = 12511,
+    EnemyHitBurst = 8501,    // Oltre alla profondita' del nemico
     EndLevelPickup = 5000,
     Projectile = 4009,
-    PowerupSparkle = 8000,
+    PowerupSparkle = 4001,
+    DyingActor = 8500,
     MaxIndex = 13000
 };
 

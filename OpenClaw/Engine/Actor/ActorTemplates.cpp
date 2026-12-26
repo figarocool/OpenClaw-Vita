@@ -2193,9 +2193,25 @@ namespace ActorTemplates
         return CreateAndReturnActor(pActorElem, false);
     }
 
+    // Ogni colpo parte un gradino dietro a chi lo tira, quelli delle spade magiche un gradino davanti a Claw
+    static StrongActorPtr PlaceBehindShooter(StrongActorPtr pProjectile, int sourceActorId)
+    {
+        StrongActorPtr pShooter = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(sourceActorId));
+        if (pProjectile && pShooter)
+        {
+            if (ActorRenderComponent* pRender = pProjectile->GetRawComponent<ActorRenderComponent>())
+            {
+                const bool bClaw = pShooter == g_pApp->GetGameLogic()->GetClawActor();
+                pRender->SetZCoord(ActorRenderComponent::GetDepthOf(pShooter) + (bClaw ? 1 : -1));
+            }
+        }
+        return pProjectile;
+    }
+
     StrongActorPtr CreateActor_Projectile(ActorPrototype proto, const Point& position, Direction dir, int sourceActorId)
     {
-        return CreateAndReturnActor(CreateXmlData_ProjectileActor(proto, position, dir, sourceActorId));
+        return PlaceBehindShooter(
+            CreateAndReturnActor(CreateXmlData_ProjectileActor(proto, position, dir, sourceActorId)), sourceActorId);
     }
 
     StrongActorPtr CreateActor_StaticImage(ActorPrototype proto, const Point& position, const std::string& imagePath, const AnimationDef& aniDef)
@@ -2534,7 +2550,8 @@ namespace ActorTemplates
 
         const Point place(position.x + Util::GetRandomNumber(-4, 4), position.y + Util::GetRandomNumber(-4, 4));
         const std::string imageSet = isClaw ? "GAME_CLAWHIT" : "GAME_ENEMYHIT";
-        const int32 zCoord = isClaw ? (int32)zIndexes::ClawActor + 1 : (int32)zIndexes::EnemyHitBurst;
+        const int32 zCoord = isClaw ? (int32)zIndexes::ClawActor + 1 :
+            pVictim->GetRawComponent<ActorRenderComponent>(true)->GetZCoord() + (int32)zIndexes::EnemyHitBurst;
 
         TiXmlElement* pActorElem = new TiXmlElement("Actor");
         pActorElem->SetAttribute("Type", imageSet.c_str());
@@ -2673,7 +2690,7 @@ namespace ActorTemplates
         int sourceActorId,
         int pixelsPerSecond)
     {
-        return CreateAndReturnActor(CreateXmlData_ProjectileActor(
+        return PlaceBehindShooter(CreateAndReturnActor(CreateXmlData_ProjectileActor(
             imageSet, 
             damage, 
             damageType, 
@@ -2682,7 +2699,7 @@ namespace ActorTemplates
             collisionFlag, 
             collisionMask,
             sourceActorId,
-            pixelsPerSecond));
+            pixelsPerSecond)), sourceActorId);
     }
 
     StrongActorPtr CreateAreaDamage(const Point& position, const Point& size, int32 damage, CollisionFlag collisionFlag, const std::string& shape, DamageType damageType, Direction hitDirection, int sourceActorId, const Point& positionOffset, const std::string& imageSet, zIndexes zCoord)

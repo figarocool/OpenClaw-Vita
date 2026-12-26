@@ -91,6 +91,11 @@ private:
     shared_ptr<PositionComponent> m_pPositionComponent;
     shared_ptr<ActorRenderComponent> m_pRenderComponent;
 
+    // Davanti o dietro a Claw, secondo chi ha i piedi piu' in basso
+    void UpdateDepth();
+    bool m_bDepthFollowsClaw;
+    int m_DepthOffset;
+
     void PlayHitSounds(DamageType damageType);
 
     SoundList m_TakeDamageSounds;
@@ -100,4 +105,4 @@ private:
     SoundList m_QuoteToHostileUnitSounds;
 };
 
-#endif
+#endif

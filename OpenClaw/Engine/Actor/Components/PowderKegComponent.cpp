@@ -1,10 +1,14 @@
 #include "PowderKegComponent.h"
 #include "AnimationComponent.h"
 #include "PositionComponent.h"
+#include "RenderComponent.h"
+#include "../ActorTemplates.h"
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
 
 const char* PowderKegComponent::g_Name = "PowderKegComponent";
+
+static const int KEG_DEPTH = 20;
 
 PowderKegComponent::PowderKegComponent()
     :
@@ -84,6 +88,21 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
     }
 
     const uint32 kegId = m_pOwner->GetGUID();
+
+    // Come i nemici: in braccio a Claw gli sta davanti, altrimenti dipende da chi e' piu' in basso
+    if (ActorRenderComponent* pRender = m_pOwner->GetRawComponent<ActorRenderComponent>())
+    {
+        if (m_State == PowderKegState_Carried)
+        {
+            pRender->SetZCoord((int32)zIndexes::ClawActor + 1);
+        }
+        else if (pRender->GetZCoord() >= (int32)zIndexes::ClawActor - 101 + KEG_DEPTH &&
+            pRender->GetZCoord() <= (int32)zIndexes::ClawActor + KEG_DEPTH)
+        {
+            const SDL_Rect body = m_pPhysics->VGetAABB(kegId, true);
+            pRender->PlaceAroundClaw(KEG_DEPTH, body.y + body.h);
+        }
+    }
 
     if (m_bPendingLift)
     {

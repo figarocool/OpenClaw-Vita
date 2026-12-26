@@ -89,6 +89,8 @@ public:
     inline void SetGlow(bool bIsGlow) { m_bIsGlow = bIsGlow; }
     inline int32 GetZCoord() { return m_ZCoord; }
     void SetZCoord(int32 zCoord);
+    // Come nell'originale: chi ha i piedi piu' in alto di Claw gli passa dietro, gli altri gli stanno davanti
+    void PlaceAroundClaw(int32 offset, double feetY);
     // Profondita' di un oggetto qualunque, zero se non si disegna
     static int32 GetDepthOf(const shared_ptr<Actor>& pActor);
     // Quanto piu' in basso disegnarlo: l'oggetto vero e la telecamera restano dove sono

@@ -4,6 +4,7 @@
 #include "PhysicsComponent.h"
 #include "RenderComponent.h"
 #include "EnemyAI/EnemyAIComponent.h"
+#include "HazardComponents.h"
 
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
@@ -114,6 +115,8 @@ void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
 {
     // Gli oggetti si aprono a ventaglio. Da una cassa con una cosa sola, la direzione e' a caso
     const bool bIsEnemy = m_pOwner->GetRawComponent<EnemyAIComponent>() != NULL;
+    const bool bStatue = m_pOwner->GetName() == "Level5_LootStatue";
+    const bool bContainer = !bIsEnemy && m_pOwner->GetRawComponent<CrateStackComponent>() == NULL;
     int speedX = -25 * (int)m_Loot.size() / 2;
     if (!bIsEnemy && m_Loot.size() == 1)
     {
@@ -126,12 +129,14 @@ void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
         assert(pPositionComponent);
 
         StrongActorPtr pLoot = ActorTemplates::CreateActorPickup(item, pPositionComponent->GetPosition(), false);
-        if (!bIsEnemy)
+        if (bContainer)
         {
-            // Quello che esce da una cassa le sta appena davanti, il bottino dei nemici sta appena davanti a Claw
+            // Dalle casse singole e dalle statue davanti il bottino esce appena dietro, dalle statue in fondo appena
+            // davanti. Quello dei nemici e delle casse in pila sta davanti a Claw
             if (ActorRenderComponent* pLootRender = pLoot->GetRawComponent<ActorRenderComponent>())
             {
-                pLootRender->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner) + 9);
+                const int depth = ActorRenderComponent::GetDepthOf(m_pOwner);
+                pLootRender->SetZCoord(depth + (bStatue && depth < (int)zIndexes::ClawActor ? 1 : -1));
             }
         }
         const bool bMoon = g_pApp->GetGameCheats()->moonGoodies;
@@ -153,4 +158,4 @@ void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
     }
 
     m_Loot.clear();
-};
+};

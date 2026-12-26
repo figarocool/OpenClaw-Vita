@@ -6,7 +6,7 @@
         <Visible>true</Visible>
         <Mirrored>false</Mirrored>
         <Inverted>false</Inverted>
-        <ZCoord>2000</ZCoord>
+        <ZCoord>4010</ZCoord>
         <ImagePath>/LEVEL8/IMAGES/GABRIEL/*.PID</ImagePath>
         <Palette>/LEVEL8/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>

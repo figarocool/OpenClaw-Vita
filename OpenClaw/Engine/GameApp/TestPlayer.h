@@ -44,6 +44,7 @@ private:
     int m_DeadTime = 0;
     int m_Time = 0;
     int m_MaxSeconds = 0;       // 0 = fino alla fine del livello
+    uint32_t m_LastSeenActor = 0;
     int m_FirstPlace = 0;
     int m_Killed = 0, m_Enemies = 0;
     Point m_Position;

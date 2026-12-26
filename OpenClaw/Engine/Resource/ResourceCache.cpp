@@ -524,17 +524,31 @@ std::vector<std::string> ResourceCache::Match(const std::string pattern)
             std::string name = _resourceFile->VGetResourceName(fileIdx);
             std::transform(name.begin(), name.end(), name.begin(), (int(*)(int)) std::tolower);
             m_LowerNames.push_back(name);
+            m_SortedNames.push_back(fileIdx);
+        }
+        std::sort(m_SortedNames.begin(), m_SortedNames.end(), [this](int32 a, int32 b) { return m_LowerNames[a] < m_LowerNames[b]; });
+    }
+
+    // In ordine alfabetico i nomi con lo stesso inizio (fino al primo carattere jolly) stanno vicini: si guardano
+    // solo quelli. Guardarli tutti costava 9 millesimi alla Vita, uno scatto a ogni nuovo effetto
+    const size_t start = (std::min)(patternCopy.find_first_of("*?"), patternCopy.size());
+    const std::string prefix = patternCopy.substr(0, start);
+    auto candidate = std::lower_bound(m_SortedNames.begin(), m_SortedNames.end(), prefix,
+        [this](int32 index, const std::string& text) { return m_LowerNames[index] < text; });
+    std::vector<int32> matches;
+    for (; candidate != m_SortedNames.end() && m_LowerNames[*candidate].compare(0, start, prefix) == 0; ++candidate)
+    {
+        if (WildcardMatch(patternCopy.c_str(), m_LowerNames[*candidate].c_str()))
+        {
+            matches.push_back(*candidate);
         }
     }
 
-    // Quasi sempre basta l'inizio, fino al primo carattere jolly, per scartare un nome
-    const size_t start = (std::min)(patternCopy.find_first_of("*?"), patternCopy.size());
-    for (const std::string& name : m_LowerNames)
+    // L'elenco resta nell'ordine dell'archivio
+    std::sort(matches.begin(), matches.end());
+    for (int32 index : matches)
     {
-        if (name.compare(0, start, patternCopy, 0, start) == 0 && WildcardMatch(patternCopy.c_str(), name.c_str()))
-        {
-            matchingNames.push_back(name);
-        }
+        matchingNames.push_back(m_LowerNames[index]);
     }
 
     m_MatchedNames[patternCopy] = matchingNames;

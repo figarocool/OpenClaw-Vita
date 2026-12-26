@@ -211,6 +211,7 @@ private:
     ResourceLoaderList _resourceLoaderList;
     ResourceHandleMap _resourceMap;
     std::vector<std::string> m_LowerNames;                            // Tutti i nomi dell'archivio
+    std::vector<int32> m_SortedNames;                                 // Le loro posizioni, in ordine alfabetico
     std::map<std::string, std::vector<std::string>> m_MatchedNames;   // Ricerche gia' fatte
 };
 

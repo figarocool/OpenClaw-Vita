@@ -1145,6 +1145,9 @@ void DeathFadeInOutProcess::VOnUpdate(uint32 msDiff)
                 assert(pClaw != nullptr);
 
                 IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Claw_Respawned(pClaw->GetGUID())));
+
+                // Da qui mostra di nuovo il gioco: mostrare anche noi farebbe aspettare due giri di schermo
+                return;
             }
             break;
         }
@@ -1436,6 +1439,7 @@ void TeleportFadeInOutProcess::VOnUpdate(uint32 msDiff)
             if (m_CurrentTime >= m_FadeOutDuration)
             {
                 Succeed();
+                return;     // Come sopra: qui mostra di nuovo il gioco
             }
             break;
 

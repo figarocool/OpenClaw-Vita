@@ -141,14 +141,14 @@ bool TestPlayer::Update(uint32_t msDiff)
     m_Time += msDiff;
 
     // Via gli oggetti che chiudono il livello, anche quelli lasciati dai boss: la prova deve arrivare in fondo
-    if (m_Time / 250 != ((int)(m_Time - msDiff)) / 250)
+    // (si guardano solo i nuovi arrivati: ripassarli tutti faceva scattare il gioco quattro volte al secondo)
+    const auto& actors = pLogic->GetActors();
+    for (auto entry = actors.upper_bound(m_LastSeenActor); entry != actors.end(); ++entry)
     {
-        for (const auto& entry : pLogic->GetActors())
+        m_LastSeenActor = entry->first;
+        if (entry->second && entry->second->GetRawComponent<EndLevelPickupComponent>())
         {
-            if (entry.second && entry.second->GetRawComponent<EndLevelPickupComponent>())
-            {
-                IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(entry.first)));
-            }
+            IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(entry->first)));
         }
     }
 

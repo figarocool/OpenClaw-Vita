@@ -57,6 +57,9 @@ private:
     FILE *m_pFile;        // Zip file
     char *m_pDirData;    // Raw data buffer.
     char *m_pFileBuffer;  // Custom file stream buffer
+    std::vector<char> m_FileBytes;   // Tutto l'archivio, se e' piccolo
+
+    bool ReadBytes(size_t offset, void* pDest, size_t size);
     int  m_nEntries;    // Number of entries.
 
     // Pointers to the dir entries in pDirData.

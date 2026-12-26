@@ -31,6 +31,7 @@
 #include "../Actor/Components/ControllerComponents/AmmoComponent.h"
 #include "../Actor/Components/ControllerComponents/LifeComponent.h"
 #include "BaseGameApp.h"
+#include "../Audio/VitaMusic.h"
 
 #ifdef VITA
 #include <psp2/power.h>
@@ -147,6 +148,11 @@ bool BaseGameApp::Initialize(int argc, char** argv)
 #endif
 
     if (!InitializeResources(m_GameOptions)) return false;
+#ifdef VITA
+    // Dopo l'indice di CLAW.REZ: leggendo insieme dalla scheda si rallentano a vicenda.
+    // Senza strumenti il gioco va avanti lo stesso, ma senza musica
+    VitaMusic::Init();
+#endif
     if (!InitializeLocalization(m_GameOptions)) return false;
     if (!InitializeTouchManager(m_GameOptions)) return false;
     if (!ReadActorXmlPrototypes(m_GameOptions)) return false;

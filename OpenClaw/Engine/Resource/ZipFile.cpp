@@ -158,6 +158,17 @@ bool ZipFile::Init(const std::string &resFileName)
     if (dh.sig != TZipDirHeader::SIGNATURE)
         return false;
 
+    // L'archivio del gioco e' mezzo mega: tenendolo in memoria non si torna sulla scheda per ogni file
+    m_FileBytes.clear();
+    const long fileSize = dhOffset + (long)sizeof(dh);
+    if (fileSize <= 8 * 1024 * 1024)
+    {
+        m_FileBytes.resize(fileSize);
+        fseek(m_pFile, 0, SEEK_SET);
+        if (fread(m_FileBytes.data(), fileSize, 1, m_pFile) != 1)
+            return false;
+    }
+
     // Go to the beginning of the directory.
     fseek(m_pFile, dhOffset - dh.dirSize, SEEK_SET);
 
@@ -334,6 +345,18 @@ int ZipFile::GetFileLen(int i) const
 // Purpose:       Uncompress a complete file
 // Parameters:    The file index and the pre-allocated buffer
 // --------------------------------------------------------------------------
+bool ZipFile::ReadBytes(size_t offset, void* pDest, size_t size)
+{
+    if (!m_FileBytes.empty())
+    {
+        if (offset > m_FileBytes.size() || size > m_FileBytes.size() - offset)
+            return false;
+        memcpy(pDest, m_FileBytes.data() + offset, size);
+        return true;
+    }
+    return fseek(m_pFile, (long)offset, SEEK_SET) == 0 && fread(pDest, 1, size, m_pFile) == size;
+}
+
 bool ZipFile::ReadFile(int i, void *pBuf)
 {
     if (pBuf == NULL || i < 0 || i >= m_nEntries)
@@ -343,22 +366,21 @@ bool ZipFile::ReadFile(int i, void *pBuf)
     // Ungood if the ZIP has huge files inside
 
     // Go to the actual file and read the local header.
-    fseek(m_pFile, m_papDir[i]->hdrOffset, SEEK_SET);
     TZipLocalHeader h;
 
     memset(&h, 0, sizeof(h));
-    if (fread(&h, sizeof(h), 1, m_pFile) != 1)
+    if (!ReadBytes(m_papDir[i]->hdrOffset, &h, sizeof(h)))
         return false;
     if (h.sig != TZipLocalHeader::SIGNATURE)
         return false;
 
     // Skip extra fields
-    fseek(m_pFile, h.fnameLen + h.xtraLen, SEEK_CUR);
+    const size_t dataOffset = m_papDir[i]->hdrOffset + sizeof(h) + h.fnameLen + h.xtraLen;
 
     if (h.compression == Z_NO_COMPRESSION)
     {
         // Simply read in raw stored data.
-        if (fread(pBuf, h.cSize, 1, m_pFile) != 1)
+        if (!ReadBytes(dataOffset, pBuf, h.cSize))
             return false;
         return true;
     }
@@ -371,7 +393,7 @@ bool ZipFile::ReadFile(int i, void *pBuf)
         return false;
 
     memset(pcData.get(), 0, h.cSize);
-    if (fread(pcData.get(), h.cSize, 1, m_pFile) != 1)
+    if (!ReadBytes(dataOffset, pcData.get(), h.cSize))
         return false;
 
     bool ret = true;

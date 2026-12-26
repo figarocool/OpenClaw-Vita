@@ -100,8 +100,7 @@ bool Audio::Initialize(const GameOptions& config)
         return false;
     }
 #elif defined(VITA)
-    // Senza strumenti il gioco va avanti lo stesso, ma senza musica
-    VitaMusic::Init();
+    // La musica parte dopo, in BaseGameApp::Initialize
 #elif !defined(__EMSCRIPTEN__)
     // SDL_mixer's FluidSynth backend plays nothing without a SoundFont.
     // Prefer one given via SDL_SOUNDFONTS, otherwise use the game's own from its CD (MUSIC dir).

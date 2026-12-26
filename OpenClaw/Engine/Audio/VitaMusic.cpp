@@ -20,6 +20,7 @@ namespace
     fluid_synth_t* s_pSynth = NULL;
     fluid_player_t* s_pPlayer = NULL;
     SDL_mutex* s_pMutex = NULL;
+    std::string s_SoundFont;
     std::vector<char> s_Song;
     std::vector<Sint16> s_Stereo;
     int s_Channels = 2;
@@ -75,6 +76,34 @@ namespace
             fluid_synth_system_reset(s_pSynth);
         }
     }
+
+    // Leggere gli strumenti dura un secondo e mezzo: si fa mentre il gioco carica il resto.
+    // Il lucchetto resta chiuso fino alla fine, quindi chi vuole la musica aspetta
+    int LoadInstruments(void* pStarted)
+    {
+        SDL_SetThreadPriority(SDL_THREAD_PRIORITY_LOW);     // Prima viene il gioco
+        SDL_LockMutex(s_pMutex);
+        SDL_SemPost((SDL_sem*)pStarted);
+
+        fluid_synth_t* pSynth = new_fluid_synth(s_pSettings);
+        const bool bLoaded = pSynth != NULL && fluid_synth_sfload(pSynth, s_SoundFont.c_str(), 1) >= 0;
+        if (bLoaded)
+        {
+            s_pSynth = pSynth;
+        }
+        SDL_UnlockMutex(s_pMutex);
+
+        if (bLoaded)
+        {
+            Mix_HookMusic(Fill, NULL);
+            LOG("Musica: strumenti letti da " + s_SoundFont);
+        }
+        else
+        {
+            LOG_ERROR("Musica: non riesco a leggere " + s_SoundFont);
+        }
+        return 0;
+    }
 }
 
 bool VitaMusic::Init()
@@ -87,18 +116,17 @@ bool VitaMusic::Init()
         return false;
     }
 
-    std::string soundFont;
     const char* names[] = { "CLAW4.SF2", "CLAW.SF2" };
     for (const char* pName : names)
     {
         const std::string path = std::string("ux0:data/openclaw/") + pName;
         if (std::ifstream(path.c_str()).good())
         {
-            soundFont = path;
+            s_SoundFont = path;
             break;
         }
     }
-    if (soundFont.empty())
+    if (s_SoundFont.empty())
     {
         LOG_ERROR("Musica: manca ux0:data/openclaw/CLAW4.SF2 (cartella MUSIC del CD)");
         return false;
@@ -110,16 +138,20 @@ bool VitaMusic::Init()
     fluid_settings_setint(s_pSettings, "synth.polyphony", 48);
     fluid_settings_setstr(s_pSettings, "synth.reverb.active", "no");
     fluid_settings_setstr(s_pSettings, "synth.chorus.active", "no");
-    s_pSynth = new_fluid_synth(s_pSettings);
-    if (s_pSynth == NULL || fluid_synth_sfload(s_pSynth, soundFont.c_str(), 1) < 0)
-    {
-        LOG_ERROR("Musica: non riesco a leggere " + soundFont);
-        return false;
-    }
 
     s_pMutex = SDL_CreateMutex();
-    Mix_HookMusic(Fill, NULL);
-    LOG("Musica: strumenti letti da " + soundFont);
+    SDL_sem* pStarted = SDL_CreateSemaphore(0);
+    SDL_Thread* pThread = SDL_CreateThread(LoadInstruments, "LoadInstruments", pStarted);
+    if (pThread == NULL)
+    {
+        LoadInstruments(pStarted);
+    }
+    else
+    {
+        SDL_SemWait(pStarted);
+        SDL_DetachThread(pThread);
+    }
+    SDL_DestroySemaphore(pStarted);
     return true;
 }
 
@@ -130,6 +162,11 @@ void VitaMusic::Play(const char* pData, size_t size, bool bLooping)
         return;
     }
     SDL_LockMutex(s_pMutex);
+    if (s_pSynth == NULL)
+    {
+        SDL_UnlockMutex(s_pMutex);
+        return;
+    }
     StopLocked();
     s_bHeard = false;
     s_Song.assign(pData, pData + size);

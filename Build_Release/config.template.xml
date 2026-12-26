@@ -5,7 +5,7 @@
     <UseVerticalSync>false</UseVerticalSync>
     <!-- Solo Vita: false = immagine 4:3 come il gioco originale,
          true = riempie tutto lo schermo mostrando piu' livello ai lati -->
-    <WideScreen>false</WideScreen>
+    <WideScreen>true</WideScreen>
     <IsFullscreen>false</IsFullscreen>
     <IsFullscreenDesktop>false</IsFullscreenDesktop>
   </Display>

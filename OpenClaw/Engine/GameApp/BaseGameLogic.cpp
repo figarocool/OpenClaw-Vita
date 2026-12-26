@@ -271,6 +271,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
     float loadingProgress = 0.0f;
     float lastProgress = 0.0f;
+    uint32 lastDrawTime = 0;
 
     // Preload level resources
     std::string levelPath = "/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/*";
@@ -448,8 +449,10 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         pActorElem = pNextActorElem;
 
         loadingProgress += actorToPercent;
-        if ((loadingProgress - lastProgress) > 1.0f)
+        // Ogni disegno della barra aspetta lo schermo: farlo a ogni punto percentuale costava secondi
+        if ((loadingProgress - lastProgress) > 1.0f && SDL_GetTicks() - lastDrawTime > 150)
         {
+            lastDrawTime = SDL_GetTicks();
             RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
             lastProgress = loadingProgress;
         }

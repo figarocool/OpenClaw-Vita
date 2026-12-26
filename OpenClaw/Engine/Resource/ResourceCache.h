@@ -157,7 +157,7 @@ private:
 
 typedef std::list<std::shared_ptr<ResourceHandle>> ResourceHandleList;
 typedef std::list<std::shared_ptr<IResourceLoader>> ResourceLoaderList;
-typedef std::map<std::string, std::shared_ptr<ResourceHandle>> ResourceHandleMap;
+typedef std::map<std::string, ResourceHandleList::iterator> ResourceHandleMap;
 
 class ResourceCache
 {

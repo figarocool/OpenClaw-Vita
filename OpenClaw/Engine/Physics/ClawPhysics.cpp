@@ -124,7 +124,17 @@ b2AABB GetBodyAABB(b2Body* pBody, bool discardSensors)
             fixture = fixture->GetNext();
             continue;
         }
-        aabb.Combine(aabb, fixture->GetAABB(0));
+        if (pBody->IsActive())
+        {
+            aabb.Combine(aabb, fixture->GetAABB(0));
+        }
+        else
+        {
+            // Un corpo spento non ha il rettangolo gia' pronto: va calcolato dalla forma
+            b2AABB shapeBox;
+            fixture->GetShape()->ComputeAABB(&shapeBox, pBody->GetTransform(), 0);
+            aabb.Combine(aabb, shapeBox);
+        }
         fixture = fixture->GetNext();
     }
 
@@ -1507,6 +1517,11 @@ int ClawPhysics::VGetTileType(int x, int y)
     const SDL_Point point = { x % m_TileWidth, y % m_TileHeight };
     const Tile& tile = findIt->second;
     return SDL_PointInRect(&point, &tile.inside) ? tile.insideType : tile.outsideType;
+}
+
+int ClawPhysics::VGetLevelBottom()
+{
+    return (m_LastTileY + 1) * m_TileHeight;
 }
 
 bool ClawPhysics::VFindFloor(double x, double fromY, double toY, double& floorY)

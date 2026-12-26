@@ -373,20 +373,21 @@ std::shared_ptr<ResourceHandle> ResourceCache::Load(Resource* r)
     }
 
     _lruList.push_front(handle);
-    _resourceMap[r->GetName()] = handle;
+    _resourceMap[r->GetName()] = _lruList.begin();
 
     return handle;
 }
 
 std::shared_ptr<ResourceHandle> ResourceCache::Find(Resource* r)
 {
-    return _resourceMap[r->GetName()];
+    auto found = _resourceMap.find(r->GetName());
+    return found != _resourceMap.end() ? *found->second : nullptr;
 }
 
 void ResourceCache::Update(std::shared_ptr<ResourceHandle> handle)
 {
-    _lruList.remove(handle);
-    _lruList.push_front(handle);
+    // Va in cima alla lista senza cercarla: la mappa ne sa gia' il posto
+    _lruList.splice(_lruList.begin(), _lruList, _resourceMap[handle->GetName()]);
 }
 
 char* ResourceCache::Allocate(uint32 size)
@@ -453,8 +454,12 @@ bool ResourceCache::MakeRoom(uint32 size)
 
 void ResourceCache::Free(std::shared_ptr<ResourceHandle> gonner)
 {
-    _lruList.remove(gonner);
-    _resourceMap.erase(gonner->GetName());
+    auto found = _resourceMap.find(gonner->GetName());
+    if (found != _resourceMap.end())
+    {
+        _lruList.erase(found->second);
+        _resourceMap.erase(found);
+    }
 }
 
 void ResourceCache::MemoryHasBeenFreed(uint32 size)

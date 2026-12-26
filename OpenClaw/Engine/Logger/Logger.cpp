@@ -17,6 +17,12 @@ namespace Logger
             outOutputBuffer = "[" + std::string(sourceFile) + "] ";
         }
 
+#ifdef VITA
+        // Sulla console il registro serve anche a capire dove va il tempo
+        char seconds[24];
+        snprintf(seconds, sizeof(seconds), "%.1f s: ", SDL_GetTicks() / 1000.0);
+        outOutputBuffer = seconds + outOutputBuffer;
+#endif
         outOutputBuffer += message;
 
         /*if (lineNum != 0)

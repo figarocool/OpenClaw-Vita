@@ -1,3 +1,4 @@
+#include "SpeedLog.h"
 #include <assert.h>
 #include <string>
 #include <sstream>
@@ -600,7 +601,7 @@ namespace Util
         SDL_Texture* pFrame = SDL_GetRenderTarget(pRenderer);
         if (pFrame == NULL)
         {
-            SDL_RenderPresent(pRenderer);
+            { SpeedLog::Timer timer(SpeedLog::Part_Screen); SDL_RenderPresent(pRenderer); }
             return;
         }
 
@@ -619,7 +620,7 @@ namespace Util
         SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
         SDL_RenderClear(pRenderer);
         SDL_RenderCopy(pRenderer, pFrame, NULL, &frameRect);
-        SDL_RenderPresent(pRenderer);
+        { SpeedLog::Timer timer(SpeedLog::Part_Screen); SDL_RenderPresent(pRenderer); }
 
         // L'ingrandimento e' sempre quello del gioco: la SDL puo' averlo azzerato passando a schermo intero
         const Point scale = g_pApp->GetScale();

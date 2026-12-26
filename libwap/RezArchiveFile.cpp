@@ -1,5 +1,5 @@
 #include <vector>
-#include <fstream>
+#include <cstdio>
 #include <algorithm>
 #include <string.h>
 #include <stdint.h>
@@ -21,9 +21,37 @@ using namespace std;
 struct RezArchiveFileEntry
 {
     RezArchive* rezArchive;
-    std::ifstream* fileStream;
-    char* streamBuffer;
+    FILE* file;
     std::mutex mutex;
+};
+
+// L'indice dell'archivio (cartelle e nomi dei file), letto tutto insieme.
+// Sulla Vita ogni spostamento nel file costa caro: leggendolo un numero alla volta il gioco non partiva.
+struct RezIndex
+{
+    std::vector<char> bytes;
+    uint32_t start;         // da che punto del file comincia
+
+    template <typename T>
+    void Read(T* dest, uint32_t offset) const
+    {
+        memset(dest, 0, sizeof(*dest));
+        if (offset >= start && (uint64_t)offset - start + sizeof(*dest) <= bytes.size())
+        {
+            memcpy(dest, &bytes[offset - start], sizeof(*dest));
+        }
+    }
+
+    // Una scritta che finisce con uno zero
+    std::string ReadName(uint32_t offset) const
+    {
+        std::string name;
+        for (char c; Read(&c, offset), c != 0; offset++)
+        {
+            name += c;
+        }
+        return name;
+    }
 };
 
 /*************************************************************************/
@@ -42,11 +70,9 @@ uint8_t directorySeparator = '/';
 /*************************** HELPER FUNCTIONS ****************************/
 /*************************************************************************/
 
-template<typename T>
-static void FileRead(T* dest, std::ifstream* file, int32_t offset)
+static bool ReadBytes(FILE* file, uint32_t offset, void* dest, size_t size)
 {
-    file->seekg(offset, std::ios::beg);
-    file->read((char*)dest, sizeof(*dest));
+    return fseek(file, offset, SEEK_SET) == 0 && fread(dest, 1, size, file) == size;
 }
 
 static char* StdStringToCharArray(std::string source)
@@ -133,16 +159,18 @@ char* WAP_GetRezFileData(RezFile* rezFile)
             return NULL;
         }
 
-        // Create new entry for rez file and allocate its data buffer
-        g_rezFileDataMap.insert(std::pair<RezFile*, char*>(rezFile, new char[rezFile->size]));
-
         RezArchiveFileEntry* rezArchiveFileEntry = g_rezArchiveFileEntryMap[rezFile->owner];
 
         std::lock_guard<std::mutex> lock(rezArchiveFileEntry->mutex);
 
         // Seek to file's offset within REZ file and load it
-        rezArchiveFileEntry->fileStream->seekg(rezFile->offset, std::ios::beg);
-        rezArchiveFileEntry->fileStream->read(g_rezFileDataMap[rezFile], rezFile->size);
+        char* data = new char[rezFile->size];
+        if (!ReadBytes(rezArchiveFileEntry->file, rezFile->offset, data, rezFile->size))
+        {
+            delete[] data;
+            return NULL;
+        }
+        g_rezFileDataMap[rezFile] = data;
     }
 
     return g_rezFileDataMap[rezFile];
@@ -336,13 +364,12 @@ RezFile* WAP_GetRezFileFromRezDirectory(RezDirectory* rezDirectory, const char* 
     return GetChildFile(searchedFileDirectory, fullFileName);
 }
 
-static void RegisterRezArchiveFile(RezArchive* rezArchive, std::ifstream* rezArchiveFileStream, char* streamBuffer)
+static void RegisterRezArchiveFile(RezArchive* rezArchive, FILE* file)
 {
     // Create loaded REZ file entry
     RezArchiveFileEntry* rezArchiveFileEntry = new RezArchiveFileEntry;
     rezArchiveFileEntry->rezArchive = rezArchive;
-    rezArchiveFileEntry->fileStream = rezArchiveFileStream;
-    rezArchiveFileEntry->streamBuffer = streamBuffer;
+    rezArchiveFileEntry->file = file;
 
     g_rezArchiveFileEntryMap.insert(std::pair<RezArchive*, RezArchiveFileEntry*>(rezArchive, rezArchiveFileEntry));
 }
@@ -354,8 +381,7 @@ static void UnregisterRezArchiveFile(RezArchive* rezArchive)
     {
         // Unregister loaded REZ file entry
         RezArchiveFileEntry* rezArchiveFileEntry = g_rezArchiveFileEntryMap[rezArchive];
-        delete rezArchiveFileEntry->fileStream;
-        delete[] rezArchiveFileEntry->streamBuffer;
+        fclose(rezArchiveFileEntry->file);
         delete rezArchiveFileEntry;
         rezArchiveFileEntry = NULL;
         g_rezArchiveFileEntryMap.erase(rezArchive);
@@ -453,7 +479,7 @@ uint32_t WAP_GetRezFilesCount(RezArchive* rezArchive)
     return g_rezArchiveFilesMap[rezArchive]->size();
 }
 
-static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory, std::ifstream* fileStream)
+static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory, const RezIndex& index)
 {
     uint32_t i;
     uint32_t currentOffset = rezDirectory->offset;
@@ -477,7 +503,7 @@ static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory
             (*rezDirectory->directoryContents) = { 0 };
         }
         // Determine whether next element is file or another directory
-        FileRead(&isDirectoryFlag, fileStream, currentOffset);
+        index.Read(&isDirectoryFlag, currentOffset);
         if (isDirectoryFlag)
         {
             // Create new rez directory
@@ -487,23 +513,11 @@ static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory
 
             loadedRezDirectories.emplace_back(newRezDirectory);
 
-            FileRead(&(newRezDirectory->offset),      fileStream, currentOffset + 4);
-            FileRead(&(newRezDirectory->size),        fileStream, currentOffset + 8);
-            FileRead(&(newRezDirectory->dateAndTime), fileStream, currentOffset + 12);
+            index.Read(&(newRezDirectory->offset), currentOffset + 4);
+            index.Read(&(newRezDirectory->size), currentOffset + 8);
+            index.Read(&(newRezDirectory->dateAndTime), currentOffset + 12);
 
-            // Move cursor to directory name's offset
-            fileStream->seekg(currentOffset + 16, std::ios::beg);
-            std::string directoryName("");
-            // Read directory name. Directory name is terminated by null character
-            while (true)
-            {
-                char c = fileStream->get();
-                if (c == 0)
-                {
-                    break;
-                }
-                directoryName += c;
-            }
+            std::string directoryName = index.ReadName(currentOffset + 16);
             // Convert C++ string to char*
             newRezDirectory->name = StdStringToCharArray(directoryName);
             // Convert to lowercase to maintain consistency
@@ -514,7 +528,7 @@ static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory
             currentOffset += bytesRead;
 
             // Recursively read all directories
-            ReadRezDirectory(rezArchive, newRezDirectory, fileStream);
+            ReadRezDirectory(rezArchive, newRezDirectory, index);
         }
         else
         {
@@ -528,28 +542,17 @@ static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory
 
             loadedRezFiles.emplace_back(newRezFile);
 
-            FileRead(&(newRezFile->offset), fileStream, currentOffset + 4);
-            FileRead(&(newRezFile->size), fileStream, currentOffset + 8);
-            FileRead(&(newRezFile->dateAndTime), fileStream, currentOffset + 12);
-            FileRead(&(newRezFile->fileId), fileStream, currentOffset + 16);
+            index.Read(&(newRezFile->offset), currentOffset + 4);
+            index.Read(&(newRezFile->size), currentOffset + 8);
+            index.Read(&(newRezFile->dateAndTime), currentOffset + 12);
+            index.Read(&(newRezFile->fileId), currentOffset + 16);
             // Extension in reverse order
-            fileStream->read(newRezFile->extension, 4);
+            index.Read(&newRezFile->extension, currentOffset + 20);
             std::reverse(newRezFile->extension, newRezFile->extension + strlen(newRezFile->extension));
             // Unknown dummy value
-            FileRead(&unk, fileStream, currentOffset + 24);
+            index.Read(&unk, currentOffset + 24);
 
-            fileStream->seekg(currentOffset + 28, std::ios::beg);
-            std::string fileName("");
-            // Read file name. File name is terminated by null character
-            while (true)
-            {
-                char c = fileStream->get();
-                if (c == 0)
-                {
-                    break;
-                }
-                fileName += c;
-            }
+            std::string fileName = index.ReadName(currentOffset + 28);
             // Bare file name
             newRezFile->name = StdStringToCharArray(fileName);
 
@@ -557,9 +560,7 @@ static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory
             std::string fileFullPath = GetRezFileFullPath(newRezFile);
             newRezFile->fullPathAndName = StdStringToCharArray(fileFullPath);
 
-            // Random NULL char
-            char c = fileStream->get();
-            
+            // The name is followed by another NULL char
             bytesRead = 28 + fileName.length() + 1 + 1;
             remainingBytes -= bytesRead;
             currentOffset += bytesRead;
@@ -604,15 +605,23 @@ static void ReadRezDirectory(RezArchive*& rezArchive, RezDirectory* rezDirectory
 
 RezArchive* WAP_LoadRezArchive(const char* rezFilePath)
 {
-    std::ifstream* fileStream = new std::ifstream();
-    char* buffer = new char[256 * 1024];
-    fileStream->rdbuf()->pubsetbuf(buffer, 256 * 1024);
-    fileStream->open(rezFilePath, std::ifstream::binary);
-
-    if (!fileStream->is_open())
+    FILE* file = fopen(rezFilePath, "rb");
+    if (file == NULL)
     {
-        delete fileStream;
-        delete[] buffer;
+        return NULL;
+    }
+    // Ogni lettura prende gia' tutto quello che serve
+    setvbuf(file, NULL, _IONBF, 0);
+
+    fseek(file, 0, SEEK_END);
+    const long actualLoadedFileSize = ftell(file);
+
+    // Header (127 bytes), version, offset and size of the first directory
+    const uint32_t headerSize = 127;
+    char start[headerSize + 3 * sizeof(uint32_t)];
+    if (!ReadBytes(file, 0, start, sizeof(start)))
+    {
+        fclose(file);
         return NULL;
     }
 
@@ -621,39 +630,34 @@ RezArchive* WAP_LoadRezArchive(const char* rezFilePath)
     // Initialize to default values
     (*rezArchive->rootDirectory) = { 0 };
     rezArchive->rootDirectory->name = StdStringToCharArray(std::string(""));
-
-    // Read rez file header which is 127 bytes long
-    fileStream->read(rezArchive->header, 127);
-    // Read rez file version
-    FileRead(&(rezArchive->version), fileStream, 127);
-    // Read rez payload offset (offset of first directory)
-    FileRead(&(rezArchive->rootDirectory->offset), fileStream, 131);
-    // 
-    FileRead(&(rezArchive->rootDirectory->size), fileStream, 135);
+    memcpy(rezArchive->header, start, headerSize);
+    memcpy(&rezArchive->version, start + headerSize, sizeof(uint32_t));
+    memcpy(&rezArchive->rootDirectory->offset, start + headerSize + 4, sizeof(uint32_t));
+    memcpy(&rezArchive->rootDirectory->size, start + headerSize + 8, sizeof(uint32_t));
 
     // Checksum, offset to last archive + its node size should == file size
-    uint32_t expectedRezArchiveSize = rezArchive->rootDirectory->offset + rezArchive->rootDirectory->size;
-    // Get actual size of file we opened
-    fileStream->seekg(0, std::ios::end);
-    std::streamoff actualLoadedFileSize = fileStream->tellg();
+    const uint32_t expectedRezArchiveSize = rezArchive->rootDirectory->offset + rezArchive->rootDirectory->size;
+    // Cartelle e nomi stanno in fondo al file: in CLAW.REZ nell'ultimo mega
+    const uint32_t indexSize = std::min<long>(actualLoadedFileSize, 4 * 1024 * 1024);
+    RezIndex index;
+    index.start = actualLoadedFileSize - indexSize;
+    index.bytes.resize(indexSize);
     // If this check fails, we did not load valid REZ file
-    if (expectedRezArchiveSize != actualLoadedFileSize)
+    if ((long)expectedRezArchiveSize != actualLoadedFileSize || !ReadBytes(file, index.start, &index.bytes[0], indexSize))
     {
+        fclose(file);
         WAP_DestroyRezArchive(rezArchive);
-        delete[] buffer;
         return NULL;
     }
 
     // Recursively read all directories
-    ReadRezDirectory(rezArchive, rezArchive->rootDirectory, fileStream);
+    ReadRezDirectory(rezArchive, rezArchive->rootDirectory, index);
 
     // Register loaded REZ archive file
-    RegisterRezArchiveFile(rezArchive, fileStream, buffer);
+    RegisterRezArchiveFile(rezArchive, file);
 
     // Create map of REZ files with key being their full file path
-    //START_QUERY_PERFORMANCE_TIMER;
     CreateRezArchiveFileMap(rezArchive);
-    //END_QUERY_PERFORMANCE_TIMER;
     return rezArchive;
 }
 

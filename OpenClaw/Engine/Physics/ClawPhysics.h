@@ -79,6 +79,7 @@ public:
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override;
     virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) override;
     virtual int VGetTileType(int x, int y) override;
+    virtual int VGetLevelBottom() override;
     virtual void VSetTileHidden(int x, int y, bool bHidden) override;
 
     virtual void VScaleActor(uint32_t actorId, double scale) override;
@@ -242,6 +243,7 @@ public:
     virtual bool VFindFloor(double x, double fromY, double toY, double& floorY) override { return false; }
     virtual void VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType) override { }
     virtual int VGetTileType(int x, int y) override { return 0; }
+    virtual int VGetLevelBottom() override { return 0; }
     virtual void VSetTileHidden(int x, int y, bool bHidden) override { }
 
     virtual void VScaleActor(uint32_t actorId, double scale) override { }

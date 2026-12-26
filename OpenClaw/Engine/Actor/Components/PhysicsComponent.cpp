@@ -414,8 +414,10 @@ bool PhysicsComponent::HasTileFloor(int x, int y)
 // Spuntoni, melma e lava uccidono quando ci arriva il punto al centro, appena sotto i piedi
 bool PhysicsComponent::DieOnDeathTile(int x, int y)
 {
+    // Chi esce da sotto il livello muore comunque, altrimenti cadrebbe per sempre
+    const bool bOutOfLevel = y - CLAW_BOTTOM > m_pPhysics->VGetLevelBottom();
     if (m_AirState == AirState_Jump || m_pControllableComponent->IsDying() ||
-        m_pPhysics->VGetTileType(x, y + CLAW_BOTTOM + 1) != CollisionType_Death)
+        (!bOutOfLevel && m_pPhysics->VGetTileType(x, y + CLAW_BOTTOM + 1) != CollisionType_Death))
     {
         return false;
     }

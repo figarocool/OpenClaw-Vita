@@ -928,6 +928,13 @@ void BaseGameLogic::UpdateActors(uint32 msDiff)
 
 void BaseGameLogic::VOnUpdate(uint32 msDiff)
 {
+    // In un fotogramma lentissimo il gioco rallenta. La fisica non fa piu' di un decimo di secondo per volta:
+    // se i personaggi ne contassero di piu', Claw finirebbe dentro il pavimento e cadrebbe senza fine
+    if (m_GameState == GameState_IngameRunning)
+    {
+        msDiff = (std::min)(msDiff, (uint32)100);
+    }
+
     m_Lifetime += msDiff;
 
     /* Deferred level (re)load: delegates only flag the request because they

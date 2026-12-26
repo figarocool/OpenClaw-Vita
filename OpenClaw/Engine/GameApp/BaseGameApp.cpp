@@ -1,3 +1,4 @@
+#include "../Util/SpeedLog.h"
 #include "../Resource/ResourceCache.h"
 #include "../Audio/Audio.h"
 #include "../Events/EventMgr.h"
@@ -161,10 +162,11 @@ bool BaseGameApp::Initialize(int argc, char** argv)
     }
 
 #ifndef VITA
+    // Sulla Vita durava mezzo minuto, e il primo livello butta via tutto (vedi VLoadGame)
     m_pResourceMgr->VPreload("/CLAW/*", NULL, ORIGINAL_RESOURCE);
-#endif
     m_pResourceMgr->VPreload("/GAME/*", NULL, ORIGINAL_RESOURCE);
     m_pResourceMgr->VPreload("/STATES/*", NULL, ORIGINAL_RESOURCE);
+#endif
 
     m_pResourceMgr->VPreload("*", NULL, CUSTOM_RESOURCE);
 
@@ -284,6 +286,7 @@ void BaseGameApp::StepLoop() {
     if (m_IsRunning)
     {
         //PROFILE_CPU("MAINLOOP");
+        SpeedLog::Get().StartFrame();
 
         uint32 now = SDL_GetTicks();
         uint32 elapsedTime = now - lastTime;
@@ -314,9 +317,12 @@ void BaseGameApp::StepLoop() {
         }
 
         // Handle all input events
-        while (SDL_PollEvent(&event))
         {
-            OnEvent(event);
+            SpeedLog::Timer timer(SpeedLog::Part_Events);
+            while (SDL_PollEvent(&event))
+            {
+                OnEvent(event);
+            }
         }
 
         // Handle all touch events
@@ -332,6 +338,7 @@ void BaseGameApp::StepLoop() {
             // Update game
             {
                 //PROFILE_CPU("ONLY GAME UPDATE");
+                SpeedLog::Timer timer(SpeedLog::Part_Logic);
                 IEventMgr::Get()->VUpdate(20); // Allow event queue to process for up to 20 ms
                 m_pGame->VOnUpdate(elapsedTime);
             }
@@ -364,6 +371,7 @@ void BaseGameApp::StepLoop() {
             for (auto &pGameView : m_pGame->m_GameViews)
             {
                 //PROFILE_CPU("ONLY RENDER");
+                SpeedLog::Timer timer(SpeedLog::Part_Drawing);
                 pGameView->VOnRender(elapsedTime);
             }
             
@@ -1511,6 +1519,8 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 
     // Disegna con la grafica nativa della console
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");
+    // Scegliendo il driver la SDL manda le figure una per una, e ognuna costa mezzo millesimo: tutte insieme
+    SDL_SetHint(SDL_HINT_RENDER_BATCHING, "1");
     // Stessa inquadratura del gioco originale: 640x480 punti, poi ingranditi sullo
     // schermo senza deformarli (vedi Util::RenderPresent). Con WideScreen si vede
     // la stessa altezza ma piu' livello ai lati, senza bande nere.

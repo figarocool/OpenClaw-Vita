@@ -145,10 +145,10 @@ Type them during the game, on a keyboard, as in the original:
 ## What is still different
 
 - **Cheat codes**: only the ones that change the video mode are missing (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`); they have no use here. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
-- Levels have been compared with the original in parts, side by side. They have not been played in full from start to finish.
-- Known differences: Enemies now hit Claw about as often as in the original in our side-by-side tests, which cover only part of them; bosses were not measured this way.
+- All 14 levels have been compared with the original by playing the same moves in both games, side by side, at 14 places per level from one end to the other. Scores and damage taken are close, not identical: enemies make random choices, so no two runs are the same. Nobody has yet played every level by hand from start to finish.
+- Boss fights have been compared separately, one by one.
 - Sounds have not been compared with the original one by one during play.
-- Some object timings and item values have not been compared with the original yet.
+- A few chameleons have no patrol limits in the level data. Here they stay on their own stretch of floor.
 - Level 3 has at least two pits with nothing deadly at the bottom. In the original Claw gets stuck there; here he keeps falling. Either way the level has to be restarted.
 
 ## Building

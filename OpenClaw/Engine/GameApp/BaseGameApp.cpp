@@ -1533,7 +1533,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     gameOptions.windowWidth = gameOptions.wideScreen ? 848 : 640;
     gameOptions.windowHeight = 480;
     gameOptions.scale = 1.0;
-    gameOptions.useVerticalSync = true;
+    gameOptions.useVerticalSync = false;     // Lo schermo lo aspetta Util::RenderPresent
 #endif
 
     if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)

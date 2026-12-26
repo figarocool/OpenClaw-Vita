@@ -1,3 +1,6 @@
+#ifdef VITA
+#include <psp2/display.h>
+#endif
 #include "SpeedLog.h"
 #include <assert.h>
 #include <string>
@@ -595,13 +598,22 @@ namespace Util
         return rect;
     }
 
+    static void ShowFrame(SDL_Renderer* pRenderer) {
+        SDL_RenderPresent(pRenderer);
+#ifdef VITA
+        // L'attesa della SDL passa da una coda che ogni tanto andava fuori passo: per qualche secondo
+        // il gioco scendeva a 40 immagini al secondo pur avendo bisogno di soli 7 millesimi a immagine
+        sceDisplayWaitVblankStart();
+#endif
+    }
+
     void RenderPresent(SDL_Renderer* pRenderer) {
         // When the game renders into a fixed-size frame texture (resizable window),
         // scale that frame into the window keeping its aspect ratio
         SDL_Texture* pFrame = SDL_GetRenderTarget(pRenderer);
         if (pFrame == NULL)
         {
-            { SpeedLog::Timer timer(SpeedLog::Part_Screen); SDL_RenderPresent(pRenderer); }
+            { SpeedLog::Timer timer(SpeedLog::Part_Screen); ShowFrame(pRenderer); }
             return;
         }
 
@@ -620,7 +632,7 @@ namespace Util
         SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
         SDL_RenderClear(pRenderer);
         SDL_RenderCopy(pRenderer, pFrame, NULL, &frameRect);
-        { SpeedLog::Timer timer(SpeedLog::Part_Screen); SDL_RenderPresent(pRenderer); }
+        { SpeedLog::Timer timer(SpeedLog::Part_Screen); ShowFrame(pRenderer); }
 
         // L'ingrandimento e' sempre quello del gioco: la SDL puo' averlo azzerato passando a schermo intero
         const Point scale = g_pApp->GetScale();

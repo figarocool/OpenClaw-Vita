@@ -59,6 +59,8 @@ public:
     void SetBorders(int left, int right, bool bCannotWalk);
     void SetLevelBorders(int left, int right);
     bool UsesLevelBorders() const;
+    void SetHasLevelBorders(bool bHas) { m_bHasLevelBorders = bHas; }
+    bool m_bHasLevelBorders = false;
 
     void Enter();
     void PutOnGround();

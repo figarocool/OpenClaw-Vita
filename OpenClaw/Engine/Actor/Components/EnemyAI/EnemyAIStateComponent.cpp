@@ -477,6 +477,7 @@ void PatrolEnemyAIStateComponent::VPostPostInit()
     if (m_pBrain)
     {
         m_pBrain->PutOnGround();
+        m_pBrain->SetHasLevelBorders(m_LeftPatrolBorder != 0 && m_RightPatrolBorder != 0);
     }
     if (m_pBrain && m_pBrain->UsesLevelBorders())
     {
@@ -515,6 +516,7 @@ void PatrolEnemyAIStateComponent::VUpdate(uint32 msDiff)
             // Ora sta su un altro piano
             m_LeftPatrolBorder = m_RightPatrolBorder = 0;
             m_IsAlwaysIdle = false;
+            m_pBrain->SetHasLevelBorders(false);
             if (m_pBrain->UsesLevelBorders())
             {
                 m_pBrain->SetLevelBorders(0, 0);

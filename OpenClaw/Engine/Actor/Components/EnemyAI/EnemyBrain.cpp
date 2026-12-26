@@ -273,10 +273,11 @@ void EnemyBrain::SetBorders(int left, int right, bool bCannotWalk)
     m_bCannotWalk = bCannotWalk;
 }
 
-// Boss, pesci e camaleonti hanno bisogno di limiti veri; gli altri usano quelli del livello e li stringono camminando
+// Boss, pesci e i camaleonti senza limiti nel livello hanno bisogno di limiti calcolati; gli altri usano quelli del livello e li stringono camminando
 bool EnemyBrain::UsesLevelBorders() const
 {
-    return !IsBoss() && m_pKind->kind != EnemyKind_Fish && m_pKind->kind != EnemyKind_Chameleon;
+    return !IsBoss() && m_pKind->kind != EnemyKind_Fish &&
+        (m_pKind->kind != EnemyKind_Chameleon || m_bHasLevelBorders);
 }
 
 void EnemyBrain::SetLevelBorders(int left, int right)
@@ -2638,7 +2639,7 @@ void EnemyBrain::TickPhase()
         m_bHidden = true;
         pPhysics->VDeactivate(m_pOwner->GetGUID());
         // Mai dentro Claw: in quel caso resta dov'e'
-        const int x = m_bCannotWalk || m_Right <= m_Left ? (int)X() : m_Left + Random(m_Right - m_Left + 1);
+        const int x = (m_bCannotWalk && !m_bHasLevelBorders) || m_Right <= m_Left ? (int)X() : m_Left + Random(m_Right - m_Left + 1);
         if (fabs(x - m_ClawPosition.x) > 20)
         {
             const Point position(x, Y());

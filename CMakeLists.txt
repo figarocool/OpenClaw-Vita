@@ -178,11 +178,23 @@ else (Emscripten)
     endif (Android)
     if (VITA)
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DVITA -Wno-psabi")
+
+        # La musica chiede memoria migliaia di volte quando legge un brano, e il gioco si metteva in coda.
+        # Qui si fa una copia della FluidSynth che usa la memoria a parte di VitaMusic.cpp
+        find_library(FLUIDSYNTH_ORIGINAL fluidsynth)
+        set(FLUIDSYNTH_CLAW ${CMAKE_CURRENT_BINARY_DIR}/libfluidsynth_claw.a)
+        execute_process(COMMAND ${CMAKE_OBJCOPY}
+                --redefine-sym malloc=VitaMusicMalloc --redefine-sym calloc=VitaMusicCalloc
+                --redefine-sym realloc=VitaMusicRealloc --redefine-sym free=VitaMusicFree
+                ${FLUIDSYNTH_ORIGINAL} ${FLUIDSYNTH_CLAW} RESULT_VARIABLE FLUIDSYNTH_RESULT)
+        if (NOT FLUIDSYNTH_RESULT EQUAL 0)
+            message(FATAL_ERROR "FluidSynth: copia non riuscita da ${FLUIDSYNTH_ORIGINAL}")
+        endif ()
         set(TARGET_LIBS
                 libwap
                 tinyxml
                 Box2D
-                fluidsynth
+                ${FLUIDSYNTH_CLAW}
                 SDL2_mixer
                 SDL2_ttf
                 SDL2_image

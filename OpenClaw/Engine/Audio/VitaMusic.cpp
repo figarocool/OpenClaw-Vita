@@ -9,6 +9,10 @@
 #include <string>
 #include <vector>
 
+#include <malloc.h>
+#include <cstdlib>
+#include <cstring>
+#include <psp2/kernel/clib.h>
 #include <psp2/kernel/cpu.h>
 #include <psp2/kernel/threadmgr.h>
 #include <SDL2/SDL.h>
@@ -17,6 +21,92 @@
 
 #include "../Logger/Logger.h"
 #include "../Util/SpeedLog.h"
+
+// Memoria a parte per la FluidSynth (vedi CMakeLists.txt). Legge un brano a pezzetti, con migliaia di richieste,
+// e lo rilegge ogni volta che ricomincia: con la memoria di tutti il gioco aspettava il suo turno e perdeva
+// anche 10 millesimi a ogni cambio di musica
+namespace
+{
+    const size_t MUSIC_MEMORY = 8 * 1024 * 1024;
+    const size_t SMALL_REQUEST = 32 * 1024;         // I suoni degli strumenti sono grandi e restano con gli altri
+    char* s_pMusicMemory = NULL;
+    SceClibMspace s_MusicSpace = NULL;
+    std::atomic_flag s_MusicMemoryBusy = ATOMIC_FLAG_INIT;
+
+    struct MusicMemoryLock
+    {
+        MusicMemoryLock()
+        {
+            while (s_MusicMemoryBusy.test_and_set(std::memory_order_acquire))
+            {
+                sceKernelDelayThread(50);
+            }
+            if (s_pMusicMemory == NULL)
+            {
+                s_pMusicMemory = (char*)memalign(16, MUSIC_MEMORY);
+                s_MusicSpace = s_pMusicMemory ? sceClibMspaceCreate(s_pMusicMemory, MUSIC_MEMORY) : NULL;
+            }
+        }
+        ~MusicMemoryLock() { s_MusicMemoryBusy.clear(std::memory_order_release); }
+    };
+
+    bool IsMusicMemory(const void* p)
+    {
+        return s_pMusicMemory != NULL && (const char*)p >= s_pMusicMemory && (const char*)p < s_pMusicMemory + MUSIC_MEMORY;
+    }
+}
+
+extern "C"
+{
+    void* VitaMusicMalloc(size_t size)
+    {
+        void* p = NULL;
+        if (size <= SMALL_REQUEST)
+        {
+            MusicMemoryLock lock;
+            p = s_MusicSpace ? sceClibMspaceMalloc(s_MusicSpace, size) : NULL;
+        }
+        return p ? p : malloc(size);
+    }
+
+    void* VitaMusicCalloc(size_t count, size_t size)
+    {
+        void* p = VitaMusicMalloc(count * size);
+        if (p)
+        {
+            memset(p, 0, count * size);
+        }
+        return p;
+    }
+
+    void VitaMusicFree(void* p)
+    {
+        if (IsMusicMemory(p))
+        {
+            MusicMemoryLock lock;
+            sceClibMspaceFree(s_MusicSpace, p);
+        }
+        else
+        {
+            free(p);
+        }
+    }
+
+    void* VitaMusicRealloc(void* p, size_t size)
+    {
+        if (!IsMusicMemory(p))
+        {
+            return p ? realloc(p, size) : VitaMusicMalloc(size);
+        }
+        void* pNew = VitaMusicMalloc(size);
+        if (pNew)
+        {
+            memcpy(pNew, p, (std::min)(size, (size_t)sceClibMspaceMallocUsableSize(p)));
+            VitaMusicFree(p);
+        }
+        return pNew;
+    }
+}
 
 namespace
 {
@@ -93,7 +183,9 @@ namespace
                 if (abs(block[i * 2]) > 500)
                 {
                     s_bHeard = true;
-                    LOG("Musica: il brano suona");
+                    SceClibMspaceStats stats;
+                    sceClibMspaceMallocStats(s_MusicSpace, &stats);
+                    LOG("Musica: il brano suona, memoria " + std::to_string(stats.current_in_use >> 10) + " KB, al massimo " + std::to_string(stats.peak_in_use >> 10));
                 }
             }
         }

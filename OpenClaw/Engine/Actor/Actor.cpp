@@ -1,3 +1,4 @@
+#include "../Util/SpeedLog.h"
 #include <algorithm>
 #include <tinyxml.h>
 
@@ -90,7 +91,10 @@ void Actor::Update(uint32 msDiff)
     for (size_t i = 0; i < m_UpdatedComponents.size(); i++)
     {
         ActorComponent* pComponent = m_UpdatedComponents[i];
-        pComponent->VUpdate(msDiff);
+        {
+            SpeedLog::SlowTimer timer(pComponent->VGetName());
+            pComponent->VUpdate(msDiff);
+        }
         bIdle |= i < m_UpdatedComponents.size() && !pComponent->NeedsUpdate();
     }
     if (bIdle)

@@ -95,7 +95,7 @@ public:
         Uint64 m_Start;
     };
 
-    // Per gli eventi: scrive il nome solo di quelli che durano piu' di un millesimo
+    // Per gli eventi: scrive il nome solo di quelli che durano piu' di mezzo millesimo
     class SlowTimer
     {
     public:
@@ -105,7 +105,7 @@ public:
             if (Get().m_pFile)
             {
                 const double time = Get().ToMicroseconds(SDL_GetPerformanceCounter() - m_Start);
-                if (time > 1000)
+                if (time > 500)
                 {
                     char text[100];
                     Get().m_SlowNames.append(text, snprintf(text, sizeof(text), " %s=%.1f", m_pName, time / 1000));

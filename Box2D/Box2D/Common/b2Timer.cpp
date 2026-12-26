@@ -86,6 +86,25 @@ float32 b2Timer::GetMilliseconds() const
     return 1000.0f * (t.tv_sec - m_start_sec) + 0.001f * (t.tv_usec - m_start_usec);
 }
 
+#elif defined(__vita__)
+
+#include <psp2/kernel/processmgr.h>
+
+b2Timer::b2Timer()
+{
+	Reset();
+}
+
+void b2Timer::Reset()
+{
+	m_start = sceKernelGetProcessTimeWide();
+}
+
+float32 b2Timer::GetMilliseconds() const
+{
+	return 0.001f * (float32)(sceKernelGetProcessTimeWide() - m_start);
+}
+
 #else
 
 b2Timer::b2Timer()

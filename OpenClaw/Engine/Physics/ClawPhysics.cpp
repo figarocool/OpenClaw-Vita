@@ -1,3 +1,4 @@
+#include "../Util/SpeedLog.h"
 #include "ClawPhysics.h"
 #include "../Scene/SceneNodes.h"
 #include "../Events/EventMgr.h"
@@ -442,6 +443,16 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
     for (int i = 0; i < steps && frameTime > 0; i++)
     {
         m_pWorld->Step(frameTime / steps, 10, 8);
+
+        const b2Profile& profile = m_pWorld->GetProfile();
+        SpeedLog& log = SpeedLog::Get();
+        log.AddDetail(SpeedLog::Detail_Collide, profile.collide);
+        log.AddDetail(SpeedLog::Detail_Solve, profile.solve);
+        log.AddDetail(SpeedLog::Detail_Impact, profile.solveTOI);
+        log.AddDetail(SpeedLog::Detail_Broad, profile.broadphase);
+        log.AddDetail(SpeedLog::Detail_Searches, profile.impacts);
+        log.AddDetail(SpeedLog::Detail_Avoided, profile.apart);
+        log.AddDetail(SpeedLog::Detail_Impacts, profile.events);
     }
 
     // Remove actors form physics simulation which are scheduled to be destroyed

@@ -122,6 +122,10 @@ public:
     }
     void MissSoundBlock() { m_SoundMissed++; }
 
+    // Dettaglio della fisica, sommato su tutti i passi del fotogramma
+    enum Detail { Detail_Collide, Detail_Solve, Detail_Impact, Detail_Broad, Detail_Searches, Detail_Avoided, Detail_Impacts, Detail_Count };
+    void AddDetail(Detail detail, double value) { m_Details[detail] += value; }
+
     // Lo schermo ha mostrato due volte la stessa immagine: e' questo lo scatto che si vede
     void AddRepeatedFrame() { m_Repeated++; }
 
@@ -184,6 +188,7 @@ private:
         static const char* const s_Works[] = { "file", "immagini", "suoni", "personaggi", "registro" };
         const int kFrames = 200;
         const double kJolt = 20000;     // Oltre un giro di schermo: si vede
+        const double kLong = 13000;     // Quasi un giro di schermo di lavoro: un candidato allo scatto
 
         char line[512];
         m_Total += duration;
@@ -196,13 +201,17 @@ private:
 #else
         const bool bJolt = duration > kJolt;
 #endif
-        if (bJolt || m_WorkCount[Work_File] > 0)
+        const bool bLong = m_Parts[Part_Events] + m_Parts[Part_Logic] + m_Parts[Part_Drawing] - m_Parts[Part_Screen] - m_Parts[Part_Wait] > kLong;
+        if (bJolt || bLong || m_WorkCount[Work_File] > 0)
         {
             m_Jolts += bJolt;
             int length = snprintf(line, sizeof(line), "%s %.1f L%d %d,%d %s%.0f ms: logica %.1f (fisica %.1f, personaggi %.1f) disegno %.1f schermo %.1f+%.1f",
-                bJolt ? "SCATTO" : "LETTURA", SDL_GetTicks() / 1000.0, m_Level, m_X, m_Y, m_bInWall ? "(nel muro) " : "", duration / 1000, m_Parts[Part_Logic] / 1000, m_Parts[Part_Physics] / 1000,
+                bJolt ? "SCATTO" : bLong ? "LUNGO" : "LETTURA", SDL_GetTicks() / 1000.0, m_Level, m_X, m_Y, m_bInWall ? "(nel muro) " : "", duration / 1000, m_Parts[Part_Logic] / 1000, m_Parts[Part_Physics] / 1000,
                 m_Parts[Part_Actors] / 1000, (m_Parts[Part_Drawing] - m_Parts[Part_Screen] - m_Parts[Part_Wait]) / 1000,
                 m_Parts[Part_Screen] / 1000, m_Parts[Part_Wait] / 1000);
+            m_Text.append(line, length);
+            length = snprintf(line, sizeof(line), " [contatti %.1f moto %.1f urti %.1f nuovi %.1f; cercati %.0f evitati %.0f trovati %.0f]", m_Details[Detail_Collide], m_Details[Detail_Solve],
+                m_Details[Detail_Impact], m_Details[Detail_Broad], m_Details[Detail_Searches], m_Details[Detail_Avoided], m_Details[Detail_Impacts]);
             m_Text.append(line, length);
             for (int i = 0; i < Work_Count; i++)
             {
@@ -221,6 +230,7 @@ private:
             m_Peaks[i] = (std::max)(m_Peaks[i], m_Parts[i]);
             m_Parts[i] = 0;
         }
+        std::fill(m_Details, m_Details + Detail_Count, 0.0);
         for (int i = 0; i < Work_Count; i++)
         {
             m_WorkCount[i] = 0;
@@ -259,6 +269,7 @@ private:
     int m_Frames = 0, m_Jolts = 0;
     double m_Total = 0, m_Longest = 0;
     double m_Parts[Part_Count] = {}, m_Sums[Part_Count] = {}, m_Peaks[Part_Count] = {};
+    double m_Details[Detail_Count] = {};
     int m_WorkCount[Work_Count] = {};
     double m_WorkTime[Work_Count] = {}, m_WorkLongest[Work_Count] = {};
     std::string m_WorkName[Work_Count];

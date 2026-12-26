@@ -16,6 +16,7 @@
 * 3. This notice may not be removed or altered from any source distribution.
 */
 
+#include <cstdio>
 #include <Box2D/Dynamics/b2World.h>
 #include <Box2D/Dynamics/b2Body.h>
 #include <Box2D/Dynamics/b2Fixture.h>
@@ -574,6 +575,32 @@ void b2World::Solve(const b2TimeStep& step)
 }
 
 // Find TOI contacts and solve them.
+// OpenClaw: vero se nella parte di passo che resta i due corpi non possono toccarsi, perche' i riquadri che
+// contengono tutto il loro percorso sono staccati. Vale solo per chi non gira. Costa molto meno di b2TimeOfImpact
+static bool PathsAreApart(const b2Fixture* fA, int32 indexA, const b2Sweep& sweepA, const b2Fixture* fB, int32 indexB, const b2Sweep& sweepB)
+{
+	b2AABB paths[2];
+	const b2Fixture* fixtures[2] = { fA, fB };
+	const int32 indexes[2] = { indexA, indexB };
+	const b2Sweep* sweeps[2] = { &sweepA, &sweepB };
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const b2Sweep& sweep = *sweeps[i];
+		if (sweep.a0 != sweep.a)
+		{
+			return false;
+		}
+		b2Transform first, last;
+		sweep.GetTransform(&first, 0.0f);
+		sweep.GetTransform(&last, 1.0f);
+		b2AABB lastBox;
+		fixtures[i]->GetShape()->ComputeAABB(&paths[i], first, indexes[i]);
+		fixtures[i]->GetShape()->ComputeAABB(&lastBox, last, indexes[i]);
+		paths[i].Combine(lastBox);
+	}
+	return !b2TestOverlap(paths[0], paths[1]);
+}
+
 void b2World::SolveTOI(const b2TimeStep& step)
 {
 	b2Island island(2 * b2_maxTOIContacts, b2_maxTOIContacts, 0, &m_stackAllocator, m_contactManager.m_contactListener);
@@ -652,6 +679,9 @@ void b2World::SolveTOI(const b2TimeStep& step)
 				// OpenClaw: contatto che PreSolve spegnerebbe comunque
 				if (m_contactManager.m_contactListener && !m_contactManager.m_contactListener->NeedsImpactTime(c))
 				{
+					// Vale finche' uno dei due non viene spostato: allora il segno viene tolto
+					c->m_toi = 1.0f;
+					c->m_flags |= b2Contact::e_toiFlag;
 					continue;
 				}
 
@@ -683,6 +713,29 @@ void b2World::SolveTOI(const b2TimeStep& step)
 
 				int32 indexA = c->GetChildIndexA();
 				int32 indexB = c->GetChildIndexB();
+
+				if (PathsAreApart(fA, indexA, bA->m_sweep, fB, indexB, bB->m_sweep))
+				{
+					c->m_toi = 1.0f;
+					c->m_flags |= b2Contact::e_toiFlag;
+					m_profile.apart += 1.0f;
+#ifdef OPENCLAW_PROVA_URTI
+					b2TOIInput check;
+					check.proxyA.Set(fA->GetShape(), indexA);
+					check.proxyB.Set(fB->GetShape(), indexB);
+					check.sweepA = bA->m_sweep;
+					check.sweepB = bB->m_sweep;
+					check.tMax = 1.0f;
+					b2TOIOutput result;
+					b2TimeOfImpact(&result, &check);
+					if (result.state == b2TOIOutput::e_touching && result.t < 1.0f)
+					{
+						fprintf(stderr, "URTO PERSO %f\n", result.t);
+					}
+#endif
+					continue;
+				}
+				m_profile.impacts += 1.0f;
 
 				// Compute the time of impact in interval [0, minTOI]
 				b2TOIInput input;
@@ -725,6 +778,7 @@ void b2World::SolveTOI(const b2TimeStep& step)
 			break;
 		}
 
+		m_profile.events += 1.0f;
 		// Advance the bodies to the TOI.
 		b2Fixture* fA = minContact->GetFixtureA();
 		b2Fixture* fB = minContact->GetFixtureB();
@@ -903,6 +957,7 @@ void b2World::SolveTOI(const b2TimeStep& step)
 void b2World::Step(float32 dt, int32 velocityIterations, int32 positionIterations)
 {
 	b2Timer stepTimer;
+	m_profile.impacts = m_profile.apart = m_profile.events = 0.0f;
 
 	// If new fixtures were added, we need to find the new contacts.
 	if (m_flags & e_newFixture)

@@ -102,6 +102,8 @@ public:
 
     // Come nell'originale, lontano dalla telecamera l'oggetto dorme: resta com'e' e riprende da li'
     bool HasZone() const { return m_ZoneWidth > 0; }
+    int GetZoneWidth() const { return m_ZoneWidth; }
+    int GetZoneHeight() const { return m_ZoneHeight; }
     bool IsInZone(double cameraX, double cameraY);
     bool IsSleeping() const { return m_bSleeping; }
     void SetSleeping(bool bSleeping);
@@ -141,6 +143,7 @@ private:
     std::string _name;
 
     ActorComponentsMap _components;
+    std::vector<ActorComponent*> m_UpdatedComponents;   // Solo quelli che hanno qualcosa da fare a ogni fotogramma
 
     // Resource from which this actor was loaded
     std::string _resource;

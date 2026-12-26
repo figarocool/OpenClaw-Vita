@@ -126,7 +126,25 @@ protected:
     uint32 m_LevelTime;
     ProcessMgr* m_pProcessMgr;
     void UpdateActors(uint32 msDiff);
+    void AddToUpdateList(const StrongActorPtr& pActor);
+    void RemoveFromUpdateList(uint32 actorId);
+
     ActorMap m_ActorMap;
+
+    // Gli stessi personaggi di m_ActorMap, nello stesso ordine ma tutti in fila: un livello ne ha fino a
+    // 4500 e quasi tutti dormono. Ripassare la mappa a ogni fotogramma costava 4 millesimi sulla Vita
+    struct UpdateEntry
+    {
+        uint32 id;
+        Actor* pActor;              // NULL: distrutto, da togliere
+        double x, y;                // Dove dorme
+        float zoneWidth, zoneHeight;
+        bool bSleeping;
+    };
+    std::vector<UpdateEntry> m_UpdateList;
+    std::vector<UpdateEntry>::iterator FindInUpdateList(uint32 actorId);
+    std::vector<uint32> m_AwakeList;    // Righe di m_UpdateList da aggiornare in questo fotogramma
+    bool m_bUpdateListHasHoles = false;
     Point m_ZoneCenter;
     uint32 m_LastActorId;
     GameState m_GameState;

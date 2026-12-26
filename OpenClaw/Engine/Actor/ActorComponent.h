@@ -26,7 +26,9 @@ public:
     virtual bool VInit(TiXmlElement* data) = 0;
     virtual void VPostInit() { }
     virtual void VPostPostInit() { }
-    virtual void VUpdate(uint32 msDiff) { }
+    // Chi arriva qui non ha niente da fare a ogni fotogramma: il personaggio smette di chiamarlo
+    virtual void VUpdate(uint32 msDiff) { m_bNeedsUpdate = false; }
+    bool NeedsUpdate() const { return m_bNeedsUpdate; }
     virtual void VOnChanged() { }
 
     // For potential editor
@@ -47,6 +49,7 @@ protected:
     StrongActorPtr m_pOwner;
 
 private:
+    bool m_bNeedsUpdate = true;
     void SetOwner(StrongActorPtr pOwner) { m_pOwner = pOwner; }
 };
 

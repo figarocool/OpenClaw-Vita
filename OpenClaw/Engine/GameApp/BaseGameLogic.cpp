@@ -84,6 +84,7 @@ BaseGameLogic::~BaseGameLogic()
         actorIter.second->Destroy();
     }
     m_ActorMap.clear();
+    m_UpdateList.clear();
 
     RemoveAllDelegates();
 }
@@ -905,6 +906,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(const std::string& xmlActorResource, 
     if (pActor)
     {
         m_ActorMap.insert(std::make_pair(pActor->GetGUID(), pActor));
+        AddToUpdateList(pActor);
         if (m_GameState == GameState_IngameRunning)
         {
             // Create event that actor was created
@@ -926,6 +928,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(TiXmlElement* pActorRoot, TiXmlElemen
     if (pActor)
     {
         m_ActorMap.insert(std::make_pair(pActor->GetGUID(), pActor));
+        AddToUpdateList(pActor);
         if (m_GameState == GameState_IngameRunning)
         {
             // Create event that actor was created
@@ -946,6 +949,7 @@ void BaseGameLogic::VDestroyActor(const uint32 actorId)
     if (findIter != m_ActorMap.end())
     {
         //LOG("Destroying: " + ToStr(actorId));
+        RemoveFromUpdateList(actorId);
         findIter->second->Destroy();
         m_ActorMap.erase(findIter);
     }
@@ -973,6 +977,42 @@ void BaseGameLogic::VModifyActor(const uint32 actorId, TiXmlElement* overrides)
     }
 }
 
+void BaseGameLogic::AddToUpdateList(const StrongActorPtr& pActor)
+{
+    UpdateEntry entry = { pActor->GetGUID(), pActor.get(), 0, 0, (float)pActor->GetZoneWidth(), (float)pActor->GetZoneHeight(), pActor->IsSleeping() };
+    if (pActor->GetPositionComponent())
+    {
+        entry.x = pActor->GetPositionComponent()->GetX();
+        entry.y = pActor->GetPositionComponent()->GetY();
+    }
+    // I numeri crescono sempre: di solito si aggiunge in fondo
+    auto where = m_UpdateList.end();
+    if (!m_UpdateList.empty() && m_UpdateList.back().id > entry.id)
+    {
+        where = std::lower_bound(m_UpdateList.begin(), m_UpdateList.end(), entry.id,
+            [](const UpdateEntry& other, uint32 id) { return other.id < id; });
+    }
+    m_UpdateList.insert(where, entry);
+}
+
+std::vector<BaseGameLogic::UpdateEntry>::iterator BaseGameLogic::FindInUpdateList(uint32 actorId)
+{
+    auto found = std::lower_bound(m_UpdateList.begin(), m_UpdateList.end(), actorId,
+        [](const UpdateEntry& entry, uint32 id) { return entry.id < id; });
+    return found != m_UpdateList.end() && found->id == actorId ? found : m_UpdateList.end();
+}
+
+void BaseGameLogic::RemoveFromUpdateList(uint32 actorId)
+{
+    auto found = FindInUpdateList(actorId);
+    if (found != m_UpdateList.end())
+    {
+        // Puo' capitare mentre l'elenco viene ripassato: la riga si toglie al prossimo giro
+        found->pActor = NULL;
+        m_bUpdateListHasHoles = true;
+    }
+}
+
 // Addormenta gli oggetti usciti dalla loro zona e sveglia quelli che ci sono entrati
 void BaseGameLogic::UpdateSleepingActors()
 {
@@ -984,11 +1024,46 @@ void BaseGameLogic::UpdateSleepingActors()
         const SDL_Rect view = pCamera->GetCameraRect();
         m_ZoneCenter = Point(view.x + view.w / 2, view.y + view.h / 2);
     }
-    for (auto &actorIter : m_ActorMap)
+    // Chi dorme resta dov'era, a meno che qualcuno non l'abbia spostato
+    for (uint32 actorId : PositionComponent::GetMovedSleepers())
     {
-        if (actorIter.second->HasZone())
+        auto found = FindInUpdateList(actorId);
+        if (found != m_UpdateList.end() && found->pActor != NULL)
         {
-            actorIter.second->SetSleeping(!actorIter.second->IsInZone(center.x, center.y));
+            PositionComponent* pPosition = found->pActor->GetPositionComponent().get();
+            found->x = pPosition->GetX();
+            found->y = pPosition->GetY();
+            pPosition->WatchSleeper();
+        }
+    }
+    PositionComponent::GetMovedSleepers().clear();
+
+    for (UpdateEntry& entry : m_UpdateList)
+    {
+        if (entry.pActor == NULL || entry.zoneWidth <= 0)
+        {
+            continue;
+        }
+        PositionComponent* pPosition = NULL;
+        if (!entry.bSleeping)
+        {
+            pPosition = entry.pActor->GetPositionComponent().get();
+            if (pPosition == NULL)
+            {
+                continue;
+            }
+            entry.x = pPosition->GetX();
+            entry.y = pPosition->GetY();
+        }
+        const bool bSleeping = !(fabs(entry.x - center.x) <= entry.zoneWidth && fabs(entry.y - center.y) <= entry.zoneHeight);
+        if (bSleeping != entry.bSleeping)
+        {
+            entry.bSleeping = bSleeping;
+            entry.pActor->SetSleeping(bSleeping);
+            if (bSleeping)
+            {
+                pPosition->WatchSleeper();
+            }
         }
     }
 }
@@ -1004,12 +1079,35 @@ void BaseGameLogic::UpdateActors(uint32 msDiff)
         {
             UpdateSleepingActors();
         }
-        for (auto &actorIter : m_ActorMap)
+        m_AwakeList.clear();
+        for (size_t i = 0; i < m_UpdateList.size(); i++)
         {
-            if (!actorIter.second->IsSleeping())
+            if (!m_UpdateList[i].bSleeping)
             {
-                actorIter.second->Update(msAccumulation);
+                m_AwakeList.push_back((uint32)i);
             }
+        }
+        const size_t oldSize = m_UpdateList.size();
+        for (uint32 i : m_AwakeList)
+        {
+            if (m_UpdateList[i].pActor != NULL)
+            {
+                m_UpdateList[i].pActor->Update(msAccumulation);
+            }
+        }
+        // Quelli nati nel frattempo, in fondo all'elenco
+        for (size_t i = oldSize; i < m_UpdateList.size(); i++)
+        {
+            if (m_UpdateList[i].pActor != NULL)
+            {
+                m_UpdateList[i].pActor->Update(msAccumulation);
+            }
+        }
+        if (m_bUpdateListHasHoles)
+        {
+            m_UpdateList.erase(std::remove_if(m_UpdateList.begin(), m_UpdateList.end(),
+                [](const UpdateEntry& entry) { return entry.pActor == NULL; }), m_UpdateList.end());
+            m_bUpdateListHasHoles = false;
         }
         msAccumulation = 0;
     }

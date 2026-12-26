@@ -417,8 +417,8 @@ namespace Util
 
     int GetRandomNumber(int fromRange, int toRange)
     {
-        static std::random_device rd;
-        std::mt19937 rng(rd());
+        // Preparare il generatore costa: una volta sola
+        static std::mt19937 rng{ std::random_device()() };
         std::uniform_int_distribution<int> uni(fromRange, toRange);
 
         return uni(rng);

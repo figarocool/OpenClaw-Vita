@@ -80,14 +80,23 @@ void Actor::Destroy()
     s_Platforms.erase(std::remove(s_Platforms.begin(), s_Platforms.end(), this), s_Platforms.end());
     m_pPositionComponent.reset();
     m_pPhysicsComponent.reset();
+    m_UpdatedComponents.clear();
     _components.clear();
 }
 
 void Actor::Update(uint32 msDiff)
 {
-    for (auto &component : _components)
+    bool bIdle = false;
+    for (size_t i = 0; i < m_UpdatedComponents.size(); i++)
     {
-        component.second->VUpdate(msDiff);
+        ActorComponent* pComponent = m_UpdatedComponents[i];
+        pComponent->VUpdate(msDiff);
+        bIdle |= i < m_UpdatedComponents.size() && !pComponent->NeedsUpdate();
+    }
+    if (bIdle)
+    {
+        m_UpdatedComponents.erase(std::remove_if(m_UpdatedComponents.begin(), m_UpdatedComponents.end(),
+            [](const ActorComponent* pComponent) { return !pComponent->NeedsUpdate(); }), m_UpdatedComponents.end());
     }
 }
 
@@ -141,6 +150,13 @@ void Actor::AddComponent(StrongActorComponentPtr component)
         _components.insert(std::make_pair(component->VGetId(), component));
 
     assert(success.second);
+
+    // Stesso ordine della mappa
+    m_UpdatedComponents.clear();
+    for (auto &entry : _components)
+    {
+        m_UpdatedComponents.push_back(entry.second.get());
+    }
 }
 
 void Actor::OnWorldFinishedLoading()

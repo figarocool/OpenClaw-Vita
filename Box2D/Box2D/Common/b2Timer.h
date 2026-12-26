@@ -44,6 +44,8 @@ private:
 #elif defined(__linux__) || defined (__APPLE__)
 	unsigned long m_start_sec;
 	unsigned long m_start_usec;
+#elif defined(__vita__)
+	unsigned long long m_start;
 #endif
 };
 

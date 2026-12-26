@@ -32,6 +32,8 @@ struct b2Profile
 	float32 solvePosition;
 	float32 broadphase;
 	float32 solveTOI;
+	// OpenClaw: ricerche dell'urto fatte, evitate, e urti trovati
+	float32 impacts, apart, events;
 };
 
 /// This is an internal structure.

@@ -137,6 +137,10 @@ namespace
     std::vector<char> s_NextSong;
     bool s_bNextLooping = false;
 
+    std::atomic<bool> s_bClosing(false);
+    SDL_Thread* s_pLoadThread = NULL;
+    SDL_Thread* s_pPrepareThread = NULL;
+
     void DoRequest();
 
     int PrepareMusic(void*)
@@ -146,7 +150,7 @@ namespace
         // e sullo stesso processore del gioco lo fermava
         sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_2);
         Sint16 block[BLOCK * 2];
-        while (true)
+        while (!s_bClosing)
         {
             if (s_Request != Request_None)
             {
@@ -358,21 +362,17 @@ bool VitaMusic::Init()
     s_pRequestMutex = SDL_CreateMutex();
     s_pMutex = SDL_CreateMutex();
     SDL_sem* pStarted = SDL_CreateSemaphore(0);
-    SDL_Thread* pThread = SDL_CreateThread(LoadInstruments, "LoadInstruments", pStarted);
-    if (pThread == NULL)
+    s_pLoadThread = SDL_CreateThread(LoadInstruments, "LoadInstruments", pStarted);
+    if (s_pLoadThread == NULL)
     {
         LoadInstruments(pStarted);
     }
     else
     {
         SDL_SemWait(pStarted);
-        SDL_DetachThread(pThread);
     }
     SDL_DestroySemaphore(pStarted);
-    if (SDL_Thread* pPrepare = SDL_CreateThread(PrepareMusic, "PrepareMusic", NULL))
-    {
-        SDL_DetachThread(pPrepare);
-    }
+    s_pPrepareThread = SDL_CreateThread(PrepareMusic, "PrepareMusic", NULL);
     Connect();
     return true;
 }
@@ -383,6 +383,17 @@ void VitaMusic::Connect()
     {
         Mix_HookMusic(Fill, NULL);
     }
+}
+
+// Uscendo, il programma restituisce tutta la memoria. Se un filo dell'audio la sta ancora usando
+// il gioco si chiude con un errore: qui si aspetta che abbiano finito
+void VitaMusic::Close()
+{
+    s_bClosing = true;
+    SDL_WaitThread(s_pPrepareThread, NULL);
+    SDL_WaitThread(s_pLoadThread, NULL);
+    s_pPrepareThread = NULL;
+    s_pLoadThread = NULL;
 }
 
 void VitaMusic::Play(const char* pData, size_t size, bool bLooping)

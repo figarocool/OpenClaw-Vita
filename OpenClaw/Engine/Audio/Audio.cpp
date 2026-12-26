@@ -133,6 +133,9 @@ void Audio::Terminate()
 {
 #ifdef MIDI_RPC
     TerminateMidiRPC();
+#elif defined(VITA)
+    VitaMusic::Close();
+    Mix_CloseAudio();
 #endif //MIDI_RPC
 }
 

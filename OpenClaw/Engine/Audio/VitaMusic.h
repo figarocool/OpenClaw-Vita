@@ -15,6 +15,7 @@ namespace VitaMusic
     void Connect();
     void Play(const char* pData, size_t size, bool bLooping);
     void Stop();
+    void Close();                   // Prima di Mix_CloseAudio, all'uscita dal gioco
     void SetPaused(bool bPaused);
     void SetVolume(int volume);     // da 0 a MIX_MAX_VOLUME
 }

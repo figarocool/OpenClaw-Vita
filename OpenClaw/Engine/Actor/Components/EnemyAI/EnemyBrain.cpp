@@ -2690,6 +2690,11 @@ void EnemyBrain::ThrowRatBomb()
 // Il pesce: nuota avanti e indietro, scatta verso Claw o salta fuori dall'acqua. Se finisce a terra si dimena
 //=====================================================================================================================
 
+bool EnemyBrain::IsFish() const
+{
+    return m_pKind != NULL && m_pKind->kind == EnemyKind_Fish;
+}
+
 void EnemyBrain::FishSound(const char* pName)
 {
     if (fabs(m_ClawPosition.x - X()) < 400 && fabs(m_ClawPosition.y - Y()) < 300)

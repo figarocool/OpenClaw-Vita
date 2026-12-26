@@ -10,6 +10,8 @@
 #include "../Actor/Components/AIComponents/ProjectileAIComponent.h"
 #include "../Actor/Components/ControllerComponents/HealthComponent.h"
 #include "../Actor/Components/EnemyAI/EnemyAIStateComponent.h"
+#include "../Actor/Components/EnemyAI/EnemyAIComponent.h"
+#include "../Actor/Components/EnemyAI/EnemyBrain.h"
 #include "../Actor/Components/ControllableComponent.h"
 #include "../Actor/Components/PositionComponent.h"
 #include "../Actor/Components/PathElevatorComponent.h"
@@ -897,6 +899,13 @@ void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOl
     }
 }
 
+static bool IsFish(b2Fixture* pFixture)
+{
+    Actor* pActor = static_cast<Actor*>(pFixture->GetBody()->GetUserData());
+    EnemyAIComponent* pEnemy = pActor ? pActor->GetRawComponent<EnemyAIComponent>() : NULL;
+    return pEnemy != NULL && pEnemy->GetBrain() != NULL && pEnemy->GetBrain()->IsFish();
+}
+
 // Cercare il momento esatto dell'urto costa molto: sulla Vita arrivava a 20 millesimi a fotogramma
 bool PhysicsContactListener::NeedsImpactTime(b2Contact* pContact)
 {
@@ -905,6 +914,12 @@ bool PhysicsContactListener::NeedsImpactTime(b2Contact* pContact)
     const float32 kSlowSpeed = 200.0f / METERS_TO_PIXELS;
     const b2Vec2 speed = pContact->GetFixtureA()->GetBody()->GetLinearVelocity() - pContact->GetFixtureB()->GetBody()->GetLinearVelocity();
     if (speed.LengthSquared() < kSlowSpeed * kSlowSpeed)
+    {
+        return false;
+    }
+    // Un pesce che salta sotto una roccia ci striscia contro: rifaceva il calcolo 170 volte a fotogramma.
+    // Si sposta di pochi punti a passo, attraverso una casella di 64 non ci passa comunque
+    if (IsFish(pContact->GetFixtureA()) || IsFish(pContact->GetFixtureB()))
     {
         return false;
     }

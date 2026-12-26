@@ -80,6 +80,7 @@ public:
     void OnThrownLanded() { m_bAngry = true; }
     // Falso mentre colpisce, salta o abbraccia: Claw non riesce a sollevarlo
     bool CanBeGrabbed() const;
+    bool IsFish() const;
     // Corpo dell'originale attorno al centro: lati e piedi. Restituisce vero per le persone, falso per le bestie
     bool GetBody(int& left, int& right, int& feet) const;
     // Vero una volta sola, quando atterra da un salto su un altro piano: vanno rifatti i limiti del cammino

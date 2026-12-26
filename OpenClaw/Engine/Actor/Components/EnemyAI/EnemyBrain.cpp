@@ -327,11 +327,27 @@ void EnemyBrain::TightenBorders()
     }
     int left, right, feet;
     GetBody(left, right, feet);
-    if (m_pKind->kind == EnemyKind_PegLeg)
+    // Quanto poggia davanti e dietro: non e' uguale per tutti (la tigre ha la coda)
+    int front = 0;
+    int back = 0;
+    switch (m_pKind->kind)
     {
-        // Gamba di legno sporge di piu' dietro la schiena
-        left = m_bFacingRight ? -39 : -12;
-        right = m_bFacingRight ? 12 : 39;
+        case EnemyKind_Rat: front = 10; back = 10; break;
+        case EnemyKind_HermitCrab: front = 25; back = 30; break;
+        case EnemyKind_Soldier: front = 11; back = 11; break;
+        case EnemyKind_CutThroat:
+        case EnemyKind_RobberThief: front = 15; back = 15; break;
+        case EnemyKind_PegLeg: front = 12; back = 39; break;
+        case EnemyKind_Mercat: front = 51; back = 40; break;
+        case EnemyKind_Siren: front = 33; back = 26; break;
+        case EnemyKind_Chameleon: front = 27; back = 64; break;
+        case EnemyKind_Tiger: front = 23; back = 48; break;
+        default: break;
+    }
+    if (front != 0)
+    {
+        left = m_bFacingRight ? -back : -front;
+        right = m_bFacingRight ? front : back;
     }
     double stop = x;
     if (x < oldX)
@@ -2291,10 +2307,6 @@ void EnemyBrain::DecideMercat()
     {
         return;
     }
-    if (m_Zone <= 4 && SeesClaw() && Fire())
-    {
-        return;
-    }
     switch (m_Zone)
     {
         case 0:
@@ -2319,6 +2331,17 @@ void EnemyBrain::DecideMercat()
             m_DodgeChance = m_pKind->dodgeChance;
             Pace();
             break;
+    }
+
+    // Appena vede Claw tira, anche da lontano
+    if (SeesClaw())
+    {
+        Move(0);
+        Fire();
+    }
+    else if (m_State == State_Home)
+    {
+        DecideCommon();
     }
 }
 
@@ -3077,7 +3100,9 @@ void EnemyBrain::Tick()
 
         case State_Pace:
         {
-            if (m_pKind->kind != EnemyKind_Rat && (m_pKind->bNeedsSight ? SeesClaw() : m_Zone <= 4))
+            const bool bLooks = m_pKind->bNeedsSight || m_pKind->kind == EnemyKind_Mercat ||
+                m_pKind->kind == EnemyKind_Siren || m_pKind->kind == EnemyKind_PegLeg;
+            if (m_pKind->kind != EnemyKind_Rat && (bLooks ? SeesClaw() : m_Zone <= 4))
             {
                 Home();
                 break;

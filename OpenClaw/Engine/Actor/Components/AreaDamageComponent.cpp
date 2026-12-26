@@ -8,6 +8,8 @@
 #include "../../Events/Events.h"
 
 #include "ControllableComponent.h"
+#include "EnemyAI/EnemyAIComponent.h"
+#include "EnemyAI/EnemyBrain.h"
 
 const char* AreaDamageComponent::g_Name = "AreaDamageComponent";
 
@@ -82,6 +84,19 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
         if (m_DamageType == DamageType_MeleeAttack && MakeStrongPtr(pActorWhoPickedThis->GetComponent<PowderKegComponent>()))
         {
             return false;
+        }
+
+        // I corpi fisici dei nemici sono piu' larghi di quelli dell'originale: gli scoppi guardano la misura vera
+        EnemyAIComponent* pEnemy = pActorWhoPickedThis->GetRawComponent<EnemyAIComponent>();
+        if (m_DamageType == DamageType_Explosion && pEnemy && pEnemy->GetBrain())
+        {
+            int left, right, feet;
+            const int x = (int)floor(pActorWhoPickedThis->GetPositionComponent()->GetX() + 0.5);
+            if (pEnemy->GetBrain()->GetBody(left, right, feet) && left < 0 &&
+                (areaDamageAABB.x > x + right || areaDamageAABB.x + areaDamageAABB.w < x + left))
+            {
+                return false;
+            }
         }
 
         SDL_Rect impactRect;

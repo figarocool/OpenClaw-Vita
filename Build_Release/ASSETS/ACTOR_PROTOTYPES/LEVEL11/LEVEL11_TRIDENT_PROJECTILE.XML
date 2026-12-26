@@ -20,6 +20,7 @@
 		<Glow>/GAME/IMAGES/LIGHTFX/FLARE/*</Glow>
 	</ProjectileAIComponent>
 	<PhysicsComponent>
+        <CollisionSize width="54" height="28" />
         <CollisionFlag>262144</CollisionFlag>
         <CollisionMask>1048834</CollisionMask>
     </PhysicsComponent>

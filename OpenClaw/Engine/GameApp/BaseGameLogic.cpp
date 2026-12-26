@@ -8,6 +8,7 @@
 #include "../UserInterface/Cutscene.h"
 #include "../Events/Events.h"
 #include "../Resource/Loaders/XmlLoader.h"
+#include "../Resource/Loaders/PidLoader.h"
 #include "../Resource/Loaders/PalLoader.h"
 #include "../Resource/Loaders/WwdLoader.h"
 #include "../Resource/Loaders/PcxLoader.h"
@@ -511,6 +512,20 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             borrowedFiles.insert(late.pPattern);
         }
     }
+    // Esplosioni, colpi, tesori e tiri compaiono solo in partita: le loro immagini si preparano adesso,
+    // se no la prima dinamite ne preparava 18 in un fotogramma
+    const uint32 imagesStart = SDL_GetTicks();
+    int numImages = 0;
+    for (const std::string& folder : { std::string("/GAME"), "/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) })
+    {
+        for (const std::string& name : g_pApp->GetResourceCache()->Match(folder + "/IMAGES/*.PID"))
+        {
+            PidResourceLoader::LoadAndReturnImage(name.c_str(), g_pApp->GetCurrentPalette());
+            numImages++;
+        }
+    }
+    LOG("Immagini pronte: " + ToStr(numImages) + " in " + ToStr((int)(SDL_GetTicks() - imagesStart)) + " ms");
+
     // Con lo stesso nome usato all'arrivo del boss (HumanView::ActorEnteredBossAreaDelegate), senza barra davanti
     if (!g_pApp->GetResourceCache()->Match("/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/MUSIC/BOSS.XMI").empty())
     {

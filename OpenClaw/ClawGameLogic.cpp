@@ -1,4 +1,5 @@
 #include "ClawGameLogic.h"
+#include "Engine/GameApp/TestPlayer.h"
 #include "ClawHumanView.h"
 #include "ClawGameApp.h"
 #include "Engine/Events/EventMgr.h"
@@ -424,8 +425,8 @@ void ClawGameLogic::CheckpointReachedDelegate(IEventDataPtr pEventData)
 
         m_pGameSaveMgr->AddCheckpointSave(m_pCurrentLevel->GetLevelNumber(), checkpointSave);
 
-        // If not in testing mode
-        if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves)
+        // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
+        if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
         {
             TiXmlDocument saveGamesDoc;
             saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());

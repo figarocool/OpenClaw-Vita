@@ -342,7 +342,11 @@ void BaseGameApp::StepLoop() {
             bool bInWall = false;
             for (int y = -50; y <= 50 && m_pGame->VGetGamePhysics(); y += 25)
             {
-                bInWall |= m_pGame->VGetGamePhysics()->VGetTileType((int)position.x, (int)position.y + y) == CollisionType_Solid;
+                // Claw e' largo 33 punti: conta anche solo un fianco dentro il muro
+                for (int x = -14; x <= 14; x += 14)
+                {
+                    bInWall |= m_pGame->VGetGamePhysics()->VGetTileType((int)position.x + x, (int)position.y + y) == CollisionType_Solid;
+                }
             }
             SpeedLog::Get().SetPlace(m_DebugOptions.skipMenuToLevel, position.x, position.y, bInWall);
         }

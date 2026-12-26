@@ -1560,6 +1560,9 @@ void ClawControllableComponent::VOnHealthBelowZero(DamageType damageType, int so
         m_pClawAnimationComponent->SetAnimation("spikedeath");
         m_pPhysicsComponent->SetGravityScale(0.0f);
         m_State = ClawState_Dying;
+        // Se muore tra le braccia dell'orso per altro (acqua, un colpo), l'orso lo lascia: continuando a stringerlo
+        // gli cambiava l'immagine e la morte non finiva mai
+        SetHugged(false);
 
         std::string deathSound = SOUND_CLAW_DEATH_SPIKES;
 
@@ -1873,7 +1876,10 @@ void ClawControllableComponent::MoveHugged(const Point& position, bool bFacingRi
 
 void ClawControllableComponent::ShowHugImage(int imageId)
 {
-    m_pClawAnimationComponent->SetAnimation("hug" + ToStr(imageId));
+    if (m_bHugged && !IsDying())
+    {
+        m_pClawAnimationComponent->SetAnimation("hug" + ToStr(imageId));
+    }
 }
 
 bool ClawControllableComponent::TakeHugKeyPress()

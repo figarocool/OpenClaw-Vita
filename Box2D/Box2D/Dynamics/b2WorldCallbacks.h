@@ -105,6 +105,14 @@ public:
 		B2_NOT_USED(oldManifold);
 	}
 
+	/// Aggiunta di OpenClaw: false se PreSolve spegnerebbe comunque il contatto.
+	/// Per questi non si cerca il momento dell'urto, che costa molto e verrebbe buttato.
+	virtual bool NeedsImpactTime(b2Contact* contact)
+	{
+		B2_NOT_USED(contact);
+		return true;
+	}
+
 	/// This lets you inspect a contact after the solver is finished. This is useful
 	/// for inspecting impulses.
 	/// Note: the contact manifold does not include time of impact impulses, which can be

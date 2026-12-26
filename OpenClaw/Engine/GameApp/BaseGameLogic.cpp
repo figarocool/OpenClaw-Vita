@@ -1,4 +1,5 @@
 #include <set>
+#include "TestPlayer.h"
 #ifdef VITA
 #include <malloc.h>
 #endif
@@ -494,6 +495,29 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         }
     }
 
+    // Questi invece non sono scritti nel livello: li chiede un nemico quando spara, o l'arrivo del boss.
+    // Trovati dal giocatore automatico: ognuno fermava il gioco 20-45 millesimi
+    static const struct { int level; const char* pPattern; } s_LateFiles[] =
+    {
+        { 4, "/LEVEL3/IMAGES/ARROW/*" }, { 4, "/LEVEL3/IMAGES/RATBOMB/*" }, { 4, "/LEVEL3/ANIS/RATBOMB/*" },
+        { 6, "/LEVEL3/IMAGES/RATBOMB/*" }, { 6, "/LEVEL3/ANIS/RATBOMB/*" },
+        { 10, "/LEVEL9/SOUNDS/BLOWDART.WAV" },
+        { 12, "/LEVEL11/IMAGES/SIRENPROJECTILE/*" }, { 12, "/LEVEL11/IMAGES/TRIDENT/*" },
+    };
+    for (const auto& late : s_LateFiles)
+    {
+        if (late.level == m_pCurrentLevel->GetLevelNumber())
+        {
+            borrowedFiles.insert(late.pPattern);
+        }
+    }
+    // Con lo stesso nome usato all'arrivo del boss (HumanView::ActorEnteredBossAreaDelegate), senza barra davanti
+    if (!g_pApp->GetResourceCache()->Match("/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/MUSIC/BOSS.XMI").empty())
+    {
+        Resource bossMusic("LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/MUSIC/BOSS.XMI");
+        g_pApp->GetResourceCache()->GetHandle(&bossMusic);
+    }
+
     for (const std::string& pattern : borrowedFiles)
     {
         for (const std::string& name : g_pApp->GetResourceCache()->Match(pattern))
@@ -698,8 +722,8 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
     {
         m_pGameSaveMgr->AddCheckpointSave(nextLevelNumber, nextLevelCheckpoint);
 
-        // If not in testing mode
-        if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves)
+        // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
+        if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
         {
             TiXmlDocument saveGamesDoc;
             saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());

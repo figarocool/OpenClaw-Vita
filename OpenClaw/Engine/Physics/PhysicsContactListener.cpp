@@ -845,7 +845,8 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
     }
 }
 
-void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold)
+// Contatti che le regole dell'originale decidono da sole: la fisica non deve fermare nessuno
+static bool IsDecidedByRules(b2Contact* pContact, bool* pIsClawOnTile = NULL)
 {
     // Le caselle mortali non fermano Claw: decide PhysicsComponent quando ci e' arrivato
     {
@@ -855,15 +856,13 @@ void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOl
         if (pFirst->GetUserData() == (void*)FixtureType_Death && pSecond->GetBody()->GetUserData() != NULL &&
             static_cast<Actor*>(pSecond->GetBody()->GetUserData())->GetRawComponent<ClawControllableComponent>() != NULL)
         {
-            pContact->SetEnabled(false);
-            return;
+            return true;
         }
     }
 
     if (IsClawOnPlatform(pContact))
     {
-        pContact->SetEnabled(false);
-        return;
+        return true;
     }
     // Quando Claw segue le regole dell'originale, muri e soffitti li controlla PhysicsComponent
     b2Fixture* pTile = pContact->GetFixtureA();
@@ -878,9 +877,30 @@ void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOl
         shared_ptr<PhysicsComponent> pPhysicsComponent = GetPhysicsComponentFromB2Body(pOther->GetBody());
         if (pPhysicsComponent)
         {
-            pContact->SetEnabled(!pPhysicsComponent->FollowsTiles());
+            if (pIsClawOnTile)
+            {
+                *pIsClawOnTile = true;
+            }
+            return pPhysicsComponent->FollowsTiles();
         }
     }
+    return false;
+}
+
+void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold)
+{
+    bool bClawOnTile = false;
+    const bool bDecided = IsDecidedByRules(pContact, &bClawOnTile);
+    if (bDecided || bClawOnTile)
+    {
+        pContact->SetEnabled(!bDecided);
+    }
+}
+
+// Cercare il momento dell'urto anche per questi contatti rallentava la Vita fino a 20 millesimi a fotogramma
+bool PhysicsContactListener::NeedsImpactTime(b2Contact* pContact)
+{
+    return !IsDecidedByRules(pContact);
 }
 
 void PhysicsContactListener::PostSolve(b2Contact* pContact, const b2ContactImpulse* pImpulse)

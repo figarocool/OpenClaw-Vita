@@ -10,6 +10,7 @@ public:
     virtual void EndContact(b2Contact* pContact) override;
 
     virtual void PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold) override;
+    virtual bool NeedsImpactTime(b2Contact* pContact) override;
     virtual void PostSolve(b2Contact* pContact, const b2ContactImpulse* pImpulse) override;
 };
 

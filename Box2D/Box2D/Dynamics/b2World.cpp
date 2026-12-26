@@ -649,6 +649,12 @@ void b2World::SolveTOI(const b2TimeStep& step)
 					continue;
 				}
 
+				// OpenClaw: contatto che PreSolve spegnerebbe comunque
+				if (m_contactManager.m_contactListener && !m_contactManager.m_contactListener->NeedsImpactTime(c))
+				{
+					continue;
+				}
+
 				bool collideA = bA->IsBullet() || typeA != b2_dynamicBody;
 				bool collideB = bB->IsBullet() || typeB != b2_dynamicBody;
 

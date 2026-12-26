@@ -897,9 +897,17 @@ void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOl
     }
 }
 
-// Cercare il momento dell'urto anche per questi contatti rallentava la Vita fino a 20 millesimi a fotogramma
+// Cercare il momento esatto dell'urto costa molto: sulla Vita arrivava a 20 millesimi a fotogramma
 bool PhysicsContactListener::NeedsImpactTime(b2Contact* pContact)
 {
+    // Chi si muove di un paio di punti a passo non puo' attraversare niente: basta il controllo normale.
+    // Un nemico fermo su una pedana lo faceva rifare di continuo
+    const float32 kSlowSpeed = 200.0f / METERS_TO_PIXELS;
+    const b2Vec2 speed = pContact->GetFixtureA()->GetBody()->GetLinearVelocity() - pContact->GetFixtureB()->GetBody()->GetLinearVelocity();
+    if (speed.LengthSquared() < kSlowSpeed * kSlowSpeed)
+    {
+        return false;
+    }
     return !IsDecidedByRules(pContact);
 }
 

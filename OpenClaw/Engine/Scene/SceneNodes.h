@@ -180,7 +180,7 @@ public:
         CalcCameraRect();
     }
     // Overridden but non-virtual. Be careful with it
-    Point GetPosition() { return m_Properties.GetPosition() + m_CameraOffset; }
+    Point GetPosition() { return m_ViewPosition; }
 
     void SetViewPosition(Scene* pScene);
     // Fa tremare l'immagine per il tempo dato
@@ -218,17 +218,12 @@ public:
     inline Point GetCenterPosition() const
     {
         return Point(
-            m_Properties.GetPosition().x + m_CameraOffset.x + m_Width / 2, 
-            m_Properties.GetPosition().y + m_CameraOffset.y + m_Height / 2);
+            m_ViewPosition.x + m_Width / 2,
+            m_ViewPosition.y + m_Height / 2);
     }
 
 protected:
-    void CalcCameraRect() {
-        m_CachedCameraRect = {(int) (m_Properties.GetPosition().x + m_CameraOffset.x),
-                              (int) (m_Properties.GetPosition().y + m_CameraOffset.y),
-                              (int) (m_Width / m_ScaleX),
-                              (int) (m_Height / m_ScaleY)};
-    }
+    void CalcCameraRect();
 
     uint32      m_Width;
     uint32      m_Height;
@@ -241,6 +236,7 @@ protected:
     float m_ScaleY;
 
     shared_ptr<SceneNode> m_pTarget;
+    Point m_ViewPosition;           // Angolo in alto a sinistra di quello che si vede
     SDL_Rect m_CachedCameraRect;
 };
 

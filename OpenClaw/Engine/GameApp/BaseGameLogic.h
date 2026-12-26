@@ -98,6 +98,9 @@ public:
     // Millisecondi di gioco, fermi quando il gioco e' in pausa
     uint32 GetLevelTime() const { return m_LevelTime; }
     void SetLevelTime(uint32 levelTime) { m_LevelTime = levelTime; }
+    // Grandezza del livello in punti, zero quando non ce n'e' uno
+    Point GetLevelSize() const { return m_LevelSize; }
+    void SetLevelSize(const Point& levelSize) { m_LevelSize = levelSize; }
     int GetActorCount() const { return (int)m_ActorMap.size(); }
     const ActorMap& GetActors() const { return m_ActorMap; }
     // Chi puo' trovarsi a meno di quella distanza, nello stesso ordine di GetActors. Chi dorme lontano e' gia'
@@ -149,6 +152,7 @@ protected:
     std::vector<uint32> m_AwakeList;    // Righe di m_UpdateList da aggiornare in questo fotogramma
     bool m_bUpdateListHasHoles = false;
     Point m_ZoneCenter;
+    Point m_LevelSize;
     uint32 m_LastActorId;
     GameState m_GameState;
 

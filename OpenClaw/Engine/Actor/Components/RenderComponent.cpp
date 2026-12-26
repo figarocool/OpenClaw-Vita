@@ -736,6 +736,7 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
 
     if (m_PlaneProperties.isMainPlane)
     {
+        g_pApp->GetGameLogic()->SetLevelSize(Point(m_PlaneProperties.planePixelWidth, m_PlaneProperties.planePixelHeight));
         ProcessMainPlaneTiles(tileList);
     }
 

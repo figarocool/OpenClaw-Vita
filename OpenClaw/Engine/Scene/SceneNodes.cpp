@@ -4,6 +4,7 @@
 #include "../Actor/ActorComponent.h"
 #include "../Actor/Components/RenderComponent.h"
 #include "../GameApp/BaseGameApp.h"
+#include "../GameApp/BaseGameLogic.h"
 
 //=================================================================================================
 // SceneNodeProperties Implementation
@@ -452,6 +453,24 @@ void CameraNode::VRender(Scene* pScene)
     {
         // Some debug maybe
     }
+}
+
+void CameraNode::CalcCameraRect()
+{
+    m_ViewPosition = m_Properties.GetPosition() + m_CameraOffset;
+    const int width = (int)(m_Width / m_ScaleX);
+    const int height = (int)(m_Height / m_ScaleY);
+
+    // Come nell'originale l'inquadratura non esce mai dal livello: vicino al bordo si ferma, e Claw si sposta
+    // dal centro. Senza, cadendo in un fosso si vedeva quello che c'e' sotto il livello
+    BaseGameLogic* pLogic = g_pApp->GetGameLogic();
+    const Point levelSize = pLogic ? pLogic->GetLevelSize() : Point(0, 0);
+    if (levelSize.x > 0 && levelSize.y > 0)
+    {
+        m_ViewPosition.x = (std::max)(0.0, (std::min)((double)m_ViewPosition.x, (double)levelSize.x - width));
+        m_ViewPosition.y = (std::max)(0.0, (std::min)((double)m_ViewPosition.y, (double)levelSize.y - height));
+    }
+    m_CachedCameraRect = { (int)m_ViewPosition.x, (int)m_ViewPosition.y, width, height };
 }
 
 void CameraNode::SetViewPosition(Scene* pScene)

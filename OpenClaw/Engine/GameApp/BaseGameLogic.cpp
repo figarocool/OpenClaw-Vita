@@ -1695,6 +1695,8 @@ void BaseGameLogic::UnloadLevel()
         IEventMgr::Get()->VTriggerEvent(pEvent);
     }
 
+    m_LevelSize = Point(0, 0);
+
     // These events have to ensure that the map will be in fact empty
     assert(m_ActorMap.empty());
 

@@ -1409,8 +1409,12 @@ static TiXmlElement* GetOrCreateXmlChildElement(TiXmlElement* pParentElem, const
 
 // Only options which can be changed from within the game are written back,
 // the rest of the config file (including comments) is kept as it is
-void BaseGameApp::SaveGameOptions(const char* outConfigFile)
+void BaseGameApp::SaveGameOptions()
 {
+    // Si salva nello stesso file da cui le opzioni sono state lette
+    const std::string configPath = m_GameOptions.userDirectory + "config.xml";
+    const char* outConfigFile = configPath.c_str();
+
     if (m_pAudio)
     {
         m_GameOptions.soundVolume = m_pAudio->GetSoundVolume();

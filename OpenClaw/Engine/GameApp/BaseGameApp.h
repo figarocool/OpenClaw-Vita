@@ -452,7 +452,7 @@ public:
     Audio* GetAudio() const { return m_pAudio; }
 
     bool LoadGameOptions(const char* inConfigFile = "config.xml");
-    void SaveGameOptions(const char* outConfigFile = "config.xml");
+    void SaveGameOptions();
 
     bool LoadLevel(const char* levelResource);
 

@@ -31,6 +31,7 @@
 #include "../Actor/Components/ControllerComponents/AmmoComponent.h"
 #include "../Actor/Components/ControllerComponents/LifeComponent.h"
 #include "BaseGameApp.h"
+#include "TestPlayer.h"
 #include "../Audio/VitaMusic.h"
 
 #ifdef VITA
@@ -322,6 +323,30 @@ void BaseGameApp::StepLoop() {
             lastTime = SDL_GetTicks();
         }
 
+        if (TestPlayer::Get().IsActive() && m_pGame)
+        {
+#ifndef VITA
+            // Su PC si gioca piu' in fretta che si puo', sempre a 60 fotogrammi per ogni secondo di gioco
+            // (OPENCLAW_PASSO cambia la durata di un fotogramma, per imitare una macchina lenta)
+            static const char* s_pStep = SDL_getenv("OPENCLAW_PASSO");
+            elapsedTime = s_pStep ? std::atoi(s_pStep) : 16;
+#endif
+            if (!TestPlayer::Get().Update(elapsedTime))
+            {
+                m_IsRunning = false;
+            }
+        }
+        if (SpeedLog::Get().IsActive() && m_pGame && m_pGame->GetClawActor())
+        {
+            const Point position = m_pGame->GetClawActor()->GetPositionComponent()->GetPosition();
+            bool bInWall = false;
+            for (int y = -50; y <= 50 && m_pGame->VGetGamePhysics(); y += 25)
+            {
+                bInWall |= m_pGame->VGetGamePhysics()->VGetTileType((int)position.x, (int)position.y + y) == CollisionType_Solid;
+            }
+            SpeedLog::Get().SetPlace(m_DebugOptions.skipMenuToLevel, position.x, position.y, bInWall);
+        }
+
         // Handle all input events
         {
             SpeedLog::Timer timer(SpeedLog::Part_Events);
@@ -449,6 +474,19 @@ void Loop(void *instance) {
 #endif
 }
 
+// Un tasto premuto o lasciato dalle prove, subito
+void BaseGameApp::PressKey(SDL_Keycode key, bool bDown)
+{
+    SDL_Event event;
+    SDL_memset(&event, 0, sizeof(event));
+    event.type = bDown ? SDL_KEYDOWN : SDL_KEYUP;
+    event.key.state = bDown ? SDL_PRESSED : SDL_RELEASED;
+    event.key.keysym.sym = key;
+    event.key.keysym.scancode = SDL_GetScancodeFromKey(key);
+    const_cast<Uint8*>(SDL_GetKeyboardState(NULL))[event.key.keysym.scancode] = event.key.state;
+    OnEvent(event);
+}
+
 // Per le prove a confronto con l'originale: il gioco avanza solo quando riceve "passi N" e
 // i tasti arrivano al fotogramma esatto ("giu NOME", "su NOME", "teleport X Y", "health N").
 // Restituisce falso se non c'e' piu' nessuno a comandare.
@@ -480,14 +518,7 @@ bool BaseGameApp::WaitForStep()
         bStarted = false;
         if (sscanf(line, "giu %31[^\n]", name) == 1 || sscanf(line, "su %31[^\n]", name) == 1)
         {
-            SDL_Event event;
-            SDL_memset(&event, 0, sizeof(event));
-            event.type = line[0] == 'g' ? SDL_KEYDOWN : SDL_KEYUP;
-            event.key.state = line[0] == 'g' ? SDL_PRESSED : SDL_RELEASED;
-            event.key.keysym.sym = SDL_GetKeyFromName(name);
-            event.key.keysym.scancode = SDL_GetScancodeFromName(name);
-            const_cast<Uint8*>(SDL_GetKeyboardState(NULL))[event.key.keysym.scancode] = event.key.state;
-            OnEvent(event);
+            PressKey(SDL_GetKeyFromName(name), line[0] == 'g');
         }
         else if (pClaw && sscanf(line, "teleport %lf %lf", &x, &y) == 2)
         {
@@ -589,6 +620,7 @@ int32 BaseGameApp::Run()
         Loop(this);
     }
 #endif
+    SpeedLog::Get().Write();
     Terminate();
     return 0;
 }

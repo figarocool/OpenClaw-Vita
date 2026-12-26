@@ -431,11 +431,14 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
     // cosi' lo spostamento deciso per un fotogramma viene fatto tutto in quel fotogramma
 #ifdef VITA
     const float wantedStep = 1.0f / 120.0f;
+    // Un fotogramma lungo non deve chiedere tanti passi da allungare anche il prossimo
+    const int maxSteps = 6;
 #else
     const float wantedStep = 1.0f / 200.0f;
+    const int maxSteps = 20;
 #endif
     const float frameTime = (std::min)(msDiff / 1000.0f, 0.1f);
-    const int steps = (std::max)(1, (int)(frameTime / wantedStep + 0.5f));
+    const int steps = (std::min)(maxSteps, (std::max)(1, (int)(frameTime / wantedStep + 0.5f)));
     for (int i = 0; i < steps && frameTime > 0; i++)
     {
         m_pWorld->Step(frameTime / steps, 10, 8);

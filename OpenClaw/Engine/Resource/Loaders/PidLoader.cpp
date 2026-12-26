@@ -3,6 +3,7 @@
 #include "../../Graphics2D/Image.h"
 #include "../../GameApp/BaseGameApp.h"
 #include "ResourceCorrection.h"
+#include "../../Util/SpeedLog.h"
 
 //=================================================================================================
 // class PidResourceExtraData
@@ -49,6 +50,7 @@ void PidResourceExtraData::LoadImage(char* rawBuffer, uint32 size, WapPal* palet
     }
     if (_image == NULL)
     {
+        SpeedLog::WorkTimer timer(SpeedLog::Work_Image, resourceString);
         SDL_Renderer* renderer = g_pApp->GetRenderer();
         _image = shared_ptr<Image>(Image::CreateImage(_pid, renderer));
         WAP_PidDestroy(_pid); _pid = NULL;

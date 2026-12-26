@@ -25,6 +25,7 @@ public:
     virtual std::string VGetPattern() { return "*.wav"; }
     virtual bool VUseRawFile() { return false; }
     virtual bool VDiscardRawBufferAfterLoad() { return true; }
+    virtual bool VKeepsOnlyExtraData() { return true; }
     virtual uint32 VGetLoadedResourceSize(char* rawBuffer, uint32 rawSize);
     virtual bool VLoadResource(char* rawBuffer, uint32 rawSize, std::shared_ptr<ResourceHandle> handle);
 

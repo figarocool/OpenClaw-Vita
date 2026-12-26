@@ -3,6 +3,7 @@
 #include "VitaMusic.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <fstream>
 #include <string>
@@ -13,6 +14,7 @@
 #include <fluidsynth/fluidsynth.h>
 
 #include "../Logger/Logger.h"
+#include "../Util/SpeedLog.h"
 
 namespace
 {
@@ -22,51 +24,97 @@ namespace
     SDL_mutex* s_pMutex = NULL;
     std::string s_SoundFont;
     std::vector<char> s_Song;
-    std::vector<Sint16> s_Stereo;
     int s_Channels = 2;
-    volatile int s_Volume = MIX_MAX_VOLUME;
-    volatile bool s_bPaused = false;
+    int s_Frequency = 44100;
+    std::atomic<int> s_Volume(MIX_MAX_VOLUME);
+    std::atomic<bool> s_bPaused(false);
     bool s_bHeard = true;
 
-    // Chiamata dalla SDL quando servono altri suoni
-    void Fill(void*, Uint8* pStream, int length)
-    {
-        Sint16* pOut = (Sint16*)pStream;
-        const int frames = length / (int)sizeof(Sint16) / s_Channels;
+    // La musica gia' pronta: la prepara un filo a parte e la SDL la copia soltanto. Calcolarla mentre la SDL
+    // aspettava durava 27 millesimi ogni 46, e per tutto quel tempo ogni suono che partiva fermava il gioco
+    const int BLOCK = 512;                          // Campioni calcolati per volta
+    const unsigned int READY = 16 * BLOCK;          // Quasi due decimi di secondo di scorta
+    Sint16 s_Ready[READY * 2];
+    std::atomic<unsigned int> s_Written(0), s_Read(0);
+    std::atomic<unsigned int> s_Skip(0);            // Fin qui e' il brano vecchio: non si suona
 
-        // Mentre si leggono gli strumenti il lucchetto e' chiuso: silenzio, senza bloccare gli altri suoni
-        if (SDL_TryLockMutex(s_pMutex) != 0)
+    int PrepareMusic(void*)
+    {
+        SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+        Sint16 block[BLOCK * 2];
+        while (true)
         {
-            return;
-        }
-        if (s_pPlayer != NULL && !s_bPaused)
-        {
-            s_Stereo.resize(frames * 2);
-            fluid_synth_write_s16(s_pSynth, frames, &s_Stereo[0], 0, 2, &s_Stereo[0], 1, 2);
-            for (int i = 0; i < frames && !s_bHeard; i++)
+            const unsigned int written = s_Written;
+            if (s_bPaused || written - s_Read > READY - BLOCK)
             {
-                if (abs(s_Stereo[i * 2]) > 500)
+                SDL_Delay(5);
+                continue;
+            }
+            SDL_LockMutex(s_pMutex);
+            const bool bPlaying = s_pPlayer != NULL;
+            if (bPlaying)
+            {
+                fluid_synth_write_s16(s_pSynth, BLOCK, block, 0, 2, block, 1, 2);
+                std::copy(block, block + BLOCK * 2, s_Ready + (written % READY) * 2);
+                s_Written = written + BLOCK;
+            }
+            SDL_UnlockMutex(s_pMutex);
+            if (!bPlaying)
+            {
+                SDL_Delay(5);
+                continue;
+            }
+            for (int i = 0; i < BLOCK && !s_bHeard; i++)
+            {
+                if (abs(block[i * 2]) > 500)
                 {
                     s_bHeard = true;
                     LOG("Musica: il brano suona");
                 }
             }
-            for (int i = 0; i < frames; i++)
+        }
+        return 0;
+    }
+
+    // Chiamata dalla SDL quando servono altri suoni. Non deve mai aspettare
+    void Fill(void*, Uint8* pStream, int length)
+    {
+        Sint16* pOut = (Sint16*)pStream;
+        const int frames = length / (int)sizeof(Sint16) / s_Channels;
+        SpeedLog::Get().StartSoundBlock(frames * 1000000.0 / s_Frequency);
+        if (s_bPaused)
+        {
+            return;
+        }
+
+        unsigned int read = s_Read;
+        const unsigned int skip = s_Skip;
+        if ((int)(skip - read) > 0)
+        {
+            read = skip;
+        }
+        const int ready = (std::min)(frames, (int)(s_Written - read));
+        if (ready < frames)
+        {
+            SpeedLog::Get().MissSoundBlock();
+        }
+        const int volume = s_Volume;
+        for (int i = 0; i < ready; i++, read++)
+        {
+            const Sint16* pReady = s_Ready + (read % READY) * 2;
+            const int left = pReady[0] * volume / MIX_MAX_VOLUME;
+            const int right = pReady[1] * volume / MIX_MAX_VOLUME;
+            if (s_Channels == 1)
             {
-                const int left = s_Stereo[i * 2] * s_Volume / MIX_MAX_VOLUME;
-                const int right = s_Stereo[i * 2 + 1] * s_Volume / MIX_MAX_VOLUME;
-                if (s_Channels == 1)
-                {
-                    pOut[i] = (Sint16)((left + right) / 2);
-                }
-                else
-                {
-                    pOut[i * s_Channels] = (Sint16)left;
-                    pOut[i * s_Channels + 1] = (Sint16)right;
-                }
+                pOut[i] = (Sint16)((left + right) / 2);
+            }
+            else
+            {
+                pOut[i * s_Channels] = (Sint16)left;
+                pOut[i * s_Channels + 1] = (Sint16)right;
             }
         }
-        SDL_UnlockMutex(s_pMutex);
+        s_Read = read;
     }
 
     // Da chiamare con il lucchetto gia' preso
@@ -79,6 +127,7 @@ namespace
             s_pPlayer = NULL;
             fluid_synth_system_reset(s_pSynth);
         }
+        s_Skip = (unsigned int)s_Written;
     }
 
     // Leggere gli strumenti dura un secondo e mezzo: si fa mentre il gioco carica il resto.
@@ -119,6 +168,13 @@ bool VitaMusic::Init()
         return false;
     }
 
+    s_Frequency = frequency;
+    // Chiamata dopo aver mescolato tutto il blocco
+    if (SpeedLog::Get().IsActive())
+    {
+        Mix_SetPostMix([](void*, Uint8*, int) { SpeedLog::Get().EndSoundBlock(); }, NULL);
+    }
+
     const char* names[] = { "CLAW4.SF2", "CLAW.SF2" };
     for (const char* pName : names)
     {
@@ -155,6 +211,10 @@ bool VitaMusic::Init()
         SDL_DetachThread(pThread);
     }
     SDL_DestroySemaphore(pStarted);
+    if (SDL_Thread* pPrepare = SDL_CreateThread(PrepareMusic, "PrepareMusic", NULL))
+    {
+        SDL_DetachThread(pPrepare);
+    }
     Connect();
     return true;
 }

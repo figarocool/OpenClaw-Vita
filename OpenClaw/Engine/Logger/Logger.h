@@ -7,6 +7,8 @@
 
 namespace Logger
 {
+    // Il registro lo scrive un filo a parte: sulla Vita ogni riga teneva fermo il gioco per 9 millesimi
+    void WriteInBackground(const char* fileName);
     void GetOutputString(std::string& outOutputBuffer, const std::string& tag, const std::string& message, const char* funcName, const char* sourceFile, unsigned int lineNum);
 }
 

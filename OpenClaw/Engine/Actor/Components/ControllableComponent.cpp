@@ -366,7 +366,8 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         }
     }
 
-    if (m_bFrozen)
+    // Se sta morendo si lascia finire la morte: rimesso in piedi restava li' con la vita a zero, per sempre
+    if (m_bFrozen && !IsDying())
     {
         if (!m_bHugged)
         {
@@ -449,6 +450,11 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
 // Interface for subclasses
 void ClawControllableComponent::VOnStartFalling()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     if (m_State == ClawState_JumpShooting ||
         m_State == ClawState_JumpAttacking)
     {
@@ -469,6 +475,11 @@ void ClawControllableComponent::VOnStartFalling()
 
 void ClawControllableComponent::VOnLandOnGround(float fromHeight)
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     // >= , not >: the original's landing branch is a jge against 1000.
     if (fromHeight >= g_pApp->GetGlobalOptions()->clawHardLandingHeight && !IsCarryingObject())
     {
@@ -488,6 +499,11 @@ void ClawControllableComponent::VOnLandOnGround(float fromHeight)
 
 void ClawControllableComponent::VOnStartJumping()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     if (m_State == ClawState_JumpShooting ||
         m_State == ClawState_JumpAttacking ||
         m_bFrozen)
@@ -514,6 +530,11 @@ bool ClawControllableComponent::VOnDirectionChange(Direction direction)
 
 void ClawControllableComponent::VOnStopMoving()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     if (m_State == ClawState_Shooting ||
         m_State == ClawState_Idle ||
         IsDucking())
@@ -1668,6 +1689,11 @@ bool ClawControllableComponent::IsDucking()
 
 void ClawControllableComponent::OnDuck()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     // Ducking puts the carried object down
     DropCarriedObject();
 
@@ -1680,6 +1706,11 @@ void ClawControllableComponent::OnDuck()
 
 void ClawControllableComponent::OnStand()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     m_State = ClawState_Standing;
     SetCurrentPhysicsState();
 }
@@ -1692,6 +1723,11 @@ bool ClawControllableComponent::IsClimbing()
 
 void ClawControllableComponent::VOnAttachedToRope()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     DropCarriedObject();
 
     m_pClawAnimationComponent->SetAnimation("swing");
@@ -1704,6 +1740,11 @@ void ClawControllableComponent::VOnAttachedToRope()
 
 void ClawControllableComponent::VDetachFromRope()
 {
+    if (IsDying())
+    {
+        return;
+    }
+
     m_State = ClawState_Jumping;
     m_pPhysicsComponent->RestoreGravityScale();
 

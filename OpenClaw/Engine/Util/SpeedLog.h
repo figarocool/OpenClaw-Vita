@@ -3,20 +3,29 @@
 
 #include <SDL2/SDL.h>
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
+#include <string>
 
-// Quanto dura ogni pezzo di un giro del gioco. Serve a misurare la velocita' sulla Vita vera:
-// si accende mettendo il file misura.txt nella cartella del gioco e scrive tempi.txt.
+// Quanto dura ogni pezzo di un giro del gioco, in quale punto del livello e per colpa di che cosa.
+// Sulla Vita si accende mettendo misura.txt nella cartella del gioco, su PC con la variabile
+// OPENCLAW_MISURA=1. Scrive tempi.txt; lo scrive a blocchi, perche' anche scrivere fa scattare il gioco.
 class SpeedLog
 {
 public:
-    enum Part { Part_Events, Part_Logic, Part_Drawing, Part_Screen, Part_Count };
+    enum Part { Part_Events, Part_Logic, Part_Drawing, Part_Screen, Part_Wait, Part_Physics, Part_Actors, Part_Count };
+    // Lavori che capitano solo ogni tanto: sono i primi sospettati di uno scatto
+    enum Work { Work_File, Work_Image, Work_Sound, Work_Actor, Work_Log, Work_Count };
 
     static SpeedLog& Get()
     {
         static SpeedLog instance;
         return instance;
     }
+
+    bool IsActive() const { return m_pFile != NULL; }
+    // bInWall: il giocatore automatico sta attraversando un muro, e li' la fisica fatica piu' che in una vera partita
+    void SetPlace(int level, double x, double y, bool bInWall) { m_Level = level; m_X = (int)x; m_Y = (int)y; m_bInWall = bInWall; }
 
     void StartFrame()
     {
@@ -29,7 +38,17 @@ public:
         {
             AddFrame(ToMicroseconds(now - m_Last));
         }
-        m_Last = now;
+        m_Last = SDL_GetPerformanceCounter();
+    }
+
+    void Write()
+    {
+        if (m_pFile)
+        {
+            fwrite(m_Text.data(), 1, m_Text.size(), m_pFile);
+            fflush(m_pFile);
+            m_Text.clear();
+        }
     }
 
     // Misura il pezzo di codice in cui vive.
@@ -50,6 +69,59 @@ public:
         Uint64 m_Start;
     };
 
+    // Come sopra, ma ricorda anche su che cosa si lavorava. Solo dal filo principale
+    class WorkTimer
+    {
+    public:
+        WorkTimer(Work work, const std::string& name) : m_Work(work), m_Start(0)
+        {
+            if (Get().m_pFile)
+            {
+                m_Name = name;
+                m_Start = SDL_GetPerformanceCounter();
+            }
+        }
+        ~WorkTimer()
+        {
+            if (Get().m_pFile)
+            {
+                Get().AddWork(m_Work, m_Name, Get().ToMicroseconds(SDL_GetPerformanceCounter() - m_Start));
+            }
+        }
+
+    private:
+        Work m_Work;
+        std::string m_Name;
+        Uint64 m_Start;
+    };
+
+    // Dal filo dell'audio: inizio e fine di ogni blocco di suono, che dura blockTime microsecondi
+    void StartSoundBlock(double blockTime)
+    {
+        if (m_pFile == NULL)
+        {
+            return;
+        }
+        const Uint64 now = SDL_GetPerformanceCounter();
+        // Chi arriva con piu' di un blocco di ritardo ha lasciato le casse senza suono
+        if (m_SoundStart != 0 && ToMicroseconds(now - m_SoundStart) > blockTime * 1.9)
+        {
+            m_SoundHoles++;
+        }
+        m_SoundStart = now;
+        m_SoundBlocks++;
+    }
+    void EndSoundBlock()
+    {
+        if (m_pFile)
+        {
+            const int time = (int)ToMicroseconds(SDL_GetPerformanceCounter() - m_SoundStart);
+            m_SoundTime += time;
+            m_SoundLongest = (std::max)((int)m_SoundLongest, time);
+        }
+    }
+    void MissSoundBlock() { m_SoundMissed++; }
+
 private:
     SpeedLog()
     {
@@ -59,45 +131,129 @@ private:
             fclose(pWanted);
             m_pFile = fopen("ux0:data/openclaw/tempi.txt", "w");
         }
+#else
+        if (SDL_getenv("OPENCLAW_MISURA"))
+        {
+            m_pFile = fopen("tempi.txt", "w");
+        }
 #endif
+        m_Text.reserve(256 * 1024);
+        if (m_pFile)
+        {
+            // Anche ogni riga del registro costa: sulla Vita finisce subito sulla scheda
+            SDL_LogGetOutputFunction(&OldLog(), NULL);
+            SDL_LogSetOutputFunction([](void* pData, int category, SDL_LogPriority priority, const char* pMessage)
+            {
+                static const SDL_threadID s_Main = SDL_ThreadID();
+                if (SDL_ThreadID() != s_Main)
+                {
+                    OldLog()(pData, category, priority, pMessage);
+                    return;
+                }
+                WorkTimer timer(Work_Log, pMessage);
+                OldLog()(pData, category, priority, pMessage);
+            }, NULL);
+        }
+    }
+
+    static SDL_LogOutputFunction& OldLog()
+    {
+        static SDL_LogOutputFunction s_pOld = NULL;
+        return s_pOld;
     }
 
     double ToMicroseconds(Uint64 ticks) const { return ticks * 1000000.0 / SDL_GetPerformanceFrequency(); }
 
+    void AddWork(Work work, const std::string& name, double time)
+    {
+        m_WorkCount[work]++;
+        m_WorkTime[work] += time;
+        if (time > m_WorkLongest[work])
+        {
+            m_WorkLongest[work] = time;
+            m_WorkName[work] = name.substr(0, 90);
+            std::replace(m_WorkName[work].begin(), m_WorkName[work].end(), '\n', ' ');
+        }
+    }
+
     void AddFrame(double duration)
     {
+        static const char* const s_Works[] = { "file", "immagini", "suoni", "personaggi", "registro" };
         const int kFrames = 200;
-        const double kJolt = 40000;
+        const double kJolt = 20000;     // Oltre un giro di schermo: si vede
 
+        char line[512];
         m_Total += duration;
-        m_Longest = std::max(m_Longest, duration);
-        if (duration > kJolt)
+        m_Longest = (std::max)(m_Longest, duration);
+        // Su PC leggere un file non si nota, sulla scheda della Vita si': si scrive comunque
+        const bool bJolt = duration > kJolt;
+        if (bJolt || m_WorkCount[Work_File] > 0)
         {
-            fprintf(m_pFile, "  scatto a %.1f s: %.0f ms (logica %.0f, disegno %.0f, schermo %.0f)\n", SDL_GetTicks() / 1000.0,
-                duration / 1000, (m_Parts[Part_Logic] - m_Before[Part_Logic]) / 1000, (m_Parts[Part_Drawing] - m_Before[Part_Drawing]) / 1000,
-                (m_Parts[Part_Screen] - m_Before[Part_Screen]) / 1000);
+            m_Jolts += bJolt;
+            int length = snprintf(line, sizeof(line), "%s %.1f L%d %d,%d %s%.0f ms: logica %.1f (fisica %.1f, personaggi %.1f) disegno %.1f schermo %.1f+%.1f",
+                bJolt ? "SCATTO" : "LETTURA", SDL_GetTicks() / 1000.0, m_Level, m_X, m_Y, m_bInWall ? "(nel muro) " : "", duration / 1000, m_Parts[Part_Logic] / 1000, m_Parts[Part_Physics] / 1000,
+                m_Parts[Part_Actors] / 1000, (m_Parts[Part_Drawing] - m_Parts[Part_Screen] - m_Parts[Part_Wait]) / 1000,
+                m_Parts[Part_Screen] / 1000, m_Parts[Part_Wait] / 1000);
+            m_Text.append(line, length);
+            for (int i = 0; i < Work_Count; i++)
+            {
+                if (m_WorkCount[i] > 0)
+                {
+                    length = snprintf(line, sizeof(line), " | %s %d %.1f ms", s_Works[i], m_WorkCount[i], m_WorkTime[i] / 1000);
+                    m_Text.append(line, length);
+                    m_Text += " " + m_WorkName[i];
+                }
+            }
+            m_Text += "\n";
         }
-        std::copy(m_Parts, m_Parts + Part_Count, m_Before);
+        for (int i = 0; i < Part_Count; i++)
+        {
+            m_Sums[i] += m_Parts[i];
+            m_Peaks[i] = (std::max)(m_Peaks[i], m_Parts[i]);
+            m_Parts[i] = 0;
+        }
+        for (int i = 0; i < Work_Count; i++)
+        {
+            m_WorkCount[i] = 0;
+            m_WorkTime[i] = m_WorkLongest[i] = 0;
+        }
         if (++m_Frames < kFrames)
         {
             return;
         }
 
-        fprintf(m_pFile, "a %.0f s: %.1f al secondo, giro %.1f ms, il piu' lungo %.0f; logica %.1f, disegno %.1f, schermo %.1f, tasti %.1f\n",
-            SDL_GetTicks() / 1000.0, m_Frames * 1000000.0 / m_Total, m_Total / m_Frames / 1000, m_Longest / 1000, m_Parts[Part_Logic] / m_Frames / 1000,
-            (m_Parts[Part_Drawing] - m_Parts[Part_Screen]) / m_Frames / 1000, m_Parts[Part_Screen] / m_Frames / 1000, m_Parts[Part_Events] / m_Frames / 1000);
-        fflush(m_pFile);
+        const int blocks = (std::max)(1, (int)m_SoundBlocks);
+        const int length = snprintf(line, sizeof(line), "MEDIA %.0f L%d %d,%d %.1f fps, scatti %d, il piu' lungo %.0f; logica %.1f (fisica %.1f, al massimo %.1f, personaggi %.1f) disegno %.1f schermo %.1f+%.1f; "
+            "audio %.1f ms a blocco, il piu' lungo %.1f, buchi %d, saltati %d\n",
+            SDL_GetTicks() / 1000.0, m_Level, m_X, m_Y, m_Frames * 1000000.0 / m_Total, m_Jolts, m_Longest / 1000, m_Sums[Part_Logic] / m_Frames / 1000,
+            m_Sums[Part_Physics] / m_Frames / 1000, m_Peaks[Part_Physics] / 1000, m_Sums[Part_Actors] / m_Frames / 1000,
+            (m_Sums[Part_Drawing] - m_Sums[Part_Screen] - m_Sums[Part_Wait]) / m_Frames / 1000, m_Sums[Part_Screen] / m_Frames / 1000,
+            m_Sums[Part_Wait] / m_Frames / 1000, (int)m_SoundTime / 1000.0 / blocks, (int)m_SoundLongest / 1000.0, (int)m_SoundHoles, (int)m_SoundMissed);
+        m_Text.append(line, length);
+        m_SoundTime = m_SoundLongest = m_SoundHoles = m_SoundMissed = m_SoundBlocks = 0;
         m_Total = m_Longest = 0;
-        m_Frames = 0;
-        std::fill(m_Parts, m_Parts + Part_Count, 0.0);
-        std::fill(m_Before, m_Before + Part_Count, 0.0);
+        m_Frames = m_Jolts = 0;
+        std::fill(m_Sums, m_Sums + Part_Count, 0.0);
+        std::fill(m_Peaks, m_Peaks + Part_Count, 0.0);
+        if (m_Text.size() > 200 * 1024)
+        {
+            Write();
+        }
     }
 
     FILE* m_pFile = NULL;
+    std::string m_Text;
     Uint64 m_Last = 0;
-    int m_Frames = 0;
+    bool m_bInWall = false;
+    int m_Level = 0, m_X = 0, m_Y = 0;
+    int m_Frames = 0, m_Jolts = 0;
     double m_Total = 0, m_Longest = 0;
-    double m_Parts[Part_Count] = {}, m_Before[Part_Count] = {};
+    double m_Parts[Part_Count] = {}, m_Sums[Part_Count] = {}, m_Peaks[Part_Count] = {};
+    int m_WorkCount[Work_Count] = {};
+    double m_WorkTime[Work_Count] = {}, m_WorkLongest[Work_Count] = {};
+    std::string m_WorkName[Work_Count];
+    Uint64 m_SoundStart = 0;
+    std::atomic<int> m_SoundTime{0}, m_SoundLongest{0}, m_SoundHoles{0}, m_SoundMissed{0}, m_SoundBlocks{0};
 };
 
 #endif

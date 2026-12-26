@@ -81,6 +81,8 @@ public:
     virtual bool VUseRawFile() = 0;
     virtual bool VDiscardRawBufferAfterLoad() = 0;
     virtual bool VAddNullZero() { return false; }
+    // Vero se quello che serve finisce tutto negli ExtraData: una seconda copia sarebbe memoria sprecata
+    virtual bool VKeepsOnlyExtraData() { return false; }
     virtual uint32 VGetLoadedResourceSize(char* rawBuffer, uint32 rawSize) = 0;
     virtual bool VLoadResource(char* buffer, uint32 rawSize, std::shared_ptr<ResourceHandle> handle) = 0;
 };
@@ -178,6 +180,10 @@ public:
     std::vector<std::string> GetAllFilesInDirectory(const char* directoryPath);
 
     void Flush();
+    // Butta via quello che serve a un solo livello e tiene suoni e immagini di Claw e del gioco,
+    // altrimenti verrebbero riletti dalla scheda in piena partita
+    void FlushLevel();
+    uint64 GetAllocatedSize() const { return _allocated; }
 
     bool IsUsingDevelopmentDirectories() { assert(_resourceFile != NULL); return _resourceFile->VIsUsingDevelopmentDIrectories(); }
 
@@ -185,7 +191,7 @@ public:
 
 protected:
     bool MakeRoom(uint32 size);
-    char* Allocate(uint32 size);
+    char* Allocate(uint32 size, bool bOnlyCount = false);
     void Free(std::shared_ptr<ResourceHandle> gonner);
 
     std::shared_ptr<ResourceHandle> Load(Resource* r);
@@ -204,6 +210,7 @@ private:
     ResourceHandleList _lruList;
     ResourceLoaderList _resourceLoaderList;
     ResourceHandleMap _resourceMap;
+    std::vector<std::string> m_LowerNames;                            // Tutti i nomi dell'archivio
     std::map<std::string, std::vector<std::string>> m_MatchedNames;   // Ricerche gia' fatte
 };
 

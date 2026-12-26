@@ -1,3 +1,4 @@
+#include <set>
 #ifdef VITA
 #include <malloc.h>
 #endif
@@ -23,6 +24,7 @@
 #include "../Actor/Components/ControllableComponent.h"
 
 #include "../Util/Converters.h"
+#include "../Util/SpeedLog.h"
 #include "../Util/ClawLevelUtil.h"
 
 #include "GameSaves.h"
@@ -255,6 +257,34 @@ static bool IsEnemyOrHazardActorElem(TiXmlElement* pActorElem)
     return false;
 }
 
+// Molti nemici usano suoni e immagini di un altro livello (i soldati del livello 2 parlano con la voce
+// di quelli del livello 1): qui si cercano, per leggerli durante il caricamento e non in piena partita
+static void AddBorrowedFile(const char* pText, int level, std::set<std::string>& files)
+{
+    if (pText == NULL || SDL_strncasecmp(pText, "/LEVEL", 6) != 0 || std::atoi(pText + 6) == level)
+    {
+        return;
+    }
+    const std::string name(pText);
+    if (name.find_first_of(".*") != std::string::npos)
+    {
+        files.insert(name);
+    }
+}
+
+static void FindBorrowedFiles(TiXmlElement* pElem, int level, std::set<std::string>& files)
+{
+    AddBorrowedFile(pElem->GetText(), level, files);
+    for (TiXmlAttribute* pAttribute = pElem->FirstAttribute(); pAttribute != NULL; pAttribute = pAttribute->Next())
+    {
+        AddBorrowedFile(pAttribute->Value(), level, files);
+    }
+    for (TiXmlElement* pChild = pElem->FirstChildElement(); pChild != NULL; pChild = pChild->NextSiblingElement())
+    {
+        FindBorrowedFiles(pChild, level, files);
+    }
+}
+
 bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 {
     PROFILE_CPU("GAME LOADING");
@@ -264,7 +294,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     g_pApp->GetAudio()->StopAllSounds();
 
     // Via immagini e suoni del livello di prima: sulla Vita dopo tre o quattro livelli finirebbe la memoria video
-    g_pApp->GetResourceCache()->Flush();
+    g_pApp->GetResourceCache()->FlushLevel();
 
     m_pPhysics.reset(CreateClawPhysics());
     g_pApp->m_GameCheats.ResetLevelLook();
@@ -276,6 +306,10 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     // Preload level resources
     std::string levelPath = "/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/*";
     g_pApp->GetResourceCache()->Preload(levelPath, NULL);
+    // La prima volta si leggono anche le cose di Claw e del gioco, poi restano in memoria
+    g_pApp->GetResourceCache()->Preload("/CLAW/*", NULL);
+    g_pApp->GetResourceCache()->Preload("/GAME/*", NULL);
+    LOG("File in memoria: " + ToStr((int)(g_pApp->GetResourceCache()->GetAllocatedSize() >> 20)) + " MB");
 
     // ============== LOADING SCREEN RENDERING ==============
 
@@ -399,6 +433,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     g_pApp->SetCurrentPalette(PalResourceLoader::LoadAndReturnPal(palettePath.c_str()));
 
     uint32 clawId = -1;
+    std::set<std::string> borrowedFiles;
     int numFilteredActors = 0;
     TiXmlElement* pActorElem = pXmlLevelRoot->FirstChildElement("Actor");
     while (pActorElem != NULL)
@@ -417,6 +452,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             continue;
         }
 
+        FindBorrowedFiles(pActorElem, m_pCurrentLevel->GetLevelNumber(), borrowedFiles);
         StrongActorPtr pActor = VCreateActor(pActorElem, NULL);
         if (pActor)
         {
@@ -455,6 +491,15 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             lastDrawTime = SDL_GetTicks();
             RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
             lastProgress = loadingProgress;
+        }
+    }
+
+    for (const std::string& pattern : borrowedFiles)
+    {
+        for (const std::string& name : g_pApp->GetResourceCache()->Match(pattern))
+        {
+            Resource resource(name);
+            g_pApp->GetResourceCache()->GetHandle(&resource);
         }
     }
 
@@ -816,6 +861,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(const std::string& xmlActorResource, 
 {
     assert(m_pActorFactory);
     
+    SpeedLog::WorkTimer timer(SpeedLog::Work_Actor, xmlActorResource.c_str());
     StrongActorPtr pActor = m_pActorFactory->CreateActor(xmlActorResource.c_str(), overrides);
     if (pActor)
     {
@@ -834,6 +880,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(const std::string& xmlActorResource, 
 
 StrongActorPtr BaseGameLogic::VCreateActor(TiXmlElement* pActorRoot, TiXmlElement* overrides)
 {
+    SpeedLog::WorkTimer timer(SpeedLog::Work_Actor, "da xml");
     assert(m_pActorFactory);
 
     StrongActorPtr pActor = m_pActorFactory->CreateActor(pActorRoot, overrides);
@@ -1051,7 +1098,11 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
                 {
                     pGameView->VReadControls(msDiff);
                 }
-                UpdateActors(msDiff);
+                {
+                    SpeedLog::Timer timer(SpeedLog::Part_Actors);
+                    UpdateActors(msDiff);
+                }
+                SpeedLog::Timer timer(SpeedLog::Part_Physics);
                 m_pPhysics->VOnUpdate(msDiff);
                 m_pPhysics->VSyncVisibleScene();
                 break;

@@ -1181,33 +1181,28 @@ void DeathFadeInOutProcess::VRender(uint32 msDiff)
         fadeSpeed = &m_FadeOutSpeed;
     }
 
+    // Strisce nere: riempirle costa niente, crearne le immagini a ogni fotogramma dimezzava la velocita' sulla Vita
+    SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
+
     // Left -> right rect
     int currentWidth = (int)((double)referenceTime * fadeSpeed->x);
     //LOG("Current width: " + ToStr(currentWidth));
     SDL_Rect leftRect = { 0, 0, currentWidth, (int)windowSize.y };
-    SDL_Texture* pLeftRectTexture = Util::CreateSDLTextureRect(leftRect.w, leftRect.h, COLOR_BLACK, pRenderer);
-    SDL_RenderCopy(pRenderer, pLeftRectTexture, NULL, &leftRect);
+    SDL_RenderFillRect(pRenderer, &leftRect);
 
     // Right -> left rect
     SDL_Rect rightRect = { (int)windowSize.x - currentWidth , 0, currentWidth, (int)windowSize.y };
-    SDL_Texture* pRightRectTexture = Util::CreateSDLTextureRect(rightRect.w, rightRect.h, COLOR_BLACK, pRenderer);
-    SDL_RenderCopy(pRenderer, pRightRectTexture, NULL, &rightRect);
+    SDL_RenderFillRect(pRenderer, &rightRect);
 
     int currentHeight = (int)((double)referenceTime * fadeSpeed->y);
     // Top -> Down
     SDL_Rect topRect = { 0, 0, (int)windowSize.x, currentHeight };
-    SDL_Texture* pTopTexture = Util::CreateSDLTextureRect(topRect.w, topRect.h, COLOR_BLACK, pRenderer);
-    SDL_RenderCopy(pRenderer, pTopTexture, NULL, &topRect);
+    SDL_RenderFillRect(pRenderer, &topRect);
 
     // Down -> Top
     SDL_Rect bottomRect = { 0, (int)windowSize.y - currentHeight, (int)windowSize.x, currentHeight };
-    SDL_Texture* pBottomTexture = Util::CreateSDLTextureRect(bottomRect.w, bottomRect.h, COLOR_BLACK, pRenderer);
-    SDL_RenderCopy(pRenderer, pBottomTexture, NULL, &bottomRect);
-
-    SDL_DestroyTexture(pLeftRectTexture);
-    SDL_DestroyTexture(pRightRectTexture);
-    SDL_DestroyTexture(pTopTexture);
-    SDL_DestroyTexture(pBottomTexture);
+    SDL_RenderFillRect(pRenderer, &bottomRect);
 
     Util::RenderForcePresent(pRenderer);
 }
@@ -1473,20 +1468,19 @@ void TeleportFadeInOutProcess::VRender(uint32 msDiff)
 
     referenceTime = max(0, referenceTime);
 
+    // Strisce nere: riempirle costa niente, crearne le immagini a ogni fotogramma dimezzava la velocita' sulla Vita
+    SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
+
     // Left -> right rect
     int currentWidth = (int)((double)referenceTime * fadeSpeed->x);
     //LOG("Current width: " + ToStr(currentWidth));
     SDL_Rect leftRect = { 0, 0, currentWidth, (int)windowSize.y };
-    SDL_Texture* pLeftRectTexture = Util::CreateSDLTextureRect(leftRect.w, leftRect.h, COLOR_BLACK, pRenderer);
-    SDL_RenderCopy(pRenderer, pLeftRectTexture, NULL, &leftRect);
+    SDL_RenderFillRect(pRenderer, &leftRect);
 
     // Right -> left rect
     SDL_Rect rightRect = { (int)windowSize.x - currentWidth, 0, currentWidth, (int)windowSize.y };
-    SDL_Texture* pRightRectTexture = Util::CreateSDLTextureRect(rightRect.w, rightRect.h, COLOR_BLACK, pRenderer);
-    SDL_RenderCopy(pRenderer, pRightRectTexture, NULL, &rightRect);
-
-    SDL_DestroyTexture(pLeftRectTexture);
-    SDL_DestroyTexture(pRightRectTexture);
+    SDL_RenderFillRect(pRenderer, &rightRect);
 
     Util::RenderForcePresent(pRenderer);
 }

@@ -5,6 +5,7 @@
 
 #include "ResourceCache.h"
 #include "../Util/StringUtil.h"
+#include "../Util/SpeedLog.h"
 
 //
 // Resource::Resource
@@ -286,6 +287,7 @@ std::shared_ptr<ResourceHandle> ResourceCache::GetHandle(Resource* r)
 
 std::shared_ptr<ResourceHandle> ResourceCache::Load(Resource* r)
 {
+    SpeedLog::WorkTimer timer(SpeedLog::Work_File, r->GetName().c_str());
     std::shared_ptr<IResourceLoader> loader;
     std::shared_ptr<ResourceHandle> handle;
 
@@ -342,8 +344,9 @@ std::shared_ptr<ResourceHandle> ResourceCache::Load(Resource* r)
     else // Or store meaningful arbitrary file format
     {
         size = loader->VGetLoadedResourceSize(rawBuffer, rawSize);
-        buffer = Allocate(size);
-        if (buffer == NULL)
+        const bool bOnlyCount = loader->VKeepsOnlyExtraData();
+        buffer = Allocate(size, bOnlyCount);
+        if (buffer == NULL && !bOnlyCount)
         {
             LOG_ERROR("Could not allocate enough memory for resource: " + r->GetName() +
                 " in resource file: " + _resourceFile->VGetName());
@@ -390,7 +393,7 @@ void ResourceCache::Update(std::shared_ptr<ResourceHandle> handle)
     _lruList.splice(_lruList.begin(), _lruList, _resourceMap[handle->GetName()]);
 }
 
-char* ResourceCache::Allocate(uint32 size)
+char* ResourceCache::Allocate(uint32 size, bool bOnlyCount)
 {
     if (!MakeRoom(size))
     {
@@ -398,8 +401,8 @@ char* ResourceCache::Allocate(uint32 size)
         return NULL;
     }
 
-    char* mem = new /*(std::nothrow)*/ char[size];
-    if (mem)
+    char* mem = bOnlyCount ? NULL : new /*(std::nothrow)*/ char[size];
+    if (mem || bOnlyCount)
     {
         _allocated += size;
     }
@@ -425,6 +428,30 @@ void ResourceCache::Flush()
     {
         std::shared_ptr<ResourceHandle> handle = *(_lruList.begin());
         Free(handle);
+    }
+}
+
+void ResourceCache::FlushLevel()
+{
+    for (auto it = _lruList.begin(); it != _lruList.end();)
+    {
+        const std::string name = (*it)->GetName();
+        const bool bShared = name.find("/claw/") == 0 || name.find("/game/") == 0;
+        const std::string type = name.size() > 4 ? name.substr(name.size() - 4) : "";
+        if (bShared && (type == ".wav" || type == ".ani" || type == ".pid"))
+        {
+            if (type == ".pid")
+            {
+                // I colori cambiano da un livello all'altro: l'immagine si rifa' dal file, che resta in memoria
+                (*it)->SetExtraData(nullptr);
+            }
+            ++it;
+        }
+        else
+        {
+            _resourceMap.erase(name);
+            it = _lruList.erase(it);
+        }
     }
 }
 
@@ -487,18 +514,26 @@ std::vector<std::string> ResourceCache::Match(const std::string pattern)
         return found->second;
     }
 
-    uint32 numFiles = _resourceFile->VGetNumResources();
-    for (uint32 fileIdx = 0; fileIdx < numFiles; ++fileIdx)
+    // I nomi in minuscolo si preparano una volta sola: rifarlo a ogni ricerca durava 40 millesimi sulla Vita
+    if (m_LowerNames.empty())
     {
-        std::string fileNamePath = _resourceFile->VGetResourceName(fileIdx);
-        // Everything is converted into lower case so maintain consistency
-        std::transform(fileNamePath.begin(), fileNamePath.end(), fileNamePath.begin(), (int(*)(int)) std::tolower);
-
-        //std::cout << "Filename: " << fileNamePath << ", Pattern: " << pattern << std::endl;
-
-        if (WildcardMatch(patternCopy.c_str(), fileNamePath.c_str()))
+        const int32 numFiles = _resourceFile->VGetNumResources();
+        m_LowerNames.reserve(numFiles);
+        for (int32 fileIdx = 0; fileIdx < numFiles; ++fileIdx)
         {
-            matchingNames.push_back(fileNamePath);
+            std::string name = _resourceFile->VGetResourceName(fileIdx);
+            std::transform(name.begin(), name.end(), name.begin(), (int(*)(int)) std::tolower);
+            m_LowerNames.push_back(name);
+        }
+    }
+
+    // Quasi sempre basta l'inizio, fino al primo carattere jolly, per scartare un nome
+    const size_t start = (std::min)(patternCopy.find_first_of("*?"), patternCopy.size());
+    for (const std::string& name : m_LowerNames)
+    {
+        if (name.compare(0, start, patternCopy, 0, start) == 0 && WildcardMatch(patternCopy.c_str(), name.c_str()))
+        {
+            matchingNames.push_back(name);
         }
     }
 

@@ -404,6 +404,8 @@ public:
 
     // HW Events
     void OnEvent(SDL_Event& event);
+    // Per le prove: un tasto premuto o lasciato, subito
+    void PressKey(SDL_Keycode key, bool bDown);
     void OnDisplayChange(int newWidth, int newHeight);
     void MapWindowPointToFrame(Sint32* pX, Sint32* pY);
     void VOnRestore();

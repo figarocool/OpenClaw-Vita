@@ -208,6 +208,12 @@ void Audio::PlayMusic(const char* musicData, size_t musicSize, bool looping)
 {
     _MusicInfo* pMusicInfo = new _MusicInfo(musicData, musicSize, looping, m_bMusicOn ? m_MusicVolume : -1);
 
+#ifdef VITA
+    // Lascia solo la richiesta al filo della musica, dura un attimo
+    SetupPlayMusicThread(pMusicInfo);
+    return;
+#endif
+
     // Playing music track takes ALOT of time for some reason so play it in another thread
     SDL_Thread* pThread = SDL_CreateThread(SetupPlayMusicThread, "SetupPlayMusicThread", (void*)pMusicInfo);
     SDL_DetachThread(pThread);

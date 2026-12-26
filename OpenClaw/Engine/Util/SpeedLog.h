@@ -95,6 +95,29 @@ public:
         Uint64 m_Start;
     };
 
+    // Per gli eventi: scrive il nome solo di quelli che durano piu' di un millesimo
+    class SlowTimer
+    {
+    public:
+        SlowTimer(const char* pName) : m_pName(pName), m_Start(Get().m_pFile ? SDL_GetPerformanceCounter() : 0) { }
+        ~SlowTimer()
+        {
+            if (Get().m_pFile)
+            {
+                const double time = Get().ToMicroseconds(SDL_GetPerformanceCounter() - m_Start);
+                if (time > 1000)
+                {
+                    char text[100];
+                    Get().m_SlowNames.append(text, snprintf(text, sizeof(text), " %s=%.1f", m_pName, time / 1000));
+                }
+            }
+        }
+
+    private:
+        const char* m_pName;
+        Uint64 m_Start;
+    };
+
     // Dal filo dell'audio: inizio e fine di ogni blocco di suono, che dura blockTime microsecondi
     void StartSoundBlock(double blockTime)
     {
@@ -222,8 +245,13 @@ private:
                     m_Text += " " + m_WorkName[i];
                 }
             }
+            if (!m_SlowNames.empty())
+            {
+                m_Text += " | eventi" + m_SlowNames;
+            }
             m_Text += "\n";
         }
+        m_SlowNames.clear();
         for (int i = 0; i < Part_Count; i++)
         {
             m_Sums[i] += m_Parts[i];
@@ -263,6 +291,7 @@ private:
 
     FILE* m_pFile = NULL;
     std::string m_Text;
+    std::string m_SlowNames;
     Uint64 m_Last = 0;
     bool m_bInWall = false;
     int m_Level = 0, m_X = 0, m_Y = 0;

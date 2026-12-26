@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include <psp2/kernel/cpu.h>
+#include <psp2/kernel/threadmgr.h>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
 #include <fluidsynth/fluidsynth.h>
@@ -38,7 +40,7 @@ namespace
     std::atomic<unsigned int> s_Written(0), s_Read(0);
     std::atomic<unsigned int> s_Skip(0);            // Fin qui e' il brano vecchio: non si suona
 
-    // Cambiare brano dura anche 12 millesimi: il gioco lascia qui la richiesta e la esegue il filo della musica
+    // Cambiare brano e' lungo: il gioco lascia qui la richiesta e la esegue il filo della musica
     enum Request { Request_None, Request_Play, Request_Stop };
     SDL_mutex* s_pRequestMutex = NULL;              // Si tiene solo per il tempo di una copia
     std::atomic<int> s_Request(Request_None);
@@ -50,6 +52,9 @@ namespace
     int PrepareMusic(void*)
     {
         SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+        // Un processore tutto suo: dopo un cambio di brano rifa' la scorta per decine di millesimi di fila,
+        // e sullo stesso processore del gioco lo fermava
+        sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_2);
         Sint16 block[BLOCK * 2];
         while (true)
         {

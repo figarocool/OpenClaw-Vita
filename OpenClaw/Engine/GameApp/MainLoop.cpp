@@ -1,3 +1,7 @@
+#ifdef VITA
+#include <psp2/kernel/cpu.h>
+#include <psp2/kernel/threadmgr.h>
+#endif
 #include "BaseGameApp.h"
 #include "MainLoop.h"
 #include <fstream>
@@ -156,6 +160,8 @@ int RunGameEngine(int argc, char** argv)
 
 #ifdef VITA
     Logger::WriteInBackground("ux0:data/SDL_Log.txt");
+    // Il terzo processore resta alla musica (VitaMusic)
+    sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_0 | SCE_KERNEL_CPU_MASK_USER_1);
 #endif
 
     if (SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH) != 0)

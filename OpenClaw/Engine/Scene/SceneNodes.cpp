@@ -272,17 +272,38 @@ void GridNode::AddToGrid(int x, int y, shared_ptr<ISceneNode> &ikid) {
             ikid
     );
 
+    NodePlace& place = m_Places[ikid->VGetProperties()->GetActorId()];
+    place.cell = SDL_Point{ x, y };
+    place.count++;
+    place.bMany |= place.count > 1;
+
     shared_ptr<SceneNode> kid = static_pointer_cast<SceneNode>(ikid);
     kid->SetParent(this);
 }
 
+void GridNode::NodeRemoved(uint32 actorId) {
+    auto place = m_Places.find(actorId);
+    if (place != m_Places.end() && --place->second.count <= 0) {
+        m_Places.erase(place);
+    }
+}
+
 bool GridNode::VRemoveChild(uint32 actorId) {
-    // TODO: Expensive
+    // Guardare tutte le caselle costava 1-2 millesimi sulla Vita per ogni oggetto raccolto
+    const auto place = m_Places.find(actorId);
+    if (place == m_Places.end()) {
+        return SceneNode::VRemoveChild(actorId);
+    }
+    if (!place->second.bMany) {
+        const SDL_Point cell = place->second.cell;
+        return RemoveFromGrid(cell.x, cell.y, actorId) != nullptr;
+    }
     for (auto &column : m_Grid) {
         for (auto &nodes : column) {
             for (auto it = nodes.begin(); it != nodes.end(); ++it) {
                 if ((*it)->VGetProperties()->GetActorId() == actorId) {
                     nodes.erase(it);
+                    NodeRemoved(actorId);
                     return true;
                 }
             }
@@ -398,6 +419,7 @@ shared_ptr<ISceneNode> GridNode::RemoveFromGrid(int x, int y, uint32 actorId) {
                 if ((*it)->VGetProperties()->GetActorId() == actorId) {
                     shared_ptr<ISceneNode> node = *it;
                     it = cell.erase(it);
+                    NodeRemoved(actorId);
                     return node;
                 }
             }

@@ -1,3 +1,4 @@
+#include "../Util/SpeedLog.h"
 #include "EventMgrImpl.h"
 
 #include "../SharedDefines.h"
@@ -87,6 +88,7 @@ bool EventMgr::VTriggerEvent(const IEventDataPtr& pEvent) const
         {
             EventListenerDelegate listener = (*it);
             //LOG_TAG("Events", "Sending Event " + std::string(pEvent->GetName()) + " to delegate.");
+            SpeedLog::SlowTimer timer(pEvent->GetName());
             listener(pEvent);  // call the delegate
             processed = true;
         }
@@ -243,6 +245,7 @@ bool EventMgr::VUpdate(unsigned long maxMillis)
             {
                 EventListenerDelegate listener = (*it);
                 //LOG_TAG("EventLoop", "\t\tSending event " + std::string(pEvent->GetName()) + " to delegate");
+                SpeedLog::SlowTimer timer(pEvent->GetName());
                 listener(pEvent);
             }
         }

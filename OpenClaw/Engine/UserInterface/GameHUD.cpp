@@ -54,6 +54,7 @@ bool ScreenElementHUD::Initialize(SDL_Renderer* pRenderer, shared_ptr<CameraNode
 {
     m_pRenderer = pRenderer;
     m_pCamera = pCamera;
+    m_Digits.clear();
 
     for (uint32 i = 0; i < SCORE_NUMBERS_COUNT; i++)
     {
@@ -212,14 +213,19 @@ bool ScreenElementHUD::VOnEvent(SDL_Event& evt)
     return false;
 }
 
-static void SetImageText(uint32 newValue, uint32 divider, shared_ptr<Image>* pField, uint32 fieldSize, std::string textResourcePrefixPath, int oneOffset = 0)
+void ScreenElementHUD::SetImageText(uint32 newValue, uint32 divider, shared_ptr<Image>* pField, uint32 fieldSize, const char* pResourcePrefix, int oneOffset)
 {
+    Digits& digits = m_Digits[pResourcePrefix];
     for (uint32 i = 0; i < fieldSize; i++)
     {
         uint32 num = (newValue / divider) % 10;
-        std::string numStr = ToStr(num);
-        std::string resourcePath = textResourcePrefixPath + numStr + ".pid";
-        pField[i] = PidResourceLoader::LoadAndReturnImage(resourcePath.c_str(), g_pApp->GetCurrentPalette());
+        shared_ptr<Image>& pDigit = digits.images[num];
+        if (!pDigit)
+        {
+            const std::string resourcePath = pResourcePrefix + std::to_string(num) + ".pid";
+            pDigit = PidResourceLoader::LoadAndReturnImage(resourcePath.c_str(), g_pApp->GetCurrentPalette());
+        }
+        pField[i] = pDigit;
         divider /= 10;
 
         if (num == 1)

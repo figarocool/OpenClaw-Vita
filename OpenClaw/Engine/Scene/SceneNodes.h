@@ -1,6 +1,7 @@
 #ifndef __SCENENODE_H__
 #define __SCENENODE_H__
 
+#include <map>
 #include "../SharedDefines.h"
 
 enum RenderPass
@@ -152,6 +153,16 @@ protected:
     shared_ptr<ISceneNode> RemoveFromGrid(int x, int y, uint32 actorId);
 
     std::vector<std::vector<SceneNodeList>> m_Grid; // m_Grid[x][y]
+
+    // In quale casella sta ogni personaggio, per toglierlo senza cercarlo in tutto il livello
+    struct NodePlace
+    {
+        SDL_Point cell;
+        int count;
+        bool bMany;     // Ha avuto piu' di un'immagine insieme: la casella non basta, si cerca dappertutto
+    };
+    std::map<uint32, NodePlace> m_Places;
+    void NodeRemoved(uint32 actorId);
     const int m_CellWidth, m_CellHeight;
     const int m_MaxRowCount, m_MaxColumnCount;
 };

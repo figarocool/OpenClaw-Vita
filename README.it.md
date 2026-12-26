@@ -16,7 +16,7 @@ Captain Claw (Monolith, 1997) per PS Vita, Windows, Linux e macOS. È un fork di
 
 **I dati del gioco non sono inclusi.** Servono `CLAW.REZ` (più `CLAW4.SF2` per la musica e `CLAW.FEC` per i filmati) presi dalla tua copia di Captain Claw.
 
-> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). La versione per Vita è stata provata nell'emulatore Vita3K, dove partono tutti i 14 livelli. **Non è ancora stata avviata su una console vera** e la velocità non è stata misurata.
+> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Dal 26 dicembre 2026 il codice di questo repository **gira su una PS Vita vera** in tutti i 14 livelli (partite brevi, non livelli interi), per lo più tra 50 e 60 immagini al secondo. **La versione 0.3.1 e le precedenti non partono su una console vera**: si fermano su "Loading assets".
 
 ## Download
 
@@ -74,7 +74,7 @@ Se hai già una versione più vecchia, installa sempre il VPK **e** il nuovo `AS
 
 In `ux0:data/openclaw/config.xml`:
 
-- `WideScreen`: con `false` si vede l'inquadratura originale 640x480 in 4:3, con `true` l'immagine riempie lo schermo e mostra più livello ai lati.
+- `WideScreen`: con `true` (di partenza) l'immagine riempie lo schermo in 16:9 e mostra più livello ai lati, con `false` si vede l'inquadratura originale 640x480 in 4:3.
 - `ShowFps`: mostra i fotogrammi al secondo.
 
 ## Cosa aggiunge questo fork
@@ -113,6 +113,9 @@ In `ux0:data/openclaw/config.xml`:
 - Memoria: con quella di base 10 livelli su 14 si chiudevano durante il caricamento. Ora il gioco ne chiede di più e la libera a ogni cambio di livello.
 - Musica con gli strumenti originali del gioco (FluidSynth).
 - Conversione delle immagini più leggera, meno memoria usata e meno passi di fisica.
+- Console vera: l'indice di `CLAW.REZ` si legge tutto insieme (prima il gioco non superava "Loading assets"), le figure vanno alla scheda video in un colpo solo (da 10-17 a 60 immagini al secondo) e i livelli si caricano in 6-14 secondi.
+- Claw non finisce più dentro il pavimento, cadendo senza fine, dopo un fotogramma molto lento.
+- Per misurare la velocità basta creare il file vuoto `ux0:data/openclaw/misura.txt`: il gioco scrive i tempi in `tempi.txt`, nella stessa cartella.
 
 **Preso da altri fork**
 - [10ne1](https://github.com/10ne1/OpenClaw): salto, caduta e movimento misurati sull'originale.

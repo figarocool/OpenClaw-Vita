@@ -16,7 +16,7 @@ Captain Claw (Monolith, 1997) for PS Vita, Windows, Linux and macOS. This is a f
 
 **The game data is not included.** You need `CLAW.REZ` (plus `CLAW4.SF2` for the music and `CLAW.FEC` for the movies) from your own copy of Captain Claw.
 
-> **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). The Vita version has been tested in the Vita3K emulator, where all 14 levels start. It has **not been run on a real console yet**, and its speed there has not been measured.
+> **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). Since 26 December 2026 the code in this repository **runs on a real PS Vita** in all 14 levels (short runs, not whole levels), mostly between 50 and 60 frames per second. **Release 0.3.1 and earlier do not start on a real console**: they stop at "Loading assets".
 
 ## Downloads
 
@@ -74,7 +74,7 @@ If you are updating from an older version, always install the VPK **and** the ne
 
 In `ux0:data/openclaw/config.xml`:
 
-- `WideScreen`: `false` shows the original 640x480 view in 4:3, `true` fills the screen and shows more of the level at the sides.
+- `WideScreen`: `true` (the default) fills the screen in 16:9 and shows more of the level at the sides, `false` shows the original 640x480 view in 4:3.
 - `ShowFps`: shows the frame rate.
 
 ## What this fork adds
@@ -113,6 +113,9 @@ In `ux0:data/openclaw/config.xml`:
 - Memory: with the default amount, 10 levels out of 14 closed while loading. The game now asks for more and frees it at every level change.
 - Music played with the game's original instruments (FluidSynth).
 - Lighter image conversion, lower memory use and fewer physics steps.
+- Real console: the index of `CLAW.REZ` is read in one go (before, the game never got past "Loading assets"), the picture is sent to the graphics chip in one batch (from 10-17 to 60 frames per second), and levels load in 6 to 14 seconds.
+- Claw no longer sinks into the floor and falls forever after a very slow frame.
+- To measure the speed, create an empty file `ux0:data/openclaw/misura.txt`: the game writes its timings to `tempi.txt` in the same folder.
 
 **Merged from other forks**
 - [10ne1](https://github.com/10ne1/OpenClaw): jump, fall and movement physics measured against the original.

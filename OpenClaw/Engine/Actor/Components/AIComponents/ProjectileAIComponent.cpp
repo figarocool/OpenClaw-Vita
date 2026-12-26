@@ -275,6 +275,12 @@ void ProjectileAIComponent::Detonate()
         Util::PlaySimpleSound(m_ImpactSound);
     }
 
+    if (m_DamageType == DamageType_Trident)
+    {
+        pExplosion = ActorTemplates::CreateSingleAnimation(position, AnimationType_TridentExplosion);
+        pExplosion->GetRawComponent<BombBlastComponent>(true)->Start(m_Damage, INVALID_ACTOR_ID);
+    }
+
     if (m_DamageType == DamageType_Explosion)
     {
         // Le bombe di topi e granchi hanno la loro esplosione e non scuotono lo schermo

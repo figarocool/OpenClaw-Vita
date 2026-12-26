@@ -126,6 +126,7 @@ private:
     void Decide();
     void DecideIdle();
     void DecideShooter();
+    void DecideTownGuard();
     void DecideCrazyHook();
     void DecidePegLeg();
     void DecideRedTailPirate();

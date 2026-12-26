@@ -2160,6 +2160,21 @@ void EnemyBrain::DecideShooter()
     }
 }
 
+// Le guardie di citta' incalzano: da vicino colpiscono quasi sempre o fanno un passo
+void EnemyBrain::DecideTownGuard()
+{
+    const int dice = Random(121);
+    if (m_Zone == 3 && dice < ATTACK_CHANCE) { Strike(); }
+    else if (m_Zone == 3 && dice < ATTACK_CHANCE + 20) { StepAhead(); }
+    else if (m_Zone == 4 && Random(100) < 50) { StepBack(); }
+    else if (m_Zone == 4) { Strike(); }
+
+    if (m_State == State_Home)
+    {
+        DecideCommon();
+    }
+}
+
 void EnemyBrain::DecideCrazyHook()
 {
     const int dice = Random(121);
@@ -2431,6 +2446,7 @@ void EnemyBrain::Decide()
             }
             DecideCommon();
             break;
+        case EnemyKind_TownGuard1: case EnemyKind_TownGuard2: DecideTownGuard(); break;
         case EnemyKind_CrazyHook: DecideCrazyHook(); break;
         case EnemyKind_PegLeg: DecidePegLeg(); break;
         case EnemyKind_RedTailPirate: DecideRedTailPirate(); break;

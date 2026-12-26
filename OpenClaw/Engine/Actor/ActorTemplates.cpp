@@ -773,7 +773,7 @@ namespace ActorTemplates
         XML_ADD_TEXT_ELEMENT("GravityScale", ToStr(pBodyDef->gravityScale).c_str(), pPhysicsComponent);
         XML_ADD_TEXT_ELEMENT("HasInitialSpeed", ToStr(pBodyDef->setInitialSpeed).c_str(), pPhysicsComponent);
         XML_ADD_TEXT_ELEMENT("HasInitialImpulse", ToStr(pBodyDef->setInitialImpulse).c_str(), pPhysicsComponent);
-        XML_ADD_2_PARAM_ELEMENT("InitialSpeed", "x", pBodyDef->initialSpeed.x, "y", pBodyDef->initialSpeed.y, pPhysicsComponent);
+        XML_ADD_2_PARAM_ELEMENT("InitialSpeed", "x", ToStr(pBodyDef->initialSpeed.x).c_str(), "y", ToStr(pBodyDef->initialSpeed.y).c_str(), pPhysicsComponent);
         XML_ADD_TEXT_ELEMENT("CollisionFlag", ToStr(pBodyDef->collisionFlag).c_str(), pPhysicsComponent);
         XML_ADD_TEXT_ELEMENT("CollisionMask", ToStr(pBodyDef->collisionMask).c_str(), pPhysicsComponent);
         XML_ADD_TEXT_ELEMENT("Friction", ToStr(pBodyDef->friction).c_str(), pPhysicsComponent);
@@ -2508,6 +2508,14 @@ namespace ActorTemplates
             TiXmlElement* pBlast = new TiXmlElement("BombBlastComponent");
             XML_ADD_TEXT_ELEMENT("Delay", "120", pBlast);
             XML_ADD_TEXT_ELEMENT("Size", "100", pBlast);
+            pActorElem->LinkEndChild(pBlast);
+        }
+        else if (animType == AnimationType_TridentExplosion)
+        {
+            // Lo scoppio del tridente ferisce chiunque sia vicino, anche il sirenetto che l'ha tirato
+            TiXmlElement* pBlast = new TiXmlElement("BombBlastComponent");
+            XML_ADD_TEXT_ELEMENT("Delay", "0", pBlast);
+            XML_ADD_TEXT_ELEMENT("Size", "90", pBlast);
             pActorElem->LinkEndChild(pBlast);
         }
 

@@ -1575,11 +1575,6 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         // Getting hit makes Claw drop carried object
         DropCarriedObject();
 
-        if (damageType == DamageType_Trident) {
-            Point explosionPoint(m_pPositionComponent->GetX() + 50, m_pPositionComponent->GetY());
-            ActorTemplates::CreateSingleAnimation(explosionPoint, AnimationType_TridentExplosion);
-        }
-
         // Play random "take damage" sound
         int takeDamageSoundIdx = Util::GetRandomNumber(0, m_TakeDamageSoundList.size() - 1);
         SoundInfo soundInfo(m_TakeDamageSoundList[takeDamageSoundIdx]);

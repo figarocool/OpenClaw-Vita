@@ -1235,16 +1235,23 @@ void TiXmlAttribute::Print( FILE* cfile, int /*depth*/, TIXML_STRING* str ) cons
 
 int TiXmlAttribute::QueryIntValue( int* ival ) const
 {
-	if ( TIXML_SSCANF( value.c_str(), "%d", ival ) == 1 )
-		return TIXML_SUCCESS;
-	return TIXML_WRONG_TYPE;
+	// OpenClaw: sscanf fa lo stesso ma e' molto piu' lenta
+	char* end = 0;
+	const long number = strtol( value.c_str(), &end, 10 );
+	if ( end == value.c_str() )
+		return TIXML_WRONG_TYPE;
+	*ival = (int)number;
+	return TIXML_SUCCESS;
 }
 
 int TiXmlAttribute::QueryDoubleValue( double* dval ) const
 {
-	if ( TIXML_SSCANF( value.c_str(), "%lf", dval ) == 1 )
-		return TIXML_SUCCESS;
-	return TIXML_WRONG_TYPE;
+	char* end = 0;
+	const double number = strtod( value.c_str(), &end );
+	if ( end == value.c_str() )
+		return TIXML_WRONG_TYPE;
+	*dval = number;
+	return TIXML_SUCCESS;
 }
 
 void TiXmlAttribute::SetIntValue( int _value )

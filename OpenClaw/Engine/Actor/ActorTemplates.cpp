@@ -1176,6 +1176,23 @@ namespace ActorTemplates
         return defaultVal;
     }
 
+    // Un oggetto che salta fuori parte in una direzione a caso, sempre verso l'alto
+    static Point GetRandomPickupSpeed()
+    {
+        double speedX = 0.5 + (rand() % 100) / 50.0;
+        const double speedY = -(1 + (rand() % 100) / 50.0);
+        if (rand() % 2 == 1) { speedX *= -1; }
+        return Point(speedX, speedY);
+    }
+
+    // Cambia il posto in una scheda gia' pronta
+    static void SetActorPosition(TiXmlElement* pActorElem, const Point& position)
+    {
+        TiXmlElement* pPosition = pActorElem->FirstChildElement("PositionComponent")->FirstChildElement("Position");
+        pPosition->SetAttribute("x", (int)position.x);
+        pPosition->SetAttribute("y", (int)position.y);
+    }
+
     // TODO: What is this function specifically for ? Only dynamically spawned pickups ?
     TiXmlElement* CreateXmlData_GeneralPickupActor(const std::string& imageSet, const Point& position, zIndexes zCoord, bool isStatic, const ParamMap& paramMap)
     {
@@ -1197,10 +1214,7 @@ namespace ActorTemplates
         pActorElem->LinkEndChild(CreateTriggerComponent(1, false, false));
 
         srand((long)(intptr_t)pActorElem + time(NULL));
-        double speedX = 0.5 + (rand() % 100) / 50.0;
-        double speedY = -(1 + (rand() % 100) / 50.0);
-
-        if (rand() % 2 == 1) { speedX *= -1; }
+        const Point initialSpeed = GetRandomPickupSpeed();
 
         ActorBodyDef bodyDef;
         if (isStatic)
@@ -1218,7 +1232,7 @@ namespace ActorTemplates
         bodyDef.position = position;
         bodyDef.gravityScale = 800.0f / METERS_TO_PIXELS / WORLD_GRAVITY;
         bodyDef.setInitialSpeed = true;
-        bodyDef.initialSpeed = Point(speedX, speedY);
+        bodyDef.initialSpeed = initialSpeed;
         bodyDef.collisionFlag = CollisionFlag_Pickup;
         bodyDef.collisionMask = (CollisionFlag_Death | CollisionFlag_Ground | CollisionFlag_Solid);
         bodyDef.density = 10.0f;
@@ -2636,7 +2650,28 @@ namespace ActorTemplates
 
     StrongActorPtr CreateActorPickup(PickupType pickupType, const Point& position, bool isStatic)
     {
-        return CreateAndReturnActor(CreateXmlData_PickupActor(pickupType, position, isStatic));
+        if (isStatic)
+        {
+            return CreateAndReturnActor(CreateXmlData_PickupActor(pickupType, position, isStatic));
+        }
+
+        // Il bottino di un nemico nasce tutto nello stesso fotogramma: la scheda di ogni oggetto si scrive una volta
+        // sola, poi cambiano solo il posto e la velocita'
+        static std::map<PickupType, TiXmlElement*> s_ReadyPickups;
+        TiXmlElement*& pActorElem = s_ReadyPickups[pickupType];
+        if (pActorElem == NULL)
+        {
+            pActorElem = CreateXmlData_PickupActor(pickupType, position, isStatic);
+        }
+        else
+        {
+            SetActorPosition(pActorElem, position);
+            const Point speed = GetRandomPickupSpeed();
+            TiXmlElement* pSpeed = pActorElem->FirstChildElement("PhysicsComponent")->FirstChildElement("InitialSpeed");
+            pSpeed->SetAttribute("x", ToStr(speed.x).c_str());
+            pSpeed->SetAttribute("y", ToStr(speed.y).c_str());
+        }
+        return CreateAndReturnActor(pActorElem, false);
     }
 
     StrongActorPtr CreateRenderedActor(const Point& position, const std::string& imageSet, const std::string& animPath, zIndexes zCoord)
@@ -2709,7 +2744,20 @@ namespace ActorTemplates
 
     StrongActorPtr CreateGlitter(const std::string& glitterType, const Point& position, zIndexes zCoord)
     {
-        return CreateAndReturnActor(CreateXmlData_GlitterActor(glitterType, position, zCoord));
+        // Come per il bottino: una scheda pronta per ogni colore
+        static std::map<std::string, TiXmlElement*> s_ReadyGlitters;
+        TiXmlElement*& pActorElem = s_ReadyGlitters[glitterType];
+        if (pActorElem == NULL)
+        {
+            pActorElem = CreateXmlData_GlitterActor(glitterType, position, zCoord);
+        }
+        else
+        {
+            SetActorPosition(pActorElem, position);
+            DO_AND_CHECK(SetTiXmlElementText(ToStr((int32)zCoord),
+                pActorElem->FirstChildElement("ActorRenderComponent")->FirstChildElement("ZCoord")));
+        }
+        return CreateAndReturnActor(pActorElem, false);
     }
 
     StrongActorPtr CreateScorePopupActor(const Point& position, int score)

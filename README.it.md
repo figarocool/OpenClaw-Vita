@@ -67,7 +67,7 @@ Se hai già una versione più vecchia, installa sempre il VPK **e** il nuovo `AS
 | Quadrato | usa l'arma scelta |
 | Triangolo | solleva / lancia |
 | L | cambia arma |
-| Start | conferma |
+| Start | pausa; conferma nei menu |
 | Select | pausa |
 
 ### Opzioni

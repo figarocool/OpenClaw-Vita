@@ -67,7 +67,7 @@ If you are updating from an older version, always install the VPK **and** the ne
 | Square | fire the selected weapon |
 | Triangle | lift / throw |
 | L | change weapon |
-| Start | confirm |
+| Start | pause; confirm in menus |
 | Select | pause |
 
 ### Options

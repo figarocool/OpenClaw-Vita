@@ -11,6 +11,8 @@ namespace VitaMusic
 {
     // Va chiamata dopo Mix_OpenAudio. Senza file degli strumenti torna false e il gioco resta senza musica
     bool Init();
+    // Fa suonare a noi la musica. Da richiamare dopo un filmato, che la prende per la sua voce
+    void Connect();
     void Play(const char* pData, size_t size, bool bLooping);
     void Stop();
     void SetPaused(bool bPaused);

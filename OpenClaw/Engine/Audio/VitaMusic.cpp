@@ -34,7 +34,11 @@ namespace
         Sint16* pOut = (Sint16*)pStream;
         const int frames = length / (int)sizeof(Sint16) / s_Channels;
 
-        SDL_LockMutex(s_pMutex);
+        // Mentre si leggono gli strumenti il lucchetto e' chiuso: silenzio, senza bloccare gli altri suoni
+        if (SDL_TryLockMutex(s_pMutex) != 0)
+        {
+            return;
+        }
         if (s_pPlayer != NULL && !s_bPaused)
         {
             s_Stereo.resize(frames * 2);
@@ -95,7 +99,6 @@ namespace
 
         if (bLoaded)
         {
-            Mix_HookMusic(Fill, NULL);
             LOG("Musica: strumenti letti da " + s_SoundFont);
         }
         else
@@ -152,7 +155,16 @@ bool VitaMusic::Init()
         SDL_DetachThread(pThread);
     }
     SDL_DestroySemaphore(pStarted);
+    Connect();
     return true;
+}
+
+void VitaMusic::Connect()
+{
+    if (s_pMutex != NULL)
+    {
+        Mix_HookMusic(Fill, NULL);
+    }
 }
 
 void VitaMusic::Play(const char* pData, size_t size, bool bLooping)

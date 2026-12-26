@@ -662,7 +662,7 @@ static SDL_Keycode GamepadButtonToKey(Uint8 button)
         case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return SDLK_LSHIFT;  // cambia arma
         case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return SDLK_LCTRL;   // spada
         case SDL_CONTROLLER_BUTTON_BACK:          return SDLK_ESCAPE;  // pausa
-        case SDL_CONTROLLER_BUTTON_START:         return SDLK_RETURN;  // conferma
+        case SDL_CONTROLLER_BUTTON_START:         return SDLK_RETURN;  // conferma (in partita e' la pausa, vedi OnEvent)
 #else
         case SDL_CONTROLLER_BUTTON_A:             return SDLK_LCTRL;
         case SDL_CONTROLLER_BUTTON_B:             return SDLK_SPACE;
@@ -776,8 +776,15 @@ void BaseGameApp::OnEvent(SDL_Event& event)
         case SDL_CONTROLLERBUTTONDOWN:
         case SDL_CONTROLLERBUTTONUP:
         {
-            PushSyntheticKey(GamepadButtonToKey(event.cbutton.button),
-                event.type == SDL_CONTROLLERBUTTONDOWN);
+            SDL_Keycode key = GamepadButtonToKey(event.cbutton.button);
+#ifdef VITA
+            if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START && m_pGame != NULL &&
+                m_pGame->GetGameState() == GameState_IngameRunning)
+            {
+                key = SDLK_ESCAPE;      // In partita Start apre e chiude la pausa, come Select
+            }
+#endif
+            PushSyntheticKey(key, event.type == SDL_CONTROLLERBUTTONDOWN);
             break;
         }
 

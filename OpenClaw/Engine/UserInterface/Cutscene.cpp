@@ -1,6 +1,7 @@
 #include "Cutscene.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../Audio/Audio.h"
+#include "../Audio/VitaMusic.h"
 #include "../Events/Events.h"
 #include "../Video/MovieArchive.h"
 
@@ -246,6 +247,9 @@ void ScreenElementCutscene::StopAudio()
     {
         // Waits until the callback is not running
         Mix_HookMusic(NULL, NULL);
+#ifdef VITA
+        VitaMusic::Connect();   // La musica del gioco riprende il suo posto
+#endif
         m_bAudioHooked = false;
     }
 #endif

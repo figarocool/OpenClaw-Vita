@@ -48,6 +48,9 @@ private:
     void UpdateSwords(uint32 msDiff);
     void StartTeleport(const Point& destination);
     void FinishTeleport();
+    // Un numero da 0 a 999 ogni 33 millesimi, altrimenti -1
+    int RollDice(uint32 msDiff);
+    void Speak();
 
     bool m_bSecondPart;
     bool m_bIceShield;
@@ -55,7 +58,9 @@ private:
     bool m_bShotDone;
     bool m_bLeftSpot;
     int m_TeleportLeft;     // Maggiore di zero: si sta spostando e non si puo' colpire
-    int m_AttackCooldown;
+    int m_DiceTimer;        // I dadi dell'originale si tirano ogni 33 millesimi
+    int m_Invulnerable;
+    uint32 m_VoiceEnd;
     int m_SwordTimer;
     double m_ShieldAngle;
     int m_ShieldSoundLeft;  // Quanto manca alla fine del ronzio

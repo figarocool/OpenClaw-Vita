@@ -1416,6 +1416,7 @@ struct HUDElementDef
     AnimationDef animDef;
     bool isPositionProtortional;
     Point positionProportion;
+    int offsetY = 0;
     Point position;
     bool isAnchoredRight;
     bool isAnchoredBottom;
@@ -1433,7 +1434,7 @@ inline TiXmlElement* CreateHUDElement(const HUDElementDef& def)
 
         pos.Set(
             (windowSize.x * def.positionProportion.x) / windowScale.x, 
-            (windowSize.y * def.positionProportion.y) / windowScale.y);
+            (windowSize.y * def.positionProportion.y) / windowScale.y + def.offsetY);
     }
 
     return CreateHUDElement(

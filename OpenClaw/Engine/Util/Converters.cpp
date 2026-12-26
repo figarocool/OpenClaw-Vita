@@ -468,7 +468,9 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
     HUDElementDef def;
     def.imageSet = "/GAME/IMAGES/BOSSBAR/*";
     def.isPositionProtortional = true;
-    def.positionProportion = Point(0.5, 0.8);
+    // Come nell'originale: 33 punti sopra il fondo dello schermo
+    def.positionProportion = Point(0.5, 1.0);
+    def.offsetY = -33;
     def.isAnchoredRight = false;
     def.isAnchoredBottom = false;
     def.HUDElemKey = "bossbar";

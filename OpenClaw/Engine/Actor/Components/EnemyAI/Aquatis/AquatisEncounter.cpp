@@ -47,6 +47,10 @@ AquatisAIStateComponent::AquatisAIStateComponent()
     m_NextStalactite(1),
     m_bHitDone(false),
     m_bLastPunchHigh(false),
+    m_bWaitStalactite(false),
+    m_Invulnerable(0),
+    m_Flinches(0),
+    m_BodyArea({ 0, 0, 0, 0 }),
     m_bDead(false)
 { }
 
@@ -113,19 +117,28 @@ void AquatisAIStateComponent::Speak()
     m_VoiceEnd = now + (std::max)(0, Util::GetSoundDurationMs(sound));
 }
 
+void AquatisAIStateComponent::Idle()
+{
+    SetPhase(Phase_Idle, Util::GetRandomNumber(0, 100) < 50 ? "idle1" : "idle2", 1000);
+    Speak();
+}
+
+void AquatisAIStateComponent::Scare()
+{
+    SetPhase(Phase_Scared, "idle3", 4000);
+    Util::PlaySimpleSound(AQUATIS_SOUNDS + "00480005.WAV");
+}
+
 void AquatisAIStateComponent::Punch(bool isHigh)
 {
     m_bLastPunchHigh = isHigh;
     SetPhase(isHigh ? Phase_HighPunch : Phase_LowPunch, isHigh ? "strike1" : "strike2", 0);
-    if (Util::RollDice(50))
-    {
-        Util::PlaySimpleSound(AQUATIS_SOUNDS + (isHigh ? "00480000.WAV" : "00480001.WAV"));
-    }
+    Util::PlaySimpleSound(AQUATIS_SOUNDS + (isHigh ? "00480000.WAV" : "00480001.WAV"));
 }
 
 void AquatisAIStateComponent::StartEarthquake()
 {
-    if (!IsFighting() || m_StalactiteTimer >= 0)
+    if (!IsFighting() || IsInFrenzy() || m_StalactiteTimer >= 0)
     {
         return;
     }
@@ -138,8 +151,8 @@ void AquatisAIStateComponent::StartEarthquake()
 
     EarthquakeComponent::PlayRandomSound();
     EncounterUtil::ShakeCamera(4000);
-    Util::PlaySimpleSound(AQUATIS_SOUNDS + "00480005.WAV");
-    SetPhase(Phase_Scared, "idle3", 4000);
+    Scare();
+    m_bWaitStalactite = true;
     m_StalactiteTimer = 4000;
 }
 
@@ -192,17 +205,24 @@ void AquatisAIStateComponent::VUpdate(uint32 msDiff)
         m_FrenzyLeft -= msDiff;
     }
     m_TimeLeft -= msDiff;
+    m_Invulnerable -= msDiff;
 
     Point position = m_pPositionComponent->GetPosition();
     Point clawOffset = EncounterUtil::GetClawPosition() - position;
     int imageId = GetCurrentImageId(m_pAnimationComponent);
+    const bool bPunching = (m_Phase == Phase_HighPunch && imageId == 204) || (m_Phase == Phase_LowPunch && imageId == 207);
+    if (!bPunching)
+    {
+        EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, m_BodyArea.x, m_BodyArea.y, m_BodyArea.w, m_BodyArea.h,
+            m_pRenderComponent->IsMirrored()), 15, m_pOwner->GetGUID());
+    }
 
     switch (m_Phase)
     {
         case Phase_Idle:
         {
             m_pRenderComponent->SetMirrored(clawOffset.x > 0);
-            bool bClawNear = EncounterUtil::IsClawAlive() && fabs(clawOffset.x) < 170 && fabs(clawOffset.y) < 130;
+            bool bClawNear = EncounterUtil::IsClawAlive() && fabs(clawOffset.x) < 200 && fabs(clawOffset.y) < 40;
             if (IsInFrenzy())
             {
                 Punch(!m_bLastPunchHigh);
@@ -228,16 +248,34 @@ void AquatisAIStateComponent::VUpdate(uint32 msDiff)
         }
         case Phase_Scared:
         {
-            // Resta spaventato finche' la stalattite non lo colpisce
-            if (m_TimeLeft <= -3000)
+            // Dopo il terremoto resta spaventato finche' la stalattite non cade
+            if (m_TimeLeft <= (m_bWaitStalactite ? -3000 : 0))
             {
-                SetPhase(Phase_Idle, "idle1", 500);
+                Idle();
             }
             break;
         }
         case Phase_Hurt:
+        case Phase_Flinch:
             break;
     }
+}
+
+// Le armi non gli tolgono vita, ma lo fanno sussultare
+void AquatisAIStateComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
+{
+    if (!m_IsActive || !IsFighting() || IsInFrenzy() || m_Invulnerable > 0 ||
+        m_Phase == Phase_Scared || m_Phase == Phase_Hurt || m_Phase == Phase_Flinch)
+    {
+        return;
+    }
+    m_Invulnerable = 500;
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    const bool bHigh = damageType == DamageType_MeleeAttack && pClaw &&
+        pClaw->GetRawComponent<ClawControllableComponent>(true)->IsUppercut();
+    ActorTemplates::CreateEnemyHitBurst(m_pOwner.get(), impactPoint.y);
+    Util::PlaySimpleSound(bHigh ? SOUND_GAME_HIT_HIGH : SOUND_GAME_HIT_LOW);
+    SetPhase(Phase_Flinch, bHigh ? "hithigh" : "hitlow", 0);
 }
 
 void AquatisAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
@@ -249,17 +287,37 @@ void AquatisAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 
     if (m_Phase == Phase_HighPunch || m_Phase == Phase_LowPunch)
     {
-        SetPhase(Phase_Idle, "idle1", IsInFrenzy() ? 0 : 400);
-        if (!IsInFrenzy())
+        if (IsInFrenzy()) { Punch(!m_bLastPunchHigh); }
+        else { Idle(); }
+    }
+    else if (m_Phase == Phase_Idle)
+    {
+        // Finito il gesto ne sceglie un altro, e l'attesa ricomincia
+        Idle();
+    }
+    else if (m_Phase == Phase_Flinch)
+    {
+        if (++m_Flinches >= 3)
         {
-            Speak();
+            m_Flinches = 0;
+            m_bWaitStalactite = false;
+            Scare();
+        }
+        else if (Util::GetRandomNumber(0, 100) < 85)
+        {
+            m_pRenderComponent->SetMirrored(EncounterUtil::GetClawPosition().x > m_pPositionComponent->GetX());
+            Punch(Util::GetRandomNumber(0, 1) == 0);
+        }
+        else
+        {
+            Idle();
         }
     }
     else if (m_Phase == Phase_Hurt)
     {
         Util::PlaySimpleSound(AQUATIS_SOUNDS + "00480002.WAV");
         m_FrenzyLeft = 4000;
-        SetPhase(Phase_Idle, "idle1", 0);
+        Punch(!m_bLastPunchHigh);
     }
 }
 
@@ -271,8 +329,15 @@ void AquatisAIStateComponent::VOnBossFightStarted()
     m_StalactiteTimer = -1;
     m_FrenzyLeft = 0;
     m_NextStalactite = 1;
-    SetPhase(Phase_Idle, "idle1", 1000);
-    Speak();
+    m_Invulnerable = 0;
+    m_Flinches = 0;
+    m_bWaitStalactite = false;
+    if (m_BodyArea.w == 0)
+    {
+        // Il corpo e' l'immagine di quando aspetta
+        EncounterUtil::GetImageArea(m_pOwner.get(), m_BodyArea.x, m_BodyArea.y, m_BodyArea.w, m_BodyArea.h);
+    }
+    Idle();
 }
 
 void AquatisAIStateComponent::VOnBossFightEnded(bool isBossDead)

@@ -32,6 +32,7 @@ public:
 
     // HealthObserver API
     virtual bool VCanResistDamage(DamageType damageType, Point impactPoint) override { return true; }
+    virtual void VOnResistDamage(DamageType damageType, Point impactPoint) override;
 
     // Chiamate dalla crepa e dalle stalattiti
     void StartEarthquake();
@@ -48,10 +49,12 @@ protected:
     virtual void VOnBossFightEnded(bool isBossDead) override;
 
 private:
-    enum Phase { Phase_Idle, Phase_HighPunch, Phase_LowPunch, Phase_Scared, Phase_Hurt };
+    enum Phase { Phase_Idle, Phase_HighPunch, Phase_LowPunch, Phase_Scared, Phase_Hurt, Phase_Flinch };
 
     void SetPhase(Phase phase, const std::string& animation, int duration);
+    void Idle();
     void Punch(bool isHigh);
+    void Scare();
     void Speak();
 
     static AquatisAIStateComponent* s_pInstance;
@@ -64,6 +67,10 @@ private:
     int m_NextStalactite;
     bool m_bHitDone;
     bool m_bLastPunchHigh;
+    bool m_bWaitStalactite; // Spaventato dal terremoto e non dai colpi
+    int m_Invulnerable;
+    int m_Flinches;         // Al terzo colpo di fila si spaventa
+    SDL_Rect m_BodyArea;    // Chi lo tocca si fa male
     bool m_bDead;
     Point m_GemPosition;
 };

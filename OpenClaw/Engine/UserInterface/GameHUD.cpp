@@ -180,7 +180,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
         pos.Set(
             (((windowSize.x * 0.5) / windowScale.x) - 114),
-            ((windowSize.y * 0.8) / windowScale.y) - 3);
+            (windowSize.y / windowScale.y) - 33 - 3);
 
         SDL_Rect renderRect;
         SDL_QueryTexture(m_pBossBarTexture, NULL, NULL, &renderRect.w, &renderRect.h);
@@ -391,7 +391,7 @@ void ScreenElementHUD::BossHealthChangedDelegate(IEventDataPtr pEvent)
         return;
     }
 
-    const int FULL_LENGTH = 228;
+    const int FULL_LENGTH = 226;
 
     int length = (int)(((float)pCastEventData->GetNewHealthPercentage() / 100.0f) * FULL_LENGTH);
 

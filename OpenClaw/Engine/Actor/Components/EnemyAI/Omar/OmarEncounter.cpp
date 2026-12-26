@@ -27,8 +27,10 @@ static const Point FIRE_SWORD_SPOT(39969, 2588);
 static const Point ICE_SWORD_SPOT(43561, 2739);
 
 static const double SHIELD_RADIUS = 80;
-static const double SHIELD_SPEED = 240; // Gradi al secondo
-static const int SHIELD_DAMAGE = 50;
+static const double SHIELD_SPEED = 250; // Gradi al secondo
+// Tra un pezzo e l'altro dello scudo. Non fanno tutto il giro: resta un varco da cui si puo' colpire
+static const double SHIELD_STEP = 33;
+static const int SHIELD_DAMAGE = 1;
 static const int TELEPORT_TIME = 2000;
 static const int SWORD_WOUND = 25;
 
@@ -41,7 +43,9 @@ OmarAIStateComponent::OmarAIStateComponent()
     m_bShotDone(false),
     m_bLeftSpot(false),
     m_TeleportLeft(0),
-    m_AttackCooldown(0),
+    m_DiceTimer(0),
+    m_Invulnerable(0),
+    m_VoiceEnd(0),
     m_SwordTimer(0),
     m_ShieldAngle(0),
     m_ShieldSoundLeft(0),
@@ -116,8 +120,8 @@ void OmarAIStateComponent::UpdateShield(uint32 msDiff)
         m_ShieldSoundLeft = (std::max)(100, Util::GetSoundDurationMs(sound));
     }
 
-    // Lo scudo di ghiaccio gira al contrario
-    m_ShieldAngle += (m_bIceShield ? -1 : 1) * SHIELD_SPEED * msDiff / 1000.0;
+    // Lo scudo di fuoco gira in senso antiorario, quello di ghiaccio al contrario
+    m_ShieldAngle += (m_bIceShield ? 1 : -1) * SHIELD_SPEED * msDiff / 1000.0;
     m_ShieldAngle = fmod(m_ShieldAngle, 360.0);
 
     Point center = m_pPositionComponent->GetPosition();
@@ -129,7 +133,7 @@ void OmarAIStateComponent::UpdateShield(uint32 msDiff)
             continue;
         }
 
-        double angle = (m_ShieldAngle + shieldIdx * 360.0 / SHIELD_COUNT) * M_PI / 180.0;
+        double angle = (m_ShieldAngle + shieldIdx * SHIELD_STEP) * M_PI / 180.0;
         Point position(center.x + cos(angle) * SHIELD_RADIUS, center.y + sin(angle) * SHIELD_RADIUS);
         EncounterUtil::MoveActor(pShield.get(), position);
         if (EncounterUtil::GetClaw())
@@ -177,7 +181,6 @@ void OmarAIStateComponent::StartTeleport(const Point& destination)
     m_Destination = destination;
     m_TeleportLeft = TELEPORT_TIME;
     m_bCastingMagic = false;
-    m_pAnimationComponent->SetAnimation("home");
     Util::PlaySimpleSound(OMAR_SOUNDS + "SKYTHUNDER.WAV");
 }
 
@@ -186,12 +189,33 @@ void OmarAIStateComponent::FinishTeleport()
     m_TeleportLeft = 0;
     m_pRenderComponent->SetVisible(true);
     EncounterUtil::MoveActor(m_pOwner.get(), m_Destination);
-    m_AttackCooldown = 500;
+    m_pAnimationComponent->SetAnimation("idle");
+}
 
-    if (!m_bSecondPart)
+int OmarAIStateComponent::RollDice(uint32 msDiff)
+{
+    m_DiceTimer += msDiff;
+    if (m_DiceTimer < 33)
     {
-        CreateShield();
+        return -1;
     }
+    m_DiceTimer -= 33;
+    return Util::GetRandomNumber(0, 999);
+}
+
+// Ogni tanto dice qualcosa, una frase alla volta
+void OmarAIStateComponent::Speak()
+{
+    static const std::vector<std::string> s_Voices = {
+        "00520014.WAV", "00520015.WAV", "00520008.WAV", "00520010.WAV", "ENERGYBALL.WAV" };
+    const Uint32 now = SDL_GetTicks();
+    if (now < m_VoiceEnd)
+    {
+        return;
+    }
+    const std::string sound = OMAR_SOUNDS + s_Voices[Util::GetRandomNumber(0, 4)];
+    Util::PlaySimpleSound(sound);
+    m_VoiceEnd = now + (std::max)(0, Util::GetSoundDurationMs(sound));
 }
 
 //=====================================================================================================================
@@ -214,6 +238,14 @@ void OmarAIStateComponent::VUpdate(uint32 msDiff)
         return;
     }
 
+    m_Invulnerable -= msDiff;
+    const int dice = RollDice(msDiff);
+    if (!m_bSecondPart)
+    {
+        // Resta attorno a lui anche mentre sparisce
+        UpdateShield(msDiff);
+    }
+
     if (m_TeleportLeft > 0)
     {
         // Lampeggia ogni 30 ms
@@ -232,18 +264,21 @@ void OmarAIStateComponent::VUpdate(uint32 msDiff)
     {
         m_pRenderComponent->SetMirrored(clawOffset.x > 0);
     }
-    EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -11, -47, 23, 61), 30, m_pOwner->GetGUID());
+    // Al centro del corpo c'e' un quadratino che fa male
+    EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -1, -1, 1, 1), 30, m_pOwner->GetGUID());
 
+    if (!m_bCastingMagic && dice >= 0 && dice < 10)
+    {
+        Speak();
+    }
     if (!m_bSecondPart)
     {
-        UpdateShield(msDiff);
         UpdateSwords(msDiff);
         return;
     }
 
-    m_AttackCooldown -= msDiff;
-    if (!m_bCastingMagic && m_AttackCooldown <= 0 && EncounterUtil::IsClawAlive() &&
-        fabs(clawOffset.y) < 50 && fabs(clawOffset.x) < 700)
+    // Un ventesimo di probabilita' a ogni tiro, ovunque si trovi Claw
+    if (!m_bCastingMagic && dice >= 0 && dice < 50 && m_pAnimationComponent->GetCurrentAnimationName() != "block")
     {
         m_bCastingMagic = true;
         m_bShotDone = false;
@@ -273,8 +308,12 @@ void OmarAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
     if (m_IsActive && m_bCastingMagic)
     {
         m_bCastingMagic = false;
-        m_AttackCooldown = 800;
-        m_pAnimationComponent->SetAnimation("home");
+        m_pAnimationComponent->SetAnimation("idle");
+    }
+    else if (m_IsActive && m_bBossFightStarted && (m_pAnimationComponent->GetCurrentAnimationName() == "hitlow" ||
+             m_pAnimationComponent->GetCurrentAnimationName() == "block"))
+    {
+        m_pAnimationComponent->SetAnimation("idle");
     }
 }
 
@@ -284,22 +323,43 @@ void OmarAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 
 bool OmarAIStateComponent::VCanResistDamage(DamageType damageType, Point impactPoint)
 {
-    return !m_bBossFightStarted || !m_bSecondPart || m_TeleportLeft > 0;
+    // Senza scudo lo feriscono solo i colpi da vicino
+    return !m_bBossFightStarted || !m_bSecondPart || m_TeleportLeft > 0 ||
+        damageType != DamageType_MeleeAttack || m_pAnimationComponent->GetCurrentAnimationName() == "block";
 }
 
 void OmarAIStateComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
-    if (!m_IsActive || !m_bBossFightStarted || m_bSecondPart || m_TeleportLeft > 0)
+    // Pistola, magia, dinamite e colpi da vicino non contano: solo i raggi delle spade
+    const bool bMagicSword = damageType == DamageType_FireSword || damageType == DamageType_FrostSword ||
+        damageType == DamageType_LightningSword;
+    if (!m_IsActive || !m_bBossFightStarted || m_TeleportLeft > 0 || !bMagicSword)
     {
         return;
     }
+    if (m_bSecondPart)
+    {
+        // Senza scudo para i raggi, anche mentre prepara la magia
+        if (m_pAnimationComponent->GetCurrentAnimationName() != "block")
+        {
+            m_bCastingMagic = false;
+            m_pAnimationComponent->SetAnimation("block");
+        }
+        return;
+    }
+    if (m_Invulnerable > 0)
+    {
+        return;
+    }
+    m_Invulnerable = 500;
+    m_pAnimationComponent->SetAnimation("hitlow");
 
     HealthComponent* pHealth = m_pOwner->GetRawComponent<HealthComponent>(true);
     DamageType effectiveSword = m_bIceShield ? DamageType_FireSword : DamageType_FrostSword;
     if (damageType != effectiveSword)
     {
         // Ogni altro colpo gli ridà forza
-        pHealth->SetCurrentHealth(pHealth->GetHealth() + SWORD_WOUND);
+        pHealth->SetCurrentHealth((std::min)(100, pHealth->GetHealth() + SWORD_WOUND));
         Util::PlaySimpleSound(OMAR_SOUNDS + "00520004.WAV");
         return;
     }
@@ -357,6 +417,8 @@ void OmarAIStateComponent::Reset()
     m_bIceShield = false;
     m_bCastingMagic = false;
     m_TeleportLeft = 0;
+    m_DiceTimer = 0;
+    m_Invulnerable = 0;
     m_pRenderComponent->SetVisible(true);
     RemoveShield();
 }
@@ -368,7 +430,7 @@ void OmarAIStateComponent::VOnBossFightStarted()
 
     Reset();
     EncounterUtil::MoveActor(m_pOwner.get(), SHIELD_SPOT_RIGHT);
-    m_pAnimationComponent->SetAnimation("home");
+    m_pAnimationComponent->SetAnimation("idle");
 }
 
 void OmarAIStateComponent::VOnBossFightEnded(bool isBossDead)

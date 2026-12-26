@@ -737,7 +737,9 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
     // Guardare tutti i 4000 oggetti del livello a ogni colpo di spada durava 4 millesimi sulla Vita
     for (Actor* pActor : g_pApp->GetGameLogic()->GetActorsNear(claw, 400, 100))
     {
-        if (pActor->GetGUID() == m_pOwner->GetGUID() || !pActor->GetPositionComponent())
+        // I granchi che devono ancora uscire dalla tana non si possono colpire
+        if (pActor->GetGUID() == m_pOwner->GetGUID() || !pActor->GetPositionComponent() ||
+            pActor->IsHeld())
         {
             continue;
         }

@@ -113,10 +113,12 @@ public:
     virtual void VUpdate(uint32 msDiff) override;
 
 private:
+    void PrepareCrab();
     void ThrowCrabs();
 
     SDL_Rect m_Area;
     int m_CrabCount;
+    std::vector<StrongActorPtr> m_Crabs;    // Gia' nati, aspettano nascosti
     bool m_bOpening;
     bool m_bEmpty;
     AnimationComponent* m_pAnimationComponent;

@@ -257,6 +257,11 @@ void CrabNestComponent::VUpdate(uint32 msDiff)
         m_bEmpty = true;
         ThrowCrabs();
     }
+    else if (!m_bEmpty && (int)m_Crabs.size() < m_CrabCount)
+    {
+        // Uno per fotogramma mentre il buco si apre: tutti insieme fermavano il gioco
+        PrepareCrab();
+    }
     if (pAnimation->IsAtLastAnimFrame())
     {
         m_pAnimationComponent->PauseAnimation();
@@ -264,16 +269,28 @@ void CrabNestComponent::VUpdate(uint32 msDiff)
     }
 }
 
+void CrabNestComponent::PrepareCrab()
+{
+    const bool bBomber = Util::GetRandomNumber(0, 99) < 50;
+    StrongActorPtr pCrab = ActorTemplates::CreateActor(
+        bBomber ? ActorPrototype_Level7_BomberCrab : ActorPrototype_Level7_HermitCrab,
+        m_pOwner->GetPositionComponent()->GetPosition());
+    g_pApp->GetGameLogic()->HoldActor(pCrab);
+    m_Crabs.push_back(pCrab);
+}
+
 void CrabNestComponent::ThrowCrabs()
 {
+    while ((int)m_Crabs.size() < m_CrabCount)
+    {
+        PrepareCrab();
+    }
     Util::PlaySimpleSound("/GAME/SOUNDS/BOINK.WAV");
-    const Point position = m_pOwner->GetPositionComponent()->GetPosition();
     int speedX = m_CrabCount * -50 / 2;
     for (int i = 0; i < m_CrabCount; i++)
     {
-        const bool bBomber = Util::GetRandomNumber(0, 99) < 50;
-        StrongActorPtr pCrab = ActorTemplates::CreateActor(
-            bBomber ? ActorPrototype_Level7_BomberCrab : ActorPrototype_Level7_HermitCrab, position);
+        const StrongActorPtr& pCrab = m_Crabs[i];
+        g_pApp->GetGameLogic()->ReleaseActor(pCrab);
         if (EnemyBrain* pBrain = pCrab->GetRawComponent<EnemyAIComponent>(true)->GetBrain())
         {
             const int side = m_CrabCount == 1 ? Util::GetRandomNumber(-200, 200) : speedX;
@@ -281,6 +298,7 @@ void CrabNestComponent::ThrowCrabs()
         }
         speedX += 50;
     }
+    m_Crabs.clear();
 }
 
 //=====================================================================================================================

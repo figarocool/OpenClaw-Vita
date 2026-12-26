@@ -106,6 +106,9 @@ public:
     // Chi puo' trovarsi a meno di quella distanza, nello stesso ordine di GetActors. Chi dorme lontano e' gia'
     // escluso; per gli altri la distanza vera va controllata
     std::vector<Actor*> GetActorsNear(const Point& position, double distanceX, double distanceY) const;
+    // Un personaggio nato in anticipo: resta fermo, nascosto e intoccabile finche' non viene rilasciato
+    void HoldActor(const StrongActorPtr& pActor);
+    void ReleaseActor(const StrongActorPtr& pActor);
 
     StrongActorPtr FindActorByName(const std::string& name, bool bIsUnique);
     ActorList FindActorByName(const std::string& name);
@@ -149,6 +152,7 @@ protected:
     };
     std::vector<UpdateEntry> m_UpdateList;
     std::vector<UpdateEntry>::iterator FindInUpdateList(uint32 actorId);
+    std::vector<uint32> m_ReleasedList;
     std::vector<uint32> m_AwakeList;    // Righe di m_UpdateList da aggiornare in questo fotogramma
     bool m_bUpdateListHasHoles = false;
     Point m_ZoneCenter;

@@ -107,6 +107,9 @@ public:
     bool IsInZone(double cameraX, double cameraY);
     bool IsSleeping() const { return m_bSleeping; }
     void SetSleeping(bool bSleeping);
+    // Nato in anticipo e ancora nascosto (vedi BaseGameLogic::HoldActor)
+    bool IsHeld() const { return m_bHeld; }
+    void SetHeld(bool bHeld) { m_bHeld = bHeld; }
 
     // Piattaforma su cui Claw puo' stare: bordo sinistro, riga di sopra e bordo destro attorno al suo punto
     bool HasPlatform() const { return m_bHasPlatform; }
@@ -127,6 +130,7 @@ public:
 
 private:
     static std::vector<Actor*> s_Platforms;
+    bool m_bHeld = false;
     bool m_bHasPlatform = false;
     bool m_bIsPlank = false;
     int m_PlatformLeft = 0;

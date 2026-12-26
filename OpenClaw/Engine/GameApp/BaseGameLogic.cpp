@@ -3,6 +3,7 @@
 #ifdef VITA
 #include <malloc.h>
 #endif
+#include "../Actor/Components/RenderComponent.h"
 #include "../Actor/ActorFactory.h"
 #include "../UserInterface/HumanView.h"
 #include "../UserInterface/Cutscene.h"
@@ -1029,6 +1030,34 @@ std::vector<Actor*> BaseGameLogic::GetActorsNear(const Point& position, double d
     return actors;
 }
 
+void BaseGameLogic::HoldActor(const StrongActorPtr& pActor)
+{
+    auto found = FindInUpdateList(pActor->GetGUID());
+    if (found != m_UpdateList.end())
+    {
+        found->bSleeping = true;
+        found->zoneWidth = 0;       // Cosi' la telecamera non lo sveglia
+        pActor->SetHeld(true);
+        pActor->SetSleeping(true);
+        pActor->GetRawComponent<ActorRenderComponent>(true)->SetVisible(false);
+    }
+}
+
+void BaseGameLogic::ReleaseActor(const StrongActorPtr& pActor)
+{
+    auto found = FindInUpdateList(pActor->GetGUID());
+    if (found != m_UpdateList.end())
+    {
+        found->bSleeping = false;
+        found->zoneWidth = (float)pActor->GetZoneWidth();
+        pActor->SetHeld(false);
+        pActor->SetSleeping(false);
+        pActor->GetRawComponent<ActorRenderComponent>(true)->SetVisible(true);
+        // Si muove gia' in questo fotogramma, come se fosse nato adesso
+        m_ReleasedList.push_back(pActor->GetGUID());
+    }
+}
+
 void BaseGameLogic::RemoveFromUpdateList(uint32 actorId)
 {
     auto found = FindInUpdateList(actorId);
@@ -1130,6 +1159,15 @@ void BaseGameLogic::UpdateActors(uint32 msDiff)
                 m_UpdateList[i].pActor->Update(msAccumulation);
             }
         }
+        for (size_t i = 0; i < m_ReleasedList.size(); i++)
+        {
+            auto found = FindInUpdateList(m_ReleasedList[i]);
+            if (found != m_UpdateList.end() && found->pActor != NULL)
+            {
+                found->pActor->Update(msAccumulation);
+            }
+        }
+        m_ReleasedList.clear();
         if (m_bUpdateListHasHoles)
         {
             m_UpdateList.erase(std::remove_if(m_UpdateList.begin(), m_UpdateList.end(),

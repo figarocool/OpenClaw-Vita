@@ -487,8 +487,8 @@ namespace ActorTemplates
         else if (score == 25000) { return "/GAME/IMAGES/POINTS/FRAME9*"; }
         else
         {
-            LOG_ERROR("Conflicting score: " + ToStr(score));
-            assert(false && "Invalid score number");
+            // Per gli altri punteggi non c'e' un numero apposta
+            return "/GAME/IMAGES/POINTS/FRAME0*";
         }
 
         // Never reached but stops compiler from complaining
@@ -1261,7 +1261,7 @@ namespace ActorTemplates
 
         TiXmlElement* pTreasurePickupComponent = new TiXmlElement("TreasurePickupComponent");
         AddXmlTextElement("PickupType", (int)pickupType, pTreasurePickupComponent);
-        XML_ADD_TEXT_ELEMENT("ScorePoints", ToStr(GetScorePointsFromImageSet(imageSet)).c_str(), pTreasurePickupComponent);
+        XML_ADD_TEXT_ELEMENT("ScorePoints", (IsKeyInMap(std::string("Amount"), paramMap) ? paramMap.at("Amount") : ToStr(GetScorePointsFromImageSet(imageSet))).c_str(), pTreasurePickupComponent);
         XML_ADD_TEXT_ELEMENT("PickupSound", pickupSound.c_str(), pTreasurePickupComponent);
         pActor->LinkEndChild(pTreasurePickupComponent);
 
@@ -1281,6 +1281,7 @@ namespace ActorTemplates
         TiXmlElement* pAmmoPickupComponent = new TiXmlElement("AmmoPickupComponent");
         AddXmlTextElement("PickupType", (int)pickupType, pAmmoPickupComponent);
         std::pair<std::string, uint32> ammoPair = GetAmmoCountAndTypeFromImageset(imageSet);
+        ammoPair.first = TryGetValueFromMap(std::string("AmmoType"), paramMap, ammoPair.first);
         if (IsKeyInMap(std::string("AmmoCount"), paramMap))
         {
             ammoPair.second = std::stoul(StrictFindValueInMap(std::string("AmmoCount"), paramMap));
@@ -1311,7 +1312,7 @@ namespace ActorTemplates
 
         TiXmlElement* pHealthPickupComponent = new TiXmlElement("HealthPickupComponent");
         AddXmlTextElement("PickupType", (int)pickupType, pHealthPickupComponent);
-        XML_ADD_TEXT_ELEMENT("Health", ToStr(GetHealthCountFromImageSet(imageSet)).c_str(), pHealthPickupComponent);
+        XML_ADD_TEXT_ELEMENT("Health", (IsKeyInMap(std::string("Amount"), paramMap) ? paramMap.at("Amount") : ToStr(GetHealthCountFromImageSet(imageSet))).c_str(), pHealthPickupComponent);
         XML_ADD_TEXT_ELEMENT("PickupSound", pickupSound.c_str(), pHealthPickupComponent);
         pActor->LinkEndChild(pHealthPickupComponent);
 
@@ -1324,7 +1325,9 @@ namespace ActorTemplates
 
         TiXmlElement* pPowerupPickupComponent = new TiXmlElement("PowerupPickupComponent");
         AddXmlTextElement("PickupType", (int)pickupType, pPowerupPickupComponent);
-        std::pair<std::string, uint32> powerupPair = GetPowerupTypeAndDurationFromImageset(imageSet);
+        // Un oggetto "vita" con l'immagine della dinamite da' l'erba gatta (HealthPowerup del livello 10)
+        std::pair<std::string, uint32> powerupPair = imageSet == "GAME_DYNAMITE" ? std::make_pair(std::string("Catnip"), 9904u) :
+            GetPowerupTypeAndDurationFromImageset(imageSet);
         if (IsKeyInMap(std::string("PowerupDuration"), paramMap))
         {
             powerupPair.second = std::stoul(StrictFindValueInMap(std::string("PowerupDuration"), paramMap));
@@ -2553,6 +2556,9 @@ namespace ActorTemplates
             return NULL;
         }
 
+        // I portali visti di taglio hanno un'immagine loro
+        imageSet = TryGetValueFromMap(std::string("ImageSet"), paramMap, imageSet);
+
         std::string pickupSound = g_PickupTypeToPickupSoundMap[pickupType];
         if (pickupSound.empty())
         {
@@ -2561,7 +2567,30 @@ namespace ActorTemplates
         }
 
         TiXmlElement* pActorXmlData = NULL;
-        if (g_PickupCreationTable[pickupType].creationFunction != NULL)
+        // Che cosa si riceve lo decide il tipo di oggetto, quanto lo decide l'immagine.
+        // Quasi sempre vanno d'accordo; questi sono gli oggetti dei livelli in cui sono diversi
+        const std::string logic = TryGetValueFromMap(std::string("Logic"), paramMap, std::string(""));
+        ParamMap oddMap = paramMap;
+        if (logic == "HealthPowerup" && pickupType == PickupType_Ammo_Shotbag)
+        {
+            oddMap["Amount"] = "10";
+            pActorXmlData = CreateXmlData_HealthPickupActor(pickupType, imageSet, pickupSound, position, isStatic, oddMap);
+        }
+        else if (logic == "HealthPowerup" && pickupType == PickupType_Ammo_Dynamite)
+        {
+            pActorXmlData = CreateXmlData_PowerupPickupActor(PickupType_Powerup_Catnip_1, imageSet, pickupSound, position, isStatic, paramMap);
+        }
+        else if (logic == "MagicPowerup" && pickupType == PickupType_Ammo_Shotbag)
+        {
+            oddMap["AmmoType"] = "Magic";
+            pActorXmlData = CreateXmlData_AmmoPickupActor(pickupType, imageSet, pickupSound, position, isStatic, oddMap);
+        }
+        else if (logic == "TreasurePowerup" && pickupType == PickupType_Health_25)
+        {
+            oddMap["Amount"] = "25";
+            pActorXmlData = CreateXmlData_TreasurePickupActor(pickupType, imageSet, pickupSound, position, isStatic, oddMap);
+        }
+        else if (g_PickupCreationTable[pickupType].creationFunction != NULL)
         {
             pActorXmlData = g_PickupCreationTable[pickupType].creationFunction(pickupType, imageSet, pickupSound, position, isStatic, paramMap);
         }

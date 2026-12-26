@@ -822,7 +822,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
         if (imageSet == "GAME_WARP" || imageSet == "GAME_VERTWARP" || imageSet == "GAME_BOSSWARP")
         {
-            paramMap["IsGlitter"] = "false";
+            // Quelli visti di taglio luccicano
+            paramMap["IsGlitter"] = imageSet == "GAME_VERTWARP" ? "true" : "false";
+            paramMap["ImageSet"] = imageSet;
             paramMap["DestinationX"] = ToStr(wwdObject->speedX);
             paramMap["DestinationY"] = ToStr(wwdObject->speedY);
             if (wwdObject->smarts != 0)
@@ -832,7 +834,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             }
         }
 
-        if (imageSet == "GAME_TREASURE_COINS")
+        // Non luccica solo chi e' segnato cosi' nel livello, qualunque immagine abbia
+        paramMap["Logic"] = logic;
+        if (logic == "GlitterlessPowerup")
         {
             paramMap["IsGlitter"] = "false";
         }

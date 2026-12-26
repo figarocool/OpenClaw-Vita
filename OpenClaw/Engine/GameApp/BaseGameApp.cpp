@@ -27,6 +27,7 @@
 #include "../Physics/ClawPhysics.h"
 #include "../Actor/Components/ControllerComponents/HealthComponent.h"
 #include "../Actor/Components/ControllerComponents/ScoreComponent.h"
+#include "../Actor/Components/ControllerComponents/AmmoComponent.h"
 #include "../Actor/Components/ControllerComponents/LifeComponent.h"
 #include "BaseGameApp.h"
 
@@ -512,7 +513,10 @@ void BaseGameApp::ReportObjects()
     const Point center = pClaw->GetPositionComponent()->GetPosition();
     std::string line = "OBJ {\"t\":" + ToStr((int)SDL_GetTicks()) +
         ",\"score\":" + ToStr(pClaw->GetRawComponent<ScoreComponent>(true)->GetScore()) +
-        ",\"lives\":" + ToStr(pClaw->GetRawComponent<LifeComponent>(true)->GetLives()) + ",\"o\":[";
+        ",\"lives\":" + ToStr(pClaw->GetRawComponent<LifeComponent>(true)->GetLives());
+    AmmoComponent* pAmmo = pClaw->GetRawComponent<AmmoComponent>(true);
+    line += ",\"ammo\":[" + ToStr(pAmmo->GetRemainingAmmo(AmmoType_Pistol)) + "," + ToStr(pAmmo->GetRemainingAmmo(AmmoType_Magic)) + "," +
+        ToStr(pAmmo->GetRemainingAmmo(AmmoType_Dynamite)) + "],\"o\":[";
     bool bFirst = true;
     for (const auto& entry : m_pGame->GetActors())
     {

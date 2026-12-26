@@ -1,4 +1,5 @@
 #include "WavLoader.h"
+#include "SoundConverter.h"
 
 #include "../../GameApp/BaseGameApp.h"
 
@@ -21,8 +22,12 @@ WavResourceExtraData::~WavResourceExtraData()
 
 void WavResourceExtraData::LoadWavSound(char* rawBuffer, uint32 size)
 {
-    SDL_RWops* soundRwOps = SDL_RWFromMem((void*)rawBuffer, size);
-    _sound = shared_ptr<Mix_Chunk>(Mix_LoadWAV_RW(soundRwOps, 1), DeleteMixChunk);
+    Mix_Chunk* pChunk = SoundConverter::Convert((const uint8_t*)rawBuffer, size);
+    if (pChunk == NULL)
+    {
+        pChunk = Mix_LoadWAV_RW(SDL_RWFromMem((void*)rawBuffer, size), 1);
+    }
+    _sound = shared_ptr<Mix_Chunk>(pChunk, DeleteMixChunk);
     if (_sound == NULL)
     {
         LOG_ERROR("Failed to load WAV sound");
@@ -44,8 +49,18 @@ bool WavResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shar
         return false;
     }
 
-    shared_ptr<WavResourceExtraData> extraData = shared_ptr<WavResourceExtraData>(new WavResourceExtraData());
-    extraData->LoadWavSound(rawBuffer, rawSize);
+    shared_ptr<WavResourceExtraData> extraData;
+    if (m_pMeasured && m_pMeasuredBuffer == rawBuffer)
+    {
+        extraData.swap(m_pMeasured);
+    }
+    else
+    {
+        extraData = shared_ptr<WavResourceExtraData>(new WavResourceExtraData());
+        extraData->LoadWavSound(rawBuffer, rawSize);
+    }
+    m_pMeasured.reset();
+    m_pMeasuredBuffer = NULL;
 
     if (extraData->GetSound() == NULL)
     {
@@ -59,11 +74,11 @@ bool WavResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shar
 
 uint32 WavResourceLoader::VGetLoadedResourceSize(char* rawBuffer, uint32 rawSize)
 {
-    // TODO: This is inefficent, this resource gets basically loaded twice, once just
-    // to find out how much room it takes and second time to actually create it
-    SDL_RWops* soundRwOps = SDL_RWFromMem((void*)rawBuffer, rawSize);
-    auto pSound = shared_ptr<Mix_Chunk>(Mix_LoadWAV_RW(soundRwOps, 1), DeleteMixChunk);
-    return pSound->alen;
+    // Per sapere quanto occupa bisogna convertirlo, e sulla Vita e' lento: VLoadResource riusa questo
+    m_pMeasured = shared_ptr<WavResourceExtraData>(new WavResourceExtraData());
+    m_pMeasured->LoadWavSound(rawBuffer, rawSize);
+    m_pMeasuredBuffer = rawBuffer;
+    return m_pMeasured->GetSound() ? m_pMeasured->GetSound()->alen : 0;
 }
 
 shared_ptr<Mix_Chunk> WavResourceLoader::LoadAndReturnSound(const char* resourceString)

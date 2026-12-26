@@ -480,6 +480,13 @@ std::vector<std::string> ResourceCache::Match(const std::string pattern)
     std::string patternCopy = pattern;
     std::transform(patternCopy.begin(), patternCopy.end(), patternCopy.begin(), (int(*)(int)) std::tolower);
 
+    // I nomi nell'archivio non cambiano: la stessa ricerca, fatta da ogni personaggio, da' sempre lo stesso elenco
+    auto found = m_MatchedNames.find(patternCopy);
+    if (found != m_MatchedNames.end())
+    {
+        return found->second;
+    }
+
     uint32 numFiles = _resourceFile->VGetNumResources();
     for (uint32 fileIdx = 0; fileIdx < numFiles; ++fileIdx)
     {
@@ -495,6 +502,7 @@ std::vector<std::string> ResourceCache::Match(const std::string pattern)
         }
     }
 
+    m_MatchedNames[patternCopy] = matchingNames;
     return matchingNames;
 }
 using namespace std;

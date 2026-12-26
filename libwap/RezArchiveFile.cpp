@@ -10,7 +10,7 @@
 #include <cctype>
 
 #include "libwap.h"
-#include <iostream>
+#include <list>
 
 using namespace std;
 
@@ -18,11 +18,83 @@ using namespace std;
 /**************************** PRIVATE STRUCTURES *************************/
 /*************************************************************************/
 
+// Le ultime parti lette dell'archivio. I file di un livello stanno quasi tutti vicini: leggendone
+// un pezzo grande per volta bastano poche letture, e sulla scheda della Vita ognuna costa 20 millesimi
+class RezBlocks
+{
+public:
+    bool Read(FILE* file, uint32_t offset, char* dest, uint32_t size)
+    {
+        while (size > 0)
+        {
+            const Block* block = Find(file, offset / BLOCK_SIZE);
+            const uint32_t start = offset % BLOCK_SIZE;
+            if (block == NULL || start >= block->data.size())
+            {
+                return false;
+            }
+            const uint32_t count = std::min(size, (uint32_t)block->data.size() - start);
+            memcpy(dest, &block->data[start], count);
+            offset += count;
+            dest += count;
+            size -= count;
+        }
+        return true;
+    }
+
+private:
+    static const uint32_t BLOCK_SIZE = 256 * 1024;
+    static const size_t MAX_BLOCKS = 16;
+
+    struct Block
+    {
+        uint32_t number;
+        std::vector<char> data;
+    };
+
+    // Il blocco usato per ultimo sta in cima; quando sono troppi si riusa quello in fondo
+    const Block* Find(FILE* file, uint32_t number)
+    {
+        for (auto it = m_blocks.begin(); it != m_blocks.end(); ++it)
+        {
+            if (it->number == number)
+            {
+                m_blocks.splice(m_blocks.begin(), m_blocks, it);
+                return &m_blocks.front();
+            }
+        }
+        if (m_blocks.size() < MAX_BLOCKS)
+        {
+            m_blocks.emplace_front();
+        }
+        else
+        {
+            m_blocks.splice(m_blocks.begin(), m_blocks, std::prev(m_blocks.end()));
+        }
+        Block& block = m_blocks.front();
+        block.number = number;
+        block.data.resize(BLOCK_SIZE);
+        const bool found = fseek(file, (long)number * BLOCK_SIZE, SEEK_SET) == 0;
+        const size_t count = found ? fread(block.data.data(), 1, BLOCK_SIZE, file) : 0;
+        if (count == 0)
+        {
+            m_blocks.pop_front();
+            return NULL;
+        }
+        // L'ultimo blocco dell'archivio e' piu' corto
+        block.data.resize(count);
+        return &block;
+    }
+
+    std::list<Block> m_blocks;
+};
+
 struct RezArchiveFileEntry
 {
     RezArchive* rezArchive;
     FILE* file;
     std::mutex mutex;
+    RezBlocks blocks;
 };
 
 // L'indice dell'archivio (cartelle e nomi dei file), letto tutto insieme.
@@ -165,7 +237,7 @@ char* WAP_GetRezFileData(RezFile* rezFile)
 
         // Seek to file's offset within REZ file and load it
         char* data = new char[rezFile->size];
-        if (!ReadBytes(rezArchiveFileEntry->file, rezFile->offset, data, rezFile->size))
+        if (!rezArchiveFileEntry->blocks.Read(rezArchiveFileEntry->file, rezFile->offset, data, rezFile->size))
         {
             delete[] data;
             return NULL;

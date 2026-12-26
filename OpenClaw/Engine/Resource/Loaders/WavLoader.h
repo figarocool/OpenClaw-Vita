@@ -30,6 +30,11 @@ public:
 
     static shared_ptr<Mix_Chunk> LoadAndReturnSound(const char* resourceString);
     static std::shared_ptr<WavResourceLoader> Create();
+
+private:
+    // Il suono convertito per misurarlo, in attesa di VLoadResource
+    shared_ptr<WavResourceExtraData> m_pMeasured;
+    const char* m_pMeasuredBuffer = NULL;
 };
 
 #endif

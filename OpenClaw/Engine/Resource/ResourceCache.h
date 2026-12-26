@@ -204,6 +204,7 @@ private:
     ResourceHandleList _lruList;
     ResourceLoaderList _resourceLoaderList;
     ResourceHandleMap _resourceMap;
+    std::map<std::string, std::vector<std::string>> m_MatchedNames;   // Ricerche gia' fatte
 };
 
 #endif

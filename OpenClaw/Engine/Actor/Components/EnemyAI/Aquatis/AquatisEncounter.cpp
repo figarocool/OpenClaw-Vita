@@ -432,7 +432,13 @@ void AquatisDynamiteComponent::VUpdate(uint32 msDiff)
         if (m_TimeLeft <= 0)
         {
             m_TimeLeft = 750;
-            m_bAvailable = pAmmo->GetRemainingAmmo(AmmoType_Dynamite) == 0;
+            // Ricompare se Claw non ne ha piu' di quante ne aveva all'ultima comparsa
+            const int dynamite = pAmmo->GetRemainingAmmo(AmmoType_Dynamite);
+            if (m_LastDynamite < 0 || dynamite <= m_LastDynamite)
+            {
+                m_LastDynamite = dynamite;
+                m_bAvailable = true;
+            }
         }
     }
 

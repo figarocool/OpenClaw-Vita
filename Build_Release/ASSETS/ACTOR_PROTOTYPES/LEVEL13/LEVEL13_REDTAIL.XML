@@ -33,7 +33,7 @@
         <GemPosition x="37509" y="1750" />
     </RedTailAIStateComponent>
     <FollowableComponent>
-        <Offset x="-5" y="-92" />
+        <Offset x="0" y="-66" />
         <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
         <AnimationPath></AnimationPath>
     </FollowableComponent>

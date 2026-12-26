@@ -43,7 +43,7 @@
         </IdleSpeech>
     </PatrolEnemyAIStateComponent>
     <FollowableComponent>
-        <Offset x="-5" y="-82" />
+        <Offset x="0" y="-82" />
         <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
         <AnimationPath></AnimationPath>
     </FollowableComponent>

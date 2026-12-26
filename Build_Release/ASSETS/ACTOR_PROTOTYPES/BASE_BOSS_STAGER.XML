@@ -12,8 +12,6 @@
 		<Palette>/LEVEL1/PALETTES/MAIN.PAL</Palette>
 	</ActorRenderComponent>
     <BossStagerTriggerComponent>
-        <BossDistance>300</BossDistance>
-        <CameraSpeed>300</CameraSpeed>
         <!-- DEFINED IN CHILD XML -->
         <ClawDialogSound>__NONE__</ClawDialogSound>
         <!-- DEFINED IN CHILD XML -->
@@ -22,7 +20,6 @@
         <PopupTitleImageSet>__NONE__</PopupTitleImageSet>
         <!-- DEFINED IN CHILD XML -->
         <PopupTitleSound>__NONE__</PopupTitleSound>
-        <PopupTitleSpeed>200</PopupTitleSpeed>
     </BossStagerTriggerComponent>
 	<TriggerComponent>
         <TriggerUnlimited>true</TriggerUnlimited>

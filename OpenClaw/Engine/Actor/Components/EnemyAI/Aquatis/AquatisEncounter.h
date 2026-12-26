@@ -113,6 +113,7 @@ public:
 private:
     int m_TimeLeft;
     bool m_bAvailable;
+    int m_LastDynamite {-1}; // Quante ne aveva Claw all'ultima comparsa
 };
 
 // Tentacolo: sferza Claw o lo afferra, tagliato ricresce dopo un po'

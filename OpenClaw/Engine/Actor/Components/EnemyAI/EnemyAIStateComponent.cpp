@@ -1697,8 +1697,19 @@ BaseBossAIStateComponennt::BaseBossAIStateComponennt(std::string stateName)
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &BaseBossAIStateComponennt::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
 }
 
+BaseBossAIStateComponennt* BaseBossAIStateComponennt::s_pCurrentBoss = NULL;
+
+Actor* BaseBossAIStateComponennt::GetCurrentBoss()
+{
+    return s_pCurrentBoss ? s_pCurrentBoss->m_pOwner.get() : NULL;
+}
+
 BaseBossAIStateComponennt::~BaseBossAIStateComponennt()
 {
+    if (s_pCurrentBoss == this)
+    {
+        s_pCurrentBoss = NULL;
+    }
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BaseBossAIStateComponennt::ActorEnteredBossAreaDelegate), EventData_Entered_Boss_Area::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BaseBossAIStateComponennt::BossFightStartedDelegate), EventData_Boss_Fight_Started::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BaseBossAIStateComponennt::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
@@ -1747,6 +1758,7 @@ void BaseBossAIStateComponennt::VOnHealthBelowZero(DamageType damageType, int so
 void BaseBossAIStateComponennt::ActorEnteredBossAreaDelegate(IEventDataPtr pEvent)
 {
     assert(this && m_pAnimationComponent != NULL);
+    s_pCurrentBoss = this;
     m_pAnimationComponent->SetAnimation(m_BossDialogAnimation);
 
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Boss_Health_Changed(100, m_pHealthComponent->GetHealth())));

@@ -4,6 +4,5 @@
         <BossDialogSound>/LEVEL13/SOUNDS/STAGING/ENEMY.WAV</BossDialogSound>
         <PopupTitleImageSet>/LEVEL13/IMAGES/BOSSNAME/*</PopupTitleImageSet>
         <PopupTitleSound>/LEVEL13/SOUNDS/DEFEAT.WAV</PopupTitleSound>
-        <BossDistance>250</BossDistance>
     </BossStagerTriggerComponent>
 </Actor>

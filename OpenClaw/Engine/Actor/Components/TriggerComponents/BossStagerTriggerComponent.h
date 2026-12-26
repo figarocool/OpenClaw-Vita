@@ -16,9 +16,9 @@ enum BossStagerState
     BossStagerState_PlayingBossDialogSound,
     BossStagerState_MovingToClaw,
     BossStagerState_PlayingClawDialogSound,
+    BossStagerState_WaitingPopup,
     BossStagerState_MovingPopupDown,
-    BossStagerState_PlayingPopupSound1,
-    BossStagerState_PlayingPopupSound2,
+    BossStagerState_PopupStill,
     BossStagerState_MovingPopupRight,
     BossStagerState_Done
 };
@@ -42,17 +42,17 @@ public:
     virtual void VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType) override;
 
 private:
+    void MoveCamera(uint32 msDiff);
+    void HoldClaw(bool bHold);
+    void PlayDialog(Actor* pSpeaker, const std::string& sound, bool bEnemy);
     void BossFightEndedDelegate(IEventDataPtr pEvent);
     void ClawRespawnedDelegate(IEventDataPtr pEvent);
 
     // XML Data
-    int m_BossDistance;
-    int m_CameraSpeed;
     std::string m_ClawDialogSound;
     std::string m_BossDialogSound;
     std::string m_PopupTitleImageSet;
     std::string m_PopupTitleSound;
-    int m_PopupTitleSpeed;
 
     // Internal state
     bool m_bActivated;
@@ -71,6 +71,10 @@ private:
     shared_ptr<CameraNode> m_pCamera;
 
     Actor* m_pOverlappingActor;
+
+    bool m_bLookAtBoss {false};
+    // Posizione del titolo sullo schermo
+    Point m_PopupPosition;
 };
 
 #endif

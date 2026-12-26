@@ -21,6 +21,11 @@
             <Sound SoundType="RangedAttack" SoundName="/LEVEL6/SOUNDS/WOLVINGTON/WMAGIC.WAV" />
         </Sounds>
     </EnemyAIComponent>
+    <FollowableComponent>
+        <Offset x="0" y="-90" />
+        <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
+        <AnimationPath></AnimationPath>
+    </FollowableComponent>
     <PatrolEnemyAIStateComponent>
         <OriginalBrain>
             <Kind>Wolvington</Kind>

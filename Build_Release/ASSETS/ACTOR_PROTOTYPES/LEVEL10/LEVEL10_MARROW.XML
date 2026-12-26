@@ -20,6 +20,11 @@
             <Sound SoundType="RangedAttack" SoundName="/LEVEL10/SOUNDS/MARROW/PISTOL.WAV" />
         </Sounds>
     </EnemyAIComponent>
+    <FollowableComponent>
+        <Offset x="0" y="-97" />
+        <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
+        <AnimationPath></AnimationPath>
+    </FollowableComponent>
     <PatrolEnemyAIStateComponent>
         <OriginalBrain>
             <Kind>Marrow</Kind>

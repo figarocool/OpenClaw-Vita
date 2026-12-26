@@ -14,6 +14,7 @@
 #include "../../ControllableComponent.h"
 #include "../../RenderComponent.h"
 #include "../../FollowableComponent.h"
+#include "../../EncounterUtil.h"
 
 #include "../../../../Events/EventMgr.h"
 #include "../../../../Events/Events.h"
@@ -183,8 +184,9 @@ void MarrowParrotAIStateComponent::VPostInit()
     m_pOwner->GetRawComponent<HealthComponent>(true)->AddObserver(this);
     m_Perch = m_Position = m_pPositionComponent->GetPosition();
     SitOnPerch();
-    // Nell'originale e' in volo fin dall'inizio: si posa solo dopo tre colpi
+    // Nell'originale e' in volo fin dall'inizio, col pavimento aperto: si posa e lo chiude solo dopo tre colpi
     FlyAbout();
+    m_bFloorOpen = true;
 }
 
 void MarrowParrotAIStateComponent::BossFightStartedDelegate(IEventDataPtr pEvent)
@@ -200,6 +202,7 @@ void MarrowParrotAIStateComponent::BossFightEndedDelegate(IEventDataPtr pEvent)
         // Claw e' morto: si ricomincia, ma stavolta il pappagallo e' gia' in volo
         SitOnPerch();
         FlyAbout();
+        m_bFloorOpen = true;
     }
     m_pMarrow = NULL;
 }
@@ -505,7 +508,8 @@ void MarrowFloorComponent::VUpdate(uint32 msDiff)
     }
     if (!m_bMoving)
     {
-        if (pParrot->GetRawComponent<MarrowParrotAIStateComponent>(true)->IsFloorOpen() == m_bOpen)
+        if (!EncounterUtil::IsNearCamera(m_pOwner->GetPositionComponent()->GetPosition(), 2.0f) ||
+            pParrot->GetRawComponent<MarrowParrotAIStateComponent>(true)->IsFloorOpen() == m_bOpen)
         {
             return;
         }

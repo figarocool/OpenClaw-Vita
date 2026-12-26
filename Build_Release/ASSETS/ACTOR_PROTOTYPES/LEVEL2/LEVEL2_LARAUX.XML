@@ -20,6 +20,11 @@
             <Sound SoundType="TakeDamage" SoundName="/LEVEL1/SOUNDS/HIT1.WAV" />
         </Sounds>
     </EnemyAIComponent>
+    <FollowableComponent>
+        <Offset x="0" y="-99" />
+        <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
+        <AnimationPath></AnimationPath>
+    </FollowableComponent>
     <PatrolEnemyAIStateComponent>
         <OriginalBrain>
             <Kind>LaRaux</Kind>

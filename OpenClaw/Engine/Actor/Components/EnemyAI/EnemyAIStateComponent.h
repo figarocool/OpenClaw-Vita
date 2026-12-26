@@ -586,7 +586,12 @@ public:
     virtual void VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId) override;
     virtual void VOnHealthBelowZero(DamageType damageType, int sourceActorId) override;
 
+    // Il boss dello scontro in corso, NULL se non c'e'
+    static Actor* GetCurrentBoss();
+
 private:
+    static BaseBossAIStateComponennt* s_pCurrentBoss;
+
     void ActorEnteredBossAreaDelegate(IEventDataPtr pEvent);
     void BossFightStartedDelegate(IEventDataPtr pEvent);
     void BossFightEndedDelegate(IEventDataPtr pEvent);

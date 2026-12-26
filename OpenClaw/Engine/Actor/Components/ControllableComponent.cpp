@@ -338,7 +338,8 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
             m_LookingUpTime = 0;
         }
 
-        if (fabs(pCamera->GetCameraOffsetY()) > DBL_EPSILON)
+        // Da bloccato, nel dialogo con un boss, l'inquadratura la muove qualcun altro
+        if (fabs(pCamera->GetCameraOffsetY()) > DBL_EPSILON && !m_bFrozen)
         {
             double cameraOffsetSpeed = ((double)g_pApp->GetGlobalOptions()->lookUpOrDownSpeed * 2.0) / 1000.0;
             if (pCamera->GetCameraOffsetY() > DBL_EPSILON)

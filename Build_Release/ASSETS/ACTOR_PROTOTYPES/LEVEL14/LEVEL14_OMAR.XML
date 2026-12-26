@@ -32,7 +32,7 @@
         <GemPosition x="41825" y="930" />
     </OmarAIStateComponent>
     <FollowableComponent>
-        <Offset x="-5" y="-92" />
+        <Offset x="0" y="-77" />
         <ImageSet>/GAME/IMAGES/EXCLAMATION/*</ImageSet>
         <AnimationPath></AnimationPath>
     </FollowableComponent>

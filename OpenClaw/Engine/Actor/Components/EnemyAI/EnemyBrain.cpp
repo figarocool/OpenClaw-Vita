@@ -412,6 +412,8 @@ void EnemyBrain::Enter()
 {
     m_bActive = true;
     RememberHealth();
+    // Marrow comincia a chiamare il pappagallo solo dopo che il pavimento si e' chiuso, o se Claw e' gia' morto una volta
+    m_HealthMark = m_bJustBorn ? 0 : 100;
     // Appena nati quasi tutti stanno fermi ad aspettare
     const bool bStartsIdle = !IsBoss() && m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Tiger &&
         m_pKind->kind != EnemyKind_PegLeg && m_pKind->kind != EnemyKind_Rat && m_pKind->kind != EnemyKind_Fish &&

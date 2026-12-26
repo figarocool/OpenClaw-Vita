@@ -21,6 +21,51 @@ AnimationComponent::~AnimationComponent()
     _animationMap.clear();
 }
 
+// Un'animazione di un personaggio: quale file, come si chiama, dove sta in memoria dopo la prima volta
+struct AnimationToLoad
+{
+    std::string path;
+    std::string key;
+    std::weak_ptr<ResourceHandle> handle;
+};
+
+// I file dell'archivio non cambiano: l'elenco si prepara una volta per percorso
+static std::vector<AnimationToLoad>& GetAnimationsToLoad(const char* pAnimationsPath)
+{
+    static std::map<std::string, std::vector<AnimationToLoad>> s_KnownPaths;
+    auto known = s_KnownPaths.find(pAnimationsPath);
+    if (known != s_KnownPaths.end())
+    {
+        return known->second;
+    }
+
+    std::vector<AnimationToLoad>& animations = s_KnownPaths[pAnimationsPath];
+    for (const std::string& path : g_pApp->GetResourceCache()->Match(pAnimationsPath))
+    {
+        AnimationToLoad toLoad;
+        toLoad.path = path;
+        toLoad.key = StripPathAndExtension(path);
+        animations.push_back(toLoad);
+    }
+    return animations;
+}
+
+static WapAni* GetKnownAni(AnimationToLoad& toLoad)
+{
+    if (shared_ptr<ResourceHandle> pHandle = g_pApp->GetResourceCache()->Reuse(toLoad.handle))
+    {
+        if (shared_ptr<AniResourceExtraData> pData = std::static_pointer_cast<AniResourceExtraData>(pHandle->GetExtraData()))
+        {
+            return pData->GetAni();
+        }
+    }
+
+    WapAni* pAni = AniResourceLoader::LoadAndReturnAni(toLoad.path.c_str());
+    Resource resource(toLoad.path);
+    toLoad.handle = g_pApp->GetResourceCache()->GetHandle(&resource);
+    return pAni;
+}
+
 bool AnimationComponent::VInit(TiXmlElement* data)
 {
     assert(data != nullptr);
@@ -32,15 +77,11 @@ bool AnimationComponent::VInit(TiXmlElement* data)
     {
         const char* animationsPath = animPathElem->GetText();
 
-        // TODO: Rework. Consult with RenderComponent.cpp for proper fast implementation.
-        // Take the algo from there and make it general purpose, dont copy-paste stuff
-        std::vector<std::string> matchingAnimNames =
-            g_pApp->GetResourceCache()->Match(animationsPath);
-
-        for (std::string& animPath : matchingAnimNames)
+        for (AnimationToLoad& toLoad : GetAnimationsToLoad(animationsPath))
         {
-            WapAni* wapAni = AniResourceLoader::LoadAndReturnAni(animPath.c_str());
-            std::string animNameKey = StripPathAndExtension(animPath);
+            const std::string& animPath = toLoad.path;
+            const std::string& animNameKey = toLoad.key;
+            WapAni* wapAni = GetKnownAni(toLoad);
 
             // Check if we dont already have the animation loaded
             if (_animationMap.count(animNameKey) > 0)

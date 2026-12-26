@@ -75,7 +75,7 @@ public:
     void Update(uint32 msDiff);
     void Reset();
     void SetNextFrame();
-    void SetAnimationFrame(int idx) { assert(idx < (int)_animationFrames.size()); _currentAnimationFrame = _animationFrames[idx]; }
+    void SetAnimationFrame(int idx) { assert(idx < (int)m_pFrames->size()); _currentAnimationFrame = (*m_pFrames)[idx]; }
 
     // Riparte da un'immagine a meta', che si vede dal prossimo fotogramma
     void RestartFrom(int idx) { SetAnimationFrame(idx); _currentTime = 0; _justStarted = true; _extraFrame = true; }
@@ -92,24 +92,25 @@ public:
     // Mette le immagini in ordine contrario: l'animazione gira all'indietro
     void ReverseFrames()
     {
-        std::reverse(_animationFrames.begin(), _animationFrames.end());
-        for (size_t i = 0; i < _animationFrames.size(); i++)
+        std::vector<AnimationFrame>& frames = OwnFrames();
+        std::reverse(frames.begin(), frames.end());
+        for (size_t i = 0; i < frames.size(); i++)
         {
-            _animationFrames[i].idx = (int)i;
+            frames[i].idx = (int)i;
         }
         SetAnimationFrame(0);
     }
 
-    const std::vector<AnimationFrame>& GetAnimFrames() const { return _animationFrames; }
-    uint32 GetAnimFramesSize() const { return _animationFrames.size(); }
-    bool IsAtLastAnimFrame() const { return _currentAnimationFrame.idx + 1 == _animationFrames.size(); }
+    const std::vector<AnimationFrame>& GetAnimFrames() const { return (*m_pFrames); }
+    uint32 GetAnimFramesSize() const { return m_pFrames->size(); }
+    bool IsAtLastAnimFrame() const { return _currentAnimationFrame.idx + 1 == m_pFrames->size(); }
     bool IsAtFirstAnimFrame() const { return _currentAnimationFrame.idx == 0; }
     bool IsPaused() const { return _paused; }
 
     const AnimationComponent* GetOwnerComponent() const { return m_pOwner; }
 
 private:
-    void AddAnimationFrame(AnimationFrame& animFrame) { _animationFrames.push_back(animFrame); }
+    void AddAnimationFrame(AnimationFrame& animFrame) { OwnFrames().push_back(animFrame); }
     void SetName(const char* name) { _name = name; }
     void SetOwner(AnimationComponent* owner) { assert(!m_pOwner && owner); m_pOwner = owner; }
 
@@ -135,7 +136,18 @@ private:
 
     AnimationComponent* m_pOwner;
 
-    std::vector<AnimationFrame> _animationFrames;
+    // I fotogrammi sono in comune fra tutti i personaggi con la stessa animazione
+    std::shared_ptr<std::vector<AnimationFrame>> m_pFrames = std::make_shared<std::vector<AnimationFrame>>();
+
+    // Per cambiarli: se li usa anche qualcun altro prima se ne fa una copia
+    std::vector<AnimationFrame>& OwnFrames()
+    {
+        if (m_pFrames.use_count() > 1)
+        {
+            m_pFrames = std::make_shared<std::vector<AnimationFrame>>(*m_pFrames);
+        }
+        return *m_pFrames;
+    }
 };
 
 #endif

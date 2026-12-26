@@ -20,7 +20,6 @@ Animation::Animation() :
 
 Animation::~Animation()
 {
-    _animationFrames.clear();
 }
 
 std::shared_ptr<Animation> Animation::CreateAnimation(WapAni* wapAni, const char* animationName, const char* resourcePath, AnimationComponent* owner)
@@ -61,20 +60,20 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
     _name = animationName;
     m_pOwner = owner;
 
-    // Lo stesso file da' sempre gli stessi fotogrammi: si leggono la prima volta e poi si copiano
-    static std::map<std::string, std::vector<AnimationFrame>> s_KnownFrames;
+    // Lo stesso file da' sempre gli stessi fotogrammi: si leggono la prima volta e poi si usano in comune
+    static std::map<std::string, std::shared_ptr<std::vector<AnimationFrame>>> s_KnownFrames;
     auto known = s_KnownFrames.find(resourcePath);
     if (known != s_KnownFrames.end())
     {
-        _animationFrames = known->second;
-        _currentAnimationFrame = _animationFrames[0];
+        m_pFrames = known->second;
+        _currentAnimationFrame = (*m_pFrames)[0];
         return true;
     }
 
     // Load animation frame from WapAni
     uint32 numAnimFrames = wapAni->animationFramesCount;
     AniAnimationFrame* aniAnimFrames = wapAni->animationFrames;
-    _animationFrames.reserve(numAnimFrames);
+    m_pFrames->reserve(numAnimFrames);
     for (uint32 frameIdx = 0; frameIdx < numAnimFrames; ++frameIdx)
     {
         AnimationFrame animFrame;
@@ -129,17 +128,17 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
         }
 
 
-        _animationFrames.push_back(animFrame);
+        m_pFrames->push_back(animFrame);
     }
 
-    if (_animationFrames.empty())
+    if (m_pFrames->empty())
     {
         LOG_ERROR("Animation: " + _name + " has no animation frames");
         return false;
     }
-    s_KnownFrames[resourcePath] = _animationFrames;
+    s_KnownFrames[resourcePath] = m_pFrames;
 
-    _currentAnimationFrame = _animationFrames[0];
+    _currentAnimationFrame = (*m_pFrames)[0];
 
     return true;
 }
@@ -154,16 +153,16 @@ bool Animation::Initialize(const std::vector<AnimationFrame> &animFrames, const 
 
     _name = animationName;
     m_pOwner = owner;
-    _animationFrames = animFrames;
+    (*m_pFrames) = animFrames;
 
-    _currentAnimationFrame = _animationFrames[0];
+    _currentAnimationFrame = (*m_pFrames)[0];
 
     return true;
 }
 
 bool Animation::Initialize(int numAnimFrames, int animFrameTime, const char* animName, AnimationComponent* owner)
 {
-    _animationFrames.reserve(numAnimFrames);
+    m_pFrames->reserve(numAnimFrames);
     for (int frameIdx = 0; frameIdx < numAnimFrames; ++frameIdx)
     {
         AnimationFrame animFrame;
@@ -174,18 +173,18 @@ bool Animation::Initialize(int numAnimFrames, int animFrameTime, const char* ani
         animFrame.hasEvent = false;
         animFrame.eventName = "";
 
-        _animationFrames.push_back(animFrame);
+        m_pFrames->push_back(animFrame);
     }
     _name = animName;
     m_pOwner = owner;
 
-    if (_animationFrames.empty())
+    if (m_pFrames->empty())
     {
         LOG_ERROR("Animation: " + _name + " has no animation frames");
         return false;
     }
 
-    _currentAnimationFrame = _animationFrames[0];
+    _currentAnimationFrame = (*m_pFrames)[0];
 
     return true;
 }
@@ -265,7 +264,7 @@ void Animation::Advance(uint32 msDiff)
 
 void Animation::Reset()
 {
-    _currentAnimationFrame = _animationFrames[0];
+    _currentAnimationFrame = (*m_pFrames)[0];
     _delay = 0;
     _currentTime = 0;
     _paused = false;
@@ -276,13 +275,13 @@ void Animation::Reset()
 
 void Animation::SetNextFrame()
 {
-    uint32 countAnimationFrames = _animationFrames.size();
+    uint32 countAnimationFrames = m_pFrames->size();
 
     bool looped = false;
     // Certain animations play in loop while being reversed - e.g.: 0,1,2,3,4,3,2,1,0,1,....
     if (_reversed)
     {
-        if (_currentAnimationFrame.idx == (_animationFrames.size() - 1))
+        if (_currentAnimationFrame.idx == (m_pFrames->size() - 1))
         {
             _isBeingReversed = true;
             looped = true;
@@ -300,7 +299,7 @@ void Animation::SetNextFrame()
             looped = true;
         }
         // If next frame will be last
-        else if (_currentAnimationFrame.idx + 2 == _animationFrames.size())
+        else if (_currentAnimationFrame.idx + 2 == m_pFrames->size())
         {
             m_pOwner->OnAnimationAtLastFrame();
         }
@@ -323,8 +322,8 @@ void Animation::SetNextFrame()
         looped = true;
     }
 
-    AnimationFrame* lastAnimFrame = &_animationFrames[_currentAnimationFrame.idx];
-    _currentAnimationFrame = _animationFrames[nextFrameIdx];
+    AnimationFrame* lastAnimFrame = &(*m_pFrames)[_currentAnimationFrame.idx];
+    _currentAnimationFrame = (*m_pFrames)[nextFrameIdx];
 
     m_pOwner->OnAnimationFrameStarted(&_currentAnimationFrame);
 

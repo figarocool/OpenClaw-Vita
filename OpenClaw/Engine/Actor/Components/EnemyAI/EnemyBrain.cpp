@@ -379,7 +379,7 @@ bool EnemyBrain::GetBody(int& left, int& right, int& feet) const
     {
         case EnemyKind_Rat: left = -23; right = 28; feet = 33; return false;
         case EnemyKind_HermitCrab: left = -25; right = 30; feet = 23; return false;
-        case EnemyKind_Fish: return false;
+        case EnemyKind_Fish: left = -19; right = 24; return false;
         case EnemyKind_Soldier: left = -15; right = 15; feet = 50; break;
         case EnemyKind_Officer:
         case EnemyKind_TownGuard1: feet = 51; break;

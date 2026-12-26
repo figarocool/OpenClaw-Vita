@@ -47,6 +47,8 @@ public:
     virtual bool CanMove() = 0;
     // Un tasto nuovo interrompe il colpo, se e' gia' partito
     virtual void InterruptAttack(bool bNewKey, bool bDown) { }
+    // Gli e' sparito il terreno sotto i piedi: smette di colpire e cade
+    virtual void LoseGround() { }
     virtual bool IsActorFrozen() = 0;
     virtual bool IsDucking() = 0;
 
@@ -152,6 +154,7 @@ public:
 
     virtual bool CanMove() override;
     virtual void InterruptAttack(bool bNewKey, bool bDown) override;
+    virtual void LoseGround() override;
     virtual bool IsActorFrozen() override;
     virtual bool IsDucking() override;
     virtual void OnStand() override;

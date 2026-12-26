@@ -214,6 +214,8 @@ private:
     // Regole dell'originale per muri, soffitti e terra. Claw occupa da -16 a 16 e da -52 a 60 attorno al suo punto
     bool IsWallAt(int x, int y);
     bool HasTileFloor(int x, int y);
+    bool DieOnDeathTile(int x, int y);
+    bool m_bDiedOnTile = false;
     void MoveThroughTiles(int& x, int& y, int targetX, int targetY);
     void StepThroughTiles(int& x, int& y, int targetX, int targetY);
     void HoldOnTiles(uint32 msDiff);

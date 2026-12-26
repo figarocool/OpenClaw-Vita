@@ -86,6 +86,8 @@ public:
     virtual TiXmlElement* VGenerateXml() override { return NULL; }
     virtual void VUpdate(uint32 msDiff) override;
 
+    bool IsStacked() const { return m_StackId >= 0; }
+
 private:
     void LeaveStack();
 

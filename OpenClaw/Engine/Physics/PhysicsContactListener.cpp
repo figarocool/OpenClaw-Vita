@@ -590,7 +590,8 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
 
                 shared_ptr<HealthComponent> pHealthComponent =
                     MakeStrongPtr(pActor->GetComponent<HealthComponent>(HealthComponent::g_Name));
-                if (pHealthComponent)
+                // Per Claw conta solo il punto sotto i piedi: se ne occupa PhysicsComponent
+                if (pHealthComponent && pActor->GetRawComponent<ClawControllableComponent>() == NULL)
                 {
                     pHealthComponent->AddHealth(-1 * (pHealthComponent->GetHealth() + 1), DamageType_DeathTile, Point(0, 0), INVALID_ACTOR_ID);
                 }
@@ -846,6 +847,19 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
 
 void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold)
 {
+    // Le caselle mortali non fermano Claw: decide PhysicsComponent quando ci e' arrivato
+    {
+        b2Fixture* pFirst = pContact->GetFixtureA();
+        b2Fixture* pSecond = pContact->GetFixtureB();
+        if (pSecond->GetUserData() == (void*)FixtureType_Death) { std::swap(pFirst, pSecond); }
+        if (pFirst->GetUserData() == (void*)FixtureType_Death && pSecond->GetBody()->GetUserData() != NULL &&
+            static_cast<Actor*>(pSecond->GetBody()->GetUserData())->GetRawComponent<ClawControllableComponent>() != NULL)
+        {
+            pContact->SetEnabled(false);
+            return;
+        }
+    }
+
     if (IsClawOnPlatform(pContact))
     {
         pContact->SetEnabled(false);

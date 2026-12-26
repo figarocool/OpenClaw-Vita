@@ -13,6 +13,7 @@
 #include "AIComponents/CrumblingPegAIComponent.h"
 #include "ControllableComponent.h"
 #include "ControllerComponents/PowerupComponent.h"
+#include "ControllerComponents/HealthComponent.h"
 
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
@@ -408,6 +409,23 @@ bool PhysicsComponent::HasTileFloor(int x, int y)
         }
     }
     return false;
+}
+
+// Spuntoni, melma e lava uccidono quando ci arriva il punto al centro, appena sotto i piedi
+bool PhysicsComponent::DieOnDeathTile(int x, int y)
+{
+    if (m_AirState == AirState_Jump || m_pControllableComponent->IsDying() ||
+        m_pPhysics->VGetTileType(x, y + CLAW_BOTTOM + 1) != CollisionType_Death)
+    {
+        return false;
+    }
+    m_pPhysics->VSetPosition(m_pOwner->GetGUID(), Point(x, y));
+    SetVelocity(Point(0, 0));
+    m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
+    m_bDiedOnTile = true;
+    HealthComponent* pHealth = m_pOwner->GetRawComponent<HealthComponent>(true);
+    pHealth->AddHealth(-1 * (pHealth->GetHealth() + 1), DamageType_DeathTile, Point(0, 0), INVALID_ACTOR_ID);
+    return true;
 }
 
 void PhysicsComponent::StepThroughTiles(int& x, int& y, int targetX, int targetY)
@@ -829,6 +847,10 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     if (m_AirState == AirState_Fall)
     {
         LandOnPlatform(tileX, oldTileY, tileY, msDiff);
+        if (!m_bLanded && DieOnDeathTile(tileX, (int)floor(newY + 0.5)))
+        {
+            return;
+        }
     }
     velocity.x = (tileX - position.x) / seconds / METERS_TO_PIXELS;
     newY = tileY;
@@ -931,6 +953,26 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         UpdateEdgeSupport();
     }
     //assert(m_IsJumping && m_IsFalling && "Cannot be jumping and falling at the same time");
+
+    if (m_bDiedOnTile && m_pControllableComponent->IsDying())
+    {
+        // Resta fermo dov'e' morto
+        SetVelocity(Point(0, 0));
+        m_pPhysics->VSetGravityScale(m_pOwner->GetGUID(), 0.0f);
+        m_CurrentSpeed.Set(0, 0);
+        m_ClimbingSpeed.Set(0, 0);
+        LeaveAir();
+        return;
+    }
+    m_bDiedOnTile = false;
+    if (!m_IsClimbing)
+    {
+        const Point place = m_pPhysics->VGetPosition(m_pOwner->GetGUID());
+        if (DieOnDeathTile((int)floor(place.x + 0.5), (int)floor(place.y + 0.5)))
+        {
+            return;
+        }
+    }
 
     const bool bJumpHeld = m_CurrentSpeed.y < 0;
     m_bJumpPressed = bJumpHeld && !m_bJumpHeld;
@@ -1045,6 +1087,15 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         m_pControllableComponent->OnStand();
         // TODO: HACK: one of the biggest hacks so far
         m_pPhysics->VScaleActor(m_pOwner->GetGUID(), 2.0);
+    }
+
+    if (m_SupportId == 0 && !m_bOnEdge && !m_bOnActorFloor && !m_pMovingPlatformContact && m_OverlappingKinematicBodiesList.empty())
+    {
+        const Point position = m_pPhysics->VGetPosition(m_pOwner->GetGUID());
+        if (!HasTileFloor((int)floor(position.x + 0.5), (int)floor(position.y + 0.5)))
+        {
+            m_pControllableComponent->LoseGround();
+        }
     }
 
     if (m_pControllableComponent && 

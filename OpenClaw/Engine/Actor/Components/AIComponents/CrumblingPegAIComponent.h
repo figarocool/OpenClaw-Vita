@@ -44,6 +44,7 @@ private:
     void Crumble();
 
     bool m_bWaiting;
+    int m_GivingWay = 0;
     int m_WaitTime;
     static std::vector<CrumblingPegAIComponent*> s_RowPlanks;
 };

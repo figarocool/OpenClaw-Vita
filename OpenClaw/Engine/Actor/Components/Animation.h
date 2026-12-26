@@ -84,6 +84,8 @@ public:
     void Pause() { _paused = true; }
     void Resume() { _paused = false; }
     void SetDelay(uint32 delay) { _delay = delay; }
+    // Quanto tempo dell'immagine di adesso e' gia' passato
+    void SetElapsed(int32 ms) { _currentTime = ms; }
     bool IsDelayed() const { return _delay > 0; }
 
     void SetReverseAnim(bool reverse) { _reversed = reverse; }

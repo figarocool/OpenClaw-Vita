@@ -5,6 +5,7 @@
 #include "PhysicsComponent.h"
 #include "../../Physics/ClawPhysics.h"
 #include "RenderComponent.h"
+#include "../../Graphics2D/Image.h"
 #include "PositionComponent.h"
 #include "../ActorTemplates.h"
 #include "ControllerComponents/AmmoComponent.h"
@@ -684,6 +685,12 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
                 continue;
             }
             bIsPerson = pEnemy->GetBrain() != NULL && pEnemy->GetBrain()->GetBody(left, right, bottom);
+            if (pActor->GetRawComponent<DiveAttackAIStateComponent>() != NULL)
+            {
+                // Gabbiano
+                left = -30;
+                right = 30;
+            }
         }
         else if (LiftableComponent::GetLiftable(pActor->GetGUID()) != NULL)
         {
@@ -693,8 +700,15 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
         }
         else if (pActor->GetRawComponent<CrateStackComponent>() != NULL || pActor->GetRawComponent<DestroyableComponent>() != NULL)
         {
-            left = -23;
-            right = 32;
+            // Le casse impilate contano come un quadrato, le altre e le statue quanto la loro immagine
+            const CrateStackComponent* pStack = pActor->GetRawComponent<CrateStackComponent>();
+            ActorRenderComponent* pRender = pActor->GetRawComponent<ActorRenderComponent>();
+            shared_ptr<Image> pImage = pRender != NULL ? pRender->GetCurrentImage().lock() : nullptr;
+            if ((pStack == NULL || !pStack->IsStacked()) && pImage)
+            {
+                left = pImage->GetOffsetX() - pImage->GetWidth() / 2;
+                right = left + pImage->GetWidth() - 1;
+            }
         }
         else
         {
@@ -1000,6 +1014,15 @@ void ClawControllableComponent::OnFireEnded()
 
 // Come nell'originale: partito il colpo, una direzione o il salto premuti adesso lo tagliano, e cosi'
 // giu' tenuto premuto. I tasti gia' premuti prima aspettano la fine. Da accovacciato basta lasciare giu'
+void ClawControllableComponent::LoseGround()
+{
+    if (m_State == ClawState_Shooting || m_State == ClawState_Attacking ||
+        m_State == ClawState_DuckAttacking || m_State == ClawState_DuckShooting)
+    {
+        SetCurrentPhysicsState();
+    }
+}
+
 void ClawControllableComponent::InterruptAttack(bool bNewKey, bool bDown)
 {
     const bool bStanding = m_State == ClawState_Shooting || m_State == ClawState_Attacking;

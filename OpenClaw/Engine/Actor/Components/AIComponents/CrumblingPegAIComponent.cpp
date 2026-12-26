@@ -76,7 +76,7 @@ void CrumblingPegAIComponent::VOnAnimationFrameChanged(Animation* pAnimation, An
     if (pNewFrame->idx == m_Properties.crumbleFrameIdx)
     {
         SetTileHidden(true);
-        m_pPhysics->VDeactivate(m_pOwner->GetGUID());
+        m_GivingWay = 2;
     }
     // TODO: VOnAnimationLooped not working prop
     if (pAnimation->IsAtLastAnimFrame())
@@ -145,6 +145,11 @@ void CrumblingPegAIComponent::StartWaiting()
 
 void CrumblingPegAIComponent::VUpdate(uint32 msDiff)
 {
+    // Smette di reggere dal fotogramma dopo
+    if (m_GivingWay > 0 && --m_GivingWay == 0)
+    {
+        m_pPhysics->VDeactivate(m_pOwner->GetGUID());
+    }
     if (!IsInRow() || m_bCrumbling)
     {
         return;
@@ -184,6 +189,11 @@ void CrumblingPegAIComponent::Crumble()
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     assert(pAnimationComponent && pAnimationComponent->GetCurrentAnimation());
     pAnimationComponent->ResumeAnimation();
+    if (!IsInRow())
+    {
+        // Nell'originale la seconda immagine arriva tre fotogrammi dopo che Claw si e' posato
+        pAnimationComponent->GetCurrentAnimation()->SetElapsed(30);
+    }
 
     SoundInfo soundInfo(m_Properties.crumbleSound);
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
@@ -194,6 +204,7 @@ void CrumblingPegAIComponent::Crumble()
 void CrumblingPegAIComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
     m_bCrumbling = false;
+    m_GivingWay = 0;
     m_bWaiting = false;
     SetTileHidden(false);
     shared_ptr<AnimationComponent> pAnimationComponent =

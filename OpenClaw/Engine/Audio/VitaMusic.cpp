@@ -38,12 +38,25 @@ namespace
     std::atomic<unsigned int> s_Written(0), s_Read(0);
     std::atomic<unsigned int> s_Skip(0);            // Fin qui e' il brano vecchio: non si suona
 
+    // Cambiare brano dura anche 12 millesimi: il gioco lascia qui la richiesta e la esegue il filo della musica
+    enum Request { Request_None, Request_Play, Request_Stop };
+    SDL_mutex* s_pRequestMutex = NULL;              // Si tiene solo per il tempo di una copia
+    std::atomic<int> s_Request(Request_None);
+    std::vector<char> s_NextSong;
+    bool s_bNextLooping = false;
+
+    void DoRequest();
+
     int PrepareMusic(void*)
     {
         SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);
         Sint16 block[BLOCK * 2];
         while (true)
         {
+            if (s_Request != Request_None)
+            {
+                DoRequest();
+            }
             const unsigned int written = s_Written;
             if (s_bPaused || written - s_Read > READY - BLOCK)
             {
@@ -55,8 +68,14 @@ namespace
             if (bPlaying)
             {
                 fluid_synth_write_s16(s_pSynth, BLOCK, block, 0, 2, block, 1, 2);
-                std::copy(block, block + BLOCK * 2, s_Ready + (written % READY) * 2);
-                s_Written = written + BLOCK;
+                // Se intanto il gioco ha chiesto altro, questo pezzo e' del brano vecchio: si butta
+                SDL_LockMutex(s_pRequestMutex);
+                if (s_Request == Request_None)
+                {
+                    std::copy(block, block + BLOCK * 2, s_Ready + (written % READY) * 2);
+                    s_Written = written + BLOCK;
+                }
+                SDL_UnlockMutex(s_pRequestMutex);
             }
             SDL_UnlockMutex(s_pMutex);
             if (!bPlaying)
@@ -127,7 +146,48 @@ namespace
             s_pPlayer = NULL;
             fluid_synth_system_reset(s_pSynth);
         }
+    }
+
+    void DoRequest()
+    {
+        // Se gli strumenti si stanno ancora leggendo si aspetta qui, non nel gioco
+        SDL_LockMutex(s_pMutex);
+        SDL_LockMutex(s_pRequestMutex);
+        const int request = s_Request;
+        const bool bLooping = s_bNextLooping;
+        std::vector<char> song;
+        song.swap(s_NextSong);
+        s_Request = Request_None;
+        SDL_UnlockMutex(s_pRequestMutex);
+
+        if (s_pSynth != NULL)
+        {
+            StopLocked();
+            if (request == Request_Play)
+            {
+                s_bHeard = false;
+                s_Song.swap(song);
+                s_pPlayer = new_fluid_player(s_pSynth);
+                fluid_player_add_mem(s_pPlayer, &s_Song[0], s_Song.size());
+                fluid_player_set_loop(s_pPlayer, bLooping ? -1 : 1);
+                if (fluid_player_play(s_pPlayer) != FLUID_OK)
+                {
+                    LOG_ERROR("Musica: brano non leggibile");
+                }
+            }
+        }
+        SDL_UnlockMutex(s_pMutex);
+    }
+
+    // Il brano di adesso tace subito, il resto lo fa il filo della musica
+    void Ask(Request request, const char* pData, size_t size, bool bLooping)
+    {
+        SDL_LockMutex(s_pRequestMutex);
+        s_NextSong.assign(pData, pData + size);
+        s_bNextLooping = bLooping;
         s_Skip = (unsigned int)s_Written;
+        s_Request = request;
+        SDL_UnlockMutex(s_pRequestMutex);
     }
 
     // Leggere gli strumenti dura un secondo e mezzo: si fa mentre il gioco carica il resto.
@@ -198,6 +258,7 @@ bool VitaMusic::Init()
     fluid_settings_setstr(s_pSettings, "synth.reverb.active", "no");
     fluid_settings_setstr(s_pSettings, "synth.chorus.active", "no");
 
+    s_pRequestMutex = SDL_CreateMutex();
     s_pMutex = SDL_CreateMutex();
     SDL_sem* pStarted = SDL_CreateSemaphore(0);
     SDL_Thread* pThread = SDL_CreateThread(LoadInstruments, "LoadInstruments", pStarted);
@@ -229,36 +290,17 @@ void VitaMusic::Connect()
 
 void VitaMusic::Play(const char* pData, size_t size, bool bLooping)
 {
-    if (s_pMutex == NULL)
+    if (s_pMutex != NULL && size > 0)
     {
-        return;
+        Ask(Request_Play, pData, size, bLooping);
     }
-    SDL_LockMutex(s_pMutex);
-    if (s_pSynth == NULL)
-    {
-        SDL_UnlockMutex(s_pMutex);
-        return;
-    }
-    StopLocked();
-    s_bHeard = false;
-    s_Song.assign(pData, pData + size);
-    s_pPlayer = new_fluid_player(s_pSynth);
-    fluid_player_add_mem(s_pPlayer, &s_Song[0], s_Song.size());
-    fluid_player_set_loop(s_pPlayer, bLooping ? -1 : 1);
-    if (fluid_player_play(s_pPlayer) != FLUID_OK)
-    {
-        LOG_ERROR("Musica: brano non leggibile");
-    }
-    SDL_UnlockMutex(s_pMutex);
 }
 
 void VitaMusic::Stop()
 {
     if (s_pMutex != NULL)
     {
-        SDL_LockMutex(s_pMutex);
-        StopLocked();
-        SDL_UnlockMutex(s_pMutex);
+        Ask(Request_Stop, NULL, 0, false);
     }
 }
 

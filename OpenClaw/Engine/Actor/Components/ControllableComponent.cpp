@@ -261,8 +261,8 @@ void ClawControllableComponent::VPostPostInit()
 
 // Quando lo uccide un nemico Claw resta un attimo fermo, poi precipita fuori dallo schermo davanti a tutto, e la
 // telecamera non lo segue. Tempi e velocita' misurati sull'originale
-static const int FALL_DEATH_STILL_MS = 800;
-static const int FALL_DEATH_TOTAL_MS = 1750;
+static const int FALL_DEATH_STILL_MS = 736;
+static const int FALL_DEATH_TOTAL_MS = 1670;
 static const int FALL_DEATH_DEPTH = 8500;
 
 void ClawControllableComponent::UpdateFallDeath(uint32 msDiff)
@@ -1890,7 +1890,8 @@ bool ClawControllableComponent::CanBeHugged()
 
 void ClawControllableComponent::SetHugged(bool bHugged)
 {
-    if (bHugged == m_bHugged)
+    // Un orso non puo' afferrarlo mentre muore, se no la morte non finirebbe
+    if (bHugged == m_bHugged || (bHugged && IsDying()))
     {
         return;
     }

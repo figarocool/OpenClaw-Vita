@@ -160,6 +160,9 @@ public:
     virtual void OnStand() override;
 
     virtual bool IsDying() override { return m_State == ClawState_Dying; }
+    // Ucciso da un nemico: il corpo resta al suo posto e cade solo il disegno, di tanti punti
+    bool IsFallDying() const { return m_bFallDeath; }
+    double GetFallDeathOffset() const { return m_bFallDeath ? m_FallDeathOffset : 0; }
     virtual bool InPhysicsCapableState() override { return (m_State != ClawState_Dying && m_State != ClawState_TakingDamage); }
     virtual double GetKnockbackSpeed() override;
 

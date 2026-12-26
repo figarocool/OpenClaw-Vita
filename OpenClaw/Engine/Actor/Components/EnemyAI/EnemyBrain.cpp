@@ -683,6 +683,7 @@ void EnemyBrain::UpdateZone()
     }
     m_pClaw = pClaw->GetRawComponent<ClawControllableComponent>(true);
     m_ClawPosition = pClaw->GetPositionComponent()->GetPosition();
+    m_ClawPosition.y += m_pClaw->GetFallDeathOffset();
     m_bDucking = m_pClaw->IsDucking();
 
     // Con l'invisibilita' i nemici non si accorgono di niente e restano a quello che sapevano prima
@@ -691,7 +692,8 @@ void EnemyBrain::UpdateZone()
         return;
     }
 
-    if (!m_pClaw->IsDying())
+    // Chi lo ha ucciso continua a colpirlo finche' lo vede cadere, come nell'originale
+    if (!m_pClaw->IsDying() || m_pClaw->IsFallDying())
     {
         // Le zone non escono dal giro di guardia, se non per la larghezza della zona 3
         const double x = floor(m_ClawPosition.x + 0.5);
@@ -745,7 +747,7 @@ void EnemyBrain::UpdateZone()
 // Claw e' alla stessa altezza, nello schermo e senza muri in mezzo
 bool EnemyBrain::SeesClaw()
 {
-    if (m_pClaw == NULL || m_pClaw->IsDying() || fabs(m_ClawPosition.y - Y()) >= 50)
+    if (m_pClaw == NULL || (m_pClaw->IsDying() && !m_pClaw->IsFallDying()) || fabs(m_ClawPosition.y - Y()) >= 50)
     {
         return false;
     }

@@ -6,6 +6,69 @@
 void FixupWwdObject(WwdObject* pObj, int levelNumber);
 
 // Quanto lontano dal centro della telecamera l'oggetto resta sveglio, come nell'originale
+// Chi sta davanti e chi dietro, come nell'originale (valori letti nella sua memoria). I personaggi hanno sempre la
+// loro profondita'; gli altri oggetti usano quella scritta nel livello, e se e' zero una fissa per ogni tipo
+static void SetDepth(TiXmlElement* pActorElem, const std::string& logic, int levelDepth)
+{
+    static const std::map<std::string, int> s_Always = {
+        { "Aquatis", 4010 }, { "BearSailor", 4010 }, { "Chameleon", 4010 }, { "CrazyHook", 4010 },
+        { "CutThroat", 4010 }, { "Fish", 4000 }, { "HermitCrab", 4015 }, { "Katherine", 4010 },
+        { "LavaGeyser", 8005 }, { "LavaHand", 8005 }, { "Marrow", 4010 }, { "Mercat", 4010 },
+        { "Officer", 4010 }, { "Omar", 4101 }, { "Parrot", 8500 }, { "PegLeg", 4010 }, { "PowderKeg", 4020 },
+        { "PunkRat", 3800 }, { "Rat", 4005 }, { "Raux", 4010 }, { "RedTailPirate", 4010 },
+        { "RobberThief", 4010 }, { "Seagull", 8500 }, { "Siren", 4010 }, { "Soldier", 4010 },
+        { "Tentacle", 4000 }, { "TigerGuard", 4010 }, { "TownGuard1", 4010 }, { "TownGuard2", 4010 },
+        { "Wolvington", 4010 }
+    };
+    static const std::map<std::string, int> s_WhenZero = {
+        { "AmmoPowerup", 1000 }, { "AniRope", 3990 }, { "BehindAniCandy", 990 }, { "BehindCandy", 990 },
+        { "BossWarp", 1000 }, { "CrabNest", 1 }, { "CrumblingPeg", 2000 }, { "CursePowerup", 1000 },
+        { "Elevator", 2000 }, { "EndOfLevelPowerup", 1000 }, { "FloorSpike", 2000 }, { "FloorSpike2", 2000 },
+        { "FloorSpike3", 2000 }, { "FloorSpike4", 2000 }, { "FrontCandy", 5100 }, { "GlitterlessPowerup", 1000 },
+        { "GooCoverup", 8010 }, { "HealthPowerup", 1000 }, { "MagicPowerup", 1000 }, { "SawBlade", 2000 },
+        { "SawBlade2", 2000 }, { "SawBlade3", 2000 }, { "SawBlade4", 2000 }, { "SkullCannon", 3990 },
+        { "SpecialPowerup", 1000 }, { "SpringBoard", 2000 }, { "StartSteppingStone", 2000 },
+        { "SteppingStone", 2000 }, { "SteppingStone2", 2000 }, { "SteppingStone3", 2000 },
+        { "SteppingStone4", 2000 }, { "TogglePeg", 2000 }, { "TogglePeg2", 2000 }, { "TogglePeg3", 2000 },
+        { "TogglePeg4", 2000 }, { "TowerCannonLeft", 3990 }, { "TowerCannonRight", 3990 },
+        { "TreasurePowerup", 1000 }
+    };
+
+    // Le casse si regolano da sole; Codarossa e il suo vento hanno una scena tutta loro
+    if (logic.find("Crate") != std::string::npos || logic == "RedTail" || logic == "RedTailWind" || logic == "Gabriel")
+    {
+        return;
+    }
+    TiXmlElement* pRender = pActorElem->FirstChildElement("ActorRenderComponent");
+    if (!pRender)
+    {
+        return;
+    }
+
+    int depth = levelDepth;
+    const auto always = s_Always.find(logic);
+    const auto whenZero = s_WhenZero.find(logic);
+    if (always != s_Always.end())
+    {
+        depth = always->second;
+    }
+    else if (depth == 0 && whenZero != s_WhenZero.end())
+    {
+        depth = whenZero->second;
+    }
+    else if (logic == "BreakPlank")
+    {
+        depth++;
+    }
+
+    // Puo' essercene piu' d'una: vince la prima, quindi resta solo quella
+    while (TiXmlElement* pOld = pRender->FirstChildElement("ZCoord"))
+    {
+        pRender->RemoveChild(pOld);
+    }
+    XML_ADD_TEXT_ELEMENT("ZCoord", ToStr(depth).c_str(), pRender);
+}
+
 static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
 {
     static const std::set<std::string> s_Far = {
@@ -430,6 +493,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         for (TiXmlNode* pNew = pLastBefore->NextSibling(); pNew != NULL; pNew = pNew->NextSibling())
         {
             SetZone(pNew->ToElement(), logic);
+            SetDepth(pNew->ToElement(), logic, wwdObject->z);
             SetPlatform(pNew->ToElement(), logic, wwdObject->imageSet, levelNumber);
             if (logic == "BreakPlank")
             {
@@ -457,12 +521,12 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 
     // Create HUD
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/TREASURECHEST/*", 150, "/GAME/ANIS/INTERFACE/CHEST.ANI", Point(14, 15), false, false, "score"));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/STOPWATCH/*", 125, "", Point(14, 57), false, false, "stopwatch", false));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/HEALTHHEART/*", 125, "", Point(-31, 16), true, false, "health"));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/PISTOL/*", 0, "/GAME/ANIS/INTERFACE/PISTOL.ANI", Point(-26, 45), true, false, "pistol", true));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/MAGIC/*", 0, "/GAME/ANIS/INTERFACE/MAGIC.ANI", Point(-26, 45), true, false, "magic", false));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/DYNAMITE/*", 0, "/GAME/ANIS/INTERFACE/DYNAMITE.ANI", Point(-26, 45), true, false, "dynamite", false));
-    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/LIVESHEAD/*", 0, "/GAME/ANIS/INTERFACE/LIVES.ANI", Point(-18, 73), true, false, "lives"));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/STOPWATCH/*", 125, "", Point(10, 48), false, false, "stopwatch", false));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/HEALTHHEART/*", 125, "", Point(-31, 15), true, false, "health"));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/PISTOL/*", 0, "/GAME/ANIS/INTERFACE/PISTOL.ANI", Point(-26, 44), true, false, "pistol", true));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/MAGIC/*", 0, "/GAME/ANIS/INTERFACE/MAGIC.ANI", Point(-26, 44), true, false, "magic", false));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/DYNAMITE/*", 0, "/GAME/ANIS/INTERFACE/DYNAMITE.ANI", Point(-26, 44), true, false, "dynamite", false));
+    root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/LIVESHEAD/*", 0, "/GAME/ANIS/INTERFACE/LIVES.ANI", Point(-18, 72), true, false, "lives"));
 
     // Boss Bar
     HUDElementDef def;

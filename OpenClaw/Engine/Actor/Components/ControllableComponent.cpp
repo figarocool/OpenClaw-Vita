@@ -259,8 +259,58 @@ void ClawControllableComponent::VPostPostInit()
     g_pApp->GetGameLogic()->VGetGamePhysics()->VAddActorFixtureToBody(m_pOwner->GetGUID(), &fixtureDef);
 }
 
+// Quando lo uccide un nemico Claw resta un attimo fermo, poi precipita fuori dallo schermo davanti a tutto, e la
+// telecamera non lo segue. Tempi e velocita' misurati sull'originale
+static const int FALL_DEATH_STILL_MS = 800;
+static const int FALL_DEATH_TOTAL_MS = 1750;
+static const int FALL_DEATH_DEPTH = 8500;
+
+void ClawControllableComponent::UpdateFallDeath(uint32 msDiff)
+{
+    m_FallDeathMs += msDiff;
+    if (m_FallDeathMs >= FALL_DEATH_TOTAL_MS)
+    {
+        FinishDeath();
+    }
+    else if (m_FallDeathMs > FALL_DEATH_STILL_MS)
+    {
+        const double seconds = msDiff / 1000.0;
+        m_FallDeathOffset += (m_FallDeathSpeed + 1050.0 * seconds) * seconds;
+        m_FallDeathSpeed = (std::min)(1000.0, m_FallDeathSpeed + 2100.0 * seconds);
+        m_pRenderComponent->SetDrawOffsetY((int)m_FallDeathOffset);
+    }
+}
+
+void ClawControllableComponent::FinishDeath()
+{
+    if (m_bFallDeath)
+    {
+        m_bFallDeath = false;
+        m_pRenderComponent->SetDrawOffsetY(0);
+        m_pRenderComponent->SetZCoord((int32)zIndexes::ClawActor);
+    }
+
+    shared_ptr<LifeComponent> pClawLifeComponent = MakeStrongPtr(m_pOwner->GetComponent<LifeComponent>());
+    assert(pClawLifeComponent != nullptr);
+
+    shared_ptr<EventData_Claw_Died> pEvent(new EventData_Claw_Died(
+        m_pOwner->GetGUID(), 
+        m_pPositionComponent->GetPosition(), 
+        pClawLifeComponent->GetLives() - (g_pApp->GetGameCheats()->clawInfiniteLives ? 0 : 1)));
+    IEventMgr::Get()->VTriggerEvent(pEvent);
+
+    SetCurrentPhysicsState();
+    m_pPhysicsComponent->RestoreGravityScale();
+    m_pRenderComponent->SetVisible(true);
+}
+
 void ClawControllableComponent::VUpdate(uint32 msDiff)
 {
+    if (m_bFallDeath)
+    {
+        UpdateFallDeath(msDiff);
+    }
+
     if ((m_State == ClawState_Standing ||
         m_State == ClawState_Idle) &&
         !IsCarryingObject())
@@ -1318,18 +1368,11 @@ void ClawControllableComponent::VOnAnimationLooped(Animation* pAnimation)
     std::string animName = pAnimation->GetName();
     if (pAnimation->GetName().find("death") != std::string::npos)
     {
-        shared_ptr<LifeComponent> pClawLifeComponent = MakeStrongPtr(m_pOwner->GetComponent<LifeComponent>());
-        assert(pClawLifeComponent != nullptr);
-
-        shared_ptr<EventData_Claw_Died> pEvent(new EventData_Claw_Died(
-            m_pOwner->GetGUID(), 
-            m_pPositionComponent->GetPosition(), 
-            pClawLifeComponent->GetLives() - (g_pApp->GetGameCheats()->clawInfiniteLives ? 0 : 1)));
-        IEventMgr::Get()->VTriggerEvent(pEvent);
-
-        SetCurrentPhysicsState();
-        m_pPhysicsComponent->RestoreGravityScale();
-        m_pRenderComponent->SetVisible(true);
+        // La caduta dopo un colpo mortale ha il suo tempo, non quello dell'animazione
+        if (!m_bFallDeath)
+        {
+            FinishDeath();
+        }
     }
     else if (animName == "damage1" ||
              animName == "damage2")
@@ -1554,20 +1597,28 @@ void ClawControllableComponent::VOnHealthBelowZero(DamageType damageType, int so
 
     DropCarriedObject();
 
-    // TODO: Track how exactly claw died
-    if (m_pClawAnimationComponent->GetCurrentAnimationName() != "spikedeath")
+    // Punte, acqua e lava lo lasciano dov'e'; tutto il resto lo fa precipitare fuori dallo schermo
+    const std::string deathAnimation = damageType == DamageType_DeathTile ? "spikedeath" : "falldeath";
+    if (m_pClawAnimationComponent->GetCurrentAnimationName() != deathAnimation)
     {
-        m_pClawAnimationComponent->SetAnimation("spikedeath");
+        m_pClawAnimationComponent->SetAnimation(deathAnimation);
         m_pPhysicsComponent->SetGravityScale(0.0f);
         m_State = ClawState_Dying;
         // Se muore tra le braccia dell'orso per altro (acqua, un colpo), l'orso lo lascia: continuando a stringerlo
         // gli cambiava l'immagine e la morte non finiva mai
         SetHugged(false);
 
-        std::string deathSound = SOUND_CLAW_DEATH_SPIKES;
+        std::string deathSound = SOUND_CLAW_DEATH_CONVENTIONAL;
 
-        // TODO: When claw dies, in the original game he falls off the screen and respawns
-        if (damageType == DamageType_DeathTile)
+        if (damageType != DamageType_DeathTile)
+        {
+            m_bFallDeath = true;
+            m_FallDeathMs = 0;
+            m_FallDeathOffset = 0;
+            m_FallDeathSpeed = 60;
+            m_pRenderComponent->SetZCoord(FALL_DEATH_DEPTH);
+        }
+        else
         {
             int currentLevel = g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber();
 

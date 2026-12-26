@@ -128,23 +128,24 @@ private:
 
 enum class zIndexes : int32 {
     MinIndex = 0,
-    ScorePopup = 0,
-    SingleAnimation = 0,
+    // Misurate sull'originale. Quelle degli oggetti messi nei livelli sono in Converters.cpp
+    ScorePopup = 8900,
+    SingleAnimation = 4002,
     Glitter = 1010,
-    FollowableComponent = 1020,
-    ClawProjectile = 2000,
-    Treasure = 4000,
-    AmmoPickup = 4000,
-    LifePickup = 4000,
-    HealthPickup = 4000,
-    PowerupPickup = 4000,
-    WarpPickup = 4000,
+    ClawProjectile = 3999,
+    Treasure = 4001,
+    AmmoPickup = 4001,
+    LifePickup = 4001,
+    HealthPickup = 4001,
+    PowerupPickup = 4001,
+    WarpPickup = 4001,
     ClawActor = 4000,
     ClawThrownProjectile = 4001,
+    EnemyHitBurst = 12511,
     EndLevelPickup = 5000,
-    Projectile = 5000,
+    Projectile = 4009,
     PowerupSparkle = 8000,
-    MaxIndex = 9000
+    MaxIndex = 13000
 };
 
 namespace ActorTemplates

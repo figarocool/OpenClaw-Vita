@@ -2534,7 +2534,7 @@ namespace ActorTemplates
 
         const Point place(position.x + Util::GetRandomNumber(-4, 4), position.y + Util::GetRandomNumber(-4, 4));
         const std::string imageSet = isClaw ? "GAME_CLAWHIT" : "GAME_ENEMYHIT";
-        const int32 zCoord = isClaw ? (int32)zIndexes::ClawActor + 1 : (int32)zIndexes::SingleAnimation;
+        const int32 zCoord = isClaw ? (int32)zIndexes::ClawActor + 1 : (int32)zIndexes::EnemyHitBurst;
 
         TiXmlElement* pActorElem = new TiXmlElement("Actor");
         pActorElem->SetAttribute("Type", imageSet.c_str());

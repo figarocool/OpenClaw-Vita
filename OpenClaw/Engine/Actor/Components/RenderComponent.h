@@ -88,6 +88,12 @@ public:
     inline bool IsGlow() { return m_bIsGlow; }
     inline void SetGlow(bool bIsGlow) { m_bIsGlow = bIsGlow; }
     inline int32 GetZCoord() { return m_ZCoord; }
+    void SetZCoord(int32 zCoord);
+    // Profondita' di un oggetto qualunque, zero se non si disegna
+    static int32 GetDepthOf(const shared_ptr<Actor>& pActor);
+    // Quanto piu' in basso disegnarlo: l'oggetto vero e la telecamera restano dove sono
+    int GetDrawOffsetY() const { return m_DrawOffsetY; }
+    void SetDrawOffsetY(int offsetY) { m_DrawOffsetY = offsetY; }
     inline int GetAlpha() { return m_Alpha; }
     inline void SetAlpha(int alpha) { m_Alpha = alpha; }
     inline SDL_Color GetColorMod() { return m_ColorMod; }
@@ -113,6 +119,7 @@ private:
     SDL_Color m_ColorMod;
     int32 m_ZCoord;
     bool m_bIsGlow = false;
+    int m_DrawOffsetY = 0;
 };
 
 //=================================================================================================

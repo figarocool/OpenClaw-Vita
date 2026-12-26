@@ -10,7 +10,9 @@ SDL2TilePlaneSceneNode::SDL2TilePlaneSceneNode(const uint32 actorId,
     BaseRenderComponent* pRenderComponent,
     RenderPass renderPass,
     Point position)
-    : SceneNode(actorId, pRenderComponent, renderPass, position)
+    // Le caselle si disegnano sempre prima degli oggetti dello stesso gruppo, qualunque profondita' abbiano:
+    // nell'originale i pali dell'arena del livello 13 stanno a -1000 e si vedono davanti allo sfondo
+    : SceneNode(actorId, pRenderComponent, renderPass, position, INT32_MIN)
 {
 
 }
@@ -54,8 +56,24 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     // altrimenti nell'arena del livello 13 si vede il nero sotto lo sfondo
     float halfWidth = cameraRect.w / 2;
     float halfHeight = cameraRect.h / 2;
-    float parallaxCameraPosX = (cameraRect.x + halfWidth) * movementRatioX - halfWidth;
-    float parallaxCameraPosY = (cameraRect.y + halfHeight) * movementRatioY - halfHeight;
+    float parallaxCameraPosX = cameraRect.x;
+    float parallaxCameraPosY = cameraRect.y;
+    if (!pProperties->isMainPlane)
+    {
+        // Gli altri strati seguono quello che si guarda anche quando l'inquadratura e' ferma al bordo del livello,
+        // e chi non si ripete si ferma al proprio bordo (posizioni lette nella memoria dell'originale)
+        const Point wanted = camera->GetWantedPosition();
+        parallaxCameraPosX = std::floor((std::floor(wanted.x) + halfWidth) * movementRatioX - halfWidth);
+        parallaxCameraPosY = std::floor((std::floor(wanted.y) + halfHeight) * movementRatioY - halfHeight);
+        if (!pProperties->isWrappedX)
+        {
+            parallaxCameraPosX = (std::max)(0.0f, (std::min)(parallaxCameraPosX, (float)(pProperties->planePixelWidth - cameraRect.w)));
+        }
+        if (!pProperties->isWrappedY)
+        {
+            parallaxCameraPosY = (std::max)(0.0f, (std::min)(parallaxCameraPosY, (float)(pProperties->planePixelHeight - cameraRect.h)));
+        }
+    }
 
     // floor, so that a camera left of / above the plane origin starts at a negative tile
     int32_t startCol = (int32_t)std::floor(parallaxCameraPosX / tilePixelWidth) - numTilesPadding;

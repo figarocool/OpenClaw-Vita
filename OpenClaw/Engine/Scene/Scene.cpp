@@ -89,6 +89,16 @@ bool Scene::RemoveChild(uint32 actorId)
     return m_pRoot->VRemoveChild(actorId);
 }
 
+void Scene::SetActorDepth(uint32 actorId, int32 zCoord)
+{
+    shared_ptr<SceneNode> pNode = static_pointer_cast<SceneNode>(FindActor(actorId));
+    if (pNode && pNode->GetZCoord() != zCoord && m_pRoot->VRemoveChild(actorId))
+    {
+        pNode->SetZCoord(zCoord);
+        m_pRoot->VAddChild(pNode);
+    }
+}
+
 void Scene::SortSceneNodesByZCoord()
 {
     m_pRoot->SortChildrenByZCoord();

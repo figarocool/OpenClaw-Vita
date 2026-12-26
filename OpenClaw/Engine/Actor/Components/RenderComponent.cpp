@@ -8,6 +8,7 @@
 #include "PositionComponent.h"
 
 #include "../../Scene/ActorSceneNode.h"
+#include "../../UserInterface/HumanView.h"
 #include "../../Scene/TilePlaneSceneNode.h"
 #include "../../Scene/HUDSceneNode.h"
 
@@ -368,13 +369,28 @@ SDL_Rect ActorRenderComponent::VGetPositionRect()
     Point position = m_pPositionComponent->GetPosition();
 
     positionRect = {
-            (int)position.GetX() - currentImage->GetWidth() / 2 + currentImage->GetOffsetX(),
-            (int)position.GetY() - currentImage->GetHeight() / 2 + currentImage->GetOffsetY(),
+            (int)position.GetX() - currentImage->GetWidth() / 2 + (m_IsMirrored ? -currentImage->GetOffsetX() : currentImage->GetOffsetX()),
+            (int)position.GetY() - currentImage->GetHeight() / 2 + (m_IsInverted ? -currentImage->GetOffsetY() : currentImage->GetOffsetY()),
             currentImage->GetWidth(),
             currentImage->GetHeight()
     };
 
     return positionRect;
+}
+
+int32 ActorRenderComponent::GetDepthOf(const shared_ptr<Actor>& pActor)
+{
+    ActorRenderComponent* pRender = pActor ? pActor->GetRawComponent<ActorRenderComponent>() : NULL;
+    return pRender ? pRender->GetZCoord() : 0;
+}
+
+void ActorRenderComponent::SetZCoord(int32 zCoord)
+{
+    m_ZCoord = zCoord;
+    if (g_pApp->GetHumanView() && g_pApp->GetHumanView()->GetScene())
+    {
+        g_pApp->GetHumanView()->GetScene()->SetActorDepth(m_pOwner->GetGUID(), zCoord);
+    }
 }
 
 shared_ptr<SceneNode> ActorRenderComponent::VCreateSceneNode()
@@ -387,7 +403,9 @@ shared_ptr<SceneNode> ActorRenderComponent::VCreateSceneNode()
     }
 
     Point pos(pPositionComponent->GetX(), pPositionComponent->GetY());
-    shared_ptr<SceneNode> pActorNode(new SDL2ActorSceneNode(m_pOwner->GetGUID(), this, RenderPass_Actor, pos, m_ZCoord));
+    // Le caselle del livello hanno profondita' zero: chi sta sotto zero va disegnato prima, insieme allo sfondo
+    const RenderPass renderPass = m_ZCoord < 0 ? RenderPass_Background : RenderPass_Actor;
+    shared_ptr<SceneNode> pActorNode(new SDL2ActorSceneNode(m_pOwner->GetGUID(), this, renderPass, pos, m_ZCoord));
 
     return pActorNode;
 }

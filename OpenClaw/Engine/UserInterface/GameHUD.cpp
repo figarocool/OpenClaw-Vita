@@ -107,7 +107,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         // Render score numbers
         for (int i = 0; i < SCORE_NUMBERS_COUNT; i++)
         {
-            SDL_Rect renderRect = { 30 + i * 11, 3, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
+            SDL_Rect renderRect = { 30 + i * 11, 2, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_ScoreNumbers[i]->GetTexture(), NULL, &renderRect);
         }
     }
@@ -119,7 +119,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 59 + i * 11 + m_HealthNumbers[i]->GetOffsetX(),
-                2 + m_HealthNumbers[i]->GetOffsetY(),
+                1 + m_HealthNumbers[i]->GetOffsetY(),
                 m_HealthNumbers[i]->GetWidth(), 
                 m_HealthNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_HealthNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -133,7 +133,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 48 + i * 9 + m_AmmoNumbers[i]->GetOffsetX(), 
-                43 + m_AmmoNumbers[i]->GetOffsetY(), 
+                42 + m_AmmoNumbers[i]->GetOffsetY(), 
                 m_AmmoNumbers[i]->GetWidth(), 
                 m_AmmoNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_AmmoNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -147,7 +147,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 36 + i * (m_LivesNumbers[i]->GetWidth() + m_LivesNumbers[i]->GetOffsetX()),
-                70 + m_LivesNumbers[i]->GetOffsetY(),
+                69 + m_LivesNumbers[i]->GetOffsetY(),
                 m_LivesNumbers[i]->GetWidth(), 
                 m_LivesNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_LivesNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -159,7 +159,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         // Render stopwatch numbers
         for (int i = 0; i < STOPWATCH_NUMBERS_COUNT; i++)
         {
-            SDL_Rect renderRect = { 30 + i * 11, 43, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };
+            SDL_Rect renderRect = { 30 + i * 11, 36, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_StopwatchNumbers[i]->GetTexture(), NULL, &renderRect);
         }
     }

@@ -7,7 +7,7 @@
 		<Visible>true</Visible>
 		<Mirrored>false</Mirrored>
 		<Inverted>false</Inverted>
-		<ZCoord>5000</ZCoord>
+		<ZCoord>4009</ZCoord>
 		<ImagePath>NONE</ImagePath>
 	</ActorRenderComponent>
 	<ProjectileAIComponent>

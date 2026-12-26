@@ -102,6 +102,7 @@ public:
     int32 GetOrientation() const { return m_Properties.m_Orientation; }
 
     virtual int32 GetZCoord() const { return m_Properties.m_ZCoord; }
+    void SetZCoord(int32 zCoord) { m_Properties.m_ZCoord = zCoord; }
 
     virtual void SortChildrenByZCoord();
 
@@ -181,6 +182,8 @@ public:
     }
     // Overridden but non-virtual. Be careful with it
     Point GetPosition() { return m_ViewPosition; }
+    // Dove starebbe senza i bordi del livello
+    Point GetWantedPosition() { return m_Properties.GetPosition() + m_CameraOffset; }
 
     void SetViewPosition(Scene* pScene);
     // Fa tremare l'immagine per il tempo dato

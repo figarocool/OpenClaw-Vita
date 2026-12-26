@@ -1,6 +1,6 @@
 <Actor Type="Level7_BomberCrab" Parent="ActorPrototype_BaseEnemy" ActorPrototypeName="ActorPrototype_Level7_BomberCrab">
     <ActorRenderComponent>
-        <ZCoord>30</ZCoord>
+        <ZCoord>4015</ZCoord>
         <ImagePath>/LEVEL7/IMAGES/BOMBERCRAB/*</ImagePath>
         <Palette>/LEVEL7/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>

@@ -233,6 +233,14 @@ private:
 
     int m_TakeDamageDuration;
     int m_TakeDamageTimeLeftMs;
+
+    // Caduta fuori dallo schermo quando lo uccide un nemico
+    void UpdateFallDeath(uint32 msDiff);
+    void FinishDeath();
+    bool m_bFallDeath = false;
+    int m_FallDeathMs = 0;
+    double m_FallDeathOffset = 0;
+    double m_FallDeathSpeed = 0;
     double m_KnockbackSpeed;
 
     int m_ThrowingTime;

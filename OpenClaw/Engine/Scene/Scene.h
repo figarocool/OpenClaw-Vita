@@ -24,6 +24,8 @@ public:
     inline SDL_Renderer* GetRenderer() { return m_pRenderer; }
 
     void SortSceneNodesByZCoord();
+    // Sposta un oggetto davanti o dietro agli altri
+    void SetActorDepth(uint32 actorId, int32 zCoord);
 
     // Event delegates
     void NewRenderComponentDelegate(IEventDataPtr pEventData);

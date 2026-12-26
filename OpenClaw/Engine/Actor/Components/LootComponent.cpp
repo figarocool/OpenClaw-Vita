@@ -2,6 +2,7 @@
 #include "../ActorTemplates.h"
 #include "PositionComponent.h"
 #include "PhysicsComponent.h"
+#include "RenderComponent.h"
 #include "EnemyAI/EnemyAIComponent.h"
 
 #include "../../GameApp/BaseGameApp.h"
@@ -125,6 +126,14 @@ void LootComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
         assert(pPositionComponent);
 
         StrongActorPtr pLoot = ActorTemplates::CreateActorPickup(item, pPositionComponent->GetPosition(), false);
+        if (!bIsEnemy)
+        {
+            // Quello che esce da una cassa le sta appena davanti, il bottino dei nemici sta appena davanti a Claw
+            if (ActorRenderComponent* pLootRender = pLoot->GetRawComponent<ActorRenderComponent>())
+            {
+                pLootRender->SetZCoord(ActorRenderComponent::GetDepthOf(m_pOwner) + 9);
+            }
+        }
         const bool bMoon = g_pApp->GetGameCheats()->moonGoodies;
         const int speedY = bMoon ? Util::GetRandomNumber(500, 1500) : Util::GetRandomNumber(200, 500);
         const Point speed(speedX / METERS_TO_PIXELS, -speedY / METERS_TO_PIXELS);

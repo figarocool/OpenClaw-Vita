@@ -311,6 +311,12 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         }
         tmpImageSet += ToStr(wwdObject->i) + ".PID";
     }
+    else if ((logic == "BehindCandy" || logic == "FrontCandy") && wwdObject->i >= 0)
+    {
+        // Anche qui il livello puo' chiedere un'immagine precisa: i capitelli del livello 1 e i cartelli
+        // dei ricercati. Lo zero e' l'immagine senza numero, WANTEDJACK
+        tmpImageSet += wwdObject->i == 0 ? "JACK.PID" : ToStr(wwdObject->i) + ".PID";
+    }
 
     // Level 9 and 10 SHOOTERS_PUFFDARTLEFT is screwed
     if ((levelNumber == 9 || levelNumber == 10 || levelNumber == 13 || levelNumber == 14) &&

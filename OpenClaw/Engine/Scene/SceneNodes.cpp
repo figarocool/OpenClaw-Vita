@@ -131,7 +131,7 @@ void SceneNode::SortChildrenByZCoord()
         pChildNode->SortChildrenByZCoord();
     }
 
-    std::sort(m_ChildrenList.begin(), m_ChildrenList.end(), NodeCompare);
+    std::stable_sort(m_ChildrenList.begin(), m_ChildrenList.end(), NodeCompare);
 }
 
 void SceneNode::VSetPosition(const Point &position) {

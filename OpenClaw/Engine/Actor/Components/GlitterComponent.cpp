@@ -1,6 +1,7 @@
 #include "GlitterComponent.h"
 #include "PositionComponent.h"
 #include "PhysicsComponent.h"
+#include "RenderComponent.h"
 #include "../../Events/EventMgr.h"
 #include "../../Events/Events.h"
 
@@ -57,7 +58,8 @@ void GlitterComponent::VPostInit()
 
     if (m_SpawnImmediate)
     {
-        m_pGlitter = ActorTemplates::CreateGlitter(m_GlitterType, m_pPositonComponent->GetPosition());
+        m_pGlitter = ActorTemplates::CreateGlitter(m_GlitterType, m_pPositonComponent->GetPosition(),
+            (zIndexes)(ActorRenderComponent::GetDepthOf(m_pOwner) + 1));
     }
 }
 
@@ -87,7 +89,8 @@ void GlitterComponent::VUpdate(uint32 msDiff)
         // Spawn sparkle if actor is still
         if (pPhysicsComponent && !pPhysicsComponent->IsAwake())
         {
-            m_pGlitter = ActorTemplates::CreateGlitter(m_GlitterType, m_pPositonComponent->GetPosition());
+            m_pGlitter = ActorTemplates::CreateGlitter(m_GlitterType, m_pPositonComponent->GetPosition(),
+                (zIndexes)(ActorRenderComponent::GetDepthOf(m_pOwner) + 1));
         }
     }
 }

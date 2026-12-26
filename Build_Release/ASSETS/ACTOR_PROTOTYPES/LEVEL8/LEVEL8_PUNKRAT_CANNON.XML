@@ -6,7 +6,7 @@
         <Visible>true</Visible>
         <Mirrored>false</Mirrored>
         <Inverted>false</Inverted>
-        <ZCoord>-10</ZCoord>
+        <ZCoord>3799</ZCoord>
         <ImagePath>/LEVEL8/IMAGES/CANNON/*.PID</ImagePath>
         <Palette>/LEVEL8/PALETTES/MAIN.PAL</Palette>
     </ActorRenderComponent>

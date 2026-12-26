@@ -16,7 +16,7 @@ Captain Claw (Monolith, 1997) per PS Vita, Windows, Linux e macOS. È un fork di
 
 **I dati del gioco non sono inclusi.** Servono `CLAW.REZ` (più `CLAW4.SF2` per la musica e `CLAW.FEC` per i filmati) presi dalla tua copia di Captain Claw.
 
-> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Dal 26 dicembre 2026 il codice di questo repository **gira su una PS Vita vera** in tutti i 14 livelli (partite brevi, non livelli interi), per lo più tra 50 e 60 immagini al secondo. **La versione 0.3.1 e le precedenti non partono su una console vera**: si fermano su "Loading assets".
+> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Dal 26 dicembre 2026 il codice di questo repository **gira su una PS Vita vera** in tutti i 14 livelli (partite brevi, non livelli interi), a circa 57-60 immagini al secondo nei livelli misurati. **La versione 0.3.1 e le precedenti non partono su una console vera**: si fermano su "Loading assets".
 
 ## Download
 

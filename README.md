@@ -16,7 +16,7 @@ Captain Claw (Monolith, 1997) for PS Vita, Windows, Linux and macOS. This is a f
 
 **The game data is not included.** You need `CLAW.REZ` (plus `CLAW4.SF2` for the music and `CLAW.FEC` for the movies) from your own copy of Captain Claw.
 
-> **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). Since 26 December 2026 the code in this repository **runs on a real PS Vita** in all 14 levels (short runs, not whole levels), mostly between 50 and 60 frames per second. **Release 0.3.1 and earlier do not start on a real console**: they stop at "Loading assets".
+> **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). Since 26 December 2026 the code in this repository **runs on a real PS Vita** in all 14 levels (short runs, not whole levels), at about 57-60 frames per second in the levels measured. **Release 0.3.1 and earlier do not start on a real console**: they stop at "Loading assets".
 
 ## Downloads
 

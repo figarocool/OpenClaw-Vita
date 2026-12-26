@@ -297,6 +297,10 @@ void BaseGameApp::StepLoop() {
 
         uint32 now = SDL_GetTicks();
         uint32 elapsedTime = now - lastTime;
+        if (const uint32 frameTime = Util::TakeFrameTime())
+        {
+            elapsedTime = frameTime;
+        }
         lastTime = now;
 
         // This occurs when recovering program from background or after load
@@ -1626,6 +1630,14 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     }
 
     m_pRenderer = SDL_CreateRenderer(m_pWindow, -1, rendererFlags);
+#ifdef VITA
+    // Chiesto qui e non creando il renderer: la SDL altrimenti lo simula con attese di 16 millesimi invece
+    // di 16,7, e ogni tanto per qualche secondo il gioco scendeva a 40 immagini al secondo
+    if (m_pRenderer)
+    {
+        SDL_RenderSetVSync(m_pRenderer, 1);
+    }
+#endif
     if (m_pRenderer == NULL)
     {
         // Computer senza driver della scheda video o macchina virtuale: disegna il processore

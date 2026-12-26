@@ -1,5 +1,6 @@
 #ifdef VITA
 #include <psp2/display.h>
+#include <psp2/kernel/threadmgr.h>
 #endif
 #include "SpeedLog.h"
 #include <assert.h>
@@ -598,13 +599,63 @@ namespace Util
         return rect;
     }
 
+#ifdef VITA
+    static int s_ShownAt = 0;       // Giro di schermo in cui compare l'ultima immagine consegnata
+    static int s_TakenAt = 0;
+
+    // Solo per le misure: a ogni giro guarda se sullo schermo c'e' ancora l'immagine di prima
+    static int CountRepeatedFrames(void*) {
+        void* pLast = NULL;
+        while (true)
+        {
+            sceDisplayWaitVblankStart();
+            sceKernelDelayThread(5000);
+            SceDisplayFrameBuf frame;
+            memset(&frame, 0, sizeof(frame));
+            frame.size = sizeof(frame);
+            if (sceDisplayGetFrameBuf(&frame, SCE_DISPLAY_SETBUF_IMMEDIATE) >= 0)
+            {
+                if (frame.base == pLast)
+                {
+                    SpeedLog::Get().AddRepeatedFrame();
+                }
+                pLast = frame.base;
+            }
+        }
+        return 0;
+    }
+#endif
+
+    uint32_t TakeFrameTime() {
+#ifdef VITA
+        // I giri di schermo durano tutti uguale: contarli da' un movimento piu' regolare dell'orologio
+        const int frames = s_ShownAt - s_TakenAt;
+        s_TakenAt = s_ShownAt;
+        static double s_Rest = 0;
+        const double time = frames * 1000.0 / 59.94 + s_Rest;
+        s_Rest = time - (int)time;
+        return frames > 0 ? (uint32_t)time : 0;
+#else
+        return 0;
+#endif
+    }
+
     static void ShowFrame(SDL_Renderer* pRenderer) {
         { SpeedLog::Timer timer(SpeedLog::Part_Screen); SDL_RenderPresent(pRenderer); }
 #ifdef VITA
-        // L'attesa della SDL passa da una coda che ogni tanto andava fuori passo: per qualche secondo
-        // il gioco scendeva a 40 immagini al secondo pur avendo bisogno di soli 7 millesimi a immagine
+        // Si lavora con un'immagine di anticipo: se un fotogramma dura piu' di un giro di schermo si mostra
+        // quella di scorta e nessuno se ne accorge. La coda della scheda video ne mostra una per giro
         SpeedLog::Timer timer(SpeedLog::Part_Wait);
-        sceDisplayWaitVblankStart();
+        if (SpeedLog::Get().IsActive())
+        {
+            static SDL_Thread* s_pWatcher = SDL_CreateThread(CountRepeatedFrames, "ripetute", NULL);
+            (void)s_pWatcher;
+        }
+        s_ShownAt = (std::max)(s_ShownAt, sceDisplayGetVcount()) + 1;
+        while (sceDisplayGetVcount() < s_ShownAt - 1)
+        {
+            sceDisplayWaitVblankStart();
+        }
 #endif
     }
 

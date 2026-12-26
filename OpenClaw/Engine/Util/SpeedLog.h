@@ -122,6 +122,9 @@ public:
     }
     void MissSoundBlock() { m_SoundMissed++; }
 
+    // Lo schermo ha mostrato due volte la stessa immagine: e' questo lo scatto che si vede
+    void AddRepeatedFrame() { m_Repeated++; }
+
 private:
     SpeedLog()
     {
@@ -186,7 +189,13 @@ private:
         m_Total += duration;
         m_Longest = (std::max)(m_Longest, duration);
         // Su PC leggere un file non si nota, sulla scheda della Vita si': si scrive comunque
+#ifdef VITA
+        const int repeated = m_Repeated.exchange(0);
+        const bool bJolt = repeated > 0;
+        m_Covered += duration > kJolt && !bJolt;
+#else
         const bool bJolt = duration > kJolt;
+#endif
         if (bJolt || m_WorkCount[Work_File] > 0)
         {
             m_Jolts += bJolt;
@@ -224,11 +233,12 @@ private:
 
         const int blocks = (std::max)(1, (int)m_SoundBlocks);
         const int length = snprintf(line, sizeof(line), "MEDIA %.0f L%d %d,%d %.1f fps, scatti %d, il piu' lungo %.0f; logica %.1f (fisica %.1f, al massimo %.1f, personaggi %.1f) disegno %.1f schermo %.1f+%.1f; "
-            "audio %.1f ms a blocco, il piu' lungo %.1f, buchi %d, saltati %d\n",
+            "audio %.1f ms a blocco, il piu' lungo %.1f, buchi %d, saltati %d; lunghi ma coperti %d\n",
             SDL_GetTicks() / 1000.0, m_Level, m_X, m_Y, m_Frames * 1000000.0 / m_Total, m_Jolts, m_Longest / 1000, m_Sums[Part_Logic] / m_Frames / 1000,
             m_Sums[Part_Physics] / m_Frames / 1000, m_Peaks[Part_Physics] / 1000, m_Sums[Part_Actors] / m_Frames / 1000,
             (m_Sums[Part_Drawing] - m_Sums[Part_Screen] - m_Sums[Part_Wait]) / m_Frames / 1000, m_Sums[Part_Screen] / m_Frames / 1000,
-            m_Sums[Part_Wait] / m_Frames / 1000, (int)m_SoundTime / 1000.0 / blocks, (int)m_SoundLongest / 1000.0, (int)m_SoundHoles, (int)m_SoundMissed);
+            m_Sums[Part_Wait] / m_Frames / 1000, (int)m_SoundTime / 1000.0 / blocks, (int)m_SoundLongest / 1000.0, (int)m_SoundHoles, (int)m_SoundMissed, m_Covered);
+        m_Covered = 0;
         m_Text.append(line, length);
         m_SoundTime = m_SoundLongest = m_SoundHoles = m_SoundMissed = m_SoundBlocks = 0;
         m_Total = m_Longest = 0;
@@ -252,6 +262,8 @@ private:
     int m_WorkCount[Work_Count] = {};
     double m_WorkTime[Work_Count] = {}, m_WorkLongest[Work_Count] = {};
     std::string m_WorkName[Work_Count];
+    std::atomic<int> m_Repeated{0};
+    int m_Covered = 0;
     Uint64 m_SoundStart = 0;
     std::atomic<int> m_SoundTime{0}, m_SoundLongest{0}, m_SoundHoles{0}, m_SoundMissed{0}, m_SoundBlocks{0};
 };

@@ -1012,6 +1012,23 @@ std::vector<BaseGameLogic::UpdateEntry>::iterator BaseGameLogic::FindInUpdateLis
     return found != m_UpdateList.end() && found->id == actorId ? found : m_UpdateList.end();
 }
 
+std::vector<Actor*> BaseGameLogic::GetActorsNear(const Point& position, double distanceX, double distanceY) const
+{
+    // Se qualcuno e' stato spostato nel sonno in questo fotogramma, la sua riga non e' ancora aggiornata
+    const bool bPlacesValid = PositionComponent::GetMovedSleepers().empty();
+    std::vector<Actor*> actors;
+    for (const UpdateEntry& entry : m_UpdateList)
+    {
+        if (entry.pActor == NULL || (bPlacesValid && entry.bSleeping &&
+            (fabs(entry.x - position.x) > distanceX || fabs(entry.y - position.y) > distanceY)))
+        {
+            continue;
+        }
+        actors.push_back(entry.pActor);
+    }
+    return actors;
+}
+
 void BaseGameLogic::RemoveFromUpdateList(uint32 actorId)
 {
     auto found = FindInUpdateList(actorId);

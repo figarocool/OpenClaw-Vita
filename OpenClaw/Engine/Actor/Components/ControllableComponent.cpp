@@ -684,10 +684,10 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
     feet = 0;
     const Point claw = m_pPositionComponent->GetPosition();
     const bool bRight = m_Direction == Direction_Right;
-    for (const auto& entry : g_pApp->GetGameLogic()->GetActors())
+    // Guardare tutti i 4000 oggetti del livello a ogni colpo di spada durava 4 millesimi sulla Vita
+    for (Actor* pActor : g_pApp->GetGameLogic()->GetActorsNear(claw, 400, 100))
     {
-        Actor* pActor = entry.second.get();
-        if (!pActor || pActor->GetGUID() == m_pOwner->GetGUID() || !pActor->GetPositionComponent())
+        if (pActor->GetGUID() == m_pOwner->GetGUID() || !pActor->GetPositionComponent())
         {
             continue;
         }

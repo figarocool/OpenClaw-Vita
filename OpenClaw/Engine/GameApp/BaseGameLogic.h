@@ -100,6 +100,9 @@ public:
     void SetLevelTime(uint32 levelTime) { m_LevelTime = levelTime; }
     int GetActorCount() const { return (int)m_ActorMap.size(); }
     const ActorMap& GetActors() const { return m_ActorMap; }
+    // Chi puo' trovarsi a meno di quella distanza, nello stesso ordine di GetActors. Chi dorme lontano e' gia'
+    // escluso; per gli altri la distanza vera va controllata
+    std::vector<Actor*> GetActorsNear(const Point& position, double distanceX, double distanceY) const;
 
     StrongActorPtr FindActorByName(const std::string& name, bool bIsUnique);
     ActorList FindActorByName(const std::string& name);

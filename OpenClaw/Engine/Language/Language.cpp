@@ -245,6 +245,11 @@ int Language::GetOriginalWidth(const std::string& imagePath)
     return pEntry ? pEntry->width : -1;
 }
 
+bool Language::CanTranslate()
+{
+    return s_bCanTranslate;
+}
+
 int Language::GetId()
 {
     return s_Language;

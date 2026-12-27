@@ -3,6 +3,7 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
+#include <functional>
 #include <vector>
 
 #include <libwap.h>
@@ -29,6 +30,8 @@ public:
     // Finche' ci sono il titolo o la pergamena il menu non ascolta i comandi
     bool IsBusy() const { return m_Phase != Phase_Menu; }
     void Skip();
+    // La pergamena si chiude e si riapre su un'altra pagina. pFrom e pTo: cartelle dei suoni, come "MENU" o "HELP"
+    void ChangePage(const std::string& from, const std::string& to, std::function<void()> onClosed, std::function<void()> onOpened);
 
     // Parte della pagina da disegnare, in punti da 640x480; false se la pagina non si vede
     bool GetVisiblePart(int& left, int& right) const;
@@ -44,7 +47,7 @@ public:
     static WapPal* GetMenuPalette();
 
 private:
-    enum Phase { Phase_TitleOpens, Phase_Title, Phase_TitleFades, Phase_TitleCloses, Phase_MenuOpens, Phase_Menu };
+    enum Phase { Phase_TitleOpens, Phase_Title, Phase_TitleFades, Phase_TitleCloses, Phase_MenuOpens, Phase_PageCloses, Phase_PageOpens, Phase_Menu };
     enum ClawState { Claw_Waits, Claw_Chooses, Claw_Walks, Claw_Stands };
 
     typedef std::vector<shared_ptr<Image> > Images;
@@ -71,6 +74,7 @@ private:
     };
 
     void SetPhase(Phase phase);
+    bool IsRolling() const;
     void StartMusic();
     void PlayMenuSound(const char* pSound);
     void UpdateMusic(uint32 msDiff);
@@ -85,6 +89,10 @@ private:
     bool m_bInGame;
     SDL_Renderer* m_pRenderer;
     Phase m_Phase;
+    std::string m_FromPage;
+    std::string m_ToPage;
+    std::function<void()> m_OnClosed;
+    std::function<void()> m_OnOpened;
     uint32 m_PhaseTime;
 
     Images m_Cursor;

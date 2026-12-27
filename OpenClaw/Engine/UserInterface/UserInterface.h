@@ -125,6 +125,7 @@ typedef std::map<MenuPage, shared_ptr<ScreenElementMenuPage>> MenuPageMap;
 
 // This encapsulates menu background and its children (buttons)
 class MenuEffects;
+class Credits;
 
 class ScreenElementMenu : public IScreenElement
 {
@@ -153,6 +154,9 @@ public:
 
 private:
     void SwitchPageDelegate(IEventDataPtr pEventData);
+    void ShowPage(MenuPage page);
+    // L'aiuto e i titoli prendono tutto lo schermo, senza monete, Claw e sciabola
+    bool IsFullPage(MenuPage page) const;
     void OpenDialogDelegate(IEventDataPtr pEventData);
     void ModifyMenuItemVisibilityDelegate(IEventDataPtr pEventData);
     void ModifyMenuItemStateDelegate(IEventDataPtr pEventData);
@@ -174,6 +178,7 @@ private:
     shared_ptr<ScreenElementMenuPage> m_pActiveMenuPage;
     // Solo nel menu principale
     shared_ptr<MenuEffects> m_pEffects;
+    shared_ptr<Credits> m_pCredits;
     // Pagine aperte, dalla prima a quella che si vede
     std::vector<MenuPage> m_OpenedPages;
 };

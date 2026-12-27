@@ -228,6 +228,21 @@ void MenuEffects::Skip()
     }
 }
 
+void MenuEffects::ChangePage(const std::string& from, const std::string& to, std::function<void()> onClosed, std::function<void()> onOpened)
+{
+    LoadParchment();
+    m_FromPage = from;
+    m_ToPage = to;
+    m_OnClosed = onClosed;
+    m_OnOpened = onOpened;
+    if (m_pMusic)
+    {
+        g_pApp->GetAudio()->StopSound(m_pMusic.get());
+        m_pMusic.reset();
+    }
+    SetPhase(Phase_PageCloses);
+}
+
 void MenuEffects::SetPhase(Phase phase)
 {
     m_Phase = phase;
@@ -262,8 +277,18 @@ void MenuEffects::SetPhase(Phase phase)
             m_pTitleSound.reset();
             PlayMenuSound("/STATES/MENU/SOUNDS/UNROLL.WAV");
             break;
+        case Phase_PageCloses:
+            PlayMenuSound(("/STATES/" + m_FromPage + "/SOUNDS/ROLLUP.WAV").c_str());
+            break;
+        case Phase_PageOpens:
+            PlayMenuSound(("/STATES/" + m_ToPage + "/SOUNDS/UNROLL.WAV").c_str());
+            break;
         case Phase_Menu:
-            StartMusic();
+            // Le altre pagine hanno la loro musica, o nessuna
+            if (m_ToPage.empty() || m_ToPage == "MENU")
+            {
+                StartMusic();
+            }
             break;
         default:
             break;
@@ -331,8 +356,28 @@ void MenuEffects::Update(uint32 msDiff)
         case Phase_MenuOpens:
             if (m_PhaseTime >= ROLL_TIME) SetPhase(Phase_Menu);
             return;
+        case Phase_PageCloses:
+            if (m_PhaseTime >= ROLL_TIME)
+            {
+                m_OnClosed();
+                SetPhase(Phase_PageOpens);
+            }
+            return;
+        case Phase_PageOpens:
+            if (m_PhaseTime >= ROLL_TIME)
+            {
+                SetPhase(Phase_Menu);
+                m_OnOpened();
+            }
+            return;
         case Phase_Menu:
             break;
+    }
+
+    // Durante l'aiuto e i titoli il resto del menu non c'e'
+    if (!m_ToPage.empty() && m_ToPage != "MENU")
+    {
+        return;
     }
 
     m_CursorAnimation.Advance(msDiff);
@@ -492,18 +537,23 @@ void MenuEffects::LoadParchment()
     }
 }
 
+bool MenuEffects::IsRolling() const
+{
+    return m_Phase != Phase_Menu && m_Phase != Phase_Title && m_Phase != Phase_TitleFades;
+}
+
 // Quanto sono lontani dal centro i due rotoli
 int MenuEffects::GetParchmentStep() const
 {
     const int step = (int)(std::min)(m_PhaseTime, ROLL_TIME) * ROLL_STEPS / ROLL_TIME;
-    return m_Phase == Phase_TitleCloses ? ROLL_STEPS - step : step;
+    return m_Phase == Phase_TitleCloses || m_Phase == Phase_PageCloses ? ROLL_STEPS - step : step;
 }
 
 bool MenuEffects::GetVisiblePart(int& left, int& right) const
 {
     left = 0;
     right = PAGE_WIDTH;
-    if (m_Phase == Phase_TitleOpens || m_Phase == Phase_TitleCloses || m_Phase == Phase_MenuOpens)
+    if (IsRolling())
     {
         const int step = GetParchmentStep();
         left = PAGE_WIDTH / 2 - step;
@@ -653,7 +703,7 @@ void MenuEffects::RenderSmallText(const Point& scale)
 
 void MenuEffects::Render(const Point& scale, const SDL_Rect& items, const SDL_Rect& chosen, bool bNarrow)
 {
-    if (m_Phase == Phase_TitleOpens || m_Phase == Phase_TitleCloses || m_Phase == Phase_MenuOpens)
+    if (IsRolling())
     {
         RenderParchment(scale);
         return;

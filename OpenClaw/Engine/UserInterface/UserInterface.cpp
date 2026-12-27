@@ -1,4 +1,5 @@
 #include "UserInterface.h"
+#include "Credits.h"
 #include "Dialogs.h"
 #include "GameDialogs.h"
 #include "MenuEffects.h"
@@ -583,6 +584,10 @@ void ScreenElementMenu::VOnUpdate(uint32 msDiff)
     {
         m_pEffects->Update(msDiff);
     }
+    if (m_pCredits)
+    {
+        m_pCredits->Update(msDiff);
+    }
 
     if (m_MenuType == MenuType_MainMenu)
     {
@@ -623,6 +628,8 @@ shared_ptr<ScreenElementMenu> ScreenElementMenu::Recreate(TiXmlElement* pMenuDat
     }
     pMenu->m_OpenedPages = m_OpenedPages;
     pMenu->m_bIsVisible = m_bIsVisible;
+    // Musica, Claw e monete continuano da dove sono
+    pMenu->m_pEffects = m_pEffects;
     return pMenu;
 }
 
@@ -661,13 +668,20 @@ void ScreenElementMenu::VOnRender(uint32 msDiff)
 
             assert(m_pActiveMenuPage);
             m_pActiveMenuPage->VOnRender(msDiff);
+            if (m_pCredits)
+            {
+                m_pCredits->Render(g_MenuScale);
+            }
         }
     }
 
     if (m_pEffects)
     {
         SDL_RenderSetClipRect(m_pRenderer, NULL);
+    }
 
+    if (m_pEffects && (m_pEffects->IsBusy() || !IsFullPage(m_OpenedPages.back())))
+    {
         SDL_Rect items, chosen;
         const bool bNarrow = m_pActiveMenuPage->GetChoiceRects(items, chosen);
         m_pEffects->Render(g_MenuScale, items, chosen, bNarrow);
@@ -697,6 +711,11 @@ bool ScreenElementMenu::VOnEvent(SDL_Event& evt)
     }
 
     if (m_MenuType == MenuType_MainMenu && DialogStack::Get().OnEvent(evt, g_MenuScale))
+    {
+        return true;
+    }
+
+    if (m_pCredits && m_pCredits->OnEvent(evt, g_MenuScale))
     {
         return true;
     }
@@ -859,27 +878,59 @@ void ScreenElementMenu::SwitchPageDelegate(IEventDataPtr pEventData)
     shared_ptr<EventData_Menu_SwitchPage> pCastEventData = 
         static_pointer_cast<EventData_Menu_SwitchPage>(pEventData);
 
-    MenuPage pageType = StringToMenuPageEnum(pCastEventData->GetNewPageName());
-    auto findIt = m_MenuPageMap.find(pageType);
-    if (findIt != m_MenuPageMap.end())
+    const MenuPage newPage = StringToMenuPageEnum(pCastEventData->GetNewPageName());
+    if (m_MenuPageMap.find(newPage) == m_MenuPageMap.end())
     {
-        m_pActiveMenuPage = findIt->second;
+        LOG_ERROR("Could not switch to page: " + pCastEventData->GetNewPageName() + ", Probably not implemented yet");
+        return;
+    }
 
-        // Tornando indietro resta scelta la voce da cui si era partiti
-        auto openedIt = std::find(m_OpenedPages.begin(), m_OpenedPages.end(), pageType);
-        if (openedIt != m_OpenedPages.end())
+    const MenuPage oldPage = m_OpenedPages.back();
+    if (!IsFullPage(newPage) && !IsFullPage(oldPage))
+    {
+        ShowPage(newPage);
+        return;
+    }
+    // Da e verso le pagine intere si passa con la pergamena
+    auto getFolder = [](MenuPage page) { return page == MenuPage_Credits ? "CREDITS" : page == MenuPage_Help ? "HELP" : "MENU"; };
+    if (m_pCredits)
+    {
+        m_pCredits->Stop();
+    }
+    m_pEffects->ChangePage(getFolder(oldPage), getFolder(newPage),
+        [this, newPage]()
         {
-            m_OpenedPages.erase(openedIt + 1, m_OpenedPages.end());
-        }
-        else
+            ShowPage(newPage);
+            m_pCredits.reset(newPage == MenuPage_Credits ? new Credits(m_pRenderer) : NULL);
+        },
+        [this]()
         {
-            m_OpenedPages.push_back(pageType);
-            m_pActiveMenuPage->OnPageLoaded();
-        }
+            if (m_pCredits)
+            {
+                m_pCredits->Start();
+            }
+        });
+}
+
+bool ScreenElementMenu::IsFullPage(MenuPage page) const
+{
+    return m_MenuType == MenuType_MainMenu && m_pEffects && (page == MenuPage_Help || page == MenuPage_Credits);
+}
+
+void ScreenElementMenu::ShowPage(MenuPage page)
+{
+    m_pActiveMenuPage = m_MenuPageMap[page];
+
+    // Tornando indietro resta scelta la voce da cui si era partiti
+    auto openedIt = std::find(m_OpenedPages.begin(), m_OpenedPages.end(), page);
+    if (openedIt != m_OpenedPages.end())
+    {
+        m_OpenedPages.erase(openedIt + 1, m_OpenedPages.end());
     }
     else
     {
-        LOG_ERROR("Could not switch to page: " + pCastEventData->GetNewPageName() + ", Probably not implemented yet");
+        m_OpenedPages.push_back(page);
+        m_pActiveMenuPage->OnPageLoaded();
     }
 }
 

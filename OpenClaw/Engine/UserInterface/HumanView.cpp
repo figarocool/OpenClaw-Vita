@@ -1072,10 +1072,6 @@ void HumanView::RecreateMenu()
             }
         }
         pOldMenu = pMenu;
-        if (!m_pIngameMenu)
-        {
-            m_pMenu->OnEnter(false);
-        }
     }
     if (m_pIngameMenu)
     {

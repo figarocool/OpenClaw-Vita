@@ -26,6 +26,8 @@ namespace Language
     // "en", "it", "fr" oppure "es"
     const std::string& GetCode();
     bool IsEnglish();
+    // Si possono comporre scritte dorate con le lettere del gioco
+    bool CanTranslate();
 
     // La frase tradotta, o la stessa se manca la traduzione
     const std::string& Translate(const std::string& text);

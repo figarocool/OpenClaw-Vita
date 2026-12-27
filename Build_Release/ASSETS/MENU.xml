@@ -916,6 +916,20 @@
                 <PageName>MenuPage_Main</PageName>
             </GeneratedEvent>
         </KeyboardEvent>
+        <KeyboardEvent>
+            <KeyType>Space</KeyType>
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Main</PageName>
+            </GeneratedEvent>
+        </KeyboardEvent>
+        <KeyboardEvent>
+            <KeyType>Enter</KeyType>
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Main</PageName>
+            </GeneratedEvent>
+        </KeyboardEvent>
     </MenuPage>
 
     <!-- HELP TOUCHSCREEN PAGE -->
@@ -2644,6 +2658,7 @@
     <!-- CREDITS PAGE -->
     <MenuPage>
         <PageName>MenuPage_Credits</PageName>
+        <BackgroundImage>/STATES/CREDITS/SCREENS/CREDITS.PCX</BackgroundImage>
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
@@ -2651,33 +2666,20 @@
                 <PageName>MenuPage_Main</PageName>
             </GeneratedEvent>
         </KeyboardEvent>
-        <MenuItem>
-            <Name>CREDITS_IMAGE_PETR</Name>
-            <Type>Text</Type>
-            <State>Disabled</State>
-            <DisabledImage>/CREDITS/credits_ja.png</DisabledImage>
-            <Position x="44" y="150" />
-        </MenuItem>
-        <MenuItem>
-            <Name>CREDITS_IMAGE_PETR</Name>
-            <Type>Text</Type>
-            <State>Disabled</State>
-            <DisabledImage>/CREDITS/credits_pavel.png</DisabledImage>
-            <Position x="340" y="150" />
-        </MenuItem>
-        <MenuItem>
-            <Name>BACK_BUTTON</Name>
-            <Type>Button</Type>
-            <Hotkey lang="pl">P</Hotkey>
-            <State>Active</State>
-            <InactiveImage>/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/SAVE/001_PREVIOUSMENU.PCX</InactiveImage>
-            <ActiveImage>/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/SAVE/002_PREVIOUSMENU.PCX</ActiveImage>
-            <Position x="266" y="420" />
+        <KeyboardEvent>
+            <KeyType>Space</KeyType>
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Main</PageName>
             </GeneratedEvent>
-        </MenuItem>
+        </KeyboardEvent>
+        <KeyboardEvent>
+            <KeyType>Enter</KeyType>
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Main</PageName>
+            </GeneratedEvent>
+        </KeyboardEvent>
     </MenuPage>
 
     <!-- QUIT GAME PAGE -->

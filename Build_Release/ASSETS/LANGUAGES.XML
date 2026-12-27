@@ -519,6 +519,11 @@
         <Row it="-|RIDUCI L'AREA DI GIOCO" fr="-|REDUIRE LA ZONE DE JEU" es="-|REDUCIR LA ZONA DE JUEGO" />
         <Row it="F1|AIUTO" fr="F1|AIDE" es="F1|AYUDA" />
     </Help>
+    <Text en="THANKS TO" it="GRAZIE" fr="MERCI" es="GRACIAS" />
+    <Text en="THE PROGRAMMERS" it="AI PROGRAMMATORI" fr="AUX PROGRAMMEURS" es="A LOS PROGRAMADORES" />
+    <Text en="PORTING COMPLETED BY" it="PORTING FINITO DA" fr="PORTAGE TERMINÉ PAR" es="PORT TERMINADO POR" />
+    <Text en="OpenClaw, Captain Claw written again from scratch" it="OpenClaw, Captain Claw riscritto da capo" fr="OpenClaw, Captain Claw réécrit de zéro" es="OpenClaw, Captain Claw reescrito desde cero" />
+    <Text en="The first version for PlayStation Vita" it="La prima versione per PlayStation Vita" fr="La première version pour PlayStation Vita" es="La primera versión para PlayStation Vita" />
     <Text en="Load Custom Level" it="Carica livello speciale" fr="Charger un autre niveau" es="Cargar otro nivel" />
     <Text en="Name:" it="Nome:" fr="Nom :" es="Nombre:" />
     <Text en="Author:" it="Autore:" fr="Auteur :" es="Autor:" />

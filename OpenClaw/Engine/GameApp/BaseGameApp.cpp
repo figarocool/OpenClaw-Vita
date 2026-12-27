@@ -56,6 +56,7 @@ TiXmlDocument CreateDefaultConfig();
 
 BaseGameApp* g_pApp = NULL;
 
+// Qui e' tutto vuoto: il lavoro lo fa Initialize
 BaseGameApp::BaseGameApp()
 {
     g_pApp = this;
@@ -476,6 +477,7 @@ void BaseGameApp::StepLoop() {
     }
 }
 
+// Un giro del gioco. Nel browser si chiama cosi' a ogni fotogramma
 void Loop(void *instance) {
     auto self = static_cast<BaseGameApp*>(instance);
     self->StepLoop();
@@ -1022,6 +1024,7 @@ void BaseGameApp::SetWindowSize(int width, int height, double scale)
     GetHumanView()->GetCamera()->SetScale(1, 1);
 }
 
+// La schermata di chi gioca, NULL se non c'e'
 HumanView* BaseGameApp::GetHumanView() const
 {
     HumanView *pView = NULL;
@@ -1062,6 +1065,7 @@ static const MenuOption s_MenuOptions[] =
     { "Language", &GameOptions::language, false }
 };
 
+// Il valore di un'opzione del menu, NULL se il nome non esiste
 int* BaseGameApp::GetMenuOption(const std::string& name)
 {
     for (const MenuOption& option : s_MenuOptions)
@@ -1074,6 +1078,7 @@ int* BaseGameApp::GetMenuOption(const std::string& name)
     return NULL;
 }
 
+// Legge le opzioni del menu e corregge i valori impossibili
 void BaseGameApp::ReadMenuOptions(TiXmlElement* pElem, bool bAudio)
 {
     for (const MenuOption& option : s_MenuOptions)
@@ -1461,6 +1466,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     return true;
 }
 
+// Scrive un testo nell'XML, creando la voce se manca
 static void SetXmlChildElementText(TiXmlElement* pParentElem, const char* elemName, const std::string& value)
 {
     TiXmlElement* pElem = pParentElem->FirstChildElement(elemName);
@@ -1474,6 +1480,7 @@ static void SetXmlChildElementText(TiXmlElement* pParentElem, const char* elemNa
     pElem->LinkEndChild(new TiXmlText(value.c_str()));
 }
 
+// Trova una voce dell'XML, creandola se manca
 static TiXmlElement* GetOrCreateXmlChildElement(TiXmlElement* pParentElem, const char* elemName)
 {
     TiXmlElement* pElem = pParentElem->FirstChildElement(elemName);
@@ -1972,6 +1979,7 @@ void BaseGameApp::ApplyScreenFormat()
     }
 }
 
+// Accende i comandi a tocco, se sono attivi nelle opzioni
 bool BaseGameApp::InitializeTouchManager(GameOptions& gameOptions)
 {
     auto& touchScreenConfig = GetControlOptions()->touchScreen;
@@ -2238,6 +2246,7 @@ bool BaseGameApp::ReadLevelMetadata(GameOptions& gameOptions)
     return true;
 }
 
+// Nome e altri dati di un livello, NULL se non esiste
 const shared_ptr<LevelMetadata> BaseGameApp::GetLevelMetadata(int levelNumber) const
 {
     auto findIt = m_LevelMetadataMap.find(levelNumber);
@@ -2276,6 +2285,7 @@ uint32 BaseGameApp::GetWindowFlags()
     return SDL_GetWindowFlags(m_pWindow);
 }
 
+// Unisce due XML: i valori del secondo vanno sopra quelli del primo
 class TiXmlMergeVisitor : public TiXmlVisitor
 {
 public:
@@ -2389,6 +2399,7 @@ TiXmlElement* BaseGameApp::GetActorPrototypeElem(ActorPrototype proto)
     return pMerged->Clone()->ToElement();
 }
 
+// L'attore gia' preparato, da usare cosi' com'e'
 TiXmlElement* BaseGameApp::GetReusableActorElem(ActorPrototype proto)
 {
     TiXmlElement*& pElem = m_ReusableActorMap[proto];
@@ -2399,6 +2410,7 @@ TiXmlElement* BaseGameApp::GetReusableActorElem(ActorPrototype proto)
     return pElem;
 }
 
+// Prepara prima gli attori del livello, cosi' non si perde tempo durante il gioco
 void BaseGameApp::PrepareLevelActors(int level)
 {
     const std::string prefix = "ActorPrototype_Level" + ToStr(level) + "_";
@@ -2412,6 +2424,7 @@ void BaseGameApp::PrepareLevelActors(int level)
     }
 }
 
+// Libera gli attori preparati
 void BaseGameApp::ClearPrototypeCopies()
 {
     for (auto* pMap : { &m_MergedPrototypeMap, &m_ReusableActorMap })
@@ -2504,6 +2517,7 @@ TiXmlElement* CreateDefaultDisplayConfig()
     return display;
 }
 
+// Opzioni del suono quando il file non c'e'
 TiXmlElement* CreateDefaultAudioConfig()
 {
     TiXmlElement* audio = new TiXmlElement("Audio");
@@ -2519,6 +2533,7 @@ TiXmlElement* CreateDefaultAudioConfig()
     return audio;
 }
 
+// Caratteri da usare quando mancano nelle opzioni
 TiXmlElement* CreateDefaultFontConfig()
 {
     TiXmlElement* font = new TiXmlElement("Font");
@@ -2529,6 +2544,7 @@ TiXmlElement* CreateDefaultFontConfig()
     return font;
 }
 
+// Dove cercare i file del gioco quando il file di configurazione non lo dice
 TiXmlElement* CreateDefaultAssetsConfig()
 {
     TiXmlElement* assets = new TiXmlElement("Assets");
@@ -2600,6 +2616,7 @@ TiXmlDocument BaseGameApp::CreateAndReturnDefaultConfig(const char* inConfigFile
     return xmlConfig;
 }
 
+// Cambia chi riceve i gesti sullo schermo
 void BaseGameApp::RegisterTouchRecognizers(ITouchHandler &touchHandler) {
     if (m_pTouchManager) {
         m_pTouchManager->RemoveAllRecognizers();

@@ -139,6 +139,7 @@ void Audio::Terminate()
 #endif //MIDI_RPC
 }
 
+// Dati della musica da far partire
 struct _MusicInfo
 {
     _MusicInfo(const char* pData, size_t size, bool isLooping, int volume)
@@ -312,6 +313,7 @@ int Audio::GetMusicVolume()
     return ceil(((float)m_MusicVolume / (float)MIX_MAX_VOLUME) * 100.0f);
 }
 
+// Fa sentire un suono WAV che sta in memoria
 bool Audio::PlaySound(const char* soundData, size_t soundSize, const SoundProperties& soundProperties)
 {
     SDL_RWops* soundRwOps = SDL_RWFromMem((void*)soundData, soundSize);
@@ -362,6 +364,7 @@ bool Audio::PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties)
     return true;
 }
 
+// Dal volume in percentuale a quanto e' forte davvero: l'orecchio non sente a passi uguali
 float Audio::PercentToGain(int percent)
 {
     if (percent <= 0)
@@ -371,6 +374,7 @@ float Audio::PercentToGain(int percent)
     return percent >= 100 ? 1.0f : (float)pow(percent / 100.0, 0.5 * log2(10.0));
 }
 
+// Sposta il suono verso sinistra o verso destra
 void Audio::SetChannelPan(int channel, int pan)
 {
 #ifndef __EMSCRIPTEN__
@@ -383,6 +387,7 @@ void Audio::SetChannelPan(int channel, int pan)
 #endif
 }
 
+// Volume dei suoni, da 0 a 100
 void Audio::SetSoundVolume(int volumePercentage)
 {
     volumePercentage = min(volumePercentage, 100);
@@ -403,6 +408,7 @@ int Audio::GetSoundVolume()
     return ceil(((float)m_SoundVolume / (float)MIX_MAX_VOLUME) * 100.0f);
 }
 
+// Ferma suoni e musica, subito o abbassandoli
 void Audio::StopAllSounds(int fadeTime)
 {
     if (fadeTime > 0)
@@ -416,6 +422,7 @@ void Audio::StopAllSounds(int fadeTime)
     StopMusic();
 }
 
+// Ferma un suono dovunque si stia sentendo
 void Audio::StopSound(Mix_Chunk* pSound)
 {
     for (int i = 0; pSound != NULL && i < Mix_AllocateChannels(-1); i++)
@@ -443,6 +450,7 @@ void Audio::ResumeAllSounds()
 #endif //MIDI_RPC
 }
 
+// Accende o spegne i suoni
 void Audio::SetSoundActive(bool active)
 { 
     if (m_bSoundOn == active)
@@ -463,6 +471,7 @@ void Audio::SetSoundActive(bool active)
     m_bSoundOn = active; 
 }
 
+// Accende o spegne la musica
 void Audio::SetMusicActive(bool active)
 { 
     if (m_bMusicOn == active)
@@ -502,6 +511,7 @@ bool Audio::InitializeMidiRPC(const std::string& midiRpcServerPath)
     return true;
 }
 
+// Solo su Windows: avvia il programma che suona la musica
 bool Audio::InitializeMidiRPCServer(const std::string& midiRpcServerPath)
 {
     STARTUPINFO si = { sizeof(si) };
@@ -522,6 +532,7 @@ bool Audio::InitializeMidiRPCServer(const std::string& midiRpcServerPath)
     return (doneCreateProc != 0);
 }
 
+// Solo su Windows: si collega al programma che suona la musica
 bool Audio::InitializeMidiRPCClient()
 {
     RPC_STATUS rpcStatus;
@@ -571,6 +582,7 @@ bool Audio::InitializeMidiRPCClient()
     return true;
 }
 
+// Aspetta che il programma della musica risponda
 bool Audio::IsRPCServerListening()
 {
     if (!m_bIsClientInitialized || !m_bIsServerInitialized)
@@ -591,6 +603,7 @@ bool Audio::IsRPCServerListening()
     return true;
 }
 
+// Solo su Windows: chiude il programma della musica
 void Audio::TerminateMidiRPC()
 {
     RpcTryExcept

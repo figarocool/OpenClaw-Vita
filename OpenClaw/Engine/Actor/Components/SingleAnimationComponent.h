@@ -5,6 +5,7 @@
 #include "../ActorComponent.h"
 #include "AnimationComponent.h"
 
+// Attore che fa vedere un'animazione e sparisce: esplosioni, scintille
 class SingleAnimationComponent : public ActorComponent, public AnimationObserver
 {
 public:

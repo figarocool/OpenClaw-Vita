@@ -19,6 +19,7 @@ Touch_Event JoystickRecognizer::VGetEvent(SDL_FingerID finger) {
 
 }
 
+// A che punto e' il gesto di quel dito
 RecognizerState JoystickRecognizer::VGetState(SDL_FingerID finger) {
     if (m_Candidates.find(finger) != m_Candidates.end()) {
         return RecognizerState::Recognizing;
@@ -36,6 +37,7 @@ void JoystickRecognizer::VFingerDetached(SDL_FingerID finger) {
     m_Events.erase(finger);
 }
 
+// Il dito tocca: potrebbe diventare una levetta
 RecognizerState JoystickRecognizer::VOnFingerDown(const SDL_TouchFingerEvent &evt) {
     if (m_ThresholdTime == 0 || m_ThresholdDistance == 0) {
         m_Events[evt.fingerId] = std::make_pair(EventData{evt, evt}, EventState::MOVE_READY);
@@ -79,6 +81,7 @@ RecognizerState JoystickRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &
     return RecognizerState::Failed;
 }
 
+// Il dito si alza: la levetta torna al centro
 RecognizerState JoystickRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     auto it = m_Events.find(evt.fingerId);
     if (it != m_Events.end()) {
@@ -104,6 +107,7 @@ void JoystickRecognizer::VOnUpdate() {
     }
 }
 
+// Dallo stato della levetta a quello di un gesto qualsiasi
 RecognizerState JoystickRecognizer::RecognizerStateByEventState(JoystickRecognizer::EventState eventState) {
     switch (eventState) {
         case EventState::MOVE_READY:

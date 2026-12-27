@@ -54,6 +54,7 @@ bool Actor::Init(TiXmlElement* data)
     return true;
 }
 
+// Chiamata quando tutti i componenti sono stati aggiunti
 void Actor::PostInit()
 {
     m_pPositionComponent = MakeStrongPtr(GetComponent<PositionComponent>(PositionComponent::g_Name));
@@ -65,6 +66,7 @@ void Actor::PostInit()
     }
 }
 
+// Chiamata dopo PostInit, quando gli altri componenti sono gia' pronti
 void Actor::PostPostInit()
 {
     for (auto &component : _components)
@@ -84,6 +86,7 @@ void Actor::Destroy()
     _components.clear();
 }
 
+// Fa andare avanti i componenti. Quelli che non ne hanno piu' bisogno escono dalla lista
 void Actor::Update(uint32 msDiff)
 {
     bool bIdle = false;
@@ -103,6 +106,7 @@ void Actor::Update(uint32 msDiff)
     }
 }
 
+// Vero se l'attore e' abbastanza vicino all'inquadratura da essere aggiornato
 bool Actor::IsInZone(double cameraX, double cameraY)
 {
     if (!m_pPositionComponent)
@@ -113,6 +117,7 @@ bool Actor::IsInZone(double cameraX, double cameraY)
     return fabs(position.x - cameraX) <= m_ZoneWidth && fabs(position.y - cameraY) <= m_ZoneHeight;
 }
 
+// Addormenta gli attori lontani togliendoli anche dalla fisica, e li risveglia
 void Actor::SetSleeping(bool bSleeping)
 {
     if (m_bSleeping == bSleeping)
@@ -162,6 +167,7 @@ void Actor::AddComponent(StrongActorComponentPtr component)
     }
 }
 
+// Il livello e' tutto caricato: adesso i componenti possono cercare gli altri attori
 void Actor::OnWorldFinishedLoading()
 {
     for (const auto& componentPair : _components)

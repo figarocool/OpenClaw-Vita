@@ -120,6 +120,7 @@ PrimeSearch::PrimeSearch(int elements)
         skip++;
 }
 
+// Il prossimo elemento a caso, -1 se sono finiti
 int PrimeSearch::GetNext(bool restart)
 {
     if (restart)

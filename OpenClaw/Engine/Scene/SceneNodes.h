@@ -23,6 +23,7 @@ class MovementController;
 class BaseRenderComponent;
 class SceneNodeProperties;
 
+// Qualcosa da disegnare
 class ISceneNode
 {
 public:
@@ -47,6 +48,7 @@ public:
     virtual int32 GetZCoord() const = 0;
 };
 
+// Posizione, ordine e attore di un nodo
 class SceneNodeProperties
 {
     friend class SceneNode;
@@ -72,6 +74,7 @@ protected:
 
 typedef std::vector <shared_ptr<ISceneNode>> SceneNodeList;
 
+// Un nodo con i suoi figli
 class SceneNode : public ISceneNode
 {
 public:
@@ -123,6 +126,7 @@ protected:
 
 typedef std::map<uint32, shared_ptr<ISceneNode>> SceneActorMap;
 
+// Il nodo da cui parte tutto, con un gruppo per ogni piano
 class RootNode : public SceneNode
 {
 public:
@@ -133,6 +137,7 @@ public:
     virtual bool VIsVisible(Scene* pScene) const override { return true; }
 };
 
+// Divide il livello in riquadri, per disegnare solo quelli che si vedono
 class GridNode : public SceneNode
 {
 public:
@@ -168,6 +173,7 @@ protected:
     const int m_MaxRowCount, m_MaxColumnCount;
 };
 
+// L'inquadratura. Di solito segue Claw
 class CameraNode : public SceneNode
 {
 public:

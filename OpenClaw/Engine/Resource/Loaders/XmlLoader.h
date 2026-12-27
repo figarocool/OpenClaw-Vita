@@ -4,6 +4,7 @@
 #include <tinyxml.h>
 #include "../ResourceCache.h"
 
+// Un XML tenuto in memoria
 class XmlResourceExtraData : public IResourceExtraData
 {
 public:
@@ -15,6 +16,7 @@ private:
     TiXmlDocument _xmlDocument;
 };
 
+// Legge i file XML
 class XmlResourceLoader : public IResourceLoader
 {
 public:

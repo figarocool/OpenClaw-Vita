@@ -17,6 +17,7 @@ SteppingGroundComponent::SteppingGroundComponent()
 
 }
 
+// Legge i tempi della piattaforma
 bool SteppingGroundComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -34,6 +35,8 @@ void SteppingGroundComponent::VPostInit()
     m_Frames.Init(m_pOwner.get(), 50);
 }
 
+// Sotto i piedi di Claw la piattaforma aspetta, si abbassa, resta giu' e torna su.
+// A meta' della discesa non regge piu'
 void SteppingGroundComponent::VUpdate(uint32 msDiff)
 {
     bool bPassedMiddle = false;
@@ -91,6 +94,7 @@ void SteppingGroundComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Claw ci e' salito: comincia l'attesa
 void SteppingGroundComponent::OnActorContact(Actor* pActor)
 {
     if (m_State == State_Up)

@@ -3,6 +3,7 @@
 
 #include "../ResourceCache.h"
 
+// Per i file che non hanno bisogno di essere preparati
 class DefaultResourceLoader : public IResourceLoader
 {
 public:

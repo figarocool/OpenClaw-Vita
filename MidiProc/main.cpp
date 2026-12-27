@@ -171,6 +171,7 @@ static void ShutdownSDL()
 
 typedef unsigned char midibyte;
 
+// Raccoglie i dati della musica MIDI che arrivano a pezzi dal gioco
 class SongBuffer
 {
 protected:

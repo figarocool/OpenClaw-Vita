@@ -19,6 +19,7 @@ class Image;
 #define ANI_FRAME_LOOP_TO_SECOND 7
 #define ANI_FRAME_HOLD_LAST      9
 
+// Un'immagine dell'animazione, quanto dura e cosa succede quando appare
 struct AnimationFrame
 {
     AnimationFrame()

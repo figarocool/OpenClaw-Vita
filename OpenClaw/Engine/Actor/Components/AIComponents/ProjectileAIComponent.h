@@ -7,6 +7,7 @@
 #include "../AnimationComponent.h"
 
 
+// Un colpo in volo: proiettile, magia, dinamite, coltello
 class ProjectileAIComponent : public ActorComponent, public AnimationObserver
 {
 public:

@@ -49,6 +49,7 @@ void PowerupSparkleAIComponent::VPostPostInit()
     
 }
 
+// Per ora non si salva niente
 TiXmlElement* PowerupSparkleAIComponent::VGenerateXml()
 {
     return NULL;
@@ -58,6 +59,7 @@ TiXmlElement* PowerupSparkleAIComponent::VGenerateXml()
     return baseElement;
 }
 
+// A ogni giro la scintilla cambia posto, finche' dura il potere
 void PowerupSparkleAIComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (m_bIsLastLoop)
@@ -68,6 +70,7 @@ void PowerupSparkleAIComponent::VOnAnimationLooped(Animation* pAnimation)
     ChooseNewPosition();
 }
 
+// Sceglie a chi girare intorno
 void PowerupSparkleAIComponent::SetTargetPositionComponent(PositionComponent* pTarget)
 {
     assert(pTarget);
@@ -79,6 +82,7 @@ void PowerupSparkleAIComponent::SetTargetPositionComponent(PositionComponent* pT
     ChooseNewPosition();
 }
 
+// La scintilla salta in un altro punto a caso vicino a Claw
 void PowerupSparkleAIComponent::ChooseNewPosition()
 {
     assert(m_pPositonComponent);

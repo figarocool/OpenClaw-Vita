@@ -384,6 +384,7 @@ struct ProjectileSpawnerDef
     int projectileSpeed {0};
 };
 
+// Suono di sottofondo: ovunque, in una zona o da un punto. I tempi dicono quando si accende e si spegne
 struct AmbientSoundDef
 {
     std::string sound;
@@ -788,6 +789,7 @@ struct SoundInfo
     Point soundSourcePosition;
 };
 
+// Volume, ripetizioni e lato da cui arriva un suono
 struct SoundProperties
 {
     SoundProperties()
@@ -802,6 +804,7 @@ struct SoundProperties
     int pan;                    // Da -100 (sinistra) a 100 (destra)
 };
 
+// Un attore da creare: quale, dove e con che spinta
 struct ActorSpawnInfo
 {
     ActorSpawnInfo()

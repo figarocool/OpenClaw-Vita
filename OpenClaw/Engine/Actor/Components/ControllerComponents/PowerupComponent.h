@@ -7,18 +7,21 @@
 typedef std::map<AmmoType, uint32> AmmoMap;
 
 class PowerupObserver;
+// Avvisa chi segue i poteri di Claw
 class PowerupSubject : public Subject<PowerupObserver>
 {
 public:
     void NotifyPowerupStatusUpdated(PowerupType powerupType, bool isPowerupFinished);
 };
 
+// Chi vuole sapere quando un potere comincia o finisce
 class PowerupObserver
 {
 public:
     virtual void VOnPowerupStatusChanged(PowerupType powerupType, bool isPowerupFinished) { }
 };
 
+// I poteri a tempo di Claw: erba gatta, spada di fuoco, invisibilita'...
 class PowerupComponent : public ActorComponent, public PowerupSubject
 {
 public:

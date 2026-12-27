@@ -3,6 +3,7 @@
 
 #include "../../ActorComponent.h"
 
+// Il punteggio di Claw
 class ScoreComponent : public ActorComponent
 {
 public:

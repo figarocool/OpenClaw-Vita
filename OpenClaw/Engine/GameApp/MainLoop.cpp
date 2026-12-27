@@ -31,6 +31,7 @@ static bool FileExists(const std::string& path)
     return f.good();
 }
 
+// Copia un file, falso se non riesce
 static bool CopyFileFromTemplate(const std::string& templatePath, const std::string& targetPath)
 {
     std::ifstream src(templatePath.c_str(), std::ios::binary);

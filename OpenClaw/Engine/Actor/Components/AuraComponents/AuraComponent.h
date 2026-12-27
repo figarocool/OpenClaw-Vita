@@ -25,6 +25,7 @@ struct PulseInfo
 
 class PositionComponent;
 class ActorRenderComponent;
+// Zona con un effetto che si ripete su chi ci sta dentro
 class BaseAuraComponent : public ActorComponent
 {
     typedef std::vector<PulseInfo> ActivePulseList;

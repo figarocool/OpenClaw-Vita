@@ -14,6 +14,7 @@ class EnemyBrain;
 
 typedef std::map<std::string, BaseEnemyAIStateComponent*> EnemyStateMap;
 
+// Sceglie cosa fa un nemico: pattuglia, attacca, para, viene colpito
 class EnemyAIComponent : public ActorComponent, public HealthObserver
 {
 public:

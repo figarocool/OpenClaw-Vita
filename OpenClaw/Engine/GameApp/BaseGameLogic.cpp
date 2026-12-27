@@ -100,6 +100,7 @@ bool BaseGameLogic::Initialize()
     return Players::Initialize();
 }
 
+// L'attore scritto in XML, vuoto se non esiste
 std::string BaseGameLogic::GetActorXml(uint32 actorId)
 {
     StrongActorPtr pActor = MakeStrongPtr(VGetActor(actorId));
@@ -115,6 +116,7 @@ std::string BaseGameLogic::GetActorXml(uint32 actorId)
     return "";
 }
 
+// Apre il menu
 bool BaseGameLogic::VEnterMenu(const char* xmlMenuResource)
 {
     TiXmlElement* pXmlLevelRoot = XmlResourceLoader::LoadAndReturnRootXmlElement(xmlMenuResource);
@@ -243,6 +245,7 @@ static void AddBorrowedFile(const char* pText, int level, std::set<std::string>&
     }
 }
 
+// Cerca i file che il livello prende in prestito da altri livelli
 static void FindBorrowedFiles(TiXmlElement* pElem, int level, std::set<std::string>& files)
 {
     AddBorrowedFile(pElem->GetText(), level, files);
@@ -963,6 +966,7 @@ void BaseGameLogic::VDestroyActor(const uint32 actorId)
     }
 }
 
+// L'attore con quel numero
 WeakActorPtr BaseGameLogic::VGetActor(const uint32 actorId)
 {
     auto findIter = m_ActorMap.find(actorId);
@@ -974,6 +978,7 @@ WeakActorPtr BaseGameLogic::VGetActor(const uint32 actorId)
     return WeakActorPtr();
 }
 
+// Cambia un attore gia' creato
 void BaseGameLogic::VModifyActor(const uint32 actorId, TiXmlElement* overrides)
 {
     assert(m_pActorFactory);
@@ -1399,6 +1404,7 @@ void BaseGameLogic::VChangeState(GameState newState)
     m_GameState = newState;
 }
 
+// Disegna i corpi della fisica, se e' stato chiesto
 void BaseGameLogic::VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraNode> pCamera)
 {
     if (m_RenderDiagnostics && m_pPhysics)
@@ -1424,6 +1430,7 @@ ActorFactory* BaseGameLogic::VCreateActorFactory()
     return new ActorFactory();
 }
 
+// Toglie un attore dal livello
 void BaseGameLogic::RequestDestroyActorDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Destroy_Actor> pCastEventData = static_pointer_cast<EventData_Destroy_Actor>(pEventData);
@@ -1434,6 +1441,7 @@ void BaseGameLogic::RequestDestroyActorDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Aggiorna la posizione di un attore
 void BaseGameLogic::MoveActorDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Move_Actor> pCastEventData = static_pointer_cast<EventData_Move_Actor>(pEventData);
@@ -1462,6 +1470,7 @@ std::map<CollisionType, FixtureType> g_CollisionToFixtureTypeMap =
     { CollisionType_Death, FixtureType_Death }
 };
 
+// Dal tipo di quadretto al tipo di corpo per la fisica
 static FixtureType CollisonToFixtureType(CollisionType collisionType)
 {
     auto findIt = g_CollisionToFixtureTypeMap.find(collisionType);
@@ -1627,6 +1636,7 @@ void BaseGameLogic::FinishedLevelDelegate(IEventDataPtr pEventData)
     VChangeState(GameState_LoadingScoreScreen);
 }
 
+// Claw e' arrivato dal capo e resta fermo durante il dialogo
 void BaseGameLogic::ActorEnteredBossAreaDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Entered_Boss_Area> pCastEventData =
@@ -1644,6 +1654,7 @@ void BaseGameLogic::ActorEnteredBossAreaDelegate(IEventDataPtr pEventData)
     pClawComponent->SetFrozen(true);
 }
 
+// Comincia la battaglia: Claw puo' muoversi
 void BaseGameLogic::BossFightStartedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Boss_Fight_Started> pCastEventData =
@@ -1661,6 +1672,7 @@ void BaseGameLogic::BossFightStartedDelegate(IEventDataPtr pEventData)
     pClawComponent->SetFrozen(false);
 }
 
+// Dal menu di pausa si e' scelto di perdere la vita
 void BaseGameLogic::IngameMenuEndLifeDelegate(IEventDataPtr pEventData)
 {
     StrongActorPtr pClaw = GetClawActor();
@@ -1672,6 +1684,7 @@ void BaseGameLogic::IngameMenuEndLifeDelegate(IEventDataPtr pEventData)
     pClawHealthComponent->SetCurrentHealth(-1);
 }
 
+// Il livello e' caricato: avvisa tutti gli attori
 void BaseGameLogic::WorldFinishedLoadingDelegate(IEventDataPtr pEventData)
 {
     for (const auto& actorPair : m_ActorMap)
@@ -1680,6 +1693,7 @@ void BaseGameLogic::WorldFinishedLoadingDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Claw, o vuoto se non c'e'
 StrongActorPtr BaseGameLogic::GetClawActor()
 {
     StrongActorPtr claw = MakeStrongPtr(m_pClawActor);
@@ -1699,6 +1713,7 @@ StrongActorPtr BaseGameLogic::GetClawActor()
     return nullptr;
 }
 
+// Un attore, dato il nome
 StrongActorPtr BaseGameLogic::FindActorByName(const std::string& name, bool bIsUnique)
 {
     StrongActorPtr pFoundActor = nullptr;
@@ -1717,6 +1732,7 @@ StrongActorPtr BaseGameLogic::FindActorByName(const std::string& name, bool bIsU
     return pFoundActor;
 }
 
+// Tutti gli attori con quel nome
 ActorList BaseGameLogic::FindActorByName(const std::string& name)
 {
     ActorList actorList;
@@ -1812,6 +1828,7 @@ void BaseGameLogic::RegisterAllDelegates()
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &BaseGameLogic::WorldFinishedLoadingDelegate), EventData_World_Finished_Loading::sk_EventType);
 }
 
+// Smette di ascoltare gli eventi
 void BaseGameLogic::RemoveAllDelegates()
 {
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BaseGameLogic::CollideableTileCreatedDelegate), EventData_Collideable_Tile_Created::sk_EventType);
@@ -1826,6 +1843,7 @@ void BaseGameLogic::RemoveAllDelegates()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BaseGameLogic::WorldFinishedLoadingDelegate), EventData_World_Finished_Loading::sk_EventType);
 }
 
+// Esegue i comandi della console scritti in un file, uno per riga
 void BaseGameLogic::ExecuteStartupCommands(const std::string& startupCommandsFile)
 {
     std::ifstream commandsFile(startupCommandsFile);

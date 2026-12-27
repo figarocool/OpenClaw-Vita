@@ -12,6 +12,7 @@
 #include "../SharedDefines.h"
 #include "ActorFactory.h"
 
+// Un pezzo di attore: posizione, immagine, fisica, salute...
 class ActorComponent
 {
     friend class ActorFactory;

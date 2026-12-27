@@ -38,6 +38,7 @@ ResourceRezArchive::~ResourceRezArchive()
     }
 }
 
+// Apre l'archivio REZ, falso se non riesce
 bool ResourceRezArchive::VOpen()
 {
     _rezArchive = WAP_LoadRezArchive(_rezArchiveFileName.c_str());
@@ -50,6 +51,7 @@ bool ResourceRezArchive::VOpen()
     return true;
 }
 
+// Grandezza di un file dell'archivio
 int32 ResourceRezArchive::VGetRawResourceSize(Resource* r)
 {
     RezFile* rezFile = WAP_GetRezFileFromRezArchive(_rezArchive, r->GetName().c_str());
@@ -97,6 +99,7 @@ int32 ResourceRezArchive::VGetNumResources() const
     return WAP_GetRezFilesCount(_rezArchive);
 }
 
+// Nome di un file, dato il suo numero
 std::string ResourceRezArchive::VGetResourceName(int32 num) const
 {
     RezFile* rezFile = WAP_GetRezFileFromFileIdx(_rezArchive, num);
@@ -108,6 +111,7 @@ std::string ResourceRezArchive::VGetResourceName(int32 num) const
     return rezFile->fullPathAndName;
 }
 
+// I file che stanno in una cartella dell'archivio
 std::vector<std::string> ResourceRezArchive::GetAllFilesInDirectory(const char* directoryPath)
 {
     std::vector<std::string> filesInDirectory;
@@ -139,6 +143,7 @@ ResourceZipArchive::~ResourceZipArchive()
     SAFE_DELETE(m_pZipFile);
 }
 
+// Apre l'archivio ZIP
 bool ResourceZipArchive::VOpen()
 {
     m_pZipFile = new ZipFile;
@@ -149,6 +154,7 @@ bool ResourceZipArchive::VOpen()
     return false;
 }
 
+// Grandezza di un file dello ZIP, -1 se non c'e'
 int ResourceZipArchive::VGetRawResourceSize(Resource* r)
 {
     std::string path = r->GetName().c_str();
@@ -161,6 +167,7 @@ int ResourceZipArchive::VGetRawResourceSize(Resource* r)
     return m_pZipFile->GetFileLen(resourceNum);
 }
 
+// Legge un file dallo ZIP
 int ResourceZipArchive::VGetRawResource(Resource* r, char *buffer)
 {
     int size = 0;
@@ -180,6 +187,7 @@ int ResourceZipArchive::VGetNumResources() const
     return (m_pZipFile == NULL) ? 0 : m_pZipFile->GetNumFiles();
 }
 
+// Nome di un file, vuoto se il numero e' sbagliato
 std::string ResourceZipArchive::VGetResourceName(int num) const
 {
     std::string resName = "";
@@ -245,6 +253,7 @@ ResourceCache::ResourceCache(const uint32 sizeInMB, IResourceFile* resourceFile,
     _resourceFile = resourceFile;
 }
 
+// Libera tutto
 ResourceCache::~ResourceCache()
 {
     while (!_lruList.empty())
@@ -255,6 +264,7 @@ ResourceCache::~ResourceCache()
     SAFE_DELETE(_resourceFile);
 }
 
+// Apre l'archivio, falso se non riesce
 bool ResourceCache::Init()
 {
     if (_resourceFile->VOpen())
@@ -270,6 +280,7 @@ void ResourceCache::RegisterLoader(std::shared_ptr<IResourceLoader> loader)
     _resourceLoaderList.push_front(loader);
 }
 
+// Prende una risorsa dalla memoria, o la legge se non c'e'
 std::shared_ptr<ResourceHandle> ResourceCache::GetHandle(Resource* r)
 {
     std::shared_ptr<ResourceHandle> handle(Find(r));
@@ -285,6 +296,7 @@ std::shared_ptr<ResourceHandle> ResourceCache::GetHandle(Resource* r)
     return handle;
 }
 
+// Riusa una risorsa senza cercarla per nome, se e' ancora in memoria
 std::shared_ptr<ResourceHandle> ResourceCache::Reuse(const std::weak_ptr<ResourceHandle>& known)
 {
     std::shared_ptr<ResourceHandle> handle = known.lock();
@@ -436,6 +448,7 @@ void ResourceCache::FreeOneResource()
     _resourceMap.erase(handle->GetName());
 }
 
+// Svuota la memoria
 void ResourceCache::Flush()
 {
     while (!_lruList.empty())
@@ -494,6 +507,7 @@ bool ResourceCache::MakeRoom(uint32 size)
     return true;
 }
 
+// Toglie una risorsa dalla memoria
 void ResourceCache::Free(std::shared_ptr<ResourceHandle> gonner)
 {
     auto found = _resourceMap.find(gonner->GetName());

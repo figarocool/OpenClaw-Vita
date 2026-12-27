@@ -30,6 +30,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber);
    XML_ADD_2_PARAM_ELEMENT("CollisionSize", "width", width, "height", height, elem); \
 } \
 
+// Scrive in XML la posizione di un attore
 inline TiXmlElement* CreatePositionComponent(int x, int y)
 {
     TiXmlElement* elem = new TiXmlElement("PositionComponent");
@@ -38,6 +39,7 @@ inline TiXmlElement* CreatePositionComponent(int x, int y)
     return elem;
 }
 
+// Scrive in XML le misure di un attore
 inline TiXmlElement* CreateCollisionComponent(int width, int height)
 {
     TiXmlElement* elem = new TiXmlElement("CollisionComponent");
@@ -46,6 +48,7 @@ inline TiXmlElement* CreateCollisionComponent(int width, int height)
     return elem;
 }
 
+// Scrive in XML la fisica di un attore
 inline TiXmlElement* CreatePhysicsComponent(bool canClimb, bool canBounce, bool canJump, int maxJumpHeight, int width, int height, double gravityScale, double friction, double density)
 {
     TiXmlElement* elem = new TiXmlElement("PhysicsComponent");
@@ -62,6 +65,7 @@ inline TiXmlElement* CreatePhysicsComponent(bool canClimb, bool canBounce, bool 
     return elem;
 }
 
+// Scrive in XML che l'attore si comanda, e se lo e' da subito
 inline TiXmlElement* CreateControllableComponent(bool active)
 {
     TiXmlElement* elem = new TiXmlElement("ClawControllableComponent");
@@ -71,6 +75,7 @@ inline TiXmlElement* CreateControllableComponent(bool active)
     return elem;
 }
 
+// Scrive in XML l'animazione di un attore
 inline TiXmlElement* CreateAnimationComponent(const char* aniPath)
 {
     TiXmlElement* elem = new TiXmlElement("AnimationComponent");
@@ -80,6 +85,7 @@ inline TiXmlElement* CreateAnimationComponent(const char* aniPath)
     return elem;
 }
 
+// Scrive in XML l'immagine di un attore
 inline TiXmlElement* CreateActorRenderComponent(const char* imagesPath, int32 zCoord, bool visible = true)
 {
     TiXmlElement* elem = new TiXmlElement("ActorRenderComponent");
@@ -196,6 +202,7 @@ inline bool IsHazardLogic(const std::string& logic)
     return HAZARD_LOGICS.count(logic) > 0;
 }
 
+// Scrive in XML un riquadro
 inline XmlNodeOverride RectToXmlOverride(const std::string& path, int left, int top, int right, int bottom)
 {
     XmlNodeOverride rectOverride(path, "left", left, "top", top);
@@ -204,6 +211,7 @@ inline XmlNodeOverride RectToXmlOverride(const std::string& path, int left, int 
     return rectOverride;
 }
 
+// Dal pericolo del livello originale all'attore: posizione, verso e profondita'
 inline TiXmlElement* HazardToXml(WwdObject* wwdObject, const std::string& logic, ActorPrototype actorProto, const std::string& imagePath)
 {
     std::vector<XmlNodeOverride> overrides;
@@ -1393,6 +1401,7 @@ inline TiXmlElement* CreateHUDElement(const std::string &pathToImages, int animF
     return pHUDElement;
 }
 
+// Un pezzo della barra in alto: immagini e posto sullo schermo
 struct HUDElementDef
 {
     HUDElementDef()
@@ -1415,6 +1424,7 @@ struct HUDElementDef
     std::string HUDElemKey;
 };
 
+// Crea un pezzo della barra. Il posto puo' essere una parte dello schermo
 inline TiXmlElement* CreateHUDElement(const HUDElementDef& def)
 {
     Point pos = def.position;

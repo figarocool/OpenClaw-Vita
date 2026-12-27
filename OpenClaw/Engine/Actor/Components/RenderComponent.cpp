@@ -203,6 +203,7 @@ TiXmlElement* BaseRenderComponent::VGenerateXml()
     return NULL;
 }
 
+// Avvisa la schermata che c'e' una nuova immagine da disegnare
 void BaseRenderComponent::VPostInit()
 {
     shared_ptr<SceneNode> pNode = GetSceneNode();
@@ -221,6 +222,7 @@ void BaseRenderComponent::VOnChanged()
 
 }
 
+// Il nodo che si disegna, creato la prima volta che serve
 shared_ptr<SceneNode> BaseRenderComponent::GetSceneNode()
 {
     if (!m_pSceneNode)
@@ -231,6 +233,7 @@ shared_ptr<SceneNode> BaseRenderComponent::GetSceneNode()
     return m_pSceneNode;
 }
 
+// Un'immagine dell'attore, dato il nome
 weak_ptr<Image> BaseRenderComponent::GetImage(std::string imageName)
 {
     if (m_ImageMap.count(imageName) > 0)
@@ -246,6 +249,7 @@ weak_ptr<Image> BaseRenderComponent::GetImage(uint32 imageId)
     return weak_ptr<Image>();
 }
 
+// Vero se l'attore ha quell'immagine
 bool BaseRenderComponent::HasImage(std::string imageName)
 {
     if (m_ImageMap.count(imageName) > 0)
@@ -352,6 +356,7 @@ bool ActorRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
     return true;
 }
 
+// Il riquadro occupato dall'immagine, vuoto se non si vede
 SDL_Rect ActorRenderComponent::VGetPositionRect()
 {
     SDL_Rect positionRect = { 0 };
@@ -401,6 +406,7 @@ void ActorRenderComponent::PlaceAroundClaw(int32 offset, double feetY)
     SetZCoord((int32)zIndexes::ClawActor + offset - (bBehind ? BEHIND_CLAW : 0));
 }
 
+// Cambia chi sta davanti e chi dietro
 void ActorRenderComponent::SetZCoord(int32 zCoord)
 {
     if (zCoord == m_ZCoord)
@@ -526,6 +532,7 @@ void ActorRenderComponent::UpdateCurrentImage() {
     }
 }
 
+// L'immagine che si vede adesso
 weak_ptr<Image> ActorRenderComponent::GetCurrentImage() {
     if (m_IsCachedImageExpired) {
         UpdateCurrentImage();
@@ -614,6 +621,7 @@ TileList TilePlaneRenderComponent::GetAllContinuousTiles(const TileList& tileLis
     return continuousTileList;
 }
 
+// Numero e posizione di un quadretto dello sfondo
 TileInfo TilePlaneRenderComponent::GetTileInfo(const TileList& tileList, int tileIdx)
 {
     assert(tileIdx < (int)tileList.size());

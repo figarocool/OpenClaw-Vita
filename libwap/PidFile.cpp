@@ -224,6 +224,7 @@ WapPid* WAP_PidLoadFromRezArchive(RezArchive* rezArchive, const char* pidRezPath
     return WAP_PidLoadFromRezFile(pidRezFile, palette);
 }
 
+// Libera l'immagine
 void WAP_PidDestroy(WapPid* wapPid)
 {
     if (wapPid == NULL)

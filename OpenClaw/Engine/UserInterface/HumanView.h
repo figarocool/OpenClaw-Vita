@@ -17,6 +17,7 @@ typedef std::list<shared_ptr<IGameView>> GameViewList;
 class LevelData;
 class Scene;
 class CameraNode;
+// Tutto quello che vede e sente chi gioca
 class HumanView : public IGameView
 {
 public:
@@ -151,6 +152,7 @@ public:
     virtual void VRender(uint32 msDiff) = 0;
 };
 
+// Quando Claw muore lo schermo si chiude intorno a lui, poi si riapre
 class DeathFadeInOutProcess : public SpecialEffectProcess
 {
 public:
@@ -206,6 +208,7 @@ private:
 };
 
 class PrimeSearch;
+// Una fila di quadretti neri che appaiono o spariscono a caso
 class FadingLine
 {
 public:
@@ -237,6 +240,7 @@ private:
     std::vector<bool> m_FadedFragments;
 };
 
+// Entrando in un passaggio lo schermo si chiude a quadretti e poi si riapre
 class TeleportFadeInOutProcess : public SpecialEffectProcess
 {
 public:

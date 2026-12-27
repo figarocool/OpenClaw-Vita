@@ -9,6 +9,7 @@
 #include "TouchEvents.h"
 #include "TouchRecognizers/AbstractRecognizer.h"
 
+// Capisce i gesti sullo schermo e li passa al gioco
 class TouchManager {
 public:
 

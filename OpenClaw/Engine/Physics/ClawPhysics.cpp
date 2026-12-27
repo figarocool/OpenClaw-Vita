@@ -26,6 +26,7 @@
 //=====================================================================================================================
 
 
+// La fisica dell'attore, vuota se non ce l'ha
 shared_ptr<PhysicsComponent> GetPhysicsComponentFromB2Body(const b2Body* pBody)
 {
     assert(pBody);
@@ -42,6 +43,7 @@ shared_ptr<PhysicsComponent> GetPhysicsComponentFromB2Body(const b2Body* pBody)
     return pPhysicsComponent;
 }
 
+// L'ascensore a cui appartiene il corpo, vuoto se non lo e'
 shared_ptr<KinematicComponent> GetKinematicComponentFromB2Body(const b2Body* pBody)
 {
     assert(pBody);
@@ -58,6 +60,7 @@ shared_ptr<KinematicComponent> GetKinematicComponentFromB2Body(const b2Body* pBo
     return pKinematicComponent;
 }
 
+// L'ascensore a tappe a cui appartiene il corpo, vuoto se non lo e'
 shared_ptr<PathElevatorComponent> GetPathElevatorComponentFromB2Body(const b2Body* pBody)
 {
     assert(pBody);
@@ -897,6 +900,7 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
     }
 }
 
+// Aggiunge una parte al corpo: un riquadro o un cerchio
 void ClawPhysics::AddActorFixtureToBody(b2Body* pBody, const ActorFixtureDef* pFixtureDef)
 {
     assert(pBody);
@@ -937,6 +941,7 @@ void ClawPhysics::AddActorFixtureToBody(b2Body* pBody, const ActorFixtureDef* pF
     DO_AND_CHECK(pBody->CreateFixture(&fixture));
 }
 
+// Aggiunge una parte al corpo di un attore
 void ClawPhysics::VAddActorFixtureToBody(uint32_t actorId, const ActorFixtureDef* pFixtureDef)
 {
     if (m_pWorld->IsLocked())
@@ -1192,6 +1197,7 @@ void ClawPhysics::VSetLinearSpeed(uint32_t actorId, const Point& speed)
     }
 }
 
+// Aggiunge velocita' a quella che ha gia'
 void ClawPhysics::VAddLinearSpeed(uint32_t actorId, const Point& speedIncrement)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1262,6 +1268,7 @@ bool ClawPhysics::VIsActive(uint32_t actorId)
     return pBody && pBody->IsActive();
 }
 
+// Vero se il corpo si sta muovendo
 bool ClawPhysics::VIsAwake(uint32_t actorId)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1272,6 +1279,7 @@ bool ClawPhysics::VIsAwake(uint32_t actorId)
     return false;
 }
 
+// Cambia tipo alle parti del corpo che erano di un certo tipo
 void ClawPhysics::VChangeCollisionFlag(uint32_t actorId, uint32 fromFlag, uint32 toFlag)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1291,6 +1299,7 @@ void ClawPhysics::VChangeCollisionFlag(uint32_t actorId, uint32 fromFlag, uint32
     }
 }
 
+// Cambia con chi si scontra l'attore
 void ClawPhysics::VSetCollisionMask(uint32_t actorId, uint32 collisionMask)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1304,6 +1313,7 @@ void ClawPhysics::VSetCollisionMask(uint32_t actorId, uint32 collisionMask)
     }
 }
 
+// Con chi si scontra ogni parte del corpo
 std::vector<std::pair<uint32_t, uint32_t>> ClawPhysics::VGetCollisionFilters(uint32_t actorId)
 {
     std::vector<std::pair<uint32_t, uint32_t>> filters;
@@ -1319,6 +1329,7 @@ std::vector<std::pair<uint32_t, uint32_t>> ClawPhysics::VGetCollisionFilters(uin
     return filters;
 }
 
+// Rimette quello che ha dato VGetCollisionFilters
 void ClawPhysics::VSetCollisionFilters(uint32_t actorId, const std::vector<std::pair<uint32_t, uint32_t>>& filters)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1399,6 +1410,7 @@ struct CheckOverlapCallback : b2QueryCallback
     bool m_isOverlap;
 };
 
+// Vero se l'attore sta toccando qualcosa di quel tipo
 bool ClawPhysics::VIsActorOverlap(uint32_t actorId, FixtureType overlapType)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1412,6 +1424,7 @@ bool ClawPhysics::VIsActorOverlap(uint32_t actorId, FixtureType overlapType)
     return false;
 }
 
+// Tiene l'ostacolo piu' vicino tra quelli del tipo cercato
 class RayCastCallback_Filtered : public b2RayCastCallback
 {
 public:
@@ -1460,6 +1473,7 @@ private:
     RaycastResult m_RaycastResult;
 };
 
+// Tira una linea e dice cosa incontra
 RaycastResult ClawPhysics::VRayCast(const Point& fromPoint, const Point& toPoint, uint32 filterMask)
 {
     RayCastCallback_Filtered callback(fromPoint, toPoint, filterMask);
@@ -1492,6 +1506,7 @@ public:
     float32 m_Fraction = -1.0f;
 };
 
+// Ricorda com'e' fatto un quadretto del livello
 void ClawPhysics::VSetTile(int left, int top, const SDL_Rect& size, const SDL_Rect& inside, int insideType, int outsideType)
 {
     m_TileWidth = size.w;
@@ -1503,6 +1518,7 @@ void ClawPhysics::VSetTile(int left, int top, const SDL_Rect& size, const SDL_Re
     m_Tiles[(uint32_t)tileY << 16 | (uint32_t)tileX] = { inside, insideType, outsideType, false };
 }
 
+// Un quadretto nascosto non regge piu', come le assi rotte
 void ClawPhysics::VSetTileHidden(int x, int y, bool bHidden)
 {
     auto findIt = m_Tiles.find((uint32_t)(y / m_TileHeight) << 16 | (uint32_t)(x / m_TileWidth));
@@ -1532,6 +1548,7 @@ int ClawPhysics::VGetLevelBottom()
     return (m_LastTileY + 1) * m_TileHeight;
 }
 
+// Cerca il pavimento sotto un punto
 bool ClawPhysics::VFindFloor(double x, double fromY, double toY, double& floorY)
 {
     RayCastCallback_StaticFloor callback;
@@ -1633,6 +1650,7 @@ b2Body* ClawPhysics::FindBox2DBody(uint32 actorId)
     return NULL;
 }
 
+// L'attore a cui appartiene il corpo, 0 se non ce l'ha
 uint32 ClawPhysics::FindActorId(b2Body* pBody)
 {
     Box2DBodyToActorIDMap::const_iterator found = m_BodyToActorMap.find(pBody);
@@ -1658,6 +1676,7 @@ IGamePhysics* CreateClawPhysics()
 }
 
 
+// Cambia la velocita', gia' nelle misure della fisica
 void ClawPhysics::VSetLinearSpeedEx(uint32_t actorId, const Point& speed)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1666,6 +1685,7 @@ void ClawPhysics::VSetLinearSpeedEx(uint32_t actorId, const Point& speed)
     }
 }
 
+// Cambia quanto pesa l'attore. 0 = resta sospeso
 void ClawPhysics::VSetGravityScale(uint32_t actorId, const float gravityScale)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))

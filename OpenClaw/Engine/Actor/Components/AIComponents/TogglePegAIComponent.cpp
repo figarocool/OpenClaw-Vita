@@ -28,6 +28,7 @@ TogglePegAIComponent::~TogglePegAIComponent()
 
 }
 
+// Legge tempi e suoni della piattaforma che appare e scompare
 bool TogglePegAIComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -44,6 +45,7 @@ bool TogglePegAIComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Prepara immagini e tempi
 void TogglePegAIComponent::VPostInit()
 {
     m_Frames.Init(m_pOwner.get(), 50);
@@ -57,6 +59,7 @@ TiXmlElement* TogglePegAIComponent::VGenerateXml()
     return new TiXmlElement(VGetName());
 }
 
+// Quando la piattaforma scompare non regge piu' nessuno
 void TogglePegAIComponent::SetSolid(bool bSolid)
 {
     if (m_bSolid == bSolid)
@@ -74,6 +77,7 @@ void TogglePegAIComponent::SetSolid(bool bSolid)
     }
 }
 
+// Suono della piattaforma che cambia stato
 void TogglePegAIComponent::PlayToggleSound()
 {
     if (m_Properties.toggleSound.empty() || m_Properties.toggleSound == "NONE")

@@ -1,5 +1,6 @@
 #include "ResourceCorrection.h"
 
+// Alcune immagini del gioco sono spostate di qualche punto: qui si raddrizzano
 void OnPidLoaded(const char* resource, WapPid* pPid)
 {
     const std::string resourceName(resource);

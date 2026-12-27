@@ -33,6 +33,7 @@ static const char* const s_OtherCodes[] =
     "MPSTOPWATCH", "MPDEVHEADS", "MPSPOOKY", "MPSHADOW", "MPHAUNTED"
 };
 
+// All'inizio non e' stato ancora scritto niente
 CheatCodes::CheatCodes() : m_LastKeyTime(0) { }
 
 void CheatCodes::OnKey(SDL_Keycode key)

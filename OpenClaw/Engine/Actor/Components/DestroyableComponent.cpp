@@ -25,6 +25,7 @@ DestroyableComponent::~DestroyableComponent()
 
 }
 
+// Legge cosa succede quando l'oggetto si rompe: suoni, attesa, lampeggio
 bool DestroyableComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -89,6 +90,7 @@ TiXmlElement* DestroyableComponent::VGenerateXml()
     return baseElement;
 }
 
+// Dopo la rottura lampeggia per un po' e poi sparisce
 void DestroyableComponent::VUpdate(uint32 msDiff)
 {
     if (m_bIsDead && m_bBlinkOnDestruction)
@@ -177,6 +179,7 @@ void DestroyableComponent::VOnHealthBelowZero(DamageType damageType, int sourceA
     }
 }
 
+// Finita l'animazione della rottura, l'oggetto sparisce o resta li' rotto
 void DestroyableComponent::VOnAnimationAtLastFrame(Animation* pAnimation)
 {
     if (!m_bIsDead)

@@ -6,6 +6,7 @@
 #include "../ResourceCache.h"
 
 class Image;
+// Un'immagine tenuta in memoria
 class PidResourceExtraData : public IResourceExtraData
 {
 public:
@@ -24,6 +25,7 @@ private:
     shared_ptr<Image> _image;
 };
 
+// Legge i file PID: le immagini del gioco
 class PidResourceLoader : public IResourceLoader
 {
 public:

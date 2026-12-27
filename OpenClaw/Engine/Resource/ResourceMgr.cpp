@@ -11,6 +11,7 @@ void ResourceMgrImpl::VAddResourceCache(std::shared_ptr<ResourceCache> &pCache)
     m_ResourceCacheList.push_back(pCache);
 }
 
+// L'archivio con quel nome, NULL se non c'e'
 std::shared_ptr<ResourceCache> ResourceMgrImpl::VGetResourceCacheFromName(const std::string& resCacheName)
 {
     assert(m_ResourceCacheList.size() > 0);
@@ -79,6 +80,7 @@ int32 ResourceMgrImpl::VPreload(const std::string pattern, void(*progressCallbac
     return totalLoaded;
 }
 
+// I file che somigliano al modello, in un archivio o in tutti
 std::vector<std::string> ResourceMgrImpl::VMatch(const std::string pattern, const std::string& resCacheName)
 {
     assert(!m_ResourceCacheList.empty());
@@ -104,6 +106,7 @@ std::vector<std::string> ResourceMgrImpl::VMatch(const std::string pattern, cons
     return matchedStrings;
 }
 
+// I file di una cartella, in un archivio o in tutti
 std::vector<std::string> ResourceMgrImpl::VGetAllFilesInDirectory(const char* directoryPath, const std::string& resCacheName)
 {
     assert(!m_ResourceCacheList.empty());
@@ -129,6 +132,7 @@ std::vector<std::string> ResourceMgrImpl::VGetAllFilesInDirectory(const char* di
     return allFiles;
 }
 
+// Svuota la memoria, di un archivio o di tutti
 void ResourceMgrImpl::VFlush(const std::string& resCacheName)
 {
     assert(!m_ResourceCacheList.empty());
@@ -151,6 +155,7 @@ void ResourceMgrImpl::VFlush(const std::string& resCacheName)
     }
 }
 
+// Vero se c'e' un archivio con quel nome
 bool ResourceMgrImpl::VHasResourceCache(const std::string& resCacheName)
 {
     bool bHasResCache = false;

@@ -12,6 +12,7 @@ typedef std::vector<std::pair<uint32, b2Body*>> ActorIdAndBodyList;
 
 class PhysicsContactListener;
 class PhysicsDebugDrawer;
+// La fisica del gioco. Per il peso e gli urti usa Box2D
 class ClawPhysics : public IGamePhysics
 {
 public:

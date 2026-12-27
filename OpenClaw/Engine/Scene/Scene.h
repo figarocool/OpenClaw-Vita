@@ -4,6 +4,7 @@
 #include "../SharedDefines.h"
 #include "SceneNodes.h"
 
+// Tutto quello che si disegna nel livello
 class Scene
 {
 public:

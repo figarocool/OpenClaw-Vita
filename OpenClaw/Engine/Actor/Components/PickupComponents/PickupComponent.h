@@ -10,6 +10,7 @@
 
 class PositionComponent;
 class ActorRenderComponent;
+// Quello che hanno in comune tutti gli oggetti da raccogliere
 class PickupComponent : public ActorComponent, public TriggerObserver
 {
 public:
@@ -186,6 +187,7 @@ private:
 
 typedef std::vector<std::pair<AmmoType, int>> AmmoList;
 
+// Munizioni: pallottole, magia, dinamite
 class AmmoPickupComponent : public PickupComponent
 {
 public:
@@ -222,6 +224,7 @@ protected:
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) { }
 };
 
+// L'oggetto che finisce il livello: pezzo di mappa o gemma
 class EndLevelPickupComponent : public PickupComponent
 {
 public:

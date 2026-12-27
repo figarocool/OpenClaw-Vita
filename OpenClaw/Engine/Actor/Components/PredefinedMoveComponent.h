@@ -5,6 +5,7 @@
 #include "../ActorComponent.h"
 
 class PositionComponent;
+// Fa sempre gli stessi movimenti, uno dopo l'altro
 class PredefinedMoveComponent : public ActorComponent
 {
 public:

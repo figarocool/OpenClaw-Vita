@@ -60,6 +60,7 @@ bool Cutscenes::AreAvailable()
     return g_pApp->GetGameConfig()->playMovies && GetMovieArchive() != NULL;
 }
 
+// I filmati da vedere all'avvio: logo e introduzione
 std::vector<int> Cutscenes::GetStartupMovies()
 {
     std::vector<int> movies;
@@ -77,6 +78,7 @@ std::vector<int> Cutscenes::GetStartupMovies()
     return movies;
 }
 
+// I filmati gia' visti, fino al primo livello non ancora finito
 std::vector<int> Cutscenes::GetUnlockedMovies()
 {
     std::vector<int> movies(1, Movie_Intro);
@@ -144,6 +146,7 @@ ScreenElementCutscene::ScreenElementCutscene(SDL_Renderer* pRenderer, const std:
     }
 }
 
+// Ferma il filmato
 ScreenElementCutscene::~ScreenElementCutscene()
 {
     StopMovie();
@@ -154,6 +157,7 @@ ScreenElementCutscene::~ScreenElementCutscene()
     }
 }
 
+// Passa al prossimo filmato che si puo' aprire, falso se sono finiti
 bool ScreenElementCutscene::StartNextMovie()
 {
     while (m_NextMovieListIdx < (int)m_Movies.size())
@@ -213,6 +217,7 @@ bool ScreenElementCutscene::StartMovie(int movieIdx)
     return true;
 }
 
+// Ferma il filmato e libera la memoria
 void ScreenElementCutscene::StopMovie()
 {
     StopAudio();
@@ -331,6 +336,7 @@ void ScreenElementCutscene::FeedAudio()
     }
 }
 
+// Da' alle casse il suono del filmato, silenzio se non e' ancora pronto
 void ScreenElementCutscene::AudioCallback(void* pUserData, Uint8* pStream, int length)
 {
     ScreenElementCutscene* pThis = (ScreenElementCutscene*)pUserData;
@@ -383,6 +389,7 @@ void ScreenElementCutscene::UpdateTexture()
     SDL_UnlockTexture(m_pTexture);
 }
 
+// Finiti i filmati, avvisa il gioco una volta sola
 void ScreenElementCutscene::Finish()
 {
     if (m_bFinished)
@@ -486,6 +493,7 @@ void ScreenElementCutscene::VOnRender(uint32 msDiff)
     }
 }
 
+// Esc salta tutti i filmati, un altro tasto solo quello che si vede
 bool ScreenElementCutscene::VOnEvent(SDL_Event& evt)
 {
     switch (evt.type)

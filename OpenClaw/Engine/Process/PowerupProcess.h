@@ -4,6 +4,7 @@
 #include "../SharedDefines.h"
 #include "Process.h"
 
+// Potere che dura un certo tempo
 class PowerupProcess : public Process
 {
 public:

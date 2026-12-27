@@ -33,6 +33,7 @@ public:
         State_Results       // finito: gli altri possono essere ancora in gara
     };
 
+    // Dove si gioca in rete
     struct Settings
     {
         std::string server;
@@ -40,6 +41,7 @@ public:
         std::string macros[7];      // F2..F8
     };
 
+    // Le regole di una gara
     struct Options
     {
         std::string name;
@@ -53,6 +55,7 @@ public:
         bool bCloseAfterStart = false;
     };
 
+    // Una gara aperta in cui si puo' entrare
     struct Session
     {
         Options options;
@@ -63,6 +66,7 @@ public:
         uint32 lastHeard = 0;
     };
 
+    // Dove si trovava un avversario in un certo momento
     struct Sample
     {
         uint32 time;
@@ -71,6 +75,7 @@ public:
         bool bMirrored;
     };
 
+    // Un giocatore in gara
     struct Racer
     {
         std::string nick;

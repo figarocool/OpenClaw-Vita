@@ -80,6 +80,7 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
     return wapAni;
 }
 
+// Legge un'animazione, NULL se i dati sono rovinati
 WapAni* WAP_AniLoadFromData(char* data, size_t size)
 {
     try

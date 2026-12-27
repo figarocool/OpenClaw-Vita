@@ -4,6 +4,7 @@
 #include "../SharedDefines.h"
 #include "../Scene/SceneNodes.h"
 
+// Disegna un attore
 class SDL2ActorSceneNode : public SceneNode
 {
 public:

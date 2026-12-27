@@ -65,6 +65,7 @@ static std::vector<const SystemLetter*> GetLetters(const std::string& text)
     return letters;
 }
 
+// Larghezza del testo
 static int GetTextWidth(const std::string& text)
 {
     int width = 0;
@@ -284,6 +285,7 @@ static void PlayMusic(const char* pMusic, bool bLoop)
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(music)));
 }
 
+// Fa partire i titoli di coda con la loro musica
 void Credits::Start()
 {
     m_bRunning = true;
@@ -295,6 +297,7 @@ void Credits::Start()
     PlayMusic(MUSIC, true);
 }
 
+// Ferma titoli e musica
 void Credits::Stop()
 {
     if (m_bRunning)
@@ -304,6 +307,7 @@ void Credits::Stop()
     }
 }
 
+// Accende o spegne il balletto, con la sua musica
 void Credits::ToggleDance()
 {
     m_bDance = !m_bDance;
@@ -356,6 +360,7 @@ void Credits::Update(uint32 msDiff)
     }
 }
 
+// Su e giu' fanno scorrere i titoli. Un clic nell'angolo accende il balletto
 bool Credits::OnEvent(const SDL_Event& evt, const Point& scale)
 {
     if (evt.type == SDL_KEYDOWN || evt.type == SDL_KEYUP)
@@ -398,6 +403,7 @@ SDL_Texture* Credits::GetRowTexture(size_t row)
     return findIt->second;
 }
 
+// Libera le immagini dei titoli
 void Credits::FreeTextures()
 {
     for (auto& texture : m_Textures)
@@ -407,6 +413,7 @@ void Credits::FreeTextures()
     m_Textures.clear();
 }
 
+// Scrive una riga nel punto dato
 void Credits::DrawText(const std::string& text, int x, int y, const Point& scale)
 {
     SDL_Texture* pTexture = CreateTextTexture(m_pRenderer, text);

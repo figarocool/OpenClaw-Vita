@@ -25,6 +25,7 @@ void SingleAnimationComponent::VPostInit()
 
 }
 
+// Segue l'animazione per sapere quando finisce
 void SingleAnimationComponent::VPostPostInit()
 {
     shared_ptr<AnimationComponent> pAnimationComponent =
@@ -41,6 +42,7 @@ void SingleAnimationComponent::Follow(Actor* pActor)
     m_Offset = place - pActor->GetPositionComponent()->GetPosition();
 }
 
+// L'effetto segue un attore, e sparisce insieme a lui
 void SingleAnimationComponent::VUpdate(uint32 msDiff)
 {
     if (m_FollowedId < 0)

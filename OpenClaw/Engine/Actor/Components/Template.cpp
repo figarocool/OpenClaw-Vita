@@ -2,6 +2,7 @@
 
 const char* ConcreteComponent::g_Name = "ConcreteComponent";
 
+// Legge i dati, falso se mancano
 bool ConcreteComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);

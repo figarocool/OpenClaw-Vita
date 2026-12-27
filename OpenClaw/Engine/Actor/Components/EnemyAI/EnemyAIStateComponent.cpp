@@ -111,6 +111,7 @@ BaseEnemyAIStateComponent::BaseEnemyAIStateComponent(const std::string &stateNam
 
 }
 
+// Legge quanto e' importante questo stato rispetto agli altri
 bool BaseEnemyAIStateComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -120,6 +121,7 @@ bool BaseEnemyAIStateComponent::VInit(TiXmlElement* pData)
     return VDelegateInit(pData);
 }
 
+// Prende i componenti che servono e si aggiunge agli stati del nemico
 void BaseEnemyAIStateComponent::VPostInit()
 {
     m_pAnimationComponent = 
@@ -192,6 +194,7 @@ TakeDamageAIStateComponent::TakeDamageAIStateComponent()
 
 }
 
+// Legge le animazioni del nemico colpito
 bool TakeDamageAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     for (TiXmlElement* pElem = pData->FirstChildElement("TakeDamageAnimation");
@@ -457,6 +460,7 @@ bool PatrolEnemyAIStateComponent::VDelegateInit(TiXmlElement* pData)
     return true;
 }
 
+// Parte da fermo
 void PatrolEnemyAIStateComponent::VPostInit()
 {
     BaseEnemyAIStateComponent::VPostInit();
@@ -471,6 +475,7 @@ void PatrolEnemyAIStateComponent::VPostInit()
     m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), noSpeed);
 }
 
+// Trova fin dove puo' camminare e comincia la ronda
 void PatrolEnemyAIStateComponent::VPostPostInit()
 {
     if (m_pBrain)
@@ -586,6 +591,7 @@ void PatrolEnemyAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNext
     }
 }
 
+// Dopo ogni animazione passa alla successiva. Finite quelle da fermo si gira
 void PatrolEnemyAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_IsActive)
@@ -613,6 +619,7 @@ void PatrolEnemyAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
     }
 }
 
+// Cerca quanto manca al primo buco nel pavimento, 0 se non ce ne sono
 double PatrolEnemyAIStateComponent::FindClosestHole(const Point &center, int height, float maxSearchDistance)
 {
     double leftDelta = 0.0;
@@ -739,6 +746,7 @@ void PatrolEnemyAIStateComponent::CalculatePatrolBorders()
     }
 }
 
+// Si gira e ricomincia a camminare
 void PatrolEnemyAIStateComponent::ChangeDirection(Direction newDirection)
 {
     m_Direction = newDirection;
@@ -820,6 +828,7 @@ bool PatrolEnemyAIStateComponent::TryChaseEnemy()
     return false;
 }
 
+// Claw e' vicino: lo insegue
 void PatrolEnemyAIStateComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType)
 {
     if (triggerType != FixtureType_Trigger_ChaseEnemyAreaSensor || pActorWhoEntered->GetName() != "Claw")
@@ -835,6 +844,7 @@ void PatrolEnemyAIStateComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered
     }
 }
 
+// Claw si e' allontanato
 void PatrolEnemyAIStateComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType)
 {
     if (triggerType != FixtureType_Trigger_ChaseEnemyAreaSensor || pActorWhoLeft->GetName() != "Claw")
@@ -863,6 +873,7 @@ ParryEnemyAIStateComponent::ParryEnemyAIStateComponent()
 
 }
 
+// Legge i suoni della parata e le animazioni in cui non puo' parare
 bool ParryEnemyAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     if (TiXmlElement* pParrySoundsElem = pData->FirstChildElement("ParrySounds"))
@@ -939,6 +950,7 @@ void ParryEnemyAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextS
     m_StatePriority = MIN_STATE_PRIORITY;
 }
 
+// Finita la parata torna a fare altro
 void ParryEnemyAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_IsActive)
@@ -1072,6 +1084,7 @@ void BaseAttackAIStateComponent::VPostPostInit()
     }
 }
 
+// Comincia ad attaccare
 void BaseAttackAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
     m_IsActive = true;
@@ -1175,6 +1188,7 @@ void BaseAttackAIStateComponent::VOnAnimationFrameChanged(
     }
 }
 
+// Claw e' a portata: attacca, e ogni tanto dice qualcosa
 void BaseAttackAIStateComponent::OnEnemyEnterAgroRange(Actor* pEnemy)
 {
     m_EnemyAgroList.push_back(pEnemy);
@@ -1189,6 +1203,7 @@ void BaseAttackAIStateComponent::OnEnemyEnterAgroRange(Actor* pEnemy)
     }
 }
 
+// Claw non e' piu' a portata
 void BaseAttackAIStateComponent::OnEnemyLeftAgroRange(Actor* pEnemy)
 {
     for (auto iter = m_EnemyAgroList.begin(); iter != m_EnemyAgroList.end(); ++iter)
@@ -1203,6 +1218,7 @@ void BaseAttackAIStateComponent::OnEnemyLeftAgroRange(Actor* pEnemy)
     LOG_WARNING("Could not remove enemy - no such actor found");
 }
 
+// L'avversario piu' vicino, NULL se non c'e' nessuno
 Actor* BaseAttackAIStateComponent::FindClosestHostileActor()
 {
     if (m_EnemyAgroList.empty())
@@ -1234,6 +1250,7 @@ Actor* BaseAttackAIStateComponent::FindClosestHostileActor()
     return pClosestEnemy;
 }
 
+// Quanto dista l'avversario piu' vicino. Se non c'e' nessuno, un punto lontanissimo
 Point BaseAttackAIStateComponent::FindClosestHostileActorOffset()
 {
     Point closest(DBL_MAX, DBL_MAX);
@@ -1308,6 +1325,7 @@ MeleeAttackAIStateComponent::~MeleeAttackAIStateComponent()
 
 }
 
+// Legge i colpi da vicino
 bool MeleeAttackAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1352,6 +1370,7 @@ DuckMeleeAttackAIStateComponent::~DuckMeleeAttackAIStateComponent()
 
 }
 
+// Legge i colpi da vicino a chi e' abbassato
 bool DuckMeleeAttackAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1396,6 +1415,7 @@ RangedAttackAIStateComponent::~RangedAttackAIStateComponent()
 
 }
 
+// Legge i colpi da lontano
 bool RangedAttackAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1451,6 +1471,7 @@ DuckRangedAttackAIStateComponent::~DuckRangedAttackAIStateComponent()
 
 }
 
+// Legge i colpi da lontano a chi e' abbassato
 bool DuckRangedAttackAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1547,6 +1568,7 @@ DiveAttackAIStateComponent::~DiveAttackAIStateComponent()
 
 }
 
+// Legge i dati dell'attacco in picchiata
 bool DiveAttackAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1584,6 +1606,7 @@ void DiveAttackAIStateComponent::VPostPostInit()
     }
 }
 
+// Vola verso il lato opposto
 void DiveAttackAIStateComponent::StartFlying()
 {
     m_DiveState = DiveState_Flying;
@@ -1705,6 +1728,7 @@ Actor* BaseBossAIStateComponennt::GetCurrentBoss()
     return s_pCurrentBoss ? s_pCurrentBoss->m_pOwner.get() : NULL;
 }
 
+// Se il capo sparisce non e' piu' quello del livello
 BaseBossAIStateComponennt::~BaseBossAIStateComponennt()
 {
     if (s_pCurrentBoss == this)
@@ -1716,6 +1740,7 @@ BaseBossAIStateComponennt::~BaseBossAIStateComponennt()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BaseBossAIStateComponennt::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
 }
 
+// Legge l'animazione di quando parla
 bool BaseBossAIStateComponennt::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1725,6 +1750,7 @@ bool BaseBossAIStateComponennt::VDelegateInit(TiXmlElement* pData)
     return true;
 }
 
+// Il capo aspetta Claw nella posa in cui gli parlera'
 void BaseBossAIStateComponennt::VPostInit()
 {
     BaseEnemyAIStateComponent::VPostInit();
@@ -1740,6 +1766,7 @@ void BaseBossAIStateComponennt::VPostInit()
     m_pAnimationComponent->SetAnimation(m_BossDialogAnimation);
 }
 
+// Aggiorna la barra della vita del capo
 void BaseBossAIStateComponennt::VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId)
 {
     int maxHealth = m_pHealthComponent->GetMaxHealth();
@@ -1756,6 +1783,7 @@ void BaseBossAIStateComponennt::VOnHealthBelowZero(DamageType damageType, int so
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Boss_Fight_Ended(true)));
 }
 
+// Claw e' arrivato dal capo: appare la barra della vita
 void BaseBossAIStateComponennt::ActorEnteredBossAreaDelegate(IEventDataPtr pEvent)
 {
     assert(this && m_pAnimationComponent != NULL);
@@ -1811,6 +1839,7 @@ LaRauxBossAIStateComponent::~LaRauxBossAIStateComponent()
 
 }
 
+// Legge i dati di La Raux
 bool LaRauxBossAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1843,6 +1872,7 @@ void LaRauxBossAIStateComponent::VOnBossFightStarted()
     m_pEnemyAIComponent->EnterBestState(true);
 }
 
+// Battuto La Raux si sentono i suoni della vittoria
 void LaRauxBossAIStateComponent::VOnBossFightEnded(bool isBossDead)
 {
     if (isBossDead)
@@ -1873,6 +1903,7 @@ KatherineBossAIStateComponent::~KatherineBossAIStateComponent()
 
 }
 
+// Legge i dati di Katherine
 bool KatherineBossAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1905,6 +1936,7 @@ void KatherineBossAIStateComponent::VOnBossFightStarted()
     m_pEnemyAIComponent->EnterBestState(true);
 }
 
+// Battuta Katherine si sente il suono della vittoria
 void KatherineBossAIStateComponent::VOnBossFightEnded(bool isBossDead)
 {
     if (isBossDead)
@@ -1931,6 +1963,7 @@ WolvingtonBossAIStateComponent::~WolvingtonBossAIStateComponent()
 
 }
 
+// Legge i dati di Wolvington
 bool WolvingtonBossAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -1980,6 +2013,7 @@ BaseEnemyAIStateComponent("RollState")
 
 }
 
+// Legge velocita', animazioni e zona in cui vede Claw
 bool RollEnemyAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     m_pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
@@ -1993,6 +2027,7 @@ bool RollEnemyAIStateComponent::VDelegateInit(TiXmlElement* pData)
     return true;
 }
 
+// Segue animazione, zona e salute
 void RollEnemyAIStateComponent::VPostInit()
 {
     BaseEnemyAIStateComponent::VPostInit();
@@ -2011,6 +2046,7 @@ void RollEnemyAIStateComponent::VPostPostInit()
     m_pPhysics->VAddActorFixtureToBody(m_pOwner->GetGUID(), &m_RollSensorFixtureDef);
 }
 
+// Rotolando si ferma ai limiti della ronda
 void RollEnemyAIStateComponent::VUpdate(uint32 msDiff)
 {
     m_ReuseTimeLeft -= msDiff;
@@ -2034,6 +2070,7 @@ bool RollEnemyAIStateComponent::VCanEnter()
     return bCanEnter;
 }
 
+// Comincia a rotolare, in avanti o all'indietro
 void RollEnemyAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
     m_IsActive = true;
@@ -2057,6 +2094,7 @@ void RollEnemyAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPrevio
     m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), speed);
 }
 
+// Finita la capriola si ferma
 void RollEnemyAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextState)
 {
     m_IsActive = false;
@@ -2065,6 +2103,7 @@ void RollEnemyAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextSt
     m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), zeroSpeed);
 }
 
+// Claw e' vicino: puo' rotolare
 void RollEnemyAIStateComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType)
 {
     if (triggerType != FixtureType_Trigger_RollAreaSensor || pActorWhoEntered->GetName() != "Claw")
@@ -2076,6 +2115,7 @@ void RollEnemyAIStateComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, 
     m_pEnemyAIComponent->EnterBestState(false);
 }
 
+// Claw si e' allontanato
 void RollEnemyAIStateComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType)
 {
     if (triggerType != FixtureType_Trigger_RollAreaSensor || pActorWhoLeft->GetName() != "Claw")
@@ -2098,6 +2138,7 @@ bool RollEnemyAIStateComponent::VCanResistDamage(DamageType damageType, Point im
     return m_IsActive;
 }
 
+// Finita la capriola, prima della prossima passano almeno 650 ms
 void RollEnemyAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_IsActive)

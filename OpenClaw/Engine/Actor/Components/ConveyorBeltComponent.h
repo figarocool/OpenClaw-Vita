@@ -4,6 +4,7 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 
+// Nastro che trascina chi ci sta sopra
 class ConveyorBeltComponent : public ActorComponent
 {
 public:

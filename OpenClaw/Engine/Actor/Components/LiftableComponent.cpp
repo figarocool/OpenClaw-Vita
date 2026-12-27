@@ -6,6 +6,7 @@
 
 std::map<uint32, LiftableComponent*> LiftableComponent::s_Liftables;
 
+// Il numero dell'attore arriva dopo
 LiftableComponent::LiftableComponent()
     :
     m_LiftableActorId(INVALID_ACTOR_ID)

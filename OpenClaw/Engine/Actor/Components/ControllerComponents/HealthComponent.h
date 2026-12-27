@@ -5,6 +5,7 @@
 #include "../../../Util/Subject.h"
 
 class HealthObserver;
+// Avvisa chi segue la salute di un attore
 class HealthSubject : public Subject<HealthObserver>
 {
 public:
@@ -14,6 +15,7 @@ public:
     void NotifyResistDamage(DamageType damageType, Point impactPoint);
 };
 
+// Chi vuole sapere quando cambia la salute, o puo' parare un colpo
 class HealthObserver
 {
 public:
@@ -23,6 +25,7 @@ public:
     virtual void VOnResistDamage(DamageType damageType, Point impactPoint) { }
 };
 
+// Salute di Claw, dei nemici e degli oggetti che si rompono
 class HealthComponent : public ActorComponent, public HealthSubject
 {
 public:

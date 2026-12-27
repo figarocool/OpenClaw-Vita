@@ -1,6 +1,7 @@
 #include <cassert>
 #include "TapRecognizer.h"
 
+// Il tocco da mandare al gioco
 Touch_Event TapRecognizer::VGetEvent(SDL_FingerID finger) {
     auto it = m_Events.find(finger);
     assert (it != m_Events.end());
@@ -8,6 +9,7 @@ Touch_Event TapRecognizer::VGetEvent(SDL_FingerID finger) {
     return Touch_Event{GetId(), TAP, it->second.first};
 }
 
+// A che punto e' il gesto di quel dito
 RecognizerState TapRecognizer::VGetState(SDL_FingerID finger) {
     auto it = m_Events.find(finger);
     if (it != m_Events.end()) {
@@ -25,6 +27,7 @@ RecognizerState TapRecognizer::VOnFingerDown(const SDL_TouchFingerEvent &evt) {
     return RecognizerStateByEventState(EventState::DOWN);
 }
 
+// Il dito si muove, ma puo' essere ancora un tocco
 RecognizerState TapRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt) {
     auto it = m_Events.find(evt.fingerId);
     if (it != m_Events.end()) {
@@ -33,6 +36,7 @@ RecognizerState TapRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt) 
     return RecognizerState::Failed;
 }
 
+// Il dito si alza: e' un tocco
 RecognizerState TapRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     auto it = m_Events.find(evt.fingerId);
     if (it != m_Events.end()) {
@@ -42,6 +46,7 @@ RecognizerState TapRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     return RecognizerState::Failed;
 }
 
+// Dallo stato del tocco a quello di un gesto qualsiasi
 RecognizerState TapRecognizer::RecognizerStateByEventState(TapRecognizer::EventState eventState) {
     switch (eventState) {
         case EventState::DOWN:

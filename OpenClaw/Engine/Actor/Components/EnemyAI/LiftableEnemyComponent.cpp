@@ -50,6 +50,7 @@ LiftableEnemyComponent::LiftableEnemyComponent()
     m_pEnemyAIComponent(NULL)
 { }
 
+// Non c'e' niente da liberare
 LiftableEnemyComponent::~LiftableEnemyComponent()
 { }
 
@@ -117,6 +118,7 @@ void LiftableEnemyComponent::VPostInit()
     m_bHasLiftAnimations = !m_LiftedAnimation.empty() && !m_CarriedAnimation.empty() && !m_ThrownAnimation.empty();
 }
 
+// Riscrive i dati nell'XML
 TiXmlElement* LiftableEnemyComponent::VGenerateXml()
 {
     TiXmlElement* pBaseElement = new TiXmlElement(VGetName());
@@ -415,6 +417,7 @@ void LiftableEnemyComponent::VOnLifted(int carrierActorId)
     m_pAnimationComponent->ResumeAnimation();
 }
 
+// Claw lo tiene sopra la testa: il nemico si dimena
 void LiftableEnemyComponent::VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead)
 {
     if (m_State != LiftableEnemyState_Carried || !bAboveHead)
@@ -429,6 +432,7 @@ void LiftableEnemyComponent::VSetCarryPosition(const Point& position, Direction 
     m_pAnimationComponent->ResumeAnimation();
 }
 
+// Claw lo tira
 void LiftableEnemyComponent::VOnThrown(Direction direction, int power)
 {
     if (m_State != LiftableEnemyState_Carried)
@@ -441,6 +445,7 @@ void LiftableEnemyComponent::VOnThrown(Direction direction, int power)
     m_bPendingThrow = true;
 }
 
+// Claw lo lascia cadere
 void LiftableEnemyComponent::VOnDropped(double speedX)
 {
     if (m_State != LiftableEnemyState_Carried)
@@ -458,6 +463,7 @@ bool LiftableEnemyComponent::VIsImpactFixture(FixtureType fixtureType) const
     return fixtureType == FixtureType_EnemyAI;
 }
 
+// Tirato, ha sbattuto contro qualcuno, un muro o il pavimento
 void LiftableEnemyComponent::VOnThrownImpact(Actor* pOtherActor, bool bLanded, const Point& impactVelocity)
 {
     if (m_State != LiftableEnemyState_Thrown)

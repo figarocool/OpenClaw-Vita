@@ -6,6 +6,7 @@
 #include "Engine/UserInterface/MovementController.h"
 
 class ActorController;
+// Quello che vede chi gioca: livello, barra in alto e menu di pausa
 class ClawHumanView : public HumanView
 {
 public:

@@ -8,6 +8,7 @@
 
 const char* PredefinedMoveComponent::g_Name = "PredefinedMoveComponent";
 
+// Legge l'elenco dei movimenti: velocita' e durata di ognuno
 bool PredefinedMoveComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);

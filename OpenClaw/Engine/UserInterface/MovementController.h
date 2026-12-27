@@ -5,6 +5,7 @@
 #include "../SharedDefines.h"
 
 class SceneNode;
+// Muove un oggetto liberamente con tastiera e mouse, per le prove
 class MovementController : public IKeyboardHandler, public IPointerHandler, public ITouchHandler
 {
 public:

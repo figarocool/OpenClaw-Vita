@@ -6,6 +6,7 @@
 #include "AnimationComponent.h"
 #include "TriggerComponents/TriggerComponent.h"
 
+// Pedana che lancia in alto chi ci salta sopra
 class SpringBoardComponent : public ActorComponent, public AnimationObserver, public TriggerObserver
 {
 public:

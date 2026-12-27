@@ -5,6 +5,7 @@
 #include "../ActorComponent.h"
 #include "ControllerComponents/HealthComponent.h"
 
+// Oggetto che esplode, come i barili di polvere
 class ExplodeableComponent : public ActorComponent, public HealthObserver
 {
 public:

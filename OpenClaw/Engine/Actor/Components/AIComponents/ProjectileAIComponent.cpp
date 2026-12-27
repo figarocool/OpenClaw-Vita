@@ -47,6 +47,7 @@ ProjectileAIComponent::ProjectileAIComponent()
 
 std::vector<ProjectileAIComponent*> ProjectileAIComponent::s_Projectiles;
 
+// Toglie i colpi di un certo attore che si trovano nel riquadro
 void ProjectileAIComponent::DestroyInArea(const SDL_Rect& area, uint32 sourceActorId)
 {
     for (ProjectileAIComponent* pProjectile : s_Projectiles)
@@ -80,6 +81,7 @@ ProjectileAIComponent::~ProjectileAIComponent()
     m_PowerupSparkles.clear();
 }
 
+// Legge velocita', danno e tipo del colpo
 bool ProjectileAIComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -314,6 +316,7 @@ void ProjectileAIComponent::Detonate()
     }
 }
 
+// Il colpo ha preso un muro. La dinamite invece aspetta il suo tempo
 void ProjectileAIComponent::OnCollidedWithSolidTile()
 {
     if (m_IsActive && !m_bHasDetonationTime)
@@ -366,6 +369,7 @@ void ProjectileAIComponent::OnCollidedWithActor(Actor* pActorWhoWasShot)
     }
 }
 
+// I colpi che esplodono spariscono quando finisce l'esplosione
 void ProjectileAIComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (m_bDestroyAfterAnimLoop)

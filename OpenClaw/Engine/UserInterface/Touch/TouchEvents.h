@@ -15,6 +15,7 @@ enum Touch_EventType : Sint32 {
     SWIPE_END
 };
 
+// Un tocco breve
 struct Touch_TapEvent {
     SDL_FingerID fingerId;
     float x;            /**< Da 0 a 1 */
@@ -27,6 +28,7 @@ struct Touch_TapEvent {
                                                           y(tfinger.y) {}
 };
 
+// Il dito usato come una levetta: dove si trova e di quanto si e' spostato
 struct Touch_JoystickEvent {
     SDL_FingerID fingerId;
     float x;            /**< Da 0 a 1 */
@@ -50,6 +52,7 @@ struct Touch_JoystickEvent {
                                                            dy(end.y - start.y) {}
 };
 
+// Il dito tenuto premuto
 struct Touch_PressEvent {
     SDL_FingerID fingerId;
     float x;            /**< Da 0 a 1 */
@@ -62,6 +65,7 @@ struct Touch_PressEvent {
                                                             y(tfinger.y) {}
 };
 
+// Una strisciata col dito
 struct Touch_SwipeEvent {
     SDL_FingerID fingerId;
     float x;            /**< Da 0 a 1 */
@@ -81,6 +85,7 @@ struct Touch_SwipeEvent {
                                                      dy(dy) {}
 };
 
+// Un gesto riconosciuto, da mandare al gioco
 struct Touch_Event {
     // sdlEvent.user.data1 punta a un Touch_Event.
     SDL_Event sdlEvent;

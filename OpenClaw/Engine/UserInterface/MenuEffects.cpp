@@ -87,6 +87,7 @@ static std::string NumberedPath(const char* pFormat, int number)
     return path;
 }
 
+// Passa al prossimo fotogramma quando e' ora, vero se e' cambiato
 bool MenuEffects::Animation::Advance(uint32 msDiff)
 {
     m_Time += msDiff;
@@ -185,6 +186,7 @@ WapPal* MenuEffects::GetMenuPalette()
     return &s_Palette;
 }
 
+// Libera le immagini
 MenuEffects::~MenuEffects()
 {
     for (int i = 0; i < 2; i++)
@@ -196,6 +198,7 @@ MenuEffects::~MenuEffects()
     }
 }
 
+// La prima volta mostra il titolo, poi solo la pergamena che si apre
 void MenuEffects::Enter(bool bNew)
 {
     static bool s_bTitleShown = false;
@@ -220,6 +223,7 @@ void MenuEffects::Enter(bool bNew)
     }
 }
 
+// Un tasto fa sparire subito il titolo
 void MenuEffects::Skip()
 {
     if (m_Phase == Phase_Title)
@@ -228,6 +232,7 @@ void MenuEffects::Skip()
     }
 }
 
+// Arrotola la pergamena, cambia pagina e la riapre
 void MenuEffects::ChangePage(const std::string& from, const std::string& to, std::function<void()> onClosed, std::function<void()> onOpened)
 {
     LoadParchment();
@@ -300,6 +305,7 @@ void MenuEffects::PlayMenuSound(const char* pSound)
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(SoundInfo(pSound))));
 }
 
+// Fa partire la musica del menu. La prima volta c'e' anche il suono d'inizio
 void MenuEffects::StartMusic()
 {
     static bool s_bIntroPlayed = false;
@@ -318,6 +324,7 @@ void MenuEffects::StartMusic()
     m_MusicTime = 0;
 }
 
+// Alza piano la musica del menu
 void MenuEffects::UpdateMusic(uint32 msDiff)
 {
     if (!m_pMusic || m_MusicTime >= MUSIC_FADE_TIME)

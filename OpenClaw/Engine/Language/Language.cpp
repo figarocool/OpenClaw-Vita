@@ -16,6 +16,7 @@ static const char* const HELP_IMAGE = "/STATES/HELP/SCREENS/HELP.PCX";
 static const char* const HELP_BACKGROUND = "/STATES/MENU/SCREENS/MENU.PCX";
 static const std::string LANGUAGE_CODES[Language_Count] = { "", "en", "it", "fr", "es" };
 
+// Una scritta del gioco che ha una traduzione
 struct CaptionEntry
 {
     TiXmlElement* pElem;
@@ -104,6 +105,7 @@ void Language::Load(bool bCanTranslate)
     s_bCanTranslate = true;
 }
 
+// Cambia lingua. Se non e' scelta usa quella del sistema
 void Language::Set(int languageId)
 {
     if (languageId <= Language_System || languageId >= Language_Count)

@@ -80,6 +80,7 @@ bool GabrielAIStateComponent::VDelegateInit(TiXmlElement* pData)
     return BaseBossAIStateComponennt::VDelegateInit(pData);
 }
 
+// Prende il punto interrogativo che appare quando parla
 void GabrielAIStateComponent::VPostInit()
 {
     BaseBossAIStateComponennt::VPostInit();
@@ -88,6 +89,7 @@ void GabrielAIStateComponent::VPostInit()
     m_pQuestionMark = m_pOwner->GetRawComponent<FollowableComponent>(true);
 }
 
+// Trova il suo cannone
 void GabrielAIStateComponent::VOnWorldFinishedLoading()
 {
     StrongActorPtr pGabrielCannonActor = g_pApp->GetGameLogic()->FindActorByName("Level8_GabrielCannon", true);
@@ -96,6 +98,7 @@ void GabrielAIStateComponent::VOnWorldFinishedLoading()
     m_pGabrielCannonComponent = pGabrielCannonActor->GetRawComponent<GabrielCannonComponent>(true);
 }
 
+// Se la battaglia e' gia' cominciata si rimette a combattere
 void GabrielAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState)
 {
     m_IsActive = true;
@@ -126,6 +129,7 @@ void GabrielAIStateComponent::SetPhase(Phase phase, const std::string& animation
     }
 }
 
+// Dice una frase e restituisce quanto dura
 int GabrielAIStateComponent::Say(const char* pSound)
 {
     const std::string sound = GABRIEL_SOUNDS + pSound + ".WAV";
@@ -142,6 +146,7 @@ void GabrielAIStateComponent::StartIdle()
     m_pRenderComponent->SetMirrored(EncounterUtil::GetClawPosition().x > m_pPositionComponent->GetPosition().x);
 }
 
+// Comincia a tirare le bombe
 void GabrielAIStateComponent::StartBombs()
 {
     static const char* const s_Lines[] = { "00400002", "00400028", "00400029" };
@@ -150,6 +155,7 @@ void GabrielAIStateComponent::StartBombs()
     Say(s_Lines[Util::GetRandomNumber(0, 2)]);
 }
 
+// Gabriel chiama un pirata, se non ce ne sono gia' troppi
 void GabrielAIStateComponent::StartPirate()
 {
     if (CountPirates() >= MAX_PIRATES)
@@ -331,6 +337,7 @@ void GabrielAIStateComponent::ThrowBombs()
     Util::PlaySimpleSound("/LEVEL8/SOUNDS/GABRIELBOMB/BOMBWHISTLE1.WAV");
 }
 
+// Le bombe di Gabriel volano e scoppiano a terra o addosso a Claw
 void GabrielAIStateComponent::UpdateBombs(double seconds)
 {
     static const char* const s_Explosions[] = { "SEXPLOSION1", "SEXPLOSION2", "SEXPLOSION3" };
@@ -381,6 +388,7 @@ void GabrielAIStateComponent::UpdateBombs(double seconds)
     }
 }
 
+// Un pirata arriva di corsa
 void GabrielAIStateComponent::CallPirate()
 {
     Flying pirate;
@@ -446,6 +454,7 @@ void GabrielAIStateComponent::UpdateArrivals(double seconds)
     }
 }
 
+// Quanti pirati ci sono, compresi quelli in arrivo
 int GabrielAIStateComponent::CountPirates()
 {
     for (size_t i = 0; i < m_Pirates.size();)
@@ -463,6 +472,7 @@ int GabrielAIStateComponent::CountPirates()
     return (int)(m_Pirates.size() + m_Arrivals.size());
 }
 
+// Toglie bombe e pirati
 void GabrielAIStateComponent::ClearHelpers()
 {
     for (const Flying& bomb : m_Bombs) { EncounterUtil::DestroyActor(bomb.actorId); }
@@ -480,6 +490,7 @@ void GabrielAIStateComponent::VOnAnimationAtLastFrame(Animation* pAnimation)
     }
 }
 
+// Gabriel para i colpi e dice qualcosa. Solo il cannone lo ferisce
 void GabrielAIStateComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
     static const char* const s_Lines[] = { "00400016", "00400017", "00400030" };
@@ -499,6 +510,7 @@ double GabrielAIStateComponent::GetY()
     return m_pPositionComponent->GetPosition().y;
 }
 
+// La palla di cannone l'ha colpito. Dopo un certo numero di colpi muore
 void GabrielAIStateComponent::OnCannonHit()
 {
     if (!IsInFight() || m_Phase == Phase_Hit)
@@ -589,6 +601,7 @@ GabrielCannonButtonComponent::~GabrielCannonButtonComponent()
 
 }
 
+// Legge le immagini del bottone
 bool GabrielCannonButtonComponent::VInit(TiXmlElement* pData)
 {
     DO_AND_CHECK(ParseValueFromXmlElem(&m_BlinkingAnim, pData->FirstChildElement("BlinkingAnim")));
@@ -598,6 +611,7 @@ bool GabrielCannonButtonComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Il bottone lampeggia finche' non viene premuto
 void GabrielCannonButtonComponent::VPostInit()
 {
     m_pRenderComponent = m_pOwner->GetRawComponent<ActorRenderComponent>(true);
@@ -623,6 +637,7 @@ void GabrielCannonButtonComponent::VUpdate(uint32 msDiff)
     }*/
 }
 
+// Trova il cannone da far sparare
 void GabrielCannonButtonComponent::VOnWorldFinishedLoading()
 {
     StrongActorPtr pGabrielCannonActor = g_pApp->GetGameLogic()->FindActorByName("Level8_GabrielCannon", true);
@@ -653,6 +668,7 @@ void GabrielCannonButtonComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntere
     Util::PlaySimpleSound(m_ButtonPressSound);
 }
 
+// Il bottone torna a lampeggiare
 void GabrielCannonButtonComponent::Reset()
 {
     if (m_pAnimationComponent->GetCurrentAnimation()->IsPaused())
@@ -694,6 +710,7 @@ GabrielCannonComponent::~GabrielCannonComponent()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &GabrielCannonComponent::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
 }
 
+// Legge le animazioni del cannone
 bool GabrielCannonComponent::VInit(TiXmlElement* pData)
 {
     DO_AND_CHECK(ParseValueFromXmlElem(&m_HorizontalFireAnim, pData->FirstChildElement("HorizontalFireAnim")));
@@ -737,6 +754,7 @@ void GabrielCannonComponent::UpdateSwitch(uint32 msDiff)
     }
 }
 
+// La palla sale, e quando arriva all'altezza di Gabriel lo colpisce
 void GabrielCannonComponent::UpdateBall(uint32 msDiff)
 {
     StrongActorPtr pBall = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(m_BallId));
@@ -822,6 +840,7 @@ void GabrielCannonComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Spara in alto contro Gabriel, oppure verso sinistra
 void GabrielCannonComponent::Shoot()
 {
     SetState(State_Firing, m_bVertical ? m_VerticalFireAnim : m_HorizontalFireAnim, 5 * CANNON_FRAME_TIME);
@@ -844,6 +863,7 @@ void GabrielCannonComponent::Shoot()
     }
 }
 
+// Riporta cannone e bottone come all'inizio
 void GabrielCannonComponent::Reset()
 {
     m_bPressed = m_bFireRequested = m_bFired = m_bVertical = false;
@@ -856,6 +876,7 @@ void GabrielCannonComponent::Reset()
     }
 }
 
+// Crea la leva e trova bottone e Gabriel
 void GabrielCannonComponent::VOnWorldFinishedLoading()
 {
     StrongActorPtr pSwitch = ActorTemplates::CreateRenderedActor(
@@ -884,6 +905,7 @@ void GabrielCannonComponent::Fire()
     Util::PlaySimpleSound("/LEVEL8/SOUNDS/GABRIELCANNON/SWITCH1.WAV");
 }
 
+// Preme il bottone, falso se non si puo' o se e' gia' premuto
 bool GabrielCannonComponent::Press()
 {
     if (!m_bActive || m_bPressed)

@@ -8,6 +8,7 @@
 #include <Box2D/Box2D.h>
 
 class PositionComponent;
+// Ascensore che va avanti e indietro, portando chi ci sta sopra
 class KinematicComponent : public ActorComponent
 {
 public:

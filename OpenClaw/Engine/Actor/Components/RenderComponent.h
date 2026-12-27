@@ -13,6 +13,7 @@ typedef std::map<std::string, shared_ptr<Image>> ImageMap;
 
 class PositionComponent;
 class SceneNode;
+// Quello che hanno in comune le cose che si disegnano
 class BaseRenderComponent : public ActorComponent
 {
 public:
@@ -139,6 +140,7 @@ enum TilePlaneRenderPosition
 
 typedef std::vector<Image*> TileImageList;
 
+// Un piano dello sfondo: misure, velocita' con cui scorre, colore del vuoto
 struct TilePlaneProperties
 {
     std::string name;
@@ -175,6 +177,7 @@ struct TileInfo
 };
 
 typedef std::vector<int> TileList;
+// Disegna un piano del livello, fatto di quadretti
 class TilePlaneRenderComponent : public BaseRenderComponent
 {
 public:

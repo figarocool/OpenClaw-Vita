@@ -28,6 +28,7 @@ BaseAuraComponent::BaseAuraComponent()
 
 }
 
+// Legge come e ogni quanto agisce
 bool BaseAuraComponent::VInit(TiXmlElement* data)
 {
     ParseValueFromXmlElem(&m_bIsPulsating, data->FirstChildElement("IsPulsating"));
@@ -64,6 +65,7 @@ TiXmlElement* BaseAuraComponent::VGenerateXml()
     return NULL;
 }
 
+// Ripete l'effetto su chi e' dentro, tutti insieme o ognuno col suo tempo
 void BaseAuraComponent::VUpdate(uint32 msDiff)
 {
     if (!m_bIsPulsating || !m_bIsEnabled)
@@ -135,6 +137,7 @@ void BaseAuraComponent::OnActorEntered(Actor* pActor)
     }
 }
 
+// Chi esce dalla zona non subisce piu' l'effetto
 void BaseAuraComponent::OnActorLeft(Actor* pActor)
 {
     for (ActivePulseList::iterator iter = m_ActivePulseList.begin();
@@ -149,6 +152,7 @@ void BaseAuraComponent::OnActorLeft(Actor* pActor)
     }
 }
 
+// Quando si accende agisce subito su chi e' gia' dentro
 void BaseAuraComponent::SetEnabled(bool enabled)
 {
     if (!m_bIsEnabled && enabled)
@@ -179,6 +183,7 @@ DamageAuraComponent::DamageAuraComponent()
 {
 }
 
+// Legge quanto ferisce
 bool DamageAuraComponent::VDelegateInit(TiXmlElement* data)
 {
     assert(data);

@@ -43,6 +43,7 @@ EnemyAIComponent::~EnemyAIComponent()
 
 }
 
+// Legge l'animazione della morte e i suoni del nemico
 bool EnemyAIComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -333,6 +334,7 @@ void EnemyAIComponent::PlayHitSounds(DamageType damageType)
     else { Util::PlaySimpleSound(SOUND_GAME_HIT1); }
 }
 
+// Il colpo e' stato parato
 void EnemyAIComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
     if (m_pBrain != NULL)
@@ -374,6 +376,7 @@ bool EnemyAIComponent::VCanResistDamage(DamageType damageType, Point impactPoint
     return false;
 }
 
+// Esce dallo stato attivo per passare a un altro
 void EnemyAIComponent::LeaveAllStates(BaseEnemyAIStateComponent* pNextState)
 {
     for (const auto& stateIter : m_StateMap)
@@ -385,6 +388,7 @@ void EnemyAIComponent::LeaveAllStates(BaseEnemyAIStateComponent* pNextState)
     }
 }
 
+// Preso in braccio da Claw il nemico non pensa. Quando torna a terra ricomincia
 void EnemyAIComponent::SetLifted(bool bLifted)
 {
     if (bLifted == m_bLifted)
@@ -407,6 +411,7 @@ void EnemyAIComponent::SetLifted(bool bLifted)
     }
 }
 
+// Passa a uno stato, dato il nome
 void EnemyAIComponent::EnterState(const std::string &stateName)
 {
     if (m_bLifted)
@@ -423,6 +428,7 @@ void EnemyAIComponent::EnterState(const std::string &stateName)
     findIt->second->VOnStateEnter(pCurrentState);
 }
 
+// Passa a uno stato, dato il tipo
 void EnemyAIComponent::EnterState(EnemyAIState state)
 {
     if (m_bLifted)
@@ -445,6 +451,7 @@ void EnemyAIComponent::EnterState(EnemyAIState state)
     assert(false && "Did not find given state");
 }
 
+// Passa allo stato dato
 void EnemyAIComponent::EnterState(BaseEnemyAIStateComponent* pState)
 {
     if (m_bLifted)
@@ -459,6 +466,7 @@ void EnemyAIComponent::EnterState(BaseEnemyAIStateComponent* pState)
     pState->VOnStateEnter(pCurrentState);
 }
 
+// Tiene fermo uno stato finche' non finisce, per esempio mentre viene colpito
 void EnemyAIComponent::AcquireStateLock(BaseEnemyAIStateComponent* pNewState)
 {
     if (m_bLifted)
@@ -541,6 +549,7 @@ BaseEnemyAIStateComponent* EnemyAIComponent::GetCurrentState()
     return NULL;
 }
 
+// Lo stato di quel tipo, NULL se il nemico non ce l'ha
 BaseEnemyAIStateComponent* EnemyAIComponent::GetState(EnemyAIState state)
 {
     for (const auto &stateIter : m_StateMap)
@@ -559,6 +568,7 @@ bool EnemyAIComponent::HasState(const std::string &stateName)
     return m_StateMap.count(stateName) > 0;
 }
 
+// Vero se il nemico ha uno stato di quel tipo
 bool EnemyAIComponent::HasState(EnemyAIState state)
 {
     for (const auto &stateIter : m_StateMap)
@@ -572,6 +582,7 @@ bool EnemyAIComponent::HasState(EnemyAIState state)
     return false;
 }
 
+// Vero se il nemico si vede, o manca meno di margin punti
 bool EnemyAIComponent::IsOnScreen(int margin)
 {
     HumanView* pView = g_pApp->GetHumanView();

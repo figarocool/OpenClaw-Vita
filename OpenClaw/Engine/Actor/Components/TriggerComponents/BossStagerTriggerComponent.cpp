@@ -32,6 +32,7 @@ static const uint32 CAMERA_SPEED = 500;
 static const uint32 POPUP_DOWN_SPEED = 200;
 static const uint32 POPUP_RIGHT_SPEED = 600;
 
+// I valori veri arrivano dal file dell'attore
 BossStagerTriggerComponent::BossStagerTriggerComponent() 
 :
     m_pPopupTitleActor(NULL),
@@ -58,6 +59,7 @@ BossStagerTriggerComponent::~BossStagerTriggerComponent()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &BossStagerTriggerComponent::ClawRespawnedDelegate), EventData_Claw_Respawned::sk_EventType);
 }
 
+// Legge dialoghi, titolo e suoni dell'incontro col capo
 bool BossStagerTriggerComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -73,6 +75,7 @@ bool BossStagerTriggerComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Si mette in ascolto della zona
 void BossStagerTriggerComponent::VPostInit()
 {
     shared_ptr<TriggerComponent> pTriggerComponent =
@@ -135,6 +138,7 @@ void BossStagerTriggerComponent::HoldClaw(bool bHold)
     }
 }
 
+// Una frase del dialogo, col fumetto sopra chi parla
 void BossStagerTriggerComponent::PlayDialog(Actor* pSpeaker, const std::string& sound, bool bEnemy)
 {
     const int duration = Util::GetSoundDurationMs(sound);
@@ -288,6 +292,7 @@ void BossStagerTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedTh
     m_pOverlappingActor = pActorWhoPickedThis;
 }
 
+// Claw si e' allontanato
 void BossStagerTriggerComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType)
 {
     shared_ptr<ClawControllableComponent> pClaw =
@@ -298,6 +303,7 @@ void BossStagerTriggerComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, Fixtu
     }
 }
 
+// Se ha vinto Claw non serve piu'. Altrimenti si prepara a ricominciare
 void BossStagerTriggerComponent::BossFightEndedDelegate(IEventDataPtr pEvent)
 {
     shared_ptr<EventData_Boss_Fight_Ended> pCastEventData =

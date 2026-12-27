@@ -7,6 +7,7 @@
 #include "../Actor.h"
 
 class ControllableComponent;
+// Movimento di un attore: velocita', salti, cadute, scale e piattaforme
 class PhysicsComponent : public ActorComponent
 {
 public:

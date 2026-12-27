@@ -11,6 +11,7 @@ typedef std::map<std::string, Actor*> FollowingActorsMap;
 
 class PositionComponent;
 class ActorRenderComponent;
+// Immagine che segue un attore, come il fumetto di chi parla
 class FollowableComponent : public ActorComponent
 {
 public:

@@ -5,6 +5,7 @@
 #include <tinyxml.h>
 #include "../ResourceCache.h"
 
+// I colori di un livello tenuti in memoria
 class PalResourceExtraData : public IResourceExtraData
 {
 public:
@@ -18,6 +19,7 @@ private:
     WapPal* _palette;
 };
 
+// Legge i file PAL: i colori
 class PalResourceLoader : public IResourceLoader
 {
 public:

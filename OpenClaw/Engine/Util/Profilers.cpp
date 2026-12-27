@@ -19,6 +19,7 @@ CPU_PROFILER::CPU_PROFILER(std::string tag)
     m_StartingTime = SDL_GetPerformanceCounter();
 }
 
+// Scrive quanto tempo e' passato
 CPU_PROFILER::~CPU_PROFILER()
 {
     uint64_t now = SDL_GetPerformanceCounter();
@@ -36,6 +37,7 @@ CPU_PROFILER::~CPU_PROFILER()
 }
 
 
+// Ricorda quanta memoria e' usata adesso, solo su Windows
 MEMORY_PROFILER::MEMORY_PROFILER(std::string tag)
 {
     m_Tag = tag;
@@ -48,6 +50,7 @@ MEMORY_PROFILER::MEMORY_PROFILER(std::string tag)
 #endif
 }
 
+// Scrive quanta memoria si e' usata in piu'
 MEMORY_PROFILER::~MEMORY_PROFILER()
 {
 #ifdef _WIN32

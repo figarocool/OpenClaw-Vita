@@ -4,6 +4,7 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 
+// Le misure del corpo di un attore
 class CollisionComponent : public ActorComponent
 {
 public:

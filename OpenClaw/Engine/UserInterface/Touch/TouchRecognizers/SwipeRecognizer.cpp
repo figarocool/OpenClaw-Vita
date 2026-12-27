@@ -17,6 +17,7 @@ Touch_Event SwipeRecognizer::VGetEvent(SDL_FingerID finger) {
     }
 }
 
+// A che punto e' il gesto di quel dito
 RecognizerState SwipeRecognizer::VGetState(SDL_FingerID finger) {
     if (m_Candidates.find(finger) != m_Candidates.end()) {
         return RecognizerState::Recognizing;
@@ -71,6 +72,7 @@ RecognizerState SwipeRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt
     return RecognizerState::Failed;
 }
 
+// Il dito si alza: la strisciata e' finita
 RecognizerState SwipeRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     auto it = m_Events.find(evt.fingerId);
     if (it != m_Events.end()) {
@@ -80,6 +82,7 @@ RecognizerState SwipeRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     return RecognizerState::Failed;
 }
 
+// Dallo stato della strisciata a quello di un gesto qualsiasi
 RecognizerState SwipeRecognizer::RecognizerStateByEventState(SwipeRecognizer::EventState eventState) {
     switch (eventState) {
         case EventState::START_READY:

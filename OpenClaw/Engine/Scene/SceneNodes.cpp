@@ -59,6 +59,7 @@ void SceneNode::VOnUpdate(Scene* pScene, uint32 msDiff)
     }
 }
 
+// Disegna i figli
 void SceneNode::VRenderChildren(Scene* pScene)
 {
     for (auto &childNode : m_ChildrenList)
@@ -67,6 +68,7 @@ void SceneNode::VRenderChildren(Scene* pScene)
     }
 }
 
+// Disegna un nodo e i suoi figli, se si vedono
 void SceneNode::RenderNode(Scene *pScene, std::shared_ptr<ISceneNode> &node) {
     if (node->VIsVisible(pScene))
     {
@@ -98,6 +100,7 @@ bool SceneNode::VIsVisible(Scene* pScene) const
     return SDL_HasIntersection(&cameraRect, &position);
 }
 
+// Aggiunge un figlio
 bool SceneNode::VAddChild(shared_ptr<ISceneNode> ikid)
 {
     m_ChildrenList.push_back(ikid);
@@ -108,6 +111,7 @@ bool SceneNode::VAddChild(shared_ptr<ISceneNode> ikid)
     return true;
 }
 
+// Toglie l'attore dai figli
 bool SceneNode::VRemoveChild(uint32 actorId)
 {
     for (SceneNodeList::iterator iter = m_ChildrenList.begin(); iter != m_ChildrenList.end(); ++iter)
@@ -123,6 +127,7 @@ bool SceneNode::VRemoveChild(uint32 actorId)
     return false;
 }
 
+// Mette in ordine i figli, da quello in fondo a quello davanti
 void SceneNode::SortChildrenByZCoord()
 {
     for (auto &pChildNode : m_ChildrenList)
@@ -133,6 +138,7 @@ void SceneNode::SortChildrenByZCoord()
     std::stable_sort(m_ChildrenList.begin(), m_ChildrenList.end(), NodeCompare);
 }
 
+// Sposta il nodo. Il padre puo' cosi' cambiarlo di riquadro
 void SceneNode::VSetPosition(const Point &position) {
     if (m_pParent) {
         m_pParent->VOnBeforeChildrenModifyPosition(this, position);
@@ -182,6 +188,7 @@ bool RootNode::VAddChild(shared_ptr<ISceneNode> kid)
     return true;
 }
 
+// Cerca l'attore in tutti i piani e lo toglie
 bool RootNode::VRemoveChild(uint32 actorId)
 {
     bool anythingRemoved = false;
@@ -197,6 +204,7 @@ bool RootNode::VRemoveChild(uint32 actorId)
 }
 
 
+// Disegna i piani in ordine: sfondo, livello, attori, primo piano, barra in alto
 void RootNode::VRenderChildren(Scene* pScene)
 {
     for (uint16 pass = RenderPass_0; pass < RenderPass_Last; ++pass)
@@ -236,6 +244,7 @@ GridNode::GridNode(RenderPass renderPass) : m_CellWidth((int) (g_pApp->GetWindow
 
 }
 
+// Mette l'attore nel riquadro in cui si trova
 bool GridNode::VAddChild(shared_ptr<ISceneNode> kid) {
     const uint32 actorId = kid->VGetProperties()->GetActorId();
     if (actorId == INVALID_ACTOR_ID) {
@@ -281,6 +290,7 @@ void GridNode::AddToGrid(int x, int y, shared_ptr<ISceneNode> &ikid) {
     kid->SetParent(this);
 }
 
+// Un nodo in meno per questo attore
 void GridNode::NodeRemoved(uint32 actorId) {
     auto place = m_Places.find(actorId);
     if (place != m_Places.end() && --place->second.count <= 0) {
@@ -410,6 +420,7 @@ void GridNode::VOnBeforeChildrenModifyPosition(SceneNode *children, const Point 
     }
 }
 
+// Toglie l'attore dal suo riquadro, vuoto se non c'era
 shared_ptr<ISceneNode> GridNode::RemoveFromGrid(int x, int y, uint32 actorId) {
     if (m_Grid.size() > x) {
         auto &col = m_Grid[x];

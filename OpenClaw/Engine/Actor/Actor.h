@@ -16,6 +16,8 @@ typedef std::map<uint32, StrongActorComponentPtr> ActorComponentsMap;
 class PositionComponent;
 class PhysicsComponent;
 class TiXmlElement;
+// Tutto cio' che sta nel livello: Claw, nemici, oggetti, ascensori.
+// E' un insieme di componenti, uno per ogni cosa che sa fare
 class Actor
 {
 public:

@@ -5,6 +5,7 @@
 #include <SDL2/SDL.h>
 #include <stdint.h>
 
+// Un'immagine pronta da disegnare
 class Image
 {
 public:

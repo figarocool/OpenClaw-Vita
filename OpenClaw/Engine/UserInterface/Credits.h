@@ -26,6 +26,7 @@ public:
     bool OnEvent(const SDL_Event& evt, const Point& scale);
 
 private:
+    // Una riga dei titoli: testo o immagine
     struct Row
     {
         int y;                      // dall'inizio dei titoli

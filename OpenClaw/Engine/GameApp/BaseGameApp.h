@@ -18,6 +18,7 @@ const int DEFAULT_SCREEN_HEIGHT = 768;
 #define FAIL(reason) do { LOG_ERROR(reason); IEventDataPtr pQuitEvent(new EventData_Quit_Game()); IEventMgr::Get()->VTriggerEvent(pQuitEvent); } while (0);
 #endif
 
+// Le opzioni scritte in config.xml: schermo, suono, lingua, percorsi
 struct GameOptions
 {
     void SetDefaults()
@@ -285,6 +286,7 @@ struct GlobalOptions
     bool showPosition;
 };
 
+// Come si comanda il gioco: tasti e tocco
 struct ControlOptions
 {
     ControlOptions() {
@@ -303,6 +305,7 @@ struct ControlOptions
     } touchScreen;
 };
 
+// Opzioni che servono per le prove
 struct DebugOptions
 {
     DebugOptions()
@@ -335,6 +338,7 @@ struct DebugOptions
     bool bHasStartPos;
 };
 
+// Nome e dati di un livello
 struct LevelMetadata
 {
     int levelNumber;
@@ -358,6 +362,7 @@ typedef std::map<std::string, TTF_Font*> FontMap;
 typedef std::map<ActorPrototype, const TiXmlElement*> ActorXmlPrototypeMap;
 typedef std::map<int, shared_ptr<LevelMetadata>> LevelMetadataMap;
 
+// Il programma: apre la finestra, carica le opzioni e fa girare il gioco
 class BaseGameApp
 {
     // Chi esegue i comandi puo' toccare tutto

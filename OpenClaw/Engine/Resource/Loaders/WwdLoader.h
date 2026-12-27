@@ -5,6 +5,7 @@
 #include <tinyxml.h>
 #include "../ResourceCache.h"
 
+// Un livello tenuto in memoria
 class WwdResourceExtraData : public IResourceExtraData
 {
 public:
@@ -22,6 +23,7 @@ private:
     WapWwd* _wapWorldLevel;
 };
 
+// Legge i file WWD: i livelli
 class WwdResourceLoader : public IResourceLoader
 {
 public:

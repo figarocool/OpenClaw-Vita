@@ -2,6 +2,7 @@
 #define __COMMAND_HANDLER_H__
 
 class Console;
+// Esegue i comandi scritti nella console
 class CommandHandler
 {
 public:

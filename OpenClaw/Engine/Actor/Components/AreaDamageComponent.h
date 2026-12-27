@@ -6,6 +6,7 @@
 #include "ControllerComponents/HealthComponent.h"
 #include "PickupComponents/PickupComponent.h"
 
+// Zona che ferisce per un attimo: esplosioni, colpi di spada
 class AreaDamageComponent : public PickupComponent
 {
 protected:

@@ -7,6 +7,7 @@
 #include "AnimationComponent.h"
 
 class ActorRenderComponent;
+// Tira colpi da solo: cannoni, bocche nei muri
 class ProjectileSpawnerComponent : public ActorComponent, public TriggerObserver, public AnimationObserver
 {
 public:

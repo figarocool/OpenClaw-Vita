@@ -134,6 +134,7 @@ static SDL_Texture* CreateCheckerTexture(SDL_Renderer* pRenderer, int width, int
     return pTexture;
 }
 
+// Il riquadro dello schermo, nelle misure del gioco
 static SDL_Rect GetScreenRect()
 {
     Point windowSize = g_pApp->GetWindowSize();
@@ -208,6 +209,7 @@ static shared_ptr<Image> LoadImageFromXmlElement(TiXmlElement* pElem)
     return pImage;
 }
 
+// Dal testo dell'XML al tipo di voce
 static MenuItemType StringToMenuItemTypeEnum(const std::string& str)
 {
     if (str == "Text")
@@ -229,6 +231,7 @@ static MenuItemType StringToMenuItemTypeEnum(const std::string& str)
     return MenuItemType_None;
 }
 
+// Dal testo dell'XML alla pagina del menu
 static MenuPage StringToMenuPageEnum(const std::string& str)
 {
     auto findIt = g_StringToMenuPageEnumMap.find(str);
@@ -241,6 +244,7 @@ static MenuPage StringToMenuPageEnum(const std::string& str)
     return findIt->second;
 }
 
+// Dal testo dell'XML al tasto
 static SDL_Scancode StringToSDLKeycode(const std::string& str)
 {
     auto findIt = g_StringToSDLKeyCodeMap.find(str);
@@ -253,6 +257,7 @@ static SDL_Scancode StringToSDLKeycode(const std::string& str)
     return findIt->second;
 }
 
+// Dal testo dell'XML allo stato della voce
 static MenuItemState StringToMenuItemStateEnum(const std::string& str)
 {
     if (str == "Active")
@@ -274,6 +279,7 @@ static MenuItemState StringToMenuItemStateEnum(const std::string& str)
     return MenuItemState_None;
 }
 
+// Dal testo dell'XML al tipo di voce
 static MenuItemType StringToMenuItemType(const std::string& str)
 {
     auto findIt = g_StringToMenuItemType.find(str);
@@ -545,6 +551,7 @@ ScreenElementMenu::ScreenElementMenu(SDL_Renderer* pRenderer)
         this, &ScreenElementMenu::ModifyMenuItemStateDelegate), EventData_Menu_Modify_Item_State::sk_EventType);
 }
 
+// Smette di ascoltare gli eventi
 ScreenElementMenu::~ScreenElementMenu()
 {
     m_MenuPageMap.clear();
@@ -603,6 +610,7 @@ void ScreenElementMenu::VOnUpdate(uint32 msDiff)
     m_pActiveMenuPage->VOnUpdate(msDiff);
 }
 
+// Fa partire gli effetti del menu
 void ScreenElementMenu::OnEnter(bool bNew)
 {
     if (m_pEffects)
@@ -943,6 +951,7 @@ void ScreenElementMenu::OpenDialogDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Mostra o nasconde una voce della pagina aperta
 void ScreenElementMenu::ModifyMenuItemVisibilityDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Menu_Modifiy_Item_Visibility> pCastEventData =
@@ -962,6 +971,7 @@ void ScreenElementMenu::ModifyMenuItemVisibilityDelegate(IEventDataPtr pEventDat
     }
 }
 
+// Accende o spegne una voce della pagina aperta
 void ScreenElementMenu::ModifyMenuItemStateDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Menu_Modify_Item_State> pCastEventData =
@@ -1014,6 +1024,7 @@ ScreenElementMenuPage::~ScreenElementMenuPage()
     m_MenuItems.clear();
 }
 
+// Aggiorna tutte le voci
 void ScreenElementMenuPage::VOnUpdate(uint32 msDiff)
 {
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
@@ -1022,6 +1033,7 @@ void ScreenElementMenuPage::VOnUpdate(uint32 msDiff)
     }
 }
 
+// Disegna lo sfondo e poi le voci
 void ScreenElementMenuPage::VOnRender(uint32 msDiff)
 {
     if (m_pBackground)
@@ -1242,6 +1254,7 @@ bool ScreenElementMenuPage::Initialize(TiXmlElement* pElem)
     return true;
 }
 
+// Nessuna voce resta scelta
 void ScreenElementMenuPage::DeactivateAllMenuItems()
 {
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
@@ -1253,6 +1266,7 @@ void ScreenElementMenuPage::DeactivateAllMenuItems()
     }
 }
 
+// Numero della voce scelta, -1 se non ce n'e'
 int ScreenElementMenuPage::GetActiveMenuItemIdx()
 {
     int idx = 0;
@@ -1268,6 +1282,7 @@ int ScreenElementMenuPage::GetActiveMenuItemIdx()
     return -1;
 }
 
+// La voce scelta, vuota se non ce n'e'
 shared_ptr<ScreenElementMenuItem> ScreenElementMenuPage::GetActiveMenuItem()
 {
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
@@ -1364,6 +1379,7 @@ void ScreenElementMenuPage::OnPageLoaded()
     MoveToMenuItemIdx(m_MenuItems.size() - 1, 1, false);
 }
 
+// Nelle pagine dei livelli ci sono 7 voci per colonna. 0 = una colonna sola
 int ScreenElementMenuPage::GetRowsInColumn() const
 {
     switch (m_PageType)
@@ -1382,6 +1398,7 @@ void ScreenElementMenuPage::PlayDisabledSound()
         new EventData_Request_Play_Sound(SoundInfo("/STATES/MENU/SOUNDS/DISABLE.WAV"))));
 }
 
+// Il riquadro di tutte le voci da scegliere e quello della voce scelta
 bool ScreenElementMenuPage::GetChoiceRects(SDL_Rect& items, SDL_Rect& chosen)
 {
     items.x = MENU_WIDTH;
@@ -1411,6 +1428,7 @@ bool ScreenElementMenuPage::GetChoiceRects(SDL_Rect& items, SDL_Rect& chosen)
     return (m_PageType == MenuPage_SinglePlayer_NewGame || m_PageType == MenuPage_SinglePlayer_LoadGame) && pChosen != pLast;
 }
 
+// Una voce della pagina, dato il nome
 shared_ptr<ScreenElementMenuItem> ScreenElementMenuPage::FindMenuItemByName(std::string name)
 {
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
@@ -1457,6 +1475,7 @@ ScreenElementMenuItem::ScreenElementMenuItem(SDL_Renderer* pRenderer)
 
 ScreenElementMenuItem* ScreenElementMenuItem::s_pCapturingItem = NULL;
 
+// Libera le scritte
 ScreenElementMenuItem::~ScreenElementMenuItem()
 {
     if (s_pCapturingItem == this)
@@ -1504,6 +1523,7 @@ void ScreenElementMenuItem::VOnUpdate(uint32 msDiff)
     }
 }
 
+// Il tasto da scrivere accanto al comando
 std::string ScreenElementMenuItem::GetValueText() const
 {
     if (m_Type != MenuItemType_KeyBinding)
@@ -2031,6 +2051,8 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
     return true;
 }
 
+// Vero se vale la condizione scritta nell'XML, per esempio i suoni spenti
+// o una bandiera gia' raggiunta
 bool ScreenElementMenuItem::IsConditionMet() const
 {
     if (m_Condition == "SoundOff")
@@ -2133,6 +2155,7 @@ bool ScreenElementMenuItem::Press()
     return false;
 }
 
+// Cambia stato, se la voce ha un'immagine per quello nuovo
 bool ScreenElementMenuItem::SetState(MenuItemState state)
 {
     if (m_Images.find(state) != m_Images.end() || IsTextItem())
@@ -2171,6 +2194,7 @@ bool ScreenElementMenuItem::CanBeFocused()
             m_State != MenuItemState_Disabled);
 }
 
+// Sceglie la voce, falso se non si puo'
 bool ScreenElementMenuItem::Focus()
 {
     if (!CanBeFocused())
@@ -2182,6 +2206,7 @@ bool ScreenElementMenuItem::Focus()
     return true;
 }
 
+// Manda gli eventi legati allo stato lasciato e a quello nuovo
 void ScreenElementMenuItem::OnStateChanged(MenuItemState newState, MenuItemState oldState)
 {
     auto stateEnterFindIt = m_StateEnterEventMap.find(newState);
@@ -2203,6 +2228,7 @@ void ScreenElementMenuItem::OnStateChanged(MenuItemState newState, MenuItemState
     }
 }
 
+// Da dove comincia l'immagine, al centro o nel posto dato
 int ScreenElementMenuItem::GetImageX(const shared_ptr<Image>& pImage) const
 {
     if (m_bCenterHorizontally)

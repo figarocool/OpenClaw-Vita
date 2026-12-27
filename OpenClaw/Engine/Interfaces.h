@@ -567,6 +567,7 @@ enum ActorPrototype
     ActorPrototype_Max
 };
 
+// Cosa ha trovato una linea tirata nel livello
 struct RaycastResult
 {
     RaycastResult()
@@ -587,6 +588,7 @@ class Point;
 struct ActorBodyDef;
 struct ActorFixtureDef;
 class CameraNode;
+// Quello che la fisica deve saper fare
 class IGamePhysics
 {
 public:
@@ -687,6 +689,7 @@ enum GameState
     GameState_Cutscene
 };
 
+// Quello che la partita deve saper fare
 class IGameLogic
 {
 public:
@@ -703,6 +706,7 @@ public:
     virtual std::shared_ptr<IGamePhysics> VGetGamePhysics() = 0;
 };
 
+// Chi guarda la partita. Qui c'e' solo quello di chi gioca
 class IGameView
 {
 public:
@@ -720,6 +724,7 @@ public:
     virtual void VReadControls(uint32_t msDiff) { }
 };
 
+// Qualcosa che sta sullo schermo: menu, barra in alto, filmato
 class IScreenElement
 {
 public:
@@ -742,6 +747,7 @@ public:
 typedef std::list<std::shared_ptr<IScreenElement>> ScreenElementList;
 typedef std::list<std::shared_ptr<IGameView>> GameViewList;
 
+// Chi riceve i tasti
 class IKeyboardHandler
 {
 public:
@@ -749,6 +755,7 @@ public:
     virtual bool VOnKeyUp(SDL_Keycode key) = 0;
 };
 
+// Chi riceve il mouse
 class IPointerHandler
 {
 public:
@@ -757,6 +764,7 @@ public:
     virtual bool VOnPointerButtonUp(SDL_MouseButtonEvent& mouseEvent) = 0;
 };
 
+// Chi riceve i tocchi
 class ITouchHandler {
 public:
     virtual std::vector<std::shared_ptr<AbstractRecognizer>> VRegisterRecognizers() = 0;
@@ -770,6 +778,7 @@ public:
 template <class BaseType, class SubType>
 BaseType* GenericObjectCreationFunction(void) { return new SubType; }
 
+// Crea un oggetto dato il suo nome
 template <class BaseClass, class IdType>
 class GenericObjectFactory
 {

@@ -3,6 +3,7 @@
 
 #include <Box2D/Box2D.h>
 
+// Chiamata da Box2D quando due corpi si toccano o si lasciano
 class PhysicsContactListener : public b2ContactListener
 {
 public:

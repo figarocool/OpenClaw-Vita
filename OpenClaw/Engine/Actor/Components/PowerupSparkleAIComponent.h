@@ -6,6 +6,7 @@
 #include "AnimationComponent.h"
 
 class PositionComponent;
+// Una scintilla che gira intorno a Claw quando ha un potere
 class PowerupSparkleAIComponent : public ActorComponent, public AnimationObserver
 {
 public:

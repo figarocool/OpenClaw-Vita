@@ -346,6 +346,7 @@ ScreenElementScoreScreen::ScreenElementScoreScreen(SDL_Renderer* pRenderer)
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &ScreenElementScoreScreen::ScoreScreenLevelScoreAddedDelegate), EventData_ScoreScreen_Level_Score_Added::sk_EventType);
 }
 
+// Smette di ascoltare gli eventi e libera la fila in corso
 ScreenElementScoreScreen::~ScreenElementScoreScreen()
 {
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &ScreenElementScoreScreen::FinishedLoadingRowDelegate), EventData_Finished_Loading_Row::sk_EventType);
@@ -377,6 +378,7 @@ void ScreenElementScoreScreen::VOnRender(uint32 msDiff)
     Scene::OnRender();
 }
 
+// Invio, spazio o Esc fanno saltare al passo dopo
 bool ScreenElementScoreScreen::VOnEvent(SDL_Event& evt)
 {
     switch (evt.type)

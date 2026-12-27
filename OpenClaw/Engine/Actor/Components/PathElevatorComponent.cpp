@@ -47,6 +47,7 @@ bool PathElevatorComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Ricorda da dove parte
 void PathElevatorComponent::VPostInit()
 {
     auto pPC = m_pOwner->GetPositionComponent();
@@ -98,6 +99,7 @@ void PathElevatorComponent::VUpdate(uint32 msDiff)
     FollowTarget(m_pPhysics.get(), m_pOwner.get(), target, m_CurrentSpeed);
 }
 
+// Velocita' nelle due direzioni. In diagonale va veloce in tutte e due
 Point PathElevatorComponent::CalculateSpeed(double speed, Direction dir)
 {
     Point calculatedSpeed;
@@ -124,6 +126,7 @@ Point PathElevatorComponent::CalculateSpeed(double speed, Direction dir)
     return calculatedSpeed;
 }
 
+// Toglie dall'elenco chi c'era gia'. Nessuno viene aggiunto, quindi l'elenco resta vuoto
 void PathElevatorComponent::AddCarriedBody(b2Body* pBody)
 {
     for (auto iter = m_CarriedBodiesList.begin(); iter != m_CarriedBodiesList.end(); ++iter)

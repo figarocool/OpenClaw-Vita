@@ -22,6 +22,7 @@ Animation::~Animation()
 {
 }
 
+// Animazione presa da un file ANI del gioco
 std::shared_ptr<Animation> Animation::CreateAnimation(WapAni* wapAni, const char* animationName, const char* resourcePath, AnimationComponent* owner)
 {
     std::shared_ptr<Animation> animation{new Animation()};
@@ -33,6 +34,7 @@ std::shared_ptr<Animation> Animation::CreateAnimation(WapAni* wapAni, const char
     return animation;
 }
 
+// Animazione fatta con un elenco di fotogrammi
 std::shared_ptr<Animation> Animation::CreateAnimation(const std::vector<AnimationFrame> &animFrames, const char* animName, AnimationComponent* owner)
 {
     std::shared_ptr<Animation> animation{new Animation()};
@@ -44,6 +46,7 @@ std::shared_ptr<Animation> Animation::CreateAnimation(const std::vector<Animatio
     return animation;
 }
 
+// Animazione con fotogrammi numerati, tutti della stessa durata
 std::shared_ptr<Animation> Animation::CreateAnimation(int numAnimFrames, int animFrameTime, const char* animName, AnimationComponent* owner)
 {
     std::shared_ptr<Animation> animation{new Animation()};
@@ -143,6 +146,7 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
     return true;
 }
 
+// Prepara l'animazione con i fotogrammi dati
 bool Animation::Initialize(const std::vector<AnimationFrame> &animFrames, const char* animationName, AnimationComponent* owner)
 {
     if (animFrames.empty())
@@ -160,6 +164,7 @@ bool Animation::Initialize(const std::vector<AnimationFrame> &animFrames, const 
     return true;
 }
 
+// Prepara i fotogrammi numerati, tutti della stessa durata
 bool Animation::Initialize(int numAnimFrames, int animFrameTime, const char* animName, AnimationComponent* owner)
 {
     m_pFrames->reserve(numAnimFrames);
@@ -261,6 +266,7 @@ void Animation::Advance(uint32 msDiff)
     }
 }
 
+// Torna al primo fotogramma
 void Animation::Reset()
 {
     _currentAnimationFrame = (*m_pFrames)[0];

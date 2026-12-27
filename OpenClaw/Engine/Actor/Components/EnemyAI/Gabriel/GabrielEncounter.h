@@ -90,6 +90,7 @@ private:
     std::vector<std::pair<uint32, int> > m_Explosions;   // chi e tempo rimasto
 };
 
+// Il bottone che fa sparare il cannone verso Gabriel
 class GabrielCannonButtonComponent : public ActorComponent, public TriggerObserver
 {
 public:
@@ -121,6 +122,7 @@ private:
     ActorRenderComponent* m_pRenderComponent;
 };
 
+// Il cannone nella stanza di Gabriel
 class GabrielCannonComponent : public ActorComponent
 {
 public:

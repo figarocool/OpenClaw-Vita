@@ -6,6 +6,7 @@
 
 #include <vector>
 
+// Dove si trova l'attore nel livello
 class PositionComponent : public ActorComponent
 {
 public:

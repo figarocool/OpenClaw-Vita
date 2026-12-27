@@ -36,6 +36,7 @@ Image::Image(SDL_Texture* pSDLTexture)
     CountTexture();
 }
 
+// Libera la texture
 Image::~Image()
 {
     if (m_pTexture) {
@@ -45,6 +46,7 @@ Image::~Image()
     }
 }
 
+// Il riquadro dell'immagine, con il centro nel punto dato
 SDL_Rect Image::GetPositonRect(int32_t x, int32_t y)
 {
     int positionX = x - m_Width / 2 + m_OffsetX;
@@ -90,6 +92,7 @@ SDL_Texture* Image::GetTextureFromPid(WapPid* pid, SDL_Renderer* renderer)
     return texture;
 }
 
+// Immagine da un file PID del gioco
 Image* Image::CreateImage(WapPid* pid, SDL_Renderer* renderer)
 {
     Image* image = new Image();
@@ -149,6 +152,7 @@ Image* Image::CreatePcxImage(char* rawBuffer, uint32_t size, SDL_Renderer* rende
     return pImage;
 }
 
+// Immagine da un file PNG
 Image* Image::CreatePngImage(char* rawBuffer, uint32_t size, SDL_Renderer* renderer)
 {
     Image* pImage = new Image();
@@ -182,6 +186,7 @@ Image* Image::CreatePngImage(char* rawBuffer, uint32_t size, SDL_Renderer* rende
     return pImage;
 }
 
+// Rettangolo di un solo colore
 Image* Image::CreateImageFromColor(SDL_Color color, int w, int h, SDL_Renderer* pRenderer)
 {
     Image* pImage = new Image();
@@ -210,6 +215,7 @@ Image* Image::CreateImageFromColor(SDL_Color color, int w, int h, SDL_Renderer* 
     return pImage;
 }
 
+// Disegna il PID e ricorda misure e spostamento
 bool Image::Initialize(WapPid* pid, SDL_Renderer* renderer)
 {
     if (pid == NULL || renderer == NULL)
@@ -232,6 +238,7 @@ bool Image::Initialize(WapPid* pid, SDL_Renderer* renderer)
     return true;
 }
 
+// Prende le misure dalla texture
 bool Image::Initialize(SDL_Texture* pTexture)
 {
     if (pTexture == NULL)

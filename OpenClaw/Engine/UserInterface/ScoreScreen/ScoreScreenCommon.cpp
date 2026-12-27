@@ -27,6 +27,7 @@ StrongActorPtr SpawnImageActor(const std::string& imagePath, const Point& positi
         aniDef);
 }
 
+// Cambia immagine a un attore
 void SetActorImage(Actor* pActor, const std::string& image)
 {
     assert(pActor != NULL);
@@ -56,6 +57,7 @@ void UpdateScoreImageNumbers(int newNumber, ActorList& imageNumberActorList)
     }
 }
 
+// Scrive un numero con le immagini delle cifre, con gli zeri davanti
 void AddNumberImageActorsToList(int numberToDisplay, int futureMaximumNumber, Point position, ActorList& toList)
 {
     std::string numberStr = ToStr(numberToDisplay);

@@ -183,6 +183,7 @@ static SDL_Rect Inside(const SDL_Rect& rect, int border)
     return { rect.x + border, rect.y + border, rect.w - border * 2, rect.h - border * 2 };
 }
 
+// Riempie un riquadro di pietra. Se manca l'immagine usa un colore
 static void FillStone(SDL_Renderer* pRenderer, const Point& scale, const SDL_Rect& rect, int light)
 {
     shared_ptr<Image> pStone = PidResourceLoader::LoadAndReturnImage(STONE_IMAGE, MenuEffects::GetMenuPalette());
@@ -272,6 +273,7 @@ Dialog::Dialog(Style style, int width, int height)
     m_Rect.y = (480 - m_Rect.h + 1) / 2;
 }
 
+// Aggiunge un elemento alla finestra e ne restituisce il numero
 int Dialog::Add(Type type, const std::string& text, int x, int y, int width, int height)
 {
     Control control;
@@ -337,6 +339,7 @@ int Dialog::AddEdit(const std::string& text, int x, int y, int width, int height
     return id;
 }
 
+// Aggiunge un elenco che si apre
 int Dialog::AddCombo(const std::vector<std::string>& items, int x, int y, int width)
 {
     const int id = Add(Type_Combo, "", x, y, width, 0);
@@ -370,6 +373,7 @@ void Dialog::SetItems(int id, const std::vector<std::string>& items, int selecte
     Select(id, selected);
 }
 
+// Aggiunge una riga in fondo all'elenco e la sceglie. Ne tiene al massimo 200
 void Dialog::AppendItem(int id, const std::string& item)
 {
     Control& control = m_Controls[id];
@@ -388,6 +392,7 @@ void Dialog::Select(int id, int item)
     ShowSelected(control);
 }
 
+// Accende o spegne un elemento. Se era scelto si passa al prossimo
 void Dialog::SetEnabled(int id, bool bEnabled)
 {
     m_Controls[id].m_bEnabled = bEnabled;
@@ -397,6 +402,7 @@ void Dialog::SetEnabled(int id, bool bEnabled)
     }
 }
 
+// Mostra o nasconde un elemento. Se era scelto si passa al prossimo
 void Dialog::SetVisible(int id, bool bVisible)
 {
     m_Controls[id].m_bVisible = bVisible;
@@ -406,6 +412,7 @@ void Dialog::SetVisible(int id, bool bVisible)
     }
 }
 
+// Sceglie un elemento, se si puo'
 void Dialog::SetFocus(int id)
 {
     if (CanFocus(id))
@@ -420,6 +427,7 @@ bool Dialog::CanFocus(int id) const
     return control.m_Type >= Type_Button && control.m_bEnabled && control.m_bVisible;
 }
 
+// Passa all'elemento seguente che si puo' usare
 void Dialog::MoveFocus(int direction)
 {
     const int count = (int)m_Controls.size();
@@ -439,6 +447,7 @@ int Dialog::GetRowsCount(const Control& control) const
     return max(1, (control.m_Rect.h - 4) / ROW_HEIGHT);
 }
 
+// Fa scorrere l'elenco finche' si vede la riga scelta
 void Dialog::ShowSelected(Control& control)
 {
     if (control.m_Type != Type_List)
@@ -450,6 +459,7 @@ void Dialog::ShowSelected(Control& control)
     control.m_Top = max(control.m_Top, control.m_Selected - rows + 1);
 }
 
+// Cambia riga nell'elenco e avvisa solo se e' cambiata davvero
 void Dialog::MoveSelection(Control& control, int id, int step)
 {
     const int old = control.m_Selected;
@@ -460,6 +470,7 @@ void Dialog::MoveSelection(Control& control, int id, int step)
     }
 }
 
+// Mette o toglie la spunta. Tra le scelte a cerchietto ne resta una sola
 void Dialog::Toggle(int id)
 {
     Control& control = m_Controls[id];
@@ -477,6 +488,7 @@ void Dialog::Toggle(int id)
     OnChanged(id);
 }
 
+// Preme un bottone, se e' acceso e si vede
 void Dialog::Press(int id)
 {
     if (id >= 0 && m_Controls[id].m_bEnabled && m_Controls[id].m_bVisible)
@@ -956,6 +968,7 @@ MessageDialog::MessageDialog(const std::string& text, Style style)
     SetDefaultButton(AddButton("OK", 88, 38, 44, 14));
 }
 
+// Finestra che chiede si' o no
 QuestionDialog::QuestionDialog(const std::string& title, const std::string& text, std::function<void()> onYes)
     :
     Dialog(Style_Stone, 180, 75),
@@ -969,6 +982,7 @@ QuestionDialog::QuestionDialog(const std::string& title, const std::string& text
     SetCancelButton(no);
 }
 
+// Si chiude e, se la risposta e' si', fa quello che deve
 void QuestionDialog::OnPressed(int id)
 {
     Close();
@@ -993,6 +1007,7 @@ void DialogStack::Open(shared_ptr<Dialog> pDialog)
     m_Dialogs.push_back(pDialog);
 }
 
+// Chiude tutte le finestre
 void DialogStack::CloseAll()
 {
     for (shared_ptr<Dialog>& pDialog : m_Dialogs)
@@ -1021,6 +1036,7 @@ void DialogStack::Update(uint32 msDiff)
     RemoveClosed();
 }
 
+// Disegna le finestre aperte, l'ultima sopra
 void DialogStack::Render(SDL_Renderer* pRenderer, const Point& scale)
 {
     for (shared_ptr<Dialog>& pDialog : m_Dialogs)
@@ -1032,6 +1048,7 @@ void DialogStack::Render(SDL_Renderer* pRenderer, const Point& scale)
     }
 }
 
+// Tasti e mouse vanno solo alla finestra sopra le altre
 bool DialogStack::OnEvent(SDL_Event& evt, const Point& scale)
 {
     RemoveClosed();

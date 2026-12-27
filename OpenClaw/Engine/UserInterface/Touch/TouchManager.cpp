@@ -2,6 +2,7 @@
 #include <cassert>
 #include "TouchManager.h"
 
+// Un passo di tutti i riconoscitori
 void TouchManager::Update() {
     for (auto &recognizer : m_Recognizers) {
         recognizer->VOnUpdate();
@@ -21,6 +22,7 @@ void TouchManager::Update() {
     }
 }
 
+// Prende il prossimo gesto, falso se non ce ne sono
 bool TouchManager::PollEvent(Touch_Event *evt) {
     if (m_EventQueue.empty() || !evt) {
         return false;
@@ -30,6 +32,7 @@ bool TouchManager::PollEvent(Touch_Event *evt) {
     return true;
 }
 
+// Un riconoscitore ha capito il gesto: gli altri lasciano stare quel dito
 void TouchManager::DetachAllExcept(SDL_FingerID fingerId, AbstractRecognizer *except) {
     auto it = m_AttachedRecognizers.find(fingerId);
     if (it != m_AttachedRecognizers.end()) {
@@ -52,6 +55,7 @@ void TouchManager::QueueEvent(const Touch_Event &evt) {
     m_EventQueue.push_back(evt);
 }
 
+// Un dito tocca lo schermo: chiede a tutti i riconoscitori se gli interessa
 void TouchManager::OnFingerDown(const SDL_TouchFingerEvent &evt) {
     std::vector<AbstractRecognizer*> attached;
     bool stop = false;
@@ -141,6 +145,7 @@ void TouchManager::OnFingerUpOrMotion(const SDL_TouchFingerEvent &evt, bool isUp
     }
 }
 
+// Aggiunge dei riconoscitori. Quelli piu' in alto rispondono per primi
 void TouchManager::AddRecognizers(const std::vector<std::shared_ptr<AbstractRecognizer>> &recognizer) {
     if (!recognizer.empty()) {
         m_Recognizers.reserve(m_Recognizers.size() + recognizer.size());

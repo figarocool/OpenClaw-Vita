@@ -17,6 +17,7 @@ typedef std::vector<MarrowAction> MarrowActionList;
 
 class MarrowParrotAIStateComponent;
 class FollowableComponent;
+// Il capitano Marrow. Combatte insieme al suo pappagallo
 class MarrowAIStateComponent : public  BaseBossAIStateComponennt, public AnimationObserver
 {
 public:

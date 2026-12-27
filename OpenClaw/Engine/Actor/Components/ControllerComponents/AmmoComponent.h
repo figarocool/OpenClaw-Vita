@@ -5,6 +5,7 @@
 
 typedef std::map<AmmoType, uint32> AmmoMap;
 
+// Le munizioni di Claw: pistola, magia e dinamite
 class AmmoComponent : public ActorComponent
 {
 public:

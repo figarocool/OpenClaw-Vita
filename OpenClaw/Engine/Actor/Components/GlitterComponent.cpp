@@ -52,6 +52,7 @@ bool GlitterComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Crea il luccichio, se nelle opzioni ci sono tutti i dettagli
 void GlitterComponent::VPostInit()
 {
     m_pPositonComponent = m_pOwner->GetPositionComponent().get();
@@ -64,6 +65,7 @@ void GlitterComponent::VPostInit()
     }
 }
 
+// Per ora non si salva niente
 TiXmlElement* GlitterComponent::VGenerateXml()
 {
     return NULL;
@@ -96,6 +98,7 @@ void GlitterComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Toglie il luccichio
 void GlitterComponent::Deactivate()
 {
     m_Active = false;

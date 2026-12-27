@@ -104,6 +104,7 @@ struct AmbientVoice
 
 static std::map<std::string, AmbientVoice> s_Voices;
 
+// Scrive quando i suoni si accendono e si spengono, solo se lo chiedono le prove
 static void LogForTests(const char* what, const std::string& sound)
 {
     static const bool s_bLogSounds = SDL_getenv("OPENCLAW_SOUND_LOG") != NULL;
@@ -138,6 +139,7 @@ AmbientSoundComponent::AmbientSoundComponent() :
         this, &AmbientSoundComponent::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
 }
 
+// Ferma il suono quando l'attore sparisce
 AmbientSoundComponent::~AmbientSoundComponent()
 {
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
@@ -152,6 +154,7 @@ AmbientSoundComponent::~AmbientSoundComponent()
     }
 }
 
+// Legge un riquadro dal file
 static void ParseArea(SDL_Rect* pArea, TiXmlElement* pElem)
 {
     if (pElem)
@@ -209,6 +212,7 @@ int AmbientSoundComponent::GetLevel(int percent) const
     return (std::max)(0, (std::min)(100, level));
 }
 
+// Vero se chi ascolta e' in una delle zone. Senza zone si sente ovunque
 bool AmbientSoundComponent::IsHeard(const Point& listener) const
 {
     if (m_Areas[0].w == 0 && m_Areas[0].h == 0)
@@ -226,6 +230,7 @@ bool AmbientSoundComponent::IsHeard(const Point& listener) const
     return false;
 }
 
+// Accende il suono, subito o alzandolo piano
 void AmbientSoundComponent::Start(bool bFade)
 {
     LogForTests("acceso", m_Sound);
@@ -244,6 +249,7 @@ void AmbientSoundComponent::Start(bool bFade)
     }
 }
 
+// Spegne il suono, subito o abbassandolo piano
 void AmbientSoundComponent::Stop(bool bFade)
 {
     LogForTests("spento", m_Sound);
@@ -258,6 +264,7 @@ void AmbientSoundComponent::Stop(bool bFade)
     }
 }
 
+// Suono che viene da un punto: piu' piano da lontano, a sinistra o a destra secondo dove sta
 void AmbientSoundComponent::UpdateSpot(const Point& listener)
 {
     const int dx = (int)m_Position.x - (int)listener.x;
@@ -370,6 +377,7 @@ void AmbientSoundComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Durante l'incontro col capo i suoni di sottofondo tacciono
 void AmbientSoundComponent::ActorEnteredBossAreaDelegate(IEventDataPtr pEventData)
 {
     m_bIsStopped = true;
@@ -380,6 +388,7 @@ void AmbientSoundComponent::ActorEnteredBossAreaDelegate(IEventDataPtr pEventDat
     }
 }
 
+// Se ha vinto il capo i suoni ricominciano
 void AmbientSoundComponent::BossFightEndedDelegate(IEventDataPtr pEvent)
 {
     if (!static_pointer_cast<EventData_Boss_Fight_Ended>(pEvent)->GetIsBossDead())

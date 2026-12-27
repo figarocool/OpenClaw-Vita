@@ -14,6 +14,7 @@ namespace ActorTemplates
 {
     typedef TiXmlElement* (*PickupCreationFunction)(PickupType pickupType, const std::string& imageSet, const std::string& pickupSound, const Point& position, bool isStatic, const ParamMap& paramMap);
 
+    // Per ogni oggetto da raccogliere, la funzione che lo crea
     struct PickupCreationTable
     {
         PickupType pickupType;

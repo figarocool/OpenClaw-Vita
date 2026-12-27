@@ -9,6 +9,7 @@ char* StdStringToCharArray(std::string source)
     return ret;
 }
 
+// Legge un testo lungo len
 char* ReadAndAllocateString(InputStream &stream, size_t len)
 {
     std::string str;
@@ -17,6 +18,7 @@ char* ReadAndAllocateString(InputStream &stream, size_t len)
     return StdStringToCharArray(str);
 }
 
+// Legge un testo che finisce con uno zero
 char* ReadNullTerminatedString(InputStream &stream)
 {
     std::string str;
@@ -34,6 +36,7 @@ char* ReadNullTerminatedString(InputStream &stream)
     return StdStringToCharArray(str);
 }
 
+// Legge un file intero
 std::vector<char> ReadWholeFile(char* filePath)
 {
     std::ifstream file(filePath, std::ios::binary);

@@ -168,6 +168,7 @@ double RedTailAIStateComponent::GetSupportY() const
     return GROUND_Y;
 }
 
+// Sposta Red Tail, vero se e' arrivato al bordo della stanza
 bool RedTailAIStateComponent::MoveBy(double deltaX)
 {
     Point position = m_pPositionComponent->GetPosition();
@@ -199,6 +200,7 @@ void RedTailAIStateComponent::SetAttackDelay()
     m_AttackDelay = 1000 + Random(501);
 }
 
+// Fa la mossa scelta
 void RedTailAIStateComponent::DoAction(Action action)
 {
     switch (action)
@@ -217,6 +219,7 @@ void RedTailAIStateComponent::DoAction(Action action)
     }
 }
 
+// Decide la prossima mossa secondo la distanza da Claw e l'altezza
 void RedTailAIStateComponent::Decide()
 {
     const int roll = Random(101);
@@ -246,6 +249,7 @@ void RedTailAIStateComponent::Decide()
     }
 }
 
+// Sceglie un attacco: da lontano coltelli e pistola, da vicino calci e vento
 void RedTailAIStateComponent::ChooseAttack()
 {
     if (m_AttackDelay > 0)
@@ -293,6 +297,7 @@ void RedTailAIStateComponent::Run(Action action)
     m_Action = action;
 }
 
+// Tira i coltelli. Se Claw e' alla stessa altezza usa calci o pistola
 void RedTailAIStateComponent::Knives()
 {
     FaceClaw();
@@ -321,6 +326,7 @@ void RedTailAIStateComponent::Pistol()
     Taunt();
 }
 
+// Da' un calcio, avvicinandosi se serve
 void RedTailAIStateComponent::Kick()
 {
     if (!IsSameHeight())
@@ -337,6 +343,7 @@ void RedTailAIStateComponent::Kick()
     SetAttackDelay();
 }
 
+// Scivola contro Claw, quando sono tutti e due a terra
 void RedTailAIStateComponent::Slide()
 {
     if (!IsClawDown())
@@ -388,6 +395,7 @@ void RedTailAIStateComponent::Jump(Action action)
     else { JumpDown(action); }
 }
 
+// Salta sulla piattaforma
 void RedTailAIStateComponent::JumpUp(Action action)
 {
     m_Action = action;
@@ -400,6 +408,7 @@ void RedTailAIStateComponent::JumpUp(Action action)
     }
 }
 
+// Salta giu' dalla piattaforma in un punto a caso
 void RedTailAIStateComponent::JumpDown(Action action)
 {
     m_Action = action;
@@ -431,6 +440,7 @@ void RedTailAIStateComponent::Land()
     DoAction(action);
 }
 
+// Ferma l'animazione a un'immagine precisa
 void RedTailAIStateComponent::HoldFrame(uint32 imageId)
 {
     shared_ptr<Animation> pAnimation = m_pAnimationComponent->GetCurrentAnimation();
@@ -472,6 +482,7 @@ void RedTailAIStateComponent::ThrowKnives()
     Util::PlaySimpleSound(RED_TAIL_SOUNDS + "3KNIVES.WAV");
 }
 
+// Spara con la pistola
 void RedTailAIStateComponent::Shoot()
 {
     const bool bRight = IsFacingRight();
@@ -638,6 +649,7 @@ void RedTailAIStateComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Nel fotogramma giusto parte il colpo di pistola
 void RedTailAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     if (m_IsActive && m_bBossFightStarted && !m_bShotDone && m_Phase == Phase_Pistol && pNewFrame->imageId == 209)
@@ -647,6 +659,7 @@ void RedTailAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, An
     }
 }
 
+// L'animazione e' finita: passa alla mossa dopo
 void RedTailAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (m_IsActive && m_bBossFightStarted)
@@ -727,6 +740,7 @@ bool RedTailAIStateComponent::VCanResistDamage(DamageType damageType, Point impa
     return false;
 }
 
+// Para il colpo e ogni tanto parla
 void RedTailAIStateComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
     if (!m_bBlock)
@@ -779,6 +793,7 @@ void RedTailAIStateComponent::VOnBossFightStarted()
     Home();
 }
 
+// Se Red Tail e' morto appare la gemma. Il vento si ferma comunque
 void RedTailAIStateComponent::VOnBossFightEnded(bool isBossDead)
 {
     RedTailWindComponent::Stop();
@@ -807,6 +822,7 @@ RedTailWindComponent::~RedTailWindComponent()
     }
 }
 
+// Comincia il vento
 void RedTailWindComponent::Blow()
 {
     if (s_pInstance)
@@ -816,6 +832,7 @@ void RedTailWindComponent::Blow()
     }
 }
 
+// Il vento si ferma
 void RedTailWindComponent::Stop()
 {
     if (s_pInstance)

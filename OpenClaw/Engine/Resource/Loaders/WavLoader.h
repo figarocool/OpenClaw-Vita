@@ -6,6 +6,7 @@
 #include <SDL2/SDL_mixer.h>
 #include <tinyxml.h>
 
+// Un suono tenuto in memoria
 class WavResourceExtraData : public IResourceExtraData
 {
 public:
@@ -19,6 +20,7 @@ private:
     shared_ptr<Mix_Chunk> _sound;
 };
 
+// Legge i file WAV: suoni e voci
 class WavResourceLoader : public IResourceLoader
 {
 public:

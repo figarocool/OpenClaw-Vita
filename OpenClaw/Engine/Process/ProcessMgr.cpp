@@ -85,6 +85,7 @@ void ProcessMgr::ClearAllProcesses()
     _processList.clear();
 }
 
+// Interrompe tutti i processi, subito o al prossimo giro
 void ProcessMgr::AbortAllProcesses(bool immediate)
 {
     ProcessList::iterator processIter = _processList.begin();

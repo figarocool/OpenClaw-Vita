@@ -65,6 +65,7 @@ uint32 MidiResourceLoader::VGetLoadedResourceSize(char* rawBuffer, uint32 rawSiz
     return rawSize;
 }
 
+// Legge una musica
 shared_ptr<MidiFile> MidiResourceLoader::LoadAndReturnMidiFile(const char* resourceString)
 {
     Resource resource(resourceString);

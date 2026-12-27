@@ -4,6 +4,7 @@
 #include "../SharedDefines.h"
 #include "../Scene/SceneNodes.h"
 
+// Disegna un pezzo della barra in alto
 class SDL2HUDSceneNode : public SceneNode
 {
 public:

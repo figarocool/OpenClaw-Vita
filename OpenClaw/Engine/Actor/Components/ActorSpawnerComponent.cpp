@@ -17,6 +17,7 @@ ActorSpawnerComponent::ActorSpawnerComponent()
 
 }
 
+// Legge quali attori creare, dove e con che spinta
 bool ActorSpawnerComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -44,6 +45,7 @@ bool ActorSpawnerComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Si mette in ascolto della zona e dell'animazione
 void ActorSpawnerComponent::VPostInit()
 {
     m_pTriggerComponent = MakeStrongPtr(m_pOwner->GetComponent<TriggerComponent>()).get();
@@ -61,6 +63,7 @@ void ActorSpawnerComponent::VPostInit()
     }
 }
 
+// Quando Claw entra nella zona crea gli attori e gli da' la spinta iniziale
 void ActorSpawnerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedThis, FixtureType triggerType)
 {
     if (triggerType != FixtureType_Trigger_SpawnArea)

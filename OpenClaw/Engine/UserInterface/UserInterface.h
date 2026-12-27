@@ -127,6 +127,7 @@ typedef std::map<MenuPage, shared_ptr<ScreenElementMenuPage>> MenuPageMap;
 class MenuEffects;
 class Credits;
 
+// Il menu con tutte le sue pagine
 class ScreenElementMenu : public IScreenElement
 {
 public:

@@ -6,6 +6,7 @@
 #include "ControllerComponents/HealthComponent.h"
 
 class PositionComponent;
+// Il luccichio sopra i tesori
 class GlitterComponent : public ActorComponent, public HealthObserver
 {
 public:

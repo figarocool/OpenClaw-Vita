@@ -4,6 +4,7 @@
 #include <map>
 #include "AbstractRecognizer.h"
 
+// Usa il dito come una levetta
 class JoystickRecognizer : public AbstractRecognizer {
 public:
     JoystickRecognizer(int id, int zIndex,
@@ -32,6 +33,7 @@ private:
 
     RecognizerState RecognizerStateByEventState(EventState eventState);
 
+    // Dove il dito ha toccato e dove si trova adesso
     struct EventData {
         SDL_TouchFingerEvent firstEvent;
         SDL_TouchFingerEvent lastEvent;

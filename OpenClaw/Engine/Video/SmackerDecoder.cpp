@@ -39,6 +39,7 @@ static uint32_t ReadLE32(const uint8_t* p)
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
+// Va in un punto del file, anche oltre 2 GB
 static bool SeekFile(FILE* pFile, uint64_t position)
 {
 #ifdef _WIN32
@@ -116,6 +117,7 @@ SmackerDecoder::~SmackerDecoder()
     Close();
 }
 
+// Chiude il filmato e libera la memoria
 void SmackerDecoder::Close()
 {
     if (m_pFile)
@@ -132,6 +134,7 @@ void SmackerDecoder::Close()
     m_CurrentFrame = -1;
 }
 
+// Legge a partire dall'inizio di questo filmato
 bool SmackerDecoder::ReadAt(uint64_t position, void* pDest, size_t size)
 {
     if (!SeekFile(m_pFile, m_Offset + position))
@@ -437,6 +440,7 @@ bool SmackerDecoder::ReadBigTree(BitReader& reader, BigTree& bigTree)
     return !reader.IsOverrun();
 }
 
+// Legge i quattro alberi che stanno all'inizio del filmato
 bool SmackerDecoder::ReadHeaderTrees(const std::vector<uint8_t>& treeData)
 {
     BitReader reader(treeData.data(), treeData.size());
@@ -479,6 +483,7 @@ uint32_t SmackerDecoder::DecodeBigValue(BitReader& reader, BigTree& bigTree)
     return value;
 }
 
+// Dimentica gli ultimi tre valori: succede a ogni fotogramma
 void SmackerDecoder::ResetBigTreeCache(BigTree& bigTree)
 {
     for (int i = 0; i < 3; i++)

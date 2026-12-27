@@ -85,6 +85,7 @@ void BombBlastComponent::Start(int damage, int sourceActorId, bool bMirrored)
     }
 }
 
+// Ferisce chi sta nel riquadro
 void BombBlastComponent::Hurt(const SDL_Rect& area)
 {
     Point center(area.x + area.w / 2.0, area.y + area.h / 2.0);
@@ -96,6 +97,7 @@ void BombBlastComponent::Hurt(const SDL_Rect& area)
         CollisionFlag_Explosion, "Rectangle", DamageType_Explosion, Direction_None, m_SourceActorId);
 }
 
+// Dopo un attimo arriva anche il danno dello scoppio
 void BombBlastComponent::VUpdate(uint32 msDiff)
 {
     if (m_Damage <= 0)
@@ -136,6 +138,7 @@ bool CrateStackComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Si aggiunge alla sua pila
 void CrateStackComponent::VPostInit()
 {
     m_Place = m_pOwner->GetPositionComponent()->GetPosition();
@@ -145,6 +148,7 @@ void CrateStackComponent::VPostInit()
     }
 }
 
+// La cassa non fa piu' parte della pila
 void CrateStackComponent::LeaveStack()
 {
     auto findIt = s_CrateStacks.find(m_StackId);
@@ -271,6 +275,7 @@ void CrabNestComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Prepara un granchio, meta' delle volte quello con le bombe
 void CrabNestComponent::PrepareCrab()
 {
     const bool bBomber = Util::GetRandomNumber(0, 99) < 50;
@@ -281,6 +286,7 @@ void CrabNestComponent::PrepareCrab()
     m_Crabs.push_back(pCrab);
 }
 
+// I granchi saltano fuori dal nido, ognuno verso un lato
 void CrabNestComponent::ThrowCrabs()
 {
     while ((int)m_Crabs.size() < m_CrabCount)
@@ -319,6 +325,7 @@ TimedTrapComponent::TimedTrapComponent()
     m_pRenderComponent(NULL)
 { }
 
+// Legge tempi, zona di danno e suoni della trappola
 bool TimedTrapComponent::VInit(TiXmlElement* pData)
 {
     ParseValueFromXmlElem(&m_StartDelay, pData->FirstChildElement("StartDelay"));
@@ -347,6 +354,7 @@ bool TimedTrapComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Prende animazione e immagine
 void TimedTrapComponent::VPostInit()
 {
     m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
@@ -412,6 +420,7 @@ void TimedTrapComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Finito il colpo si ferma e poi ricomincia
 void TimedTrapComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_bWaiting && m_RepeatDelay >= 0)
@@ -420,6 +429,7 @@ void TimedTrapComponent::VOnAnimationLooped(Animation* pAnimation)
     }
 }
 
+// Suoni della trappola, solo se si trova vicino all'inquadratura
 void TimedTrapComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     if (m_bWaiting)
@@ -455,6 +465,7 @@ LavaHandComponent::LavaHandComponent()
     m_TriggerArea = { 0, 0, 0, 0 };
 }
 
+// Legge zona, tempi e numero di tiri
 bool LavaHandComponent::VInit(TiXmlElement* pData)
 {
     ParseArea(pData->FirstChildElement("TriggerArea"), m_TriggerArea);
@@ -473,6 +484,7 @@ void LavaHandComponent::VPostInit()
     m_TimeSinceHidden = m_Interval; // La prima volta esce subito
 }
 
+// La mano torna sotto la lava
 void LavaHandComponent::Hide()
 {
     m_bThrowing = false;
@@ -490,6 +502,7 @@ void LavaHandComponent::StartThrow()
     m_pAnimationComponent->ResumeAnimation();
 }
 
+// Passato abbastanza tempo, se Claw e' vicino esce dalla lava e comincia a tirare
 void LavaHandComponent::VUpdate(uint32 msDiff)
 {
     if (m_bThrowing)
@@ -506,6 +519,7 @@ void LavaHandComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Nel fotogramma giusto tira la palla di fuoco
 void LavaHandComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     if (!m_bThrowing || pNewFrame->imageId != 10)
@@ -521,6 +535,7 @@ void LavaHandComponent::VOnAnimationFrameChanged(Animation* pAnimation, Animatio
         m_pOwner->GetGUID());
 }
 
+// Tira ancora o si nasconde
 void LavaHandComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_bThrowing)
@@ -553,6 +568,7 @@ void EarthquakeComponent::PlayRandomSound()
     Util::PlaySimpleSound("/LEVEL12/SOUNDS/EARTHQUAKE" + ToStr(Util::GetRandomNumber(1, 5)) + ".WAV");
 }
 
+// Trema tutto quando Claw entra nella zona, al massimo una volta ogni 12 secondi
 void EarthquakeComponent::VUpdate(uint32 msDiff)
 {
     if (m_CooldownLeft > 0)
@@ -598,6 +614,7 @@ StalactiteComponent::~StalactiteComponent()
         std::remove(s_BossStalactites.begin(), s_BossStalactites.end(), this), s_BossStalactites.end());
 }
 
+// Legge zona, ritardo e, per quelle di Aquatis, il numero d'ordine
 bool StalactiteComponent::VInit(TiXmlElement* pData)
 {
     ParseArea(pData->FirstChildElement("TriggerArea"), m_TriggerArea);
@@ -607,6 +624,7 @@ bool StalactiteComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Le stalattiti della stanza di Aquatis si ricordano in ordine
 void StalactiteComponent::VPostInit()
 {
     m_pAnimationComponent = m_pOwner->GetRawComponent<AnimationComponent>(true);
@@ -622,6 +640,7 @@ void StalactiteComponent::VPostInit()
     ResetStalactite();
 }
 
+// La stalattite di Aquatis con quel numero, NULL se non c'e'
 StalactiteComponent* StalactiteComponent::FindBossStalactite(int order)
 {
     for (StalactiteComponent* pStalactite : s_BossStalactites)
@@ -634,6 +653,7 @@ StalactiteComponent* StalactiteComponent::FindBossStalactite(int order)
     return NULL;
 }
 
+// La riappende al suo posto
 void StalactiteComponent::ResetStalactite()
 {
     if (m_State != State_Hanging)
@@ -728,6 +748,7 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Dopo essersi spaccata a terra sparisce
 void StalactiteComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (m_State == State_Crumbling)

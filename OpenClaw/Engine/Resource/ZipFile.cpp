@@ -118,6 +118,7 @@ static bool IsZipDir(const std::string& node)
     return node.back() == '/';
 }
 
+// Mette le lettere minuscole
 static char* string_to_lowercase(char* s)
 {
     char* tmp = s;

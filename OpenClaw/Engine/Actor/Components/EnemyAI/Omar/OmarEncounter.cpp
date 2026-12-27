@@ -89,6 +89,7 @@ void OmarAIStateComponent::RemoveShield()
     m_ShieldSoundLeft = 0;
 }
 
+// Crea le sfere dello scudo, di ghiaccio o di fuoco
 void OmarAIStateComponent::CreateShield()
 {
     RemoveShield();
@@ -184,6 +185,7 @@ void OmarAIStateComponent::StartTeleport(const Point& destination)
     Util::PlaySimpleSound(OMAR_SOUNDS + "SKYTHUNDER.WAV");
 }
 
+// Omar riappare nel punto d'arrivo
 void OmarAIStateComponent::FinishTeleport()
 {
     m_TeleportLeft = 0;
@@ -192,6 +194,7 @@ void OmarAIStateComponent::FinishTeleport()
     m_pAnimationComponent->SetAnimation("idle");
 }
 
+// Un numero a caso da 0 a 999, circa 30 volte al secondo. Le altre volte -1
 int OmarAIStateComponent::RollDice(uint32 msDiff)
 {
     m_DiceTimer += msDiff;
@@ -286,6 +289,7 @@ void OmarAIStateComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Nel fotogramma giusto parte la sfera di energia
 void OmarAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     if (!m_IsActive || !m_bCastingMagic || m_bShotDone || pNewFrame->imageId != 215)
@@ -303,6 +307,7 @@ void OmarAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, Anima
     Util::PlaySimpleSound(OMAR_SOUNDS + "ENERGYBALL.WAV");
 }
 
+// Finita la magia o il colpo ricevuto, torna fermo
 void OmarAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (m_IsActive && m_bCastingMagic)
@@ -433,6 +438,7 @@ void OmarAIStateComponent::VOnBossFightStarted()
     m_pAnimationComponent->SetAnimation("idle");
 }
 
+// Se Omar e' morto appare la gemma. Se e' morto Claw si ricomincia
 void OmarAIStateComponent::VOnBossFightEnded(bool isBossDead)
 {
     if (isBossDead)

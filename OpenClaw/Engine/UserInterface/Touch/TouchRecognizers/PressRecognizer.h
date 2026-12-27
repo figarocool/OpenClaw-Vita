@@ -4,6 +4,7 @@
 #include <map>
 #include "AbstractRecognizer.h"
 
+// Riconosce il dito tenuto premuto
 class PressRecognizer : public AbstractRecognizer {
 public:
     PressRecognizer(int id, int zIndex) : PressRecognizer(id, zIndex, 0, 0) {};

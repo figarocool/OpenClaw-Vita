@@ -318,6 +318,7 @@ static int RoundToWholePixels(double distance, double& rest)
     return pixels;
 }
 
+// Fa partire il salto con la spinta giusta per arrivare all'altezza data
 void PhysicsComponent::StartJump(int height, int holdMs)
 {
     const double y = m_pPhysics->VGetPosition(m_pOwner->GetGUID()).y;
@@ -337,6 +338,7 @@ void PhysicsComponent::StartJump(int height, int holdMs)
     m_pControllableComponent->VOnStartJumping();
 }
 
+// Claw comincia a cadere
 void PhysicsComponent::StartFall()
 {
     m_AirState = AirState_Fall;
@@ -348,6 +350,7 @@ void PhysicsComponent::StartFall()
     m_pControllableComponent->VOnStartFalling();
 }
 
+// Claw tocca terra
 void PhysicsComponent::Land()
 {
     LeaveAir();
@@ -362,6 +365,7 @@ void PhysicsComponent::Land()
     }
 }
 
+// Smette di saltare o cadere
 void PhysicsComponent::LeaveAir()
 {
     if (m_AirState != AirState_None)
@@ -396,6 +400,7 @@ bool PhysicsComponent::IsWallAt(int x, int y)
     return m_pPhysics->VGetTileType(x, y + CLAW_BOTTOM) == CollisionType_Solid;
 }
 
+// Vero se sotto Claw c'e' un pavimento o la cima di una scala
 bool PhysicsComponent::HasTileFloor(int x, int y)
 {
     const int row = y + CLAW_BOTTOM + 1;
@@ -486,6 +491,7 @@ void PhysicsComponent::StepThroughTiles(int& x, int& y, int targetX, int targetY
     y = targetY;
 }
 
+// Sposta Claw a piccoli passi, cosi' non attraversa muri e pavimenti
 void PhysicsComponent::MoveThroughTiles(int& x, int& y, int targetX, int targetY)
 {
     m_bLanded = false;
@@ -516,6 +522,7 @@ static Point GetPlatformPosition(IGamePhysics* pPhysics, Actor* pPlatform)
     return RoundPoint(bMoves ? pPhysics->VGetPosition(pPlatform->GetGUID()) : pPlatform->GetPositionComponent()->GetPosition());
 }
 
+// La piattaforma con quel numero, NULL se non c'e' piu'
 static Actor* FindPlatform(uint32 actorId)
 {
     for (Actor* pPlatform : Actor::GetPlatforms())
@@ -1496,6 +1503,7 @@ void PhysicsComponent::OnEndFootContact()
     m_NumFootContacts--; 
 }
 
+// Testata contro il soffitto: smette di salire
 void PhysicsComponent::OnCeilingHitSolid()
 {
     if (m_AirState != AirState_None)
@@ -1665,6 +1673,7 @@ bool PhysicsComponent::AttachToLadder()
     return false;
 }
 
+// Si attacca alla scala, se ce n'e' una e ha le mani libere
 void PhysicsComponent::RequestClimb(Point climbMovement)
 {
     m_ClimbingSpeed = climbMovement;
@@ -1689,6 +1698,7 @@ bool PhysicsComponent::CheckOverlap(FixtureType withWhatFixture)
     return m_pPhysics->VIsActorOverlap(m_pOwner->GetGUID(), withWhatFixture);
 }
 
+// Non tocca piu' quella scala
 void PhysicsComponent::RemoveOverlappingLadder(const b2Fixture* ladder)
 {
     for (auto iter = m_OverlappingLaddersList.begin(); iter != m_OverlappingLaddersList.end(); ++iter)
@@ -1711,6 +1721,7 @@ void PhysicsComponent::AddOverlappingGround(const b2Fixture* pGround)
     }
 }
 
+// Non tocca piu' quel pavimento
 void PhysicsComponent::RemoveOverlappingGround(const b2Fixture* pGround)
 {
     for (auto iter = m_OverlappingGroundsList.begin(); iter != m_OverlappingGroundsList.end(); ++iter)
@@ -1725,6 +1736,7 @@ void PhysicsComponent::RemoveOverlappingGround(const b2Fixture* pGround)
     LOG_WARNING("Could not remove overlapping ground - no such fixture found")
 }
 
+// Sta toccando una piattaforma che si muove
 void PhysicsComponent::AddOverlappingKinematicBody(const b2Body* pBody)
 {
     if (std::find(m_OverlappingKinematicBodiesList.begin(), m_OverlappingKinematicBodiesList.end(), pBody) == m_OverlappingKinematicBodiesList.end())
@@ -1733,6 +1745,7 @@ void PhysicsComponent::AddOverlappingKinematicBody(const b2Body* pBody)
     }
 }
 
+// Non tocca piu' quella piattaforma che si muove
 void PhysicsComponent::RemoveOverlappingKinematicBody(const b2Body* pBody)
 {
     for (auto iter = m_OverlappingKinematicBodiesList.begin(); iter != m_OverlappingKinematicBodiesList.end(); ++iter)
@@ -1746,6 +1759,7 @@ void PhysicsComponent::RemoveOverlappingKinematicBody(const b2Body* pBody)
     LOG_WARNING("Could not remove overlapping kinematic body - no such body found")
 }
 
+// Lo fa cadere anche se stava saltando
 void PhysicsComponent::SetForceFall()
 {
     m_IsRunning = false;
@@ -1762,6 +1776,7 @@ void PhysicsComponent::SetForceFall()
     }
 }
 
+// Aggrappato alla corda non salta e non cade
 void PhysicsComponent::OnAttachedToRope()
 {
     m_IgnoreJump = true;
@@ -1818,6 +1833,7 @@ void PhysicsComponent::SetControllableComponent(ControllableComponent* pComp)
     }
 }
 
+// Gira l'attore, se in questo momento puo'
 void PhysicsComponent::SetDirection(Direction newDirection)
 {
     if (m_Direction == newDirection)

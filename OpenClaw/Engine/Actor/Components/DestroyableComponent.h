@@ -7,6 +7,7 @@
 #include "AnimationComponent.h"
 
 class ActorRenderComponent;
+// Oggetto che si rompe: casse, barili, statue
 class DestroyableComponent : public ActorComponent, public HealthObserver, public AnimationObserver
 {
 public:

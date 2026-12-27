@@ -93,6 +93,7 @@ void ClawHumanView::VSetControlledActor(uint32 actorId)
     m_pCamera->SetTarget(m_pControlledActor);
 }
 
+// Prepara barra in alto e menu di pausa del livello
 bool ClawHumanView::VLoadGameDelegate(TiXmlElement* pLevelXmlElem, LevelData* pLevelData)
 {
     if (!HumanView::VLoadGameDelegate(pLevelXmlElem, pLevelData))

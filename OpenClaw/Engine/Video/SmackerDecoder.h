@@ -52,6 +52,7 @@ private:
     // il loro ramo sinistro, le altre contengono il valore.
     typedef std::vector<uint32_t> HuffTree;
 
+    // Un albero dei codici del filmato, con gli ultimi tre valori usati
     struct BigTree
     {
         HuffTree tree;

@@ -33,6 +33,7 @@ CrumblingPegAIComponent::~CrumblingPegAIComponent()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &CrumblingPegAIComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
 }
 
+// Legge i dati della piattaforma. Quelle messe in fila si ricordano
 bool CrumblingPegAIComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);
@@ -134,6 +135,7 @@ void CrumblingPegAIComponent::SetTileHidden(bool bHidden)
     }
 }
 
+// Qualcuno e' salito: tra poco si sbriciola
 void CrumblingPegAIComponent::StartWaiting()
 {
     if (!m_bWaiting && !m_bCrumbling)

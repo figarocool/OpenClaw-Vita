@@ -135,6 +135,7 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
     return false;
 }
 
+// Passato il suo tempo la zona di danno sparisce
 void AreaDamageComponent::VUpdate(uint32 msDiff)
 {
     m_ActiveTime += msDiff;

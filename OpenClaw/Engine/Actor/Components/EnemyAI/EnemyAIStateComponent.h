@@ -34,6 +34,7 @@ enum EnemyAIState
     EnemyAIState_BrainOmar,
 };
 
+// Qualcosa che il nemico fa con una o piu' animazioni di fila
 struct EnemyAIAction
 {
     EnemyAIAction()
@@ -57,6 +58,7 @@ struct EnemyAIAction
     std::vector<std::string> animations;
 };
 
+// Mossa di un capo: quanto e' probabile e dopo quanto si puo' ripetere
 template <typename T>
 struct BossAction
 {
@@ -335,6 +337,7 @@ struct IgnoreParryInAnim
 
 typedef std::map<DamageType, int> ParryChanceMap;
 typedef std::vector<IgnoreParryInAnim> IgnoreParryInAnimList;
+// Il nemico para i colpi
 class ParryEnemyAIStateComponent : public BaseEnemyAIStateComponent, public AnimationObserver
 {
 public:
@@ -373,6 +376,7 @@ private:
 //=====================================================================================================================
 
 typedef std::vector<std::shared_ptr<EnemyAttackAction>> AttackActionList;
+// Quello che hanno in comune tutti gli attacchi dei nemici
 class BaseAttackAIStateComponent : public BaseEnemyAIStateComponent, public AnimationObserver
 {
 public:

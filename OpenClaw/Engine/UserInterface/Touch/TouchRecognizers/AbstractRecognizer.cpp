@@ -1,6 +1,7 @@
 
 #include "AbstractRecognizer.h"
 
+// Di partenza il gesto vale su tutto lo schermo
 AbstractRecognizer::AbstractRecognizer(int id, int zIndex) : id(id), zIndex(zIndex) {
     this->enabled = true;
     frame.x = 0;
@@ -14,6 +15,7 @@ bool AbstractRecognizer::isTouchWithinFrame(float x, float y) {
            y > frame.y && y < frame.y + frame.h;
 }
 
+// Il dito tocca lo schermo, ma conta solo se e' nella zona giusta
 RecognizerState AbstractRecognizer::OnFingerDown(const SDL_TouchFingerEvent &evt) {
     if (IsEnabled() && isTouchWithinFrame(evt.x, evt.y)) {
         return VOnFingerDown(evt);
@@ -21,6 +23,7 @@ RecognizerState AbstractRecognizer::OnFingerDown(const SDL_TouchFingerEvent &evt
     return RecognizerState::DoNothing;
 }
 
+// Il dito si muove
 RecognizerState AbstractRecognizer::OnFingerMotion(const SDL_TouchFingerEvent &evt) {
     if (IsEnabled()) {
         return VOnFingerMotion(evt);
@@ -28,6 +31,7 @@ RecognizerState AbstractRecognizer::OnFingerMotion(const SDL_TouchFingerEvent &e
     return RecognizerState::Failed;
 }
 
+// Il dito si alza
 RecognizerState AbstractRecognizer::OnFingerUp(const SDL_TouchFingerEvent &evt) {
     if (IsEnabled()) {
         return VOnFingerUp(evt);

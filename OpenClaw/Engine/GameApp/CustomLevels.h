@@ -10,6 +10,7 @@
 // Livelli personalizzati: i file .WWD messi nella cartella CUSTOM accanto ai dati del gioco
 namespace CustomLevels
 {
+    // Quello che si sa di un livello personalizzato
     struct Info
     {
         std::string name;       // nome del file senza .WWD

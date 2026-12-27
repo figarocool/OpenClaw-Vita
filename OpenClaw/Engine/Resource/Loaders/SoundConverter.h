@@ -12,6 +12,7 @@
 // caricamento per sette secondi e faceva scattare il gioco al primo ascolto di ogni suono.
 namespace SoundConverter
 {
+    // Suono in memoria, prima di convertirlo
     struct Wav
     {
         int frequency = 0;

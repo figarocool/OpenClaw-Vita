@@ -4,6 +4,7 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 
+// Ascensore che segue un percorso a tappe
 class PathElevatorComponent : public ActorComponent
 {
 public:

@@ -48,6 +48,7 @@ HumanView::HumanView(SDL_Renderer* renderer)
     }
 }
 
+// Chiude menu e barra e smette di ascoltare gli eventi
 HumanView::~HumanView()
 {
     RemoveAllDelegates();
@@ -65,6 +66,7 @@ HumanView::~HumanView()
     }
 }
 
+// Decide chi esegue i comandi della console
 void HumanView::RegisterConsoleCommandHandler(void(*handler)(const char*, void*), void* userdata)
 {
     if (m_pConsole)
@@ -145,6 +147,7 @@ void HumanView::VOnRender(uint32 msDiff)
     }
 }
 
+// Un passo di tutto quello che si vede
 void HumanView::VOnUpdate(uint32 msDiff)
 {
     if (m_bRecreateMenu)
@@ -273,6 +276,7 @@ void HumanView::VOnLostDevice()
 
 }
 
+// Apre il menu principale, o cambia la pagina se era gia' aperto
 bool HumanView::EnterMenu(TiXmlElement* pMenuData)
 {
     const bool bNew = m_pMenu == nullptr;
@@ -293,6 +297,7 @@ bool HumanView::EnterMenu(TiXmlElement* pMenuData)
     return true;
 }
 
+// Chiude il livello e apre la schermata del punteggio
 void HumanView::LoadScoreScreen(TiXmlElement* pScoreScreenRootElem)
 {
     m_ScreenElements.clear();
@@ -341,6 +346,7 @@ bool HumanView::LoadGame(TiXmlElement* pLevelXmlElem, LevelData* pLevelData)
     return VLoadGameDelegate(pLevelXmlElem, pLevelData);
 }
 
+// Fa partire la musica del livello, che si ripete sempre
 void HumanView::StartLevelMusic()
 {
     SoundInfo soundInfo(m_CurrentLevelMusic);
@@ -360,6 +366,7 @@ void HumanView::VRemoveElement(shared_ptr<IScreenElement> element)
     m_ScreenElements.remove(element);
 }
 
+// Sposta l'inquadratura, per esempio quando trema
 void HumanView::VSetCameraOffset(int32 offsetX, int32 offsetY)
 {
     if (m_pCamera)
@@ -372,6 +379,7 @@ void HumanView::VSetCameraOffset(int32 offsetX, int32 offsetY)
     }
 }
 
+// Eventi che cambiano quello che si vede e si sente
 void HumanView::RegisterAllDelegates()
 {
     IEventMgr* pEventMgr = IEventMgr::Get();
@@ -418,6 +426,7 @@ void HumanView::RegisterAllDelegates()
     
 }
 
+// Smette di ascoltare gli eventi
 void HumanView::RemoveAllDelegates()
 {
     IEventMgr* pEventMgr = IEventMgr::Get();
@@ -506,6 +515,7 @@ void HumanView::ScoreUpdatedDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Aggiorna le vite sulla barra
 void HumanView::LivesUpdatedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Updated_Lives> pCastEventData = static_pointer_cast<EventData_Updated_Lives>(pEventData);
@@ -519,6 +529,7 @@ void HumanView::LivesUpdatedDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Aggiorna la salute sulla barra
 void HumanView::HealthUpdatedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Updated_Health> pCastEventData = static_pointer_cast<EventData_Updated_Health>(pEventData);
@@ -585,6 +596,7 @@ void HumanView::AmmoTypeUpdatedDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Aggiorna il tempo del potere sulla barra
 void HumanView::PowerupUpdatedTimeDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Updated_Powerup_Time> pCastEventData = static_pointer_cast<EventData_Updated_Powerup_Time>(pEventData);
@@ -1000,6 +1012,7 @@ void HumanView::SetVolumeDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Dal menu si accendono o spengono suoni e musica
 void HumanView::SoundEnabledChangedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Sound_Enabled_Changed> pCastEventData =
@@ -1079,6 +1092,7 @@ void HumanView::RecreateMenu()
     }
 }
 
+// Dal menu si passa a schermo intero o a finestra
 void HumanView::FullscreenChangedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Fullscreen_Changed> pCastEventData =
@@ -1601,6 +1615,7 @@ void FadingLine::Update(uint32 msDiff)
     }
 }
 
+// Riporta la linea all'inizio, da riempire o da svuotare
 void FadingLine::Reset(int fadeDelay, bool isFadingIn)
 {
     m_bIsActive = false;

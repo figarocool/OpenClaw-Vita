@@ -5,6 +5,7 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 
+// I suoni di un attore, ognuno col suo nome
 class SoundComponent : public ActorComponent
 {
 public:

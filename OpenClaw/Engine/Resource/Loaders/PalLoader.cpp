@@ -43,6 +43,7 @@ bool PalResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shar
     return true;
 }
 
+// Legge i colori di un livello, NULL se non ci sono
 WapPal* PalResourceLoader::LoadAndReturnPal(const char* resourceString)
 {
     Resource resource(resourceString);

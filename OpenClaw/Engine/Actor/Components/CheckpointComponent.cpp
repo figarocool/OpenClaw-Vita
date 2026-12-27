@@ -11,6 +11,7 @@
 
 const char* CheckpointComponent::g_Name = "CheckpointComponent";
 
+// Legge dove si riparte e se qui si salva la partita
 CheckpointComponent::CheckpointComponent()
     :
     m_SpawnPosition(Point(0, 0)),

@@ -120,6 +120,7 @@ class PowerupComponent;
 class HealthComponent;
 class FollowableComponent;
 class LiftableComponent;
+// I movimenti di Claw: camminare, saltare, colpire, sparare, arrampicarsi, morire
 class ClawControllableComponent : 
     public ControllableComponent, 
     public AnimationObserver, 

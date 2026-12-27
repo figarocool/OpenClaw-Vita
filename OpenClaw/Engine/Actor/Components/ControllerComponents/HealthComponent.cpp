@@ -12,6 +12,7 @@
 
 const char* HealthComponent::g_Name = "HealthComponent";
 
+// I valori veri arrivano dal file dell'attore
 HealthComponent::HealthComponent()
     :
     m_CurrentHealth(0),
@@ -36,6 +37,7 @@ bool HealthComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Per Claw avvisa subito la barra in alto
 void HealthComponent::VPostInit()
 {
     if (MakeStrongPtr(m_pOwner->GetComponent<ClawControllableComponent>(ClawControllableComponent::g_Name)))
@@ -58,6 +60,7 @@ static bool IsProjectileDamage(DamageType damageType)
         damageType == DamageType_SirenProjectile || damageType == DamageType_GabrielCannonBall;
 }
 
+// Vero se il colpo viene da un nemico vicino
 static bool IsMeleeDamage(DamageType damageType, int sourceActorId)
 {
     if (damageType == DamageType_None)
@@ -68,6 +71,7 @@ static bool IsMeleeDamage(DamageType damageType, int sourceActorId)
     return damageType == DamageType_MeleeAttack || damageType == DamageType_EnemyAura;
 }
 
+// Dopo un colpo Claw non puo' essere ferito per un po'
 void HealthComponent::ProtectAfterHit(DamageType damageType, int sourceActorId)
 {
     m_bMeleeProtected = true;
@@ -150,6 +154,7 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
     }
 }
 
+// Cambia la salute massima e quella di adesso nella stessa misura
 void HealthComponent::ScaleHealth(double factor)
 {
     m_MaxHealth = (int32)ceil(m_MaxHealth * factor);
@@ -159,6 +164,7 @@ void HealthComponent::ScaleHealth(double factor)
     }
 }
 
+// Cambia la salute senza che nessuno abbia colpito
 void HealthComponent::SetCurrentHealth(int32 health)
 {
     int32 oldHealth = m_CurrentHealth;
@@ -202,6 +208,7 @@ void HealthSubject::NotifyHealthChanged(int32 oldHealth, int32 newHealth, Damage
     }
 }
 
+// La salute e' finita
 void HealthSubject::NotifyHealthBelowZero(DamageType damageType, int sourceActorId)
 {
     for (HealthObserver* pObserver : m_Observers)
@@ -210,6 +217,7 @@ void HealthSubject::NotifyHealthBelowZero(DamageType damageType, int sourceActor
     }
 }
 
+// Il colpo e' stato parato
 void HealthSubject::NotifyResistDamage(DamageType damageType, Point impactPoint)
 {
     for (HealthObserver* pObserver : m_Observers)
@@ -218,6 +226,7 @@ void HealthSubject::NotifyResistDamage(DamageType damageType, Point impactPoint)
     }
 }
 
+// Chiede a chi segue la salute se il colpo si puo' parare
 bool HealthSubject::AskCanResistDamage(DamageType damageType, Point impactPoint)
 {
     for (HealthObserver* pObserver : m_Observers)

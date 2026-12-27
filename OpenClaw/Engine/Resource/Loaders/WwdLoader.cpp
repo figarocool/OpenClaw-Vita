@@ -24,6 +24,7 @@ void WwdResourceExtraData::LoadWwd(char* rawBuffer, uint32 size)
     _wapWorldLevel = WAP_WwdLoadFromData(rawBuffer, size);
 }
 
+// Libera il livello
 void WwdResourceExtraData::ReleaseWwd()
 {
     if (_wapWorldLevel != NULL)
@@ -79,6 +80,7 @@ WapWwd* WwdResourceLoader::LoadAndReturnWwd(const char* resourceString)
     return extraData->GetWwd();
 }
 
+// Libera il livello: dopo averlo caricato non serve piu'
 void WwdResourceLoader::ReleaseCachedWwd(const char* resourceString)
 {
     Resource resource(resourceString);

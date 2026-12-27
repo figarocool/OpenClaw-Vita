@@ -12,6 +12,7 @@ class GameSaveMgr;
 class LevelData;
 class ActorFactory;
 class BaseGameApp;
+// La partita: attori, livello, fisica e salvataggi
 class BaseGameLogic : public IGameLogic
 {
     // Solo per far arrivare il gioco alle sue viste
@@ -203,6 +204,7 @@ struct TileCollisionRectangle
     SDL_Rect collisionRect;
 };
 
+// Le parti solide di un quadretto
 struct TileCollisionPrototype
 {
     int32 id;
@@ -211,6 +213,7 @@ struct TileCollisionPrototype
     std::vector<TileCollisionRectangle> collisionRectangles;
 };
 
+// Un riquadro dentro il quadretto
 struct TileRect
 {
     int32 left;
@@ -219,6 +222,7 @@ struct TileRect
     int32 bottom;
 };
 
+// Come si comporta un quadretto: solido, scala, mortale...
 struct TileDescription
 {
     int tileId;

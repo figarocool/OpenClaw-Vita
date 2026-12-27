@@ -17,6 +17,7 @@ const uint32 LEVELS_COUNT = 14;
 // TODO: andrebbe letto da un file
 Point GetSpawnPosition(uint32 levelNumber, uint32 checkpointNumber);
 
+// Salvataggio a una bandiera: punti, salute, vite, munizioni
 struct CheckpointSave
 {
     CheckpointSave()
@@ -93,6 +94,7 @@ struct CheckpointSave
     uint32 dynamiteCount;
 };
 
+// Salvataggi di un livello
 struct LevelSave
 {
     LevelSave()
@@ -204,6 +206,7 @@ struct LevelSave
 };
 
 typedef std::map<uint32, LevelSave> LevelSaveMap;
+// Le partite salvate di un giocatore
 class GameSaveMgr
 {
 public:

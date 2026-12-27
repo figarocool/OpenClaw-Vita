@@ -14,6 +14,7 @@ AmmoComponent::AmmoComponent()
     m_AmmoMap[AmmoType_Dynamite] = 0;
 }
 
+// Legge quante munizioni ci sono di ogni tipo
 bool AmmoComponent::VInit(TiXmlElement* pData)
 {
     if (TiXmlElement* pElem = pData->FirstChildElement("Pistol"))
@@ -48,6 +49,7 @@ void AmmoComponent::AddAmmo(AmmoType ammoType, int32 ammoCount)
     SetAmmo(ammoType, m_AmmoMap[ammoType] + ammoCount);
 }
 
+// Cambia le munizioni di un'arma, da 0 a 99
 void AmmoComponent::SetAmmo(AmmoType ammoType, int32 ammoCount)
 {
     uint32 oldAmmo = m_AmmoMap[ammoType];

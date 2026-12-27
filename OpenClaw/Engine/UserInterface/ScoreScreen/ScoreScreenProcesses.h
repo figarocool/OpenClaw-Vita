@@ -113,6 +113,7 @@ enum ScoreRowActorType
 };
 
 typedef std::map<ScoreRowActorType, ActorList> ScoreRowActorListMap;
+// Conta una fila di tesori nella schermata del punteggio
 class SpawnScoreRowProcess : public Process
 {
 public:

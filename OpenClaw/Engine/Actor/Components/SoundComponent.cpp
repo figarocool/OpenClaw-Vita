@@ -61,6 +61,7 @@ TiXmlElement* SoundComponent::VGenerateXml()
     return baseElement;
 }
 
+// Un suono dell'attore, dato il nome
 weak_ptr<Mix_Chunk> SoundComponent::GetSound(std::string soundName)
 {
     if (HasSound(soundName))

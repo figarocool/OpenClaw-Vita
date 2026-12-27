@@ -5,6 +5,7 @@
 #include "../ActorComponent.h"
 #include "ControllerComponents/HealthComponent.h"
 
+// Gli oggetti che cadono da un nemico morto o da una cassa rotta
 class LootComponent : public ActorComponent, public HealthObserver
 {
 public:

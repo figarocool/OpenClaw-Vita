@@ -26,6 +26,7 @@ typedef std::map<std::string, int> ZipContentsMap;        // dal percorso al num
 typedef std::vector<std::string> FileList;
 typedef std::map<std::string, FileList> DirToFileListMap;
 
+// Legge un archivio ZIP
 class ZipFile
 {
 public:

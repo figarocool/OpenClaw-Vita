@@ -3,6 +3,7 @@
 
 #include "../../ActorComponent.h"
 
+// Le vite di Claw
 class LifeComponent : public ActorComponent
 {
 public:

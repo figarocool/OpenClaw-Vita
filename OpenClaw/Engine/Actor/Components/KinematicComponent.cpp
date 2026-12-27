@@ -64,6 +64,7 @@ bool KinematicComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Ricorda da dove parte
 void KinematicComponent::VPostInit()
 {
     shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
@@ -93,6 +94,8 @@ TiXmlElement* KinematicComponent::VGenerateXml()
     return baseElement;
 }
 
+// Dove si trova l'ascensore a questo punto del livello.
+// Va avanti e indietro sempre con lo stesso ritmo, anche quando non si vede
 double KinematicComponent::GetClockPosition(double minPos, double maxPos, double speed, double start, bool bBackwards, double& speedNow)
 {
     const double range = maxPos - minPos + 1.0;
@@ -118,6 +121,7 @@ double KinematicComponent::GetClockPosition(double minPos, double maxPos, double
     return minPos + travelled;
 }
 
+// Porta l'ascensore dove deve essere adesso
 void KinematicComponent::MoveByClock()
 {
     const int direction = m_Properties.direction;
@@ -266,6 +270,7 @@ void KinematicComponent::RemoveCarriedBody(b2Body* pBody)
     }
 }
 
+// Qualcuno e' salito. Alcuni ascensori partono solo ora
 void KinematicComponent::AddCarriedBody(b2Body* pBody)
 {
     if (!m_bIsDone && 

@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 
+// Tiene l'elenco di chi vuole essere avvisato
 template <typename T>
 class Subject
 {

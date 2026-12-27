@@ -2,6 +2,7 @@
 
 const char* CollisionComponent::g_Name = "CollisionComponent";
 
+// Legge larghezza e altezza del corpo
 bool CollisionComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);
@@ -20,6 +21,7 @@ bool CollisionComponent::VInit(TiXmlElement* data)
     return true;
 }
 
+// Riscrive le misure nell'XML
 TiXmlElement* CollisionComponent::VGenerateXml()
 {
     TiXmlElement* baseElement = new TiXmlElement(VGetName());

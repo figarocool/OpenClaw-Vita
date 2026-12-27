@@ -6,6 +6,7 @@
 #include "TriggerComponents/TriggerComponent.h"
 #include "AnimationComponent.h"
 
+// Corda che oscilla e a cui Claw si aggrappa
 class RopeComponent : public ActorComponent, public TriggerObserver
 {
 public:

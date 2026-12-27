@@ -4,6 +4,7 @@
 #include <Tinyxml/tinyxml.h>
 #include "../ResourceCache.h"
 
+// Una musica tenuta in memoria
 class MidiResourceExtraData : public IResourceExtraData
 {
 public:
@@ -17,6 +18,7 @@ private:
     shared_ptr<MidiFile> m_pMidiFile;
 };
 
+// Legge le musiche e le prepara per essere suonate
 class MidiResourceLoader : public IResourceLoader
 {
 public:

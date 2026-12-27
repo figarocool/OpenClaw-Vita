@@ -32,6 +32,7 @@
 const char* ControllableComponent::g_Name = "ControllableComponent";
 const char* ClawControllableComponent::g_Name = "ClawControllableComponent";
 
+// All'inizio nessuno lo comanda
 ControllableComponent::ControllableComponent()
     :
     m_Active(false),
@@ -58,6 +59,7 @@ bool ControllableComponent::VInit(TiXmlElement* data)
     return VInitDelegate(data);
 }
 
+// Si presenta alla fisica e, se attivo, prende i comandi
 void ControllableComponent::VPostInit()
 {
     shared_ptr<PhysicsComponent> pPhysicsComponent = m_pOwner->GetPhysicsComponent();
@@ -267,6 +269,7 @@ static const int FALL_DEATH_STILL_MS = 736;
 static const int FALL_DEATH_TOTAL_MS = 1670;
 static const int FALL_DEATH_DEPTH = (int)zIndexes::DyingActor;
 
+// Morte per caduta: Claw resta un attimo fermo, poi cade fuori dallo schermo
 void ClawControllableComponent::UpdateFallDeath(uint32 msDiff)
 {
     m_FallDeathMs += msDiff;
@@ -283,6 +286,8 @@ void ClawControllableComponent::UpdateFallDeath(uint32 msDiff)
     }
 }
 
+// Fine della morte: toglie una vita e avvisa il gioco.
+// Con le vite infinite e nelle gare non se ne perdono
 void ClawControllableComponent::FinishDeath()
 {
     if (m_bFallDeath)
@@ -559,6 +564,7 @@ void ClawControllableComponent::VOnLandOnGround(float fromHeight)
     m_State = ClawState_Standing;
 }
 
+// Il salto comincia. Se aveva qualcosa in mano gli cade
 void ClawControllableComponent::VOnStartJumping()
 {
     if (IsDying())
@@ -697,6 +703,7 @@ bool ClawControllableComponent::Say(int chance, const std::string& sound)
     return true;
 }
 
+// Claw cammina. Mentre spara o atterra resta com'e'
 void ClawControllableComponent::VOnRun()
 {
     if (m_State == ClawState_Shooting ||
@@ -943,6 +950,7 @@ void ClawControllableComponent::OnAttack()
     }
 }
 
+// Se ha un oggetto in mano lo tira, altrimenti prova a prenderne uno
 void ClawControllableComponent::OnLift()
 {
     if (IsCarryingObject())
@@ -960,6 +968,7 @@ void ClawControllableComponent::OnLift()
     TryLiftObject();
 }
 
+// Non si spara con le mani occupate, su scale e corde, mentre si e' colpiti o si muore
 bool ClawControllableComponent::CanStartFiring()
 {
     return !(IsAttackingOrShooting() ||
@@ -1116,6 +1125,7 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
     }
 }
 
+// Spara con un'arma precisa, passando prima a quella
 void ClawControllableComponent::OnFireWith(AmmoType ammoType)
 {
     if (ammoType != m_pAmmoComponent->GetActiveAmmoType())
@@ -1147,6 +1157,7 @@ void ClawControllableComponent::LoseGround()
     }
 }
 
+// Un nuovo comando taglia la fine del colpo, dopo i primi fotogrammi
 void ClawControllableComponent::InterruptAttack(bool bNewKey, bool bDown)
 {
     const bool bStanding = m_State == ClawState_Shooting || m_State == ClawState_Attacking;
@@ -1158,6 +1169,7 @@ void ClawControllableComponent::InterruptAttack(bool bNewKey, bool bDown)
     }
 }
 
+// Vero se Claw puo' spostarsi. No mentre colpisce, muore, atterra o guarda in alto
 bool ClawControllableComponent::CanMove()
 {
     if (m_State == ClawState_Shooting ||
@@ -1179,6 +1191,7 @@ bool ClawControllableComponent::CanMove()
     return true;
 }
 
+// Vero finche' dura il gelo. Quando finisce Claw torna libero
 bool ClawControllableComponent::IsActorFrozen()
 {
     if (m_FrozenTime && m_FrozenTime < g_pApp->GetGlobalOptions()->freezeTime)
@@ -1446,6 +1459,7 @@ void ClawControllableComponent::VOnAnimationLooped(Animation* pAnimation)
     }
 }
 
+// Vero anche mentre solleva o tira un oggetto
 bool ClawControllableComponent::IsAttackingOrShooting()
 {
     if (m_State == ClawState_Shooting ||
@@ -1534,6 +1548,7 @@ void ClawControllableComponent::ThrowCarriedObject()
     m_pClawAnimationComponent->PauseAnimation();
 }
 
+// Tira quello che ha in mano, con la forza data
 void ClawControllableComponent::ReleaseCarriedObject(int power)
 {
     if (LiftableComponent* pLiftable = GetCarriedObject())
@@ -1573,6 +1588,7 @@ void ClawControllableComponent::UpdateThrowCharge(uint32 msDiff)
     ReleaseCarriedObject((std::min)(m_ThrowCharge, MAX_CHARGE) / 30);
 }
 
+// Lascia cadere quello che ha in mano
 void ClawControllableComponent::DropCarriedObject(double speedX)
 {
     if (!IsCarryingObject())
@@ -1810,6 +1826,7 @@ bool ClawControllableComponent::IsDucking()
         m_State == ClawState_DuckShooting);
 }
 
+// Claw si abbassa
 void ClawControllableComponent::OnDuck()
 {
     if (IsDying())
@@ -1824,6 +1841,7 @@ void ClawControllableComponent::OnDuck()
     }
 }
 
+// Claw si rialza
 void ClawControllableComponent::OnStand()
 {
     if (IsDying())
@@ -1841,6 +1859,7 @@ bool ClawControllableComponent::IsClimbing()
         !m_pClawAnimationComponent->GetCurrentAnimation()->IsPaused();
 }
 
+// Claw si aggrappa alla corda
 void ClawControllableComponent::VOnAttachedToRope()
 {
     if (IsDying())
@@ -1858,6 +1877,7 @@ void ClawControllableComponent::VOnAttachedToRope()
     m_pPhysicsComponent->OnAttachedToRope();
 }
 
+// Claw lascia la corda con un salto
 void ClawControllableComponent::VDetachFromRope()
 {
     if (IsDying())
@@ -1992,6 +2012,7 @@ void ClawControllableComponent::MoveHugged(const Point& position, bool bFacingRi
     g_pApp->GetGameLogic()->VGetGamePhysics()->VSetPosition(m_pOwner->GetGUID(), position);
 }
 
+// Immagine di Claw stretto da un nemico
 void ClawControllableComponent::ShowHugImage(int imageId)
 {
     if (m_bHugged && !IsDying())
@@ -2000,6 +2021,7 @@ void ClawControllableComponent::ShowHugImage(int imageId)
     }
 }
 
+// Usa uno dei tasti premuti per liberarsi, falso se non ce ne sono
 bool ClawControllableComponent::TakeHugKeyPress()
 {
     if (m_HugKeyPresses <= 0)

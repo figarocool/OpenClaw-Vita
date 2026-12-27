@@ -7,6 +7,7 @@
 #include "../../Actor.h"
 
 class TriggerObserver;
+// Avvisa chi segue una zona
 class TriggerSubject : public Subject<TriggerObserver>
 {
 public:
@@ -14,6 +15,7 @@ public:
     void NotifyLeaveTrigger(Actor* pActorWhoLeft, FixtureType triggerType);
 };
 
+// Chi vuole sapere quando un attore entra o esce da una zona
 class TriggerObserver
 {
 public:
@@ -22,6 +24,7 @@ public:
 };
 
 typedef std::map<FixtureType, std::string> TriggerToSoundMap;
+// Zona invisibile che si accorge di chi entra e di chi esce
 class TriggerComponent : public ActorComponent, public TriggerSubject
 {
 public:

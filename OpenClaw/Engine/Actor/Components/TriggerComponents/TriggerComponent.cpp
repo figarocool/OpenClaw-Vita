@@ -172,6 +172,7 @@ void TriggerComponent::OnActorEntered(Actor* pActor, FixtureType triggerType)
     }*/
 }
 
+// Un attore e' uscito dalla zona. Se la tocca ancora con un'altra parte non conta
 void TriggerComponent::OnActorLeft(Actor* pActor, FixtureType triggerType)
 {
     if (m_DeactivatedTriggerTypesMap[triggerType] == true)
@@ -196,6 +197,7 @@ void TriggerComponent::OnActorLeft(Actor* pActor, FixtureType triggerType)
     NotifyLeaveTrigger(pActor, triggerType);
 }
 
+// Posizione e misure della zona
 SDL_Rect TriggerComponent::GetTriggerArea()
 {
     SDL_Rect triggerArea = { 0 };
@@ -217,6 +219,7 @@ void TriggerComponent::AddOverlappingActor(Actor* pActor)
     m_ActorsInsideList.push_back(pActor);
 }
 
+// L'attore non tocca piu' la zona
 void TriggerComponent::RemoveOverlappingActor(Actor* pActor)
 {
     for (auto iter = m_ActorsInsideList.begin(); iter != m_ActorsInsideList.end(); ++iter)
@@ -230,6 +233,7 @@ void TriggerComponent::RemoveOverlappingActor(Actor* pActor)
     LOG_WARNING("Could not remove overlapping actor - no such actor found")
 }
 
+// Vero se l'attore e' nella zona
 bool TriggerComponent::HasOverlappingActor(Actor* pActor)
 {
     if (std::find(m_ActorsInsideList.begin(), m_ActorsInsideList.end(), pActor) != m_ActorsInsideList.end())
@@ -252,6 +256,7 @@ void TriggerSubject::NotifyEnterTrigger(Actor* pActorWhoEntered, FixtureType tri
     }
 }
 
+// Un attore e' uscito dalla zona
 void TriggerSubject::NotifyLeaveTrigger(Actor* pActorWhoLeft, FixtureType triggerType)
 {
     for (TriggerObserver* pObserver : m_Observers)

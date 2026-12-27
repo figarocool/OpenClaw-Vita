@@ -102,6 +102,7 @@ string ToStr(bool val)
     return (string((val == true ? "true" : "false")));
 }
 
+// Da puntatore a testo, vuoto se e' NULL
 string ToStr(char* val)
 {
     if (val == NULL)
@@ -112,6 +113,7 @@ string ToStr(char* val)
     return string(val);
 }
 
+// Da puntatore a testo, vuoto se e' NULL
 string ToStr(const char* val)
 {
     if (val == NULL)

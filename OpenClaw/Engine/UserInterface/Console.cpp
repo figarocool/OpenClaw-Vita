@@ -23,6 +23,7 @@ static SDL_Texture* GetTextureFromTtfText(TTF_Font* font, SDL_Color textColor, S
     return textureText;
 }
 
+// Riquadro grande quanto la scritta
 SDL_Rect GetRenderRectFromTexture(SDL_Texture* texture, int16_t x, int16_t y)
 {
     int w, h;
@@ -31,6 +32,7 @@ SDL_Rect GetRenderRectFromTexture(SDL_Texture* texture, int16_t x, int16_t y)
     return{ x, y, w, h };
 }
 
+// Scrive un testo nel punto dato
 void RenderText(SDL_Renderer* renderer, std::string text, TTF_Font* font, SDL_Color color, int16_t x, int16_t y)
 {
     SDL_Texture* texture = GetTextureFromTtfText(font, color, renderer, text);
@@ -52,6 +54,7 @@ void RenderRectangle(SDL_Renderer* renderer, SDL_Rect rect, SDL_Color color)
     SDL_SetRenderDrawColor(renderer, r, g, b, a);
 }
 
+// Divide un testo negli spazi
 void SplitStringIntoVector(std::string str, std::vector<std::string>& vec)
 {
     std::stringstream ss(str);
@@ -115,6 +118,7 @@ private:
     int16_t _y;
 };
 
+// Una scritta della console
 ConsoleText::ConsoleText(TTF_Font* font, std::string text, SDL_Color color, int16_t x, int16_t y)
 {
     assert(font != NULL);
@@ -127,6 +131,7 @@ ConsoleText::ConsoleText(TTF_Font* font, std::string text, SDL_Color color, int1
     _y = y;
 }
 
+// Libera la scritta
 ConsoleText::~ConsoleText()
 {
     if (_texture != NULL)
@@ -185,6 +190,7 @@ private:
 };
 
 
+// Una riga vuota della console
 ConsoleLine::ConsoleLine(TTF_Font* font, uint16_t lineNumber, int16_t leftOffset)
 {
     assert(font != NULL);
@@ -207,6 +213,7 @@ ConsoleLine::~ConsoleLine()
     _texts.clear();
 }
 
+// Larghezza della riga
 uint16_t ConsoleLine::GetLinePixelWidth()
 {
     std::string lineText = GetLineText();
@@ -232,6 +239,7 @@ void ConsoleLine::AddText(std::string text, SDL_Color color)
     _texts.push_back(ConsoleText(_font, text, color, x, y));
 }
 
+// Tutto il testo della riga
 std::string ConsoleLine::GetLineText()
 {
     std::string lineText;
@@ -314,6 +322,7 @@ Console::Console(uint16_t width, uint16_t height, TTF_Font* font, SDL_Renderer* 
     AddLine("          '.,,/'.,,", COLOR_WHITE);
 }
 
+// Prende misure e colori dalle opzioni
 Console::Console(const ConsoleConfig* const pConsoleConfig, SDL_Renderer* pRenderer, SDL_Window* pWindow)
 {
     _x = 0;
@@ -358,6 +367,7 @@ Console::Console(const ConsoleConfig* const pConsoleConfig, SDL_Renderer* pRende
     _lineHeight = h;
 }
 
+// Libera carattere e sfondo
 Console::~Console()
 {
     _consoleTextLines.clear();
@@ -399,6 +409,7 @@ void Console::OnUpdate(uint32_t msDiff)
     }
 }
 
+// Disegna la console, anche mentre si sta chiudendo
 void Console::OnRender(SDL_Renderer* renderer)
 {
     if (!_isActive && _animationOffsetY >= _totalHeight)
@@ -620,6 +631,7 @@ void Console::RenderCommandHistory(SDL_Renderer* renderer)
     }
 }
 
+// Disegna il comando che si sta scrivendo, col cursore in fondo
 void Console::RenderCurrentCommand(SDL_Renderer* renderer)
 {
     int16_t promptStartX = _leftOffset;
@@ -666,6 +678,7 @@ void Console::CommitCurrentCommand()
     //_y += _lineHeight;
 }
 
+// Torna alle righe piu' vecchie
 void Console:: ScrollUp(int16_t distanceY)
 {
     if ((_consoleTextLines.size() > 0) && (_consoleTextLines[0].GetRenderRect().y < _y))
@@ -685,6 +698,7 @@ void Console:: ScrollUp(int16_t distanceY)
     }
 }
 
+// Va verso le righe piu' nuove
 void Console::ScrollDown(int16_t distanceY)
 {
     if ((_consoleTextLines.size() > 0) && (_consoleTextLines.back().GetRenderRect().y >= _y))

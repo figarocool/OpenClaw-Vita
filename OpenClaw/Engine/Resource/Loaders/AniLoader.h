@@ -5,6 +5,7 @@
 #include "../ResourceCache.h"
 
 class Animation;
+// Un'animazione tenuta in memoria
 class AniResourceExtraData : public IResourceExtraData
 {
 public:
@@ -18,6 +19,7 @@ private:
     WapAni* _ani;
 };
 
+// Legge i file ANI: le animazioni
 class AniResourceLoader : public IResourceLoader
 {
 public:

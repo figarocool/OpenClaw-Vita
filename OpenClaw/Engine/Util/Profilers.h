@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <string>
 
+// Misura il tempo da quando nasce a quando sparisce
 class CPU_PROFILER
 {
 public:
@@ -15,6 +16,7 @@ private:
     std::string m_Tag;
 };
 
+// Misura la memoria usata da quando nasce a quando sparisce
 class MEMORY_PROFILER
 {
 public:

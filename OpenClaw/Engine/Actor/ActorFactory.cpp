@@ -63,6 +63,7 @@
 #include "Components/EnemyAI/Omar/OmarEncounter.h"
 #include "Components/HazardComponents.h"
 
+// Elenca i componenti che si possono scrivere nei file XML
 ActorFactory::ActorFactory()
 {
     _lastActorGUID = 0;
@@ -213,6 +214,7 @@ StrongActorPtr ActorFactory::CreateActor(const char* actorResource, TiXmlElement
     return CreateActor(root.get(), overrides);
 }
 
+// Cambia un attore gia' creato. I componenti che non aveva vengono aggiunti
 void ActorFactory::ModifyActor(StrongActorPtr actor, TiXmlElement* overrides)
 {
     for (TiXmlElement* node = overrides->FirstChildElement(); node != NULL; node = node->NextSiblingElement())

@@ -15,6 +15,7 @@ typedef std::map<std::string, shared_ptr<SDL2HUDSceneNode>> HUDElementsMap;
 
 class Image;
 class CameraNode;
+// La barra in alto: punti, salute, munizioni, vite, orologio
 class ScreenElementHUD : public IScreenElement
 {
 public:

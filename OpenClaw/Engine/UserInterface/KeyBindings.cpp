@@ -4,6 +4,7 @@
 
 #include <map>
 
+// Un comando: nome nel file, tasti di partenza e scritta nel menu
 struct KeyBindingActionInfo
 {
     const char* configName;
@@ -63,6 +64,7 @@ KeyBindingAction KeyBindings::GetPadAction(int button) const
     return button >= 0 && button < PAD_BUTTONS_COUNT ? m_PadActions[button] : KeyBindingAction_None;
 }
 
+// Assegna un bottone del joypad. Se era gia' usato i due comandi si scambiano
 void KeyBindings::SetPadButton(KeyBindingAction action, int button)
 {
     if (!IsPadBindable(action, button) || m_PadActions[button] == action)
@@ -81,6 +83,7 @@ void KeyBindings::SetPadButton(KeyBindingAction action, int button)
     m_PadActions[button] = action;
 }
 
+// Le direzioni restano sulla croce, il resto si puo' cambiare
 bool KeyBindings::IsPadBindable(KeyBindingAction action, int button)
 {
     if (action <= KeyBindingAction_Down || action >= KeyBindingAction_Count)
@@ -104,6 +107,7 @@ bool KeyBindings::IsPadBindable(KeyBindingAction action, int button)
     }
 }
 
+// Nome del bottone da mostrare
 static const char* GetPadButtonName(int button)
 {
     switch (button)
@@ -127,6 +131,7 @@ static const char* GetPadButtonName(int button)
     }
 }
 
+// I bottoni di un comando, scritti per il menu
 std::string KeyBindings::GetPadCaption(KeyBindingAction action) const
 {
     if (action <= KeyBindingAction_Down)
@@ -145,6 +150,7 @@ std::string KeyBindings::GetPadCaption(KeyBindingAction action) const
     return caption.empty() ? "-" : caption;
 }
 
+// Assegna un tasto. Se era gia' usato i due comandi si scambiano
 void KeyBindings::SetKey(KeyBindingAction action, SDL_Scancode key)
 {
     if (action >= KeyBindingAction_Count)
@@ -161,6 +167,7 @@ void KeyBindings::SetKey(KeyBindingAction action, SDL_Scancode key)
     m_Keys[action] = key;
 }
 
+// Il comando legato a un tasto
 KeyBindingAction KeyBindings::GetAction(SDL_Scancode key) const
 {
     if (key == SDL_SCANCODE_UNKNOWN)
@@ -184,6 +191,7 @@ const char* KeyBindings::GetActionConfigName(KeyBindingAction action)
     return action < KeyBindingAction_Count ? s_ActionInfo[action].configName : "";
 }
 
+// Dal nome in config.xml al comando
 KeyBindingAction KeyBindings::ConfigNameToAction(const std::string& name)
 {
     for (int action = 0; action < KeyBindingAction_Count; action++)
@@ -205,6 +213,7 @@ static const std::map<SDL_Scancode, const char*> s_KeyConfigNames =
     { SDL_SCANCODE_RGUI, "Right GUI" },
 };
 
+// Dal tasto al nome da scrivere in config.xml
 std::string KeyBindings::KeyToConfigName(SDL_Scancode key)
 {
     auto findIt = s_KeyConfigNames.find(key);
@@ -216,6 +225,7 @@ std::string KeyBindings::KeyToConfigName(SDL_Scancode key)
     return SDL_GetScancodeName(key);
 }
 
+// Dal nome in config.xml al tasto
 SDL_Scancode KeyBindings::ConfigNameToKey(const std::string& name)
 {
     for (const auto& keyName : s_KeyConfigNames)
@@ -234,6 +244,7 @@ static bool IsPolish()
     return g_pApp != NULL && g_pApp->GetGameDataLanguage() == "pl";
 }
 
+// Nome del comando nella lingua scelta
 std::string KeyBindings::GetActionCaption(KeyBindingAction action)
 {
     if (action >= KeyBindingAction_Count)

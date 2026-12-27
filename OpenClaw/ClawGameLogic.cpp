@@ -49,6 +49,7 @@ bool ClawGameLogic::VLoadGameDelegate(TiXmlElement* pLevelData)
     return true;
 }
 
+// Eventi che riguardano Claw e che qui si ascoltano
 void ClawGameLogic::RegisterAllDelegates()
 {
     IEventMgr* pGlobalEventManager = IEventMgr::Get();
@@ -68,6 +69,7 @@ void ClawGameLogic::RegisterAllDelegates()
     pGlobalEventManager->VAddListener(MakeDelegate(this, &ClawGameLogic::UpdatedPowerupStatusDelegate), EventData_Updated_Powerup_Status::sk_EventType);
 }
 
+// Smette di ascoltare gli eventi di RegisterAllDelegates
 void ClawGameLogic::RemoveAllDelegates()
 {
     IEventMgr* pGlobalEventManager = IEventMgr::Get();
@@ -108,6 +110,7 @@ void ClawGameLogic::PlayerActorAssignmentDelegate(IEventDataPtr pEventData)
     LOG_ERROR("Could not find HumanView to attach actor to!");
 }
 
+// Claw comincia a camminare o cambia velocita'
 void ClawGameLogic::ControlledActorStartMoveDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Actor_Start_Move> pCastEventData = static_pointer_cast<EventData_Actor_Start_Move>(pEventData);
@@ -127,6 +130,7 @@ void ClawGameLogic::ControlledActorStartMoveDelegate(IEventDataPtr pEventData)
     pPhysicsComponent->SetCurrentSpeed(pCastEventData->GetMove());
 }
 
+// Claw si attacca alla scala e sale o scende
 void ClawGameLogic::ControlledActorStartClimbDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Start_Climb> pCastEventData = static_pointer_cast<EventData_Start_Climb>(pEventData);
@@ -146,6 +150,7 @@ void ClawGameLogic::ControlledActorStartClimbDelegate(IEventDataPtr pEventData)
     pPhysicsComponent->RequestClimb(pCastEventData->GetClimbMovement());
 }
 
+// Claw spara
 void ClawGameLogic::ActorFireDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Actor_Fire> pCastEventData = static_pointer_cast<EventData_Actor_Fire>(pEventData);
@@ -166,6 +171,7 @@ void ClawGameLogic::ActorFireDelegate(IEventDataPtr pEventData)
     pControllableComponent->OnFire(true);
 }
 
+// Claw ha smesso di sparare
 void ClawGameLogic::ActorFireEndedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Actor_Fire_Ended> pCastEventData = static_pointer_cast<EventData_Actor_Fire_Ended>(pEventData);
@@ -187,6 +193,7 @@ void ClawGameLogic::ActorFireEndedDelegate(IEventDataPtr pEventData)
 }
 
 
+// Claw colpisce con la spada o con i pugni
 void ClawGameLogic::ActorAttackDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Actor_Attack> pCastEventData = static_pointer_cast<EventData_Actor_Attack>(pEventData);
@@ -206,6 +213,7 @@ void ClawGameLogic::ActorAttackDelegate(IEventDataPtr pEventData)
     pControllableComponent->OnAttack();
 }
 
+// Claw solleva un oggetto, o tira quello che ha in mano
 void ClawGameLogic::ActorLiftDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Actor_Lift> pCastEventData = static_pointer_cast<EventData_Actor_Lift>(pEventData);
@@ -225,6 +233,7 @@ void ClawGameLogic::ActorLiftDelegate(IEventDataPtr pEventData)
     pControllableComponent->OnLift();
 }
 
+// Aggiunge vite a Claw
 void ClawGameLogic::NewLifeDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_New_Life> pCastEventData = static_pointer_cast<EventData_New_Life>(pEventData);
@@ -246,6 +255,7 @@ void ClawGameLogic::NewLifeDelegate(IEventDataPtr pEventData)
     
 }
 
+// Sposta di colpo un attore in un altro punto
 void ClawGameLogic::TeleportActorDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Teleport_Actor> pCastEventData = static_pointer_cast<EventData_Teleport_Actor>(pEventData);
@@ -262,6 +272,7 @@ void ClawGameLogic::TeleportActorDelegate(IEventDataPtr pEventData)
     pActor->GetPositionComponent()->SetPosition(pCastEventData->GetDestination());
 }
 
+// Passa all'arma successiva
 void ClawGameLogic::RequestChangeAmmoTypeDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Request_Change_Ammo_Type> pCastEventData = static_pointer_cast<EventData_Request_Change_Ammo_Type>(pEventData);
@@ -287,6 +298,7 @@ void ClawGameLogic::RequestChangeAmmoTypeDelegate(IEventDataPtr pEventData)
     IEventMgr::Get()->VTriggerEvent(pEvent);
 }
 
+// Cambia punteggio, salute, vite o munizioni di un attore
 void ClawGameLogic::ModifyActorStatDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Modify_Player_Stat> pCastEventData = static_pointer_cast<EventData_Modify_Player_Stat>(pEventData);
@@ -393,6 +405,8 @@ void ClawGameLogic::ModifyActorStatDelegate(IEventDataPtr pEventData)
     }
 }
 
+// Claw ha toccato una bandiera: da ora riparte da qui. Se e' un punto di salvataggio salva la partita.
+// Nei livelli personalizzati e nelle gare non si salva
 void ClawGameLogic::CheckpointReachedDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Checkpoint_Reached> pCastEventData = static_pointer_cast<EventData_Checkpoint_Reached>(pEventData);

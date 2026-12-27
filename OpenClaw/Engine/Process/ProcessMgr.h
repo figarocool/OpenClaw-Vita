@@ -9,6 +9,7 @@
 
 typedef std::list<StrongProcessPtr> ProcessList;
 
+// Manda avanti i processi
 class ProcessMgr
 {
 public:

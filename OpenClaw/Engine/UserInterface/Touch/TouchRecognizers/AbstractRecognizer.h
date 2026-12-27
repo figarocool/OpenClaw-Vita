@@ -14,6 +14,7 @@ enum class RecognizerState {
     Done // L'evento e' finito: stacca questo dito
 };
 
+// Un riquadro dello schermo
 struct Rect {
     float x, y, w, h;
 
@@ -21,6 +22,7 @@ struct Rect {
     Rect(float x, float y, float w, float h) : x(x), y(y), w(w), h(h) {}
 };
 
+// Riconosce un tipo di gesto in una parte dello schermo
 class AbstractRecognizer {
 private:
     const int id;

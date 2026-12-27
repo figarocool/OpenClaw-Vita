@@ -23,6 +23,7 @@ struct BaseAuraComponentDef
     int pulseIntrval;
 };
 
+// Zona che ferisce chi ci sta dentro
 struct DamageAuraComponentDef
 {
     DamageAuraComponentDef()
@@ -36,6 +37,7 @@ struct DamageAuraComponentDef
 
 typedef std::map<std::string, std::string> ParamMap;
 
+// Cambia un valore o un attributo in un XML, dato il percorso
 class XmlNodeOverride
 {
 public:

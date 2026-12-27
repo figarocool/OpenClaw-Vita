@@ -6,6 +6,7 @@
 class Resource;
 class ResourceHandle;
 class ResourceCache;
+// Quello che serve al gioco per chiedere i suoi file
 class IResourceMgr
 {
 public:
@@ -22,6 +23,7 @@ public:
 };
 
 typedef std::vector<std::shared_ptr<ResourceCache>> ResourceCacheList;
+// Cerca i file del gioco in tutti gli archivi aperti
 class ResourceMgrImpl : public IResourceMgr
 {
 public:

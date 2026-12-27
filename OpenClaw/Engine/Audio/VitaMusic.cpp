@@ -33,6 +33,7 @@ namespace
     SceClibMspace s_MusicSpace = NULL;
     std::atomic_flag s_MusicMemoryBusy = ATOMIC_FLAG_INIT;
 
+    // Sulla Vita la musica usa sempre lo stesso blocco di memoria, un brano alla volta
     struct MusicMemoryLock
     {
         MusicMemoryLock()
@@ -377,6 +378,7 @@ bool VitaMusic::Init()
     return true;
 }
 
+// Attacca la musica all'uscita del suono
 void VitaMusic::Connect()
 {
     if (s_pMutex != NULL)
@@ -396,6 +398,7 @@ void VitaMusic::Close()
     s_pLoadThread = NULL;
 }
 
+// Fa partire un brano
 void VitaMusic::Play(const char* pData, size_t size, bool bLooping)
 {
     if (s_pMutex != NULL && size > 0)
@@ -404,6 +407,7 @@ void VitaMusic::Play(const char* pData, size_t size, bool bLooping)
     }
 }
 
+// Ferma il brano
 void VitaMusic::Stop()
 {
     if (s_pMutex != NULL)

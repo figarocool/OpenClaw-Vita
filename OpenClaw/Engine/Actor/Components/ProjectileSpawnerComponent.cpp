@@ -25,6 +25,7 @@ ProjectileSpawnerComponent::~ProjectileSpawnerComponent()
 
 }
 
+// Legge che colpo tira, ogni quanto e verso dove
 bool ProjectileSpawnerComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -42,6 +43,7 @@ TiXmlElement* ProjectileSpawnerComponent::VGenerateXml()
     return m_Properties.ToXml();
 }
 
+// Alcuni lanciatori non si vedono finche' non tirano
 void ProjectileSpawnerComponent::VPostInit()
 {
     m_pAnimationComponent = 
@@ -67,6 +69,7 @@ void ProjectileSpawnerComponent::VPostInit()
     pTriggerComponent->AddObserver(this);
 }
 
+// Aggiunge la zona in cui deve entrare Claw per far partire i colpi
 void ProjectileSpawnerComponent::VPostPostInit()
 {
     if (!m_Properties.triggerAreaSize.IsZeroXY() && !m_Properties.isAlwaysOn)
@@ -115,6 +118,7 @@ void ProjectileSpawnerComponent::VUpdate(uint32 msDiff)
     TryToFire();
 }
 
+// Claw e' entrato nella zona: comincia a tirare
 void ProjectileSpawnerComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType)
 {
     m_ActorsInTriggerArea++;
@@ -132,6 +136,7 @@ void ProjectileSpawnerComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, Fixtu
     assert(m_ActorsInTriggerArea >= 0);
 }
 
+// Finito un tiro si prepara al prossimo
 void ProjectileSpawnerComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (pAnimation->GetName() == m_Properties.fireAnim && m_Properties.projectileSpawnAnimFrameIdx == 0)
@@ -208,6 +213,7 @@ void ProjectileSpawnerComponent::VOnAnimationFrameChanged(
     }
 }
 
+// Il lanciatore nascosto appare quando comincia a tirare
 void ProjectileSpawnerComponent::VOnAnimationEndedDelay(Animation* pAnimation)
 {
     if (m_Properties.idleAnim == "INVISIBLE")

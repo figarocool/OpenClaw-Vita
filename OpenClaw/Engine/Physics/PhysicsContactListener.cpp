@@ -30,6 +30,7 @@ int numFootContacts = 0;
         } \
 
 
+// Avvisa il nemico quando qualcuno entra o esce dalla sua portata
 template<typename T>
 void TryCallActorEnteredOrLeftAgroRange(
     b2Fixture* pFixtureA,
@@ -94,6 +95,7 @@ void TryCallActorLeftAgroRange(
         false);
 }
 
+// Vero per le parti che sentono chi entra ma non fermano nessuno
 static bool IsTriggerFixture(FixtureType fixtureType)
 {
     return (
@@ -904,6 +906,7 @@ static bool IsDecidedByRules(b2Contact* pContact, bool* pIsClawOnTile = NULL)
     return false;
 }
 
+// Prima di un urto decide se conta davvero
 void PhysicsContactListener::PreSolve(b2Contact* pContact, const b2Manifold* pOldManifold)
 {
     bool bClawOnTile = false;

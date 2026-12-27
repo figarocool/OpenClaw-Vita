@@ -53,6 +53,7 @@ struct Color
     uint8 r, g, b, a;
 };
 
+// Un disegno in memoria, con i colori punto per punto
 struct Picture
 {
     int width = 0;
@@ -153,6 +154,7 @@ static const Picture& GetCaptionPicture(const std::string& name, bool bShadow = 
     return findIt->second;
 }
 
+// Dal disegno all'immagine da mostrare
 static shared_ptr<Image> ToImage(const Picture& picture)
 {
     if (picture.pixels.empty())
@@ -539,6 +541,7 @@ enum Accent
     Accent_Diaeresis
 };
 
+// Una lettera della scritta
 struct TextLetter
 {
     char character;
@@ -634,6 +637,7 @@ static double GetAdvance(const TextLetter& letter, CaptionFont font)
     return pGlyph ? pGlyph->left + pGlyph->picture.width + pGlyph->right : FONT_METRICS[font].space;
 }
 
+// Larghezza di una riga di testo
 static int GetTextWidth(const std::vector<TextLetter>& letters, CaptionFont font)
 {
     double width = 0;
@@ -644,6 +648,8 @@ static int GetTextWidth(const std::vector<TextLetter>& letters, CaptionFont font
     return (int)(width + 0.5);
 }
 
+// Riga sotto le lettere, copiata da quella dei disegni originali.
+// Le estremita' restano intere e la parte in mezzo si allunga
 static void DrawUnderline(Picture& picture, CaptionFont font, int x1, int x2, int bottom)
 {
     const FontUnderline& underline = FONT_UNDERLINES[font];
@@ -664,6 +670,7 @@ static void DrawUnderline(Picture& picture, CaptionFont font, int x1, int x2, in
     }
 }
 
+// Scrive una riga di testo con le lettere del gioco
 static void DrawText(Picture& picture, const std::vector<TextLetter>& letters, CaptionFont font, double left, int bottom,
     double squeeze = 0)
 {
@@ -750,6 +757,7 @@ static void AddShadow(Picture& picture)
     }
 }
 
+// Scurisce la scritta, per le voci che non si possono scegliere
 static void MakeDisabled(Picture& picture)
 {
     for (Color& pixel : picture.pixels)
@@ -764,6 +772,7 @@ static void MakeDisabled(Picture& picture)
     }
 }
 
+// Divide il testo dove c'e' una barra verticale
 static std::vector<std::string> SplitLines(const std::string& text)
 {
     std::vector<std::string> lines(1);

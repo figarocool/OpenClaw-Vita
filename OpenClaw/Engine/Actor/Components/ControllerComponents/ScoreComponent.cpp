@@ -6,6 +6,7 @@
 
 const char* ScoreComponent::g_Name = "ScoreComponent";
 
+// I punti veri arrivano dal file dell'attore
 ScoreComponent::ScoreComponent()
     :
     m_CurrentScore(0)
@@ -32,6 +33,7 @@ TiXmlElement* ScoreComponent::VGenerateXml()
     return NULL;
 }
 
+// Aggiunge punti
 void ScoreComponent::AddScorePoints(uint32 points)
 {
     uint32 oldScore = m_CurrentScore;
@@ -40,6 +42,7 @@ void ScoreComponent::AddScorePoints(uint32 points)
     BroadcastScoreChanged(oldScore, m_CurrentScore);
 }
 
+// Cambia i punti
 void ScoreComponent::SetCurrentScore(uint32 newScore, bool isInitial)
 {
     uint32 oldScore = m_CurrentScore;

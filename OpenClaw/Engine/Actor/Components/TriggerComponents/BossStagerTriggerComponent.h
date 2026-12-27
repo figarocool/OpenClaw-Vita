@@ -23,6 +23,7 @@ enum BossStagerState
     BossStagerState_Done
 };
 
+// L'incontro col capo del livello: Claw si ferma, i due si parlano e comincia la battaglia
 class BossStagerTriggerComponent : public ActorComponent, public TriggerObserver
 {
 public:

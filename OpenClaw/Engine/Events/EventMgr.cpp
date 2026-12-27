@@ -9,6 +9,7 @@ IEventMgr* IEventMgr::Get()
     assert(g_pEventMgr);
     return g_pEventMgr;
 }
+// Il primo gestore creato diventa quello di tutto il gioco
 IEventMgr::IEventMgr(const char* pName, bool setAsGlobal)
 {
     if (setAsGlobal)

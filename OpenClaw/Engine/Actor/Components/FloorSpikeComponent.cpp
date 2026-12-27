@@ -19,6 +19,7 @@ FloorSpikeComponent::FloorSpikeComponent()
 
 }
 
+// Legge i tempi della punta che esce dal pavimento
 bool FloorSpikeComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -32,6 +33,7 @@ bool FloorSpikeComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// All'inizio la punta non ferisce
 void FloorSpikeComponent::VPostInit()
 {
     m_pOwner->GetRawComponent<DamageAuraComponent>(true)->SetEnabled(false);

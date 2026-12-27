@@ -335,6 +335,7 @@ WapWwd* WAP_TryWwdLoadFromImpl(char* data, uint32_t length)
     return wapWwd;
 }
 
+// Legge un livello, NULL se i dati sono rovinati
 WapWwd* WAP_WwdLoadFromData(char* data, uint32_t length)
 {
     try

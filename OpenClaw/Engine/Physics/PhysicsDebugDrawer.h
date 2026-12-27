@@ -5,6 +5,7 @@
 #include "ClawPhysics.h"
 
 class CameraNode;
+// Disegna i corpi sopra il gioco, per le prove
 class PhysicsDebugDrawer : public b2Draw
 {
 public:

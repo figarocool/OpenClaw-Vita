@@ -4,6 +4,7 @@
 #include <map>
 #include "AbstractRecognizer.h"
 
+// Riconosce il tocco breve
 class TapRecognizer : public AbstractRecognizer {
 public:
     TapRecognizer(int id, int zIndex) : AbstractRecognizer(id, zIndex) {};

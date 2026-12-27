@@ -5,6 +5,7 @@
 
 const char* LifeComponent::g_Name = "LifeComponent";
 
+// Il numero vero di vite arriva dal file dell'attore
 LifeComponent::LifeComponent()
     :
     m_CurrentLives(0)
@@ -31,6 +32,7 @@ TiXmlElement* LifeComponent::VGenerateXml()
     return NULL;
 }
 
+// Aggiunge vite, al massimo 9
 void LifeComponent::AddLives(uint32 numLives)
 {
     uint32 oldLives = m_CurrentLives;
@@ -46,6 +48,7 @@ void LifeComponent::AddLives(uint32 numLives)
     }
 }
 
+// Imposta le vite, al massimo 9
 void LifeComponent::SetCurrentLives(uint32 numNewLives)
 {
     uint32 oldLives = m_CurrentLives;

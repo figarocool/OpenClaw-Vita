@@ -13,6 +13,7 @@ inline bool system_is_big_endian() {
     return *(char *)&n != 1;
 }
 
+// Copia da o verso i dati: questa legge
 template <bool Output>
 struct BasicStreamHelper
 {
@@ -22,6 +23,7 @@ struct BasicStreamHelper
     }
 };
 
+// Questa scrive
 template <>
 struct BasicStreamHelper<true>
 {
@@ -31,6 +33,7 @@ struct BasicStreamHelper<true>
     }
 };
 
+// Legge o scrive numeri uno dopo l'altro, senza uscire dai dati
 template <bool Output>
 class BasicStream
 {
@@ -96,6 +99,7 @@ private:
     unsigned m_offset = 0;
 };
 
+// Per leggere
 class InputStream : public BasicStream<false>
 {
 public:
@@ -115,6 +119,7 @@ public:
     }
 };
 
+// Per scrivere
 class OutputStream : public BasicStream<true>
 {
 public:

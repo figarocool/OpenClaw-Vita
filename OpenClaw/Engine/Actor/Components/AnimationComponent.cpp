@@ -50,6 +50,7 @@ static std::vector<AnimationToLoad>& GetAnimationsToLoad(const char* pAnimations
     return animations;
 }
 
+// Prende l'animazione dalla memoria. Se non c'e' la legge e ricorda dove sta per la prossima volta
 static WapAni* GetKnownAni(AnimationToLoad& toLoad)
 {
     if (shared_ptr<ResourceHandle> pHandle = g_pApp->GetResourceCache()->Reuse(toLoad.handle))
@@ -270,6 +271,7 @@ TiXmlElement* AnimationComponent::VGenerateXml()
     return baseElement;
 }
 
+// Manda avanti l'animazione
 void AnimationComponent::VUpdate(uint32 msDiff)
 {
     if (_currentAnimation)
@@ -336,6 +338,7 @@ void AnimationComponent::PauseAnimation()
     NotifyAnimationPaused(_currentAnimation.get());
 }
 
+// Riprende un'animazione in pausa
 void AnimationComponent::ResumeAnimation()
 {
     if (!_currentAnimation)
@@ -347,6 +350,7 @@ void AnimationComponent::ResumeAnimation()
     NotifyAnimationResumed(_currentAnimation.get());
 }
 
+// Fa ricominciare l'animazione
 void AnimationComponent::ResetAnimation()
 {
     if (!_currentAnimation)
@@ -403,6 +407,7 @@ void AnimationComponent::OnAnimationLooped()
     NotifyAnimationLooped(_currentAnimation.get());
 }
 
+// Avvisa che l'animazione e' all'ultimo fotogramma. Alcune si fermano li'
 void AnimationComponent::OnAnimationAtLastFrame()
 {
     NotifyAnimationAtLastFrame(_currentAnimation.get());
@@ -423,6 +428,7 @@ void AnimationComponent::SetReverseAnimation(bool reverse)
     _currentAnimation->SetReverseAnim(reverse);
 }
 
+// Aggiunge un'animazione, falso se il nome c'e' gia'
 bool AnimationComponent::AddAnimation(const std::string &animName, std::shared_ptr<Animation> &pAnim)
 {
     if (_animationMap.find(animName) != _animationMap.end())
@@ -444,6 +450,7 @@ AnimationSubject::~AnimationSubject()
     m_AnimationObservers.clear();
 }
 
+// L'animazione e' arrivata in fondo e ricomincia
 void AnimationSubject::NotifyAnimationLooped(Animation* pAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -455,6 +462,7 @@ void AnimationSubject::NotifyAnimationLooped(Animation* pAnimation)
     }
 }
 
+// L'animazione e' partita
 void AnimationSubject::NotifyAnimationStarted(Animation* pAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -466,6 +474,7 @@ void AnimationSubject::NotifyAnimationStarted(Animation* pAnimation)
     }
 }
 
+// E' cambiato il fotogramma
 void AnimationSubject::NotifyAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -477,6 +486,7 @@ void AnimationSubject::NotifyAnimationFrameChanged(Animation* pAnimation, Animat
     }
 }
 
+// L'animazione e' in pausa
 void AnimationSubject::NotifyAnimationPaused(Animation* pAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -488,6 +498,7 @@ void AnimationSubject::NotifyAnimationPaused(Animation* pAnimation)
     }
 }
 
+// L'animazione riparte dopo una pausa
 void AnimationSubject::NotifyAnimationResumed(Animation* pAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -499,6 +510,7 @@ void AnimationSubject::NotifyAnimationResumed(Animation* pAnimation)
     }
 }
 
+// L'animazione e' all'ultimo fotogramma
 void AnimationSubject::NotifyAnimationAtLastFrame(Animation* pAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -510,6 +522,7 @@ void AnimationSubject::NotifyAnimationAtLastFrame(Animation* pAnimation)
     }
 }
 
+// Si e' passati a un'altra animazione
 void AnimationSubject::NotifyAnimationChanged(Animation* pOldAnimation, Animation* pNewAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)
@@ -521,6 +534,7 @@ void AnimationSubject::NotifyAnimationChanged(Animation* pOldAnimation, Animatio
     }
 }
 
+// E' finita l'attesa prima dell'animazione
 void AnimationSubject::NotifyAnimationEndedDelay(Animation* pOldAnimation)
 {
     for (AnimationObserver* pSubject : m_AnimationObservers)

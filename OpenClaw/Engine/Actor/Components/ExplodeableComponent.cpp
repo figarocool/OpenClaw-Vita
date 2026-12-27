@@ -29,6 +29,7 @@ ExplodeableComponent::~ExplodeableComponent()
 
 }
 
+// Legge grandezza, danno e ritardo dell'esplosione
 bool ExplodeableComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -76,6 +77,7 @@ TiXmlElement* ExplodeableComponent::VGenerateXml()
     return baseElement;
 }
 
+// Distrutto, esplode subito o dopo un attimo
 void ExplodeableComponent::VOnHealthBelowZero(DamageType damageType, int sourceActorId)
 {
     if (m_Delay > 0)
@@ -86,6 +88,7 @@ void ExplodeableComponent::VOnHealthBelowZero(DamageType damageType, int sourceA
     Explode();
 }
 
+// Aspetta il ritardo, poi esplode
 void ExplodeableComponent::VUpdate(uint32 msDiff)
 {
     if (!m_bPending)
@@ -101,6 +104,7 @@ void ExplodeableComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Ferisce chi e' vicino. Claw puo' avere un danno diverso dai nemici
 void ExplodeableComponent::Explode()
 {
     shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();

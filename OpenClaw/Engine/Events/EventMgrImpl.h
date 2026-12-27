@@ -8,6 +8,7 @@
 
 const unsigned int EVENTMANAGER_NUM_QUEUES = 2;
 
+// Riceve gli eventi del gioco e li consegna a chi li ascolta
 class EventMgr : public IEventMgr
 {
 public:

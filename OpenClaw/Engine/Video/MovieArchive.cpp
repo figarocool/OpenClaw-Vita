@@ -7,6 +7,7 @@
 // Tra due filmati in CLAW.FEC c'e' meno di 1 KB: per sicurezza si cerca molto piu' avanti
 static const size_t SEARCH_WINDOW_SIZE = 1024 * 1024;
 
+// Va in un punto del file, anche oltre 2 GB
 static bool SeekFile(FILE* pFile, uint64_t position)
 {
 #ifdef _WIN32
@@ -16,6 +17,7 @@ static bool SeekFile(FILE* pFile, uint64_t position)
 #endif
 }
 
+// Grandezza del file, anche oltre 2 GB
 static uint64_t GetFileSize(FILE* pFile)
 {
 #ifdef _WIN32
@@ -90,6 +92,7 @@ bool MovieArchive::Open(const std::string& filePath)
     return !m_MovieOffsets.empty();
 }
 
+// Apre un filmato, falso se il numero e' sbagliato
 bool MovieArchive::OpenMovie(int movieIdx, SmackerDecoder& decoder) const
 {
     if (movieIdx < 0 || movieIdx >= (int)m_MovieOffsets.size())

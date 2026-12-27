@@ -46,6 +46,7 @@ private:
     static const uint32_t BLOCK_SIZE = 256 * 1024;
     static const size_t MAX_BLOCKS = 16;
 
+    // Un pezzo di archivio tenuto in memoria
     struct Block
     {
         uint32_t number;
@@ -89,6 +90,7 @@ private:
     std::list<Block> m_blocks;
 };
 
+// Un archivio aperto
 struct RezArchiveFileEntry
 {
     RezArchive* rezArchive;
@@ -193,6 +195,7 @@ static std::vector<std::string> SplitStringIntoTokens(const char* input, char de
     return tokensVector;
 }
 
+// Mette le lettere minuscole
 void ToLower(char* string)
 {
     if (string == NULL)
@@ -460,6 +463,7 @@ static void UnregisterRezArchiveFile(RezArchive* rezArchive)
     }
 }
 
+// Percorso completo del file, risalendo di cartella in cartella
 static std::string GetRezFileFullPath(RezFile* rezFile)
 {
     if (rezFile == NULL)
@@ -481,6 +485,7 @@ static std::string GetRezFileFullPath(RezFile* rezFile)
     return fullPath;
 }
 
+// Aggiunge i file della cartella e di quelle che contiene
 void FillRezFileMapWithDirectoryFiles(RezFileVec*& rezFileVec, RezDirectory* rezDirectory)
 {
     if (rezDirectory->directoryContents == NULL)
@@ -501,6 +506,7 @@ void FillRezFileMapWithDirectoryFiles(RezFileVec*& rezFileVec, RezDirectory* rez
     }
 }
 
+// Prepara l'elenco di tutti i file dell'archivio, una volta sola
 static void CreateRezArchiveFileMap(RezArchive* rezArchive)
 {
     if (g_rezArchiveFilesMap.count(rezArchive) != 0)
@@ -516,6 +522,7 @@ static void CreateRezArchiveFileMap(RezArchive* rezArchive)
     FillRezFileMapWithDirectoryFiles(rezFileVec, rootDirectory);
 }
 
+// Libera l'elenco dei file
 void DestroyRezArchiveFileMap(RezArchive* rezArchive)
 {
     if (g_rezArchiveFilesMap.count(rezArchive) == 0)
@@ -531,6 +538,7 @@ void DestroyRezArchiveFileMap(RezArchive* rezArchive)
     rezFileVec = NULL;
 }
 
+// Un file dell'archivio, dato il suo numero
 RezFile* WAP_GetRezFileFromFileIdx(RezArchive* rezArchive, uint32_t rezFileIdx)
 {
     if (g_rezArchiveFilesMap.count(rezArchive) == 0)
@@ -541,6 +549,7 @@ RezFile* WAP_GetRezFileFromFileIdx(RezArchive* rezArchive, uint32_t rezFileIdx)
     return g_rezArchiveFilesMap[rezArchive]->at(rezFileIdx);
 }
 
+// Quanti file ci sono nell'archivio
 uint32_t WAP_GetRezFilesCount(RezArchive* rezArchive)
 {
     if (g_rezArchiveFilesMap.count(rezArchive) == 0)

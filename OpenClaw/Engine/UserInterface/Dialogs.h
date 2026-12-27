@@ -80,6 +80,7 @@ protected:
 private:
     enum Type { Type_Title, Type_Label, Type_Group, Type_Icon, Type_Button, Type_List, Type_Edit, Type_Combo, Type_CheckBox };
 
+    // Un elemento della finestra: scritta, bottone, elenco...
     struct Control
     {
         Type m_Type;

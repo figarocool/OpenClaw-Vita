@@ -36,6 +36,7 @@ ScreenElementHUD::ScreenElementHUD()
     IEventMgr::Get()->VAddListener(MakeDelegate(this, &ScreenElementHUD::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
 }
 
+// Smette di ascoltare gli eventi e libera le immagini
 ScreenElementHUD::~ScreenElementHUD()
 {
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &ScreenElementHUD::BossHealthChangedDelegate), EventData_Boss_Health_Changed::sk_EventType);
@@ -47,6 +48,7 @@ ScreenElementHUD::~ScreenElementHUD()
     SDL_DestroyTexture(m_pBossBarTexture);
 }
 
+// Carica le cifre di punti, orologio, salute, munizioni e vite
 bool ScreenElementHUD::Initialize(SDL_Renderer* pRenderer, shared_ptr<CameraNode> pCamera)
 {
     m_pRenderer = pRenderer;
@@ -189,6 +191,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
     }
 }
 
+// Conta le immagini al secondo
 void ScreenElementHUD::VOnUpdate(uint32 msDiff)
 {
     static int msAccumulation = 0;
@@ -239,6 +242,7 @@ void ScreenElementHUD::UpdateScore(uint32 newScore)
     SetImageText(newScore, 10000000, m_ScoreNumbers, SCORE_NUMBERS_COUNT, "/game/images/interface/scorenumbers/00");
 }
 
+// Cambia le cifre della salute, al massimo 999
 void ScreenElementHUD::UpdateHealth(uint32 newHealth)
 {
     if (newHealth > 999)
@@ -255,6 +259,7 @@ void ScreenElementHUD::ChangeAmmoType(AmmoType newAmmoType)
     
 }
 
+// Cambia le cifre delle munizioni
 void ScreenElementHUD::UpdateAmmo(uint32 newAmmo)
 {
     if (newAmmo > 99)
@@ -266,6 +271,7 @@ void ScreenElementHUD::UpdateAmmo(uint32 newAmmo)
     SetImageText(newAmmo, 10, m_AmmoNumbers, AMMO_NUMBERS_COUNT, "/game/images/interface/smallnumbers/00", 3);
 }
 
+// Cambia la cifra delle vite
 void ScreenElementHUD::UpdateLives(uint32 newLives)
 {
     if (newLives > 9)
@@ -360,6 +366,7 @@ void ScreenElementHUD::RenderMonolith()
     }
 }
 
+// Mostra o nasconde un pezzo della barra, falso se il nome non esiste
 bool ScreenElementHUD::SetElementVisible(const std::string& element, bool visible)
 {
     auto iter = m_HUDElementsMap.find(element);
@@ -372,6 +379,7 @@ bool ScreenElementHUD::SetElementVisible(const std::string& element, bool visibl
     return false;
 }
 
+// Vero se quel pezzo della barra si vede
 bool ScreenElementHUD::IsElementVisible(const std::string& element)
 {
     auto iter = m_HUDElementsMap.find(element);
@@ -383,6 +391,7 @@ bool ScreenElementHUD::IsElementVisible(const std::string& element)
     return false;
 }
 
+// Accorcia la barra rossa della vita del capo. A zero sparisce
 void ScreenElementHUD::BossHealthChangedDelegate(IEventDataPtr pEvent)
 {
     shared_ptr<EventData_Boss_Health_Changed> pCastEventData =
@@ -407,6 +416,7 @@ void ScreenElementHUD::BossHealthChangedDelegate(IEventDataPtr pEvent)
     m_pBossBarTexture = Util::CreateSDLTextureRect(length, 7, COLOR_RED, m_pRenderer);
 }
 
+// Finita la battaglia sparisce la barra della vita del capo
 void ScreenElementHUD::BossFightEndedDelegate(IEventDataPtr pEvent)
 {
     if (m_pBossBarTexture)

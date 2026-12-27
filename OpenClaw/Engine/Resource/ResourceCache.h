@@ -10,6 +10,7 @@
 #include "../SharedDefines.h"
 #include "ZipFile.h"
 
+// Il nome di un file dentro gli archivi
 class Resource
 {
 public:
@@ -74,6 +75,7 @@ public:
 };
 
 class ResourceHandle;
+// Legge un tipo di file e lo prepara per il gioco
 class IResourceLoader
 {
 public:
@@ -110,6 +112,7 @@ private:
     std::string _rezArchiveFileName;
 };
 
+// I file del nostro archivio ASSETS.ZIP
 class ResourceZipArchive : public IResourceFile
 {
 public:
@@ -133,6 +136,7 @@ private:
 //------------------------------------------------------------------------------------------------
 
 class ResourceCache;
+// Una risorsa in memoria. Si libera quando nessuno la usa piu'
 class ResourceHandle
 {
 public:
@@ -164,6 +168,7 @@ typedef std::list<std::shared_ptr<ResourceHandle>> ResourceHandleList;
 typedef std::list<std::shared_ptr<IResourceLoader>> ResourceLoaderList;
 typedef std::map<std::string, ResourceHandleList::iterator> ResourceHandleMap;
 
+// Tiene in memoria i file gia' letti. Quando non c'e' posto toglie i meno usati
 class ResourceCache
 {
 public:

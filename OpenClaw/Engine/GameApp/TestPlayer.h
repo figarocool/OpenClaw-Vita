@@ -26,6 +26,7 @@ public:
     bool Update(uint32_t msDiff);
 
 private:
+    // Un posto dove andare
     struct Place
     {
         Point position;

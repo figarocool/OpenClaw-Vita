@@ -71,6 +71,7 @@ static void PlaySound(const std::string& path)
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
 }
 
+// Divide un testo dove c'e' il separatore
 static std::vector<std::string> Split(const std::string& text, char separator)
 {
     std::vector<std::string> parts;
@@ -151,6 +152,7 @@ Race::Race()
 {
 }
 
+// Le opzioni delle gare, lette la prima volta che servono
 Race::Settings& Race::GetSettings()
 {
     if (!m_bSettingsLoaded)
@@ -161,6 +163,7 @@ Race::Settings& Race::GetSettings()
     return m_Settings;
 }
 
+// Legge server, stanza e frasi pronte
 void Race::LoadSettings()
 {
     m_Settings.server = DEFAULT_SERVER;
@@ -239,6 +242,7 @@ void Race::Connect(const std::string& server, const std::string& room)
     m_Irc.Connect(host, port, IrcClient::MakeNick(Players::GetCurrent().name));
 }
 
+// Esce dalla gara e dal server
 void Race::Disconnect()
 {
     Leave();
@@ -255,6 +259,7 @@ std::string Race::TakeError()
     return error;
 }
 
+// La gara e' finita male: si scollega e, se si stava giocando, torna al menu
 void Race::Fail(const std::string& error)
 {
     const bool bWasRacing = IsRacing();
@@ -273,6 +278,7 @@ void Race::Fail(const std::string& error)
     }
 }
 
+// Scrive a tutti quelli della gara
 void Race::SendToRace(const std::string& text, const std::string& key)
 {
     if (!m_Channel.empty())
@@ -286,6 +292,7 @@ void Race::SendToLobby(const std::string& text, const std::string& key)
     m_Irc.Send("PRIVMSG " + m_Lobby + " :" + text, key);
 }
 
+// Chiede l'elenco delle gare aperte
 void Race::RefreshSessions()
 {
     if (m_bInLobby)
@@ -306,6 +313,7 @@ std::string Race::WriteOptions(const Options& options) const
         Clean(options.custom, 40) + "|" + ToStr(options.checksum) + "|" + ToStr(options.maxPlayers) + "|" + ToStr(flags);
 }
 
+// Legge le regole della gara mandate da chi l'ha creata, correggendo i valori sbagliati
 void Race::ReadOptions(const std::vector<std::string>& parts, size_t first, Options& options) const
 {
     options.name = Clean(ToText(parts, first), 40);
@@ -394,6 +402,7 @@ bool Race::IsSelf(const Racer& racer) const
     return SameName(racer.nick, const_cast<IrcClient&>(m_Irc).GetNick());
 }
 
+// Chi gioca qui, NULL se non e' in gara
 const Race::Racer* Race::GetOwnRacer() const
 {
     for (const Racer& racer : m_Racers)
@@ -406,6 +415,7 @@ const Race::Racer* Race::GetOwnRacer() const
     return NULL;
 }
 
+// Un avversario dato il soprannome, NULL se non c'e'
 Race::Racer* Race::FindRacer(const std::string& nick)
 {
     for (Racer& racer : m_Racers)
@@ -418,6 +428,7 @@ Race::Racer* Race::FindRacer(const std::string& nick)
     return NULL;
 }
 
+// Aggiunge un giocatore, o aggiorna il nome se c'era gia'
 Race::Racer& Race::AddRacer(const std::string& nick, const std::string& name)
 {
     Racer* pRacer = FindRacer(nick);
@@ -432,6 +443,7 @@ Race::Racer& Race::AddRacer(const std::string& nick, const std::string& name)
     return *pRacer;
 }
 
+// Crea una gara in una stanza sua, col nome scelto a caso
 void Race::Host(const Options& options)
 {
     if (m_State != State_Lobby)
@@ -453,6 +465,7 @@ void Race::Host(const Options& options)
     m_Irc.Send("JOIN " + m_Channel);
 }
 
+// Entra nella gara di un altro
 void Race::Join(const Session& session)
 {
     if (m_State != State_Lobby)
@@ -539,6 +552,7 @@ void Race::SendChat(const std::string& text)
     }
 }
 
+// Aggiunge una riga alla chiacchierata e toglie le piu' vecchie
 void Race::AddChat(const std::string& text)
 {
     m_Chat.push_back(text);
@@ -548,6 +562,7 @@ void Race::AddChat(const std::string& text)
     }
 }
 
+// Mostra una notizia durante la gara
 void Race::ShowNews(const std::string& text, bool bSound)
 {
     News news = { text, NEWS_TIME };
@@ -588,6 +603,7 @@ void Race::OnGone(const std::string& nick)
     }
 }
 
+// Chi ha creato la gara la fa partire per tutti
 void Race::Start()
 {
     if (!IsHost() || m_State != State_Room)
@@ -647,6 +663,7 @@ void Race::BeginLevel(int level, int round)
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Menu_LoadGame(level, true, 0, customPath)));
 }
 
+// Il livello e' pronto: lo dice agli altri e aspetta
 void Race::OnLevelLoaded()
 {
     if (m_State != State_Waiting)
@@ -668,6 +685,7 @@ void Race::OnLevelLoaded()
     CheckEveryoneReady();
 }
 
+// Quando tutti sono pronti si parte. Chi ci mette troppo non si aspetta
 void Race::CheckEveryoneReady()
 {
     if (m_State != State_Waiting || m_ReadyTime == 0 || !IsHost())
@@ -1060,6 +1078,7 @@ void Race::EndRace()
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
 }
 
+// La classifica: vince chi ha piu' punti, o chi arriva prima nelle gare a tempo
 std::vector<Race::Racer> Race::GetResults(bool bWithGone) const
 {
     std::vector<Racer> racers = m_Racers;
@@ -1079,6 +1098,7 @@ std::vector<Race::Racer> Race::GetResults(bool bWithGone) const
     return racers;
 }
 
+// Aggiorna i posti in classifica e avvisa quando cambia il primo
 void Race::UpdateRanks()
 {
     if (m_Options.goal == Goal_Time)
@@ -1205,6 +1225,7 @@ void Race::ApplyCurse(int curse)
     ShowNews(Tr(CURSES[curse].pText), false);
 }
 
+// Una maledizione ha bloccato Claw: lo libera quando il tempo e' finito
 void Race::UpdateFreeze(uint32 msDiff)
 {
     if (m_FreezeTime <= 0 || !IsInLevel())
@@ -1302,6 +1323,7 @@ void Race::SendPositions()
     m_Pending.clear();
 }
 
+// Legge la strada fatta da un avversario
 void Race::ReadPositions(Racer& racer, const std::vector<std::string>& parts)
 {
     const bool bFirst = racer.samples.empty() && !racer.bVisible;

@@ -6,6 +6,7 @@
 #include "Engine/UserInterface/KeyBindings.h"
 
 class SceneNode;
+// Trasforma tasti, mouse, joypad e tocchi in comandi per Claw
 class ActorController : public IKeyboardHandler, public IPointerHandler, public ITouchHandler
 {
 public:

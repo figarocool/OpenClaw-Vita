@@ -67,6 +67,7 @@ private:
         uint32 m_Time = 0;
     };
 
+    // Un luccichio sul menu
     struct Sparkle
     {
         int m_Wait;

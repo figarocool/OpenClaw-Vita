@@ -3,6 +3,7 @@
 
 const char* PositionComponent::g_Name = "PositionComponent";
 
+// Legge la posizione
 bool PositionComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);
@@ -21,6 +22,7 @@ bool PositionComponent::VInit(TiXmlElement* data)
     return true;
 }
 
+// Riscrive la posizione nell'XML
 TiXmlElement* PositionComponent::VGenerateXml()
 {
     TiXmlElement* baseElement = new TiXmlElement(VGetName());

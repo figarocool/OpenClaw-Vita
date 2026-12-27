@@ -17,6 +17,7 @@ Touch_Event PressRecognizer::VGetEvent(SDL_FingerID finger) {
     }
 }
 
+// A che punto e' il gesto di quel dito
 RecognizerState PressRecognizer::VGetState(SDL_FingerID finger) {
     if (m_Candidates.find(finger) != m_Candidates.end()) {
         return RecognizerState::Recognizing;
@@ -34,6 +35,7 @@ void PressRecognizer::VFingerDetached(SDL_FingerID finger) {
     m_Events.erase(finger);
 }
 
+// Il dito tocca: se resta fermo abbastanza e' una pressione
 RecognizerState PressRecognizer::VOnFingerDown(const SDL_TouchFingerEvent &evt) {
     if (m_ThresholdTime == 0) {
         m_Events[evt.fingerId] = std::make_pair(Touch_PressEvent{evt}, EventState::DOWN_READY);
@@ -74,6 +76,7 @@ RecognizerState PressRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt
     return RecognizerState::Failed;
 }
 
+// Il dito si alza: la pressione e' finita
 RecognizerState PressRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     auto it = m_Events.find(evt.fingerId);
     if (it != m_Events.end()) {
@@ -83,6 +86,7 @@ RecognizerState PressRecognizer::VOnFingerUp(const SDL_TouchFingerEvent &evt) {
     return RecognizerState::Failed;
 }
 
+// Dallo stato della pressione a quello di un gesto qualsiasi
 RecognizerState PressRecognizer::RecognizerStateByEventState(PressRecognizer::EventState eventState) {
     switch (eventState) {
         case EventState::DOWN_READY:

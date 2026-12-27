@@ -16,6 +16,7 @@
 const char* FollowableComponent::g_Name = "FollowableComponent";
 FollowableComponent* FollowableComponent::s_pSpeakingEnemy = NULL;
 
+// L'immagine si crea dopo, in VPostInit
 FollowableComponent::FollowableComponent() :
     m_pPositionComponent(NULL),
     m_pTargetPositionComponent(NULL),
@@ -34,6 +35,7 @@ FollowableComponent::~FollowableComponent()
     IEventMgr::Get()->VQueueEvent(pEvent);
 }
 
+// Legge quale immagine segue l'attore e a che distanza
 bool FollowableComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -50,6 +52,7 @@ bool FollowableComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Crea l'immagine che segue l'attore
 void FollowableComponent::VPostInit()
 {
     m_pPositionComponent = m_pOwner->GetPositionComponent().get();
@@ -77,6 +80,7 @@ TiXmlElement* FollowableComponent::VGenerateXml()
     return NULL;
 }
 
+// Tiene l'immagine attaccata all'attore finche' dura
 void FollowableComponent::VUpdate(uint32 msDiff)
 {
     if (m_CurrentMsDuration < m_MsDuration)
@@ -97,6 +101,7 @@ void FollowableComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Mostra l'immagine per il tempo dato
 void FollowableComponent::Activate(int msDuration)
 {
     if (msDuration > 0)
@@ -111,6 +116,7 @@ void FollowableComponent::Activate(int msDuration)
     }
 }
 
+// Nasconde l'immagine
 void FollowableComponent::Deactivate()
 {
     if (s_pSpeakingEnemy == this)

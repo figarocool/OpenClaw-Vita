@@ -35,6 +35,7 @@ PowderKegComponent::PowderKegComponent()
     m_pHealthComponent(NULL)
 { }
 
+// Non c'e' niente da liberare
 PowderKegComponent::~PowderKegComponent()
 { }
 
@@ -73,6 +74,7 @@ void PowderKegComponent::VPostInit()
     m_pAnimationComponent->PauseAnimation();
 }
 
+// Riscrive i dati nell'XML
 TiXmlElement* PowderKegComponent::VGenerateXml()
 {
     TiXmlElement* pBaseElement = new TiXmlElement(VGetName());
@@ -184,6 +186,7 @@ void PowderKegComponent::VOnHealthBelowZero(DamageType damageType, int sourceAct
     m_bPendingLift = m_bPendingThrow = m_bPendingDrop = m_bPendingExplode = false;
 }
 
+// Vero se il barile e' fermo a terra e non e' ancora esploso
 bool PowderKegComponent::VCanBeLifted()
 {
     return m_State == PowderKegState_Idle &&
@@ -192,6 +195,7 @@ bool PowderKegComponent::VCanBeLifted()
         m_pHealthComponent->GetHealth() > 0;
 }
 
+// Claw ha sollevato il barile
 void PowderKegComponent::VOnLifted(int carrierActorId)
 {
     assert(VCanBeLifted());
@@ -205,6 +209,7 @@ void PowderKegComponent::VOnLifted(int carrierActorId)
     m_pAnimationComponent->PauseAnimation();
 }
 
+// Il barile segue le mani di Claw. Sopra la testa cambia immagine
 void PowderKegComponent::VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead)
 {
     m_CarryPosition = position;
@@ -217,6 +222,7 @@ void PowderKegComponent::VSetCarryPosition(const Point& position, Direction carr
     m_pAnimationComponent->PauseAnimation();
 }
 
+// Claw tira il barile
 void PowderKegComponent::VOnThrown(Direction direction, int power)
 {
     if (m_State != PowderKegState_Carried)
@@ -229,6 +235,7 @@ void PowderKegComponent::VOnThrown(Direction direction, int power)
     m_bPendingThrow = true;
 }
 
+// Claw lascia cadere il barile
 void PowderKegComponent::VOnDropped(double speedX)
 {
     if (m_State != PowderKegState_Carried)

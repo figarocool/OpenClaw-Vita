@@ -27,6 +27,7 @@ TestPlayer& TestPlayer::Get()
     return instance;
 }
 
+// Si accende con un file sulla Vita, con una variabile sul PC
 TestPlayer::TestPlayer()
 {
 #ifdef VITA
@@ -92,6 +93,7 @@ void TestPlayer::PlanRoute(const Point& start)
     LOG("Giocatore automatico: " + ToStr((int)m_Route.size()) + " posti, " + ToStr(m_Enemies) + " nemici");
 }
 
+// Preme o lascia un tasto, se non era gia' cosi'
 void TestPlayer::Press(SDL_Keycode key, bool bDown)
 {
     auto held = std::find(m_Held.begin(), m_Held.end(), key);
@@ -110,6 +112,7 @@ void TestPlayer::Press(SDL_Keycode key, bool bDown)
     g_pApp->PressKey(key, bDown);
 }
 
+// Lascia tutti i tasti
 void TestPlayer::ReleaseAll()
 {
     while (!m_Held.empty())

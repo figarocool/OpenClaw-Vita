@@ -132,6 +132,7 @@ private:
     int m_Ok;
 };
 
+// La finestra per aggiungere, togliere e scegliere i giocatori
 class EditPlayersDialog : public Dialog
 {
 public:

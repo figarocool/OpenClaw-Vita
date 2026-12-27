@@ -81,6 +81,7 @@ uint32 WavResourceLoader::VGetLoadedResourceSize(char* rawBuffer, uint32 rawSize
     return m_pMeasured->GetSound() ? m_pMeasured->GetSound()->alen : 0;
 }
 
+// Legge un suono, vuoto se non c'e'
 shared_ptr<Mix_Chunk> WavResourceLoader::LoadAndReturnSound(const char* resourceString)
 {
     Resource resource(resourceString);

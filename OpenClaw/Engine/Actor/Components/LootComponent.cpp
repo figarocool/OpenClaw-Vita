@@ -66,6 +66,7 @@ LootComponent::LootComponent()
 
 }
 
+// Legge gli oggetti da lasciare cadere
 bool LootComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -89,6 +90,7 @@ bool LootComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Segue la salute, per sapere quando muore
 void LootComponent::VPostInit()
 {
     shared_ptr<HealthComponent> pHealthComponent = MakeStrongPtr(m_pOwner->GetComponent<HealthComponent>(HealthComponent::g_Name));

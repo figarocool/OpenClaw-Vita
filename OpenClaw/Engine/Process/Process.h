@@ -9,6 +9,7 @@ class Process;
 typedef std::shared_ptr<Process> StrongProcessPtr;
 typedef std::weak_ptr<Process> WeakProcessPtr;
 
+// Un lavoro che dura nel tempo. Quando finisce puo' farne partire un altro
 class Process
 {
 public:
@@ -78,6 +79,7 @@ inline void Process::Fail()
     _state = FAILED;
 }
 
+// Mette in pausa il processo
 inline void Process::Pause()
 {
     if (_state == RUNNING)
@@ -86,6 +88,7 @@ inline void Process::Pause()
     }
 }
 
+// Riprende il processo
 inline void Process::UnPause()
 {
     if (_state == PAUSED)
@@ -94,6 +97,7 @@ inline void Process::UnPause()
     }
 }
 
+// Mette il processo in fondo alla catena
 inline void Process::AttachChild(StrongProcessPtr pChild)
 {
     if (_pChild)

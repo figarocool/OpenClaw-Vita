@@ -54,6 +54,7 @@ public:
     virtual const char* GetName(void) const { return "EventData_Finished_Loading_Row"; }
 };
 
+// Un tesoro contato: i suoi punti vanno nel totale
 class EventData_ScoreScreen_Level_Score_Added : public BaseEventData
 {
 public:

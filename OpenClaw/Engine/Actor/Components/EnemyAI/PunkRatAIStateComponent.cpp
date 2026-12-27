@@ -12,6 +12,7 @@ const char* PunkRatAIStateComponent::g_Name = "PunkRatAIStateComponent";
 
 static const double WALK_SPEED = 60.0 / 75.0;
 
+// Il ratto col cannone comincia andando verso destra
 PunkRatAIStateComponent::PunkRatAIStateComponent()
     :
     BaseEnemyAIStateComponent("PunkRatAI"),
@@ -36,6 +37,7 @@ bool PunkRatAIStateComponent::VDelegateInit(TiXmlElement* pData)
     return true;
 }
 
+// Crea il cannone accanto al ratto
 void PunkRatAIStateComponent::VPostInit()
 {
     BaseEnemyAIStateComponent::VPostInit();

@@ -39,6 +39,7 @@ MarrowAIStateComponent::~MarrowAIStateComponent()
 
 }
 
+// Legge i dati di Marrow
 bool MarrowAIStateComponent::VDelegateInit(TiXmlElement* pData)
 {
     if (!BaseBossAIStateComponennt::VDelegateInit(pData))
@@ -49,6 +50,7 @@ bool MarrowAIStateComponent::VDelegateInit(TiXmlElement* pData)
     return true;
 }
 
+// Segue la sua animazione
 void MarrowAIStateComponent::VPostInit()
 {
     BaseBossAIStateComponennt::VPostInit();
@@ -67,6 +69,7 @@ void MarrowAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNextState
     m_IsActive = false;
 }
 
+// Per ora non fa niente: Marrow lo muove EnemyBrain
 void MarrowAIStateComponent::VUpdate(uint32 msDiff)
 {
     if (!m_IsActive)
@@ -80,6 +83,7 @@ bool MarrowAIStateComponent::VCanEnter()
     return m_bBossFightStarted == false;
 }
 
+// Per ora non fa niente
 void MarrowAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame)
 {
     if (!m_IsActive)
@@ -88,6 +92,7 @@ void MarrowAIStateComponent::VOnAnimationFrameChanged(Animation* pAnimation, Ani
     }
 }
 
+// Per ora non fa niente
 void MarrowAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_IsActive)
@@ -217,6 +222,7 @@ void MarrowParrotAIStateComponent::Look(bool bRight)
     m_pRender->SetMirrored(bRight);
 }
 
+// Cambia quello che sta facendo, con la sua animazione
 void MarrowParrotAIStateComponent::SetState(ParrotState state, const char* pAnimation)
 {
     m_State = state;
@@ -226,6 +232,7 @@ void MarrowParrotAIStateComponent::SetState(ParrotState state, const char* pAnim
     m_pAnimationComponent->ResetAnimation();
 }
 
+// Vola verso un punto alla velocita' data
 void MarrowParrotAIStateComponent::MoveAt(const Point& target, double speed)
 {
     double dx = target.x - m_Position.x;
@@ -251,6 +258,7 @@ bool MarrowParrotAIStateComponent::HasPassed(double x) const
     return m_Speed.x > 0 ? m_Position.x >= x : m_Position.x <= x;
 }
 
+// Torna sul trespolo, in attesa
 void MarrowParrotAIStateComponent::SitOnPerch()
 {
     m_Hits = 0;
@@ -261,6 +269,7 @@ void MarrowParrotAIStateComponent::SitOnPerch()
     SetState(ParrotState_Idle, "idle");
 }
 
+// Vola da Marrow che l'ha chiamato
 void MarrowParrotAIStateComponent::FlyToMarrow()
 {
     StrongActorPtr pMarrow = g_pApp->GetGameLogic()->FindActorByName("Level10_Marrow", true);
@@ -298,6 +307,7 @@ void MarrowParrotAIStateComponent::FlyAbout()
     }
 }
 
+// Il pappagallo scende in picchiata verso Claw
 void MarrowParrotAIStateComponent::Dive()
 {
     if (!m_bFighting)
@@ -309,6 +319,7 @@ void MarrowParrotAIStateComponent::Dive()
     MoveAt(Point(claw.x <= ARENA_CENTER ? m_Max.x - 200 : m_Min.x + 200, claw.y - Util::GetRandomNumber(0, 30)), PARROT_DIVE_SPEED);
 }
 
+// Colpisce Claw passandogli addosso
 void MarrowParrotAIStateComponent::Strike()
 {
     Point claw = g_pApp->GetGameLogic()->GetClawActor()->GetPositionComponent()->GetPosition();
@@ -473,6 +484,7 @@ MarrowFloorComponent::~MarrowFloorComponent()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &MarrowFloorComponent::BossFightEndedDelegate), EventData_Boss_Fight_Ended::sk_EventType);
 }
 
+// Legge fin dove si apre il pavimento, la velocita' e il lato
 bool MarrowFloorComponent::VInit(TiXmlElement* pData)
 {
     DO_AND_CHECK(ParseValueFromXmlElem(&m_MinX, pData->FirstChildElement("MinX")));

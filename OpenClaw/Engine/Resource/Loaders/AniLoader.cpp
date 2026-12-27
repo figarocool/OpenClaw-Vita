@@ -46,6 +46,7 @@ bool AniResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shar
     return true;
 }
 
+// Legge un'animazione, NULL se non c'e'
 WapAni* AniResourceLoader::LoadAndReturnAni(const char* resourceString)
 {
     Resource resource(resourceString);

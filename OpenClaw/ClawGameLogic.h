@@ -3,6 +3,7 @@
 
 #include "Engine/GameApp/BaseGameLogic.h"
 
+// Regole del gioco: cosa succede quando Claw si muove, spara, muore o arriva a una bandiera
 class ClawGameLogic : public BaseGameLogic
 {
 public:

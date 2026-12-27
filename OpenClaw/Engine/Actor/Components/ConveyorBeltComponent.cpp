@@ -15,6 +15,7 @@ ConveyorBeltComponent::ConveyorBeltComponent()
 
 }
 
+// Legge velocita' del nastro e se questo pezzo e' la fine destra
 bool ConveyorBeltComponent::VInit(TiXmlElement* pData)
 {
     DO_AND_CHECK(ParseValueFromXmlElem(&m_Speed, pData->FirstChildElement("Speed")));
@@ -55,6 +56,7 @@ void ConveyorBeltComponent::OnActorBeginContact(Actor* pActor)
     m_StandingActorsList.push_back(pActor);
 }
 
+// Chi scende dal nastro non viene piu' trascinato
 void ConveyorBeltComponent::OnActorEndContact(Actor* pActor)
 {
     for (auto actorIter = m_StandingActorsList.begin(); actorIter != m_StandingActorsList.end(); ++actorIter)

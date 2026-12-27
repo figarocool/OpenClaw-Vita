@@ -4,6 +4,7 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 
+// Modello vuoto da copiare per fare un componente nuovo
 class ConcreteComponent : public ActorComponent
 {
 public:

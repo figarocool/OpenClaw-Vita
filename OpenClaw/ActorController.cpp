@@ -19,6 +19,7 @@
 #define MOVEMENT_JOYSTICK_RECOGNIZER 5
 #define PROJECTILE_SWIPE_RECOGNIZER 6
 
+// All'inizio nessun comando e' premuto
 ActorController::ActorController(shared_ptr<SceneNode> controlledObject, float speed)
 {
     m_pControlledObject = controlledObject;
@@ -28,6 +29,7 @@ ActorController::ActorController(shared_ptr<SceneNode> controlledObject, float s
     ReleaseAllActions();
 }
 
+// Passa a Claw l'azione chiesta con un tasto, il joypad o il tocco
 void ActorController::HandleAction(ActionType actionType)
 {
     switch(actionType)
@@ -111,6 +113,7 @@ void ActorController::OnUpdate(uint32 msDiff)
     }
 }
 
+// Tira subito con quest'arma, senza doverla prima scegliere
 void ActorController::FireWith(AmmoType ammoType)
 {
     StrongActorPtr pActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(m_pControlledObject->VGetProperties()->GetActorId()));
@@ -135,6 +138,7 @@ void ActorController::SetThrowButtonDown(KeyBindingAction action, bool bDown)
     }
 }
 
+// Un comando premuto: sparo, colpo, presa, cambio d'arma, salto
 bool ActorController::OnActionDown(KeyBindingAction action)
 {
     SetThrowButtonDown(action, true);
@@ -169,6 +173,7 @@ bool ActorController::OnActionDown(KeyBindingAction action)
     }
 }
 
+// Un comando lasciato. Per lo sparo avvisa anche che si e' smesso di tirare
 bool ActorController::OnActionUp(KeyBindingAction action)
 {
     SetThrowButtonDown(action, false);
@@ -197,6 +202,7 @@ bool ActorController::VOnKeyUp(SDL_Keycode key)
     return OnActionUp(g_pApp->GetKeyBindings()->GetAction(SDL_GetScancodeFromKey(key)));
 }
 
+// Dimentica i comandi premuti, cosi' Claw non resta a correre da solo
 void ActorController::ReleaseAllActions()
 {
     for (bool& isPressed : m_ActionPressed)
@@ -239,6 +245,7 @@ bool ActorController::VOnPointerButtonDown(SDL_MouseButtonEvent& mouseEvent)
     return false;
 }
 
+// Lasciando il tasto sinistro del mouse Claw smette di sparare
 bool ActorController::VOnPointerButtonUp(SDL_MouseButtonEvent& mouseEvent)
 {
     if (mouseEvent.button == SDL_BUTTON_LEFT)
@@ -298,6 +305,7 @@ std::vector<std::shared_ptr<AbstractRecognizer>> ActorController::VRegisterRecog
     return recognizers;
 }
 
+// Smista i gesti sullo schermo: tocco, levetta, strisciata, pressione
 bool ActorController::VOnTouch(const Touch_Event &evt) {
     auto code = evt.sdlEvent.user.code;
     switch (code) {
@@ -396,6 +404,7 @@ bool ActorController::OnJoystick(int id, const Touch_JoystickEvent &evt) {
     return false;
 }
 
+// Strisciando il dito si spara
 bool ActorController::OnSwipe(int id, const Touch_SwipeEvent &evt, bool start) {
     if (id == PROJECTILE_SWIPE_RECOGNIZER) {
         if (start) {
@@ -407,6 +416,7 @@ bool ActorController::OnSwipe(int id, const Touch_SwipeEvent &evt, bool start) {
     return false;
 }
 
+// Tenendo premuto lo schermo si salta
 bool ActorController::OnPress(int id, const Touch_PressEvent &evt, bool start) {
     if (id == JUMP_PRESS_RECOGNIZER) {
         if (start) {

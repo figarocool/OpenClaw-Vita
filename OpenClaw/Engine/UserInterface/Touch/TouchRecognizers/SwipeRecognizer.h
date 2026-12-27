@@ -4,6 +4,7 @@
 #include <map>
 #include "AbstractRecognizer.h"
 
+// Riconosce una strisciata veloce
 class SwipeRecognizer : public AbstractRecognizer {
 public:
     SwipeRecognizer(int id, int zIndex,

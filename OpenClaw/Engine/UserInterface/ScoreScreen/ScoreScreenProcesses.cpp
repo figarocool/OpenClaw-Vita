@@ -16,6 +16,7 @@ DelayedProcess::DelayedProcess(int delay)
 
 }
 
+// Aspetta il tempo dato, poi finisce
 void DelayedProcess::VOnUpdate(uint32 msDiff)
 {
     m_Delay -= msDiff;
@@ -103,6 +104,7 @@ SpawnScoreRowProcess::SpawnScoreRowProcess(const ScoreRowDef& scoreRowDef)
     m_ScoreItemDefaultSpeed = 300.0;
 }
 
+// Toglie dallo schermo la fila di tesori
 SpawnScoreRowProcess::~SpawnScoreRowProcess()
 {
     for (Actor* pActor : m_ChildrenActorList)
@@ -616,6 +618,7 @@ void SpawnScoreRowProcess::IncrementCollectedSpawnedScoreItems()
     SetCollectedSpawnedScoreItems(m_CountOfCollectedSpawnedScoreItems);
 }
 
+// Aggiorna quanti tesori sono stati contati
 void SpawnScoreRowProcess::SetCollectedSpawnedScoreItems(int newCount)
 {
     m_CountOfCollectedSpawnedScoreItems = newCount;

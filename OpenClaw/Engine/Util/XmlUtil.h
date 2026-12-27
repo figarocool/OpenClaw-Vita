@@ -51,6 +51,7 @@ void AddXmlTextElement(const char* elemName, T val, TiXmlElement* pParent)
     XML_ADD_TEXT_ELEMENT(elemName, ToStr(val).c_str(), pParent);
 }
 
+// Cambia il testo di una voce, falso se non ne aveva
 inline bool SetTiXmlElementText(const std::string& text, TiXmlElement* pElem)
 {
     TiXmlNode* child = pElem->FirstChild();
@@ -70,6 +71,7 @@ inline bool SetTiXmlElementText(const std::string& text, TiXmlElement* pElem)
 // pathToNode e' scritto cosi': elem1.elem2.elem3
 TiXmlElement* GetTiXmlElementFromPath(TiXmlElement* pRootElem, const std::string& pathToNode);
 
+// Cambia il testo della voce che sta in quel percorso
 template <typename T>
 inline bool SetTiXmlNodeValue(TiXmlElement* pRootElem, const std::string& pathToNode, const T& val)
 {
@@ -82,6 +84,7 @@ inline bool SetTiXmlNodeValue(TiXmlElement* pRootElem, const std::string& pathTo
     return false;
 }
 
+// Cambia un attributo della voce che sta in quel percorso
 template <typename T>
 inline bool SetTiXmlNode1Attribute(TiXmlElement* pRootElem,
     const std::string& pathToNode,
@@ -99,6 +102,7 @@ inline bool SetTiXmlNode1Attribute(TiXmlElement* pRootElem,
     return false;
 }
 
+// Cambia due attributi della voce che sta in quel percorso
 template <typename T>
 inline bool SetTiXmlNode2Attribute(TiXmlElement* pRootElem,
     const std::string& pathToNode,
@@ -140,6 +144,7 @@ inline void SetBoolIfDefined(bool *dest, TiXmlElement* elem)
     }
 }
 
+// Se la voce manca il valore resta com'era
 inline void SetUintIfDefined(unsigned* dest, TiXmlElement* elem)
 {
     if (elem && elem->GetText())
@@ -148,6 +153,7 @@ inline void SetUintIfDefined(unsigned* dest, TiXmlElement* elem)
     }
 }
 
+// Se la voce manca il valore resta com'era
 inline void SetIntIfDefined(int* dest, TiXmlElement* elem)
 {
     if (elem && elem->GetText())
@@ -156,6 +162,7 @@ inline void SetIntIfDefined(int* dest, TiXmlElement* elem)
     }
 }
 
+// Se la voce manca il valore resta com'era
 inline void SetStringIfDefined(std::string* dest, TiXmlElement* elem)
 {
     if (elem && elem->GetText())
@@ -164,6 +171,7 @@ inline void SetStringIfDefined(std::string* dest, TiXmlElement* elem)
     }
 }
 
+// Se la voce manca il valore resta com'era
 inline void SetDoubleIfDefined(double* dest, TiXmlElement* elem)
 {
     if (elem && elem->GetText())
@@ -172,6 +180,7 @@ inline void SetDoubleIfDefined(double* dest, TiXmlElement* elem)
     }
 }
 
+// Se la voce manca il valore resta com'era
 inline void SetFloatIfDefined(float* dest, TiXmlElement* elem)
 {
     if (elem && elem->GetText())
@@ -182,6 +191,7 @@ inline void SetFloatIfDefined(float* dest, TiXmlElement* elem)
 
 // Meglio tante versioni della stessa funzione che dieci nomi diversi?
 
+// Legge il valore della voce che sta in quel percorso
 template <typename T>
 inline bool ParseValueFromXmlElem(T* val, TiXmlElement* pRootElem, const std::string& pathToNode)
 {
@@ -194,6 +204,7 @@ inline bool ParseValueFromXmlElem(T* val, TiXmlElement* pRootElem, const std::st
     return false;
 }
 
+// Legge vero o falso
 inline bool ParseValueFromXmlElem(bool* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -213,6 +224,7 @@ inline bool ParseValueFromXmlElem(bool* pDest, TiXmlElement* pElemSource)
     return false;
 }
 
+// Legge un numero intero senza segno
 inline bool ParseValueFromXmlElem(unsigned* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -224,6 +236,7 @@ inline bool ParseValueFromXmlElem(unsigned* pDest, TiXmlElement* pElemSource)
     return false;
 }
 
+// Legge un numero intero lungo senza segno
 inline bool ParseValueFromXmlElem(unsigned long* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -235,6 +248,7 @@ inline bool ParseValueFromXmlElem(unsigned long* pDest, TiXmlElement* pElemSourc
     return false;
 }
 
+// Legge un numero intero lungo
 inline bool ParseValueFromXmlElem(long* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -246,6 +260,7 @@ inline bool ParseValueFromXmlElem(long* pDest, TiXmlElement* pElemSource)
     return false;
 }
 
+// Legge un numero intero
 inline bool ParseValueFromXmlElem(int* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -257,6 +272,7 @@ inline bool ParseValueFromXmlElem(int* pDest, TiXmlElement* pElemSource)
     return false;
 }
 
+// Legge un numero con la virgola
 inline bool ParseValueFromXmlElem(float* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -268,6 +284,7 @@ inline bool ParseValueFromXmlElem(float* pDest, TiXmlElement* pElemSource)
     return false;
 }
 
+// Legge un numero con la virgola, piu' preciso
 inline bool ParseValueFromXmlElem(double* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -279,6 +296,7 @@ inline bool ParseValueFromXmlElem(double* pDest, TiXmlElement* pElemSource)
     return false;
 }
 
+// Legge un testo
 inline bool ParseValueFromXmlElem(std::string* pDest, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->GetText())
@@ -293,6 +311,7 @@ inline bool ParseValueFromXmlElem(std::string* pDest, TiXmlElement* pElemSource)
 class Point;
 bool ParseValueFromXmlElem(Point* pDest, TiXmlElement* pElem, const char* elemAttrNameX, const char* elemAttrNameY);
 
+// Legge un attributo, falso se manca
 inline bool ParseAttributeFromXmlElem(std::string* pDest, const char* attrName, TiXmlElement* pElemSource)
 {
     if (pElemSource && pElemSource->Attribute(attrName))

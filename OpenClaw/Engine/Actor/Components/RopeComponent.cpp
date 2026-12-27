@@ -12,6 +12,7 @@
 
 const char* RopeComponent::g_Name = "RopeComponent";
 
+// Dove si trova la punta della corda in ogni fotogramma
 static Point GetRopeEndFramePosition(const Point& initialPosition, int frameIdx)
 {
     assert(frameIdx >= 0 && frameIdx <= 119);
@@ -166,6 +167,7 @@ RopeComponent::RopeComponent()
 
 }
 
+// Legge quanto dura un'oscillazione e da che punto comincia
 bool RopeComponent::VInit(TiXmlElement* data)
 {
     assert(data != NULL);
@@ -183,6 +185,7 @@ void RopeComponent::VPostInit()
     m_pOwner->GetRawComponent<AnimationComponent>(true)->PauseAnimation();
 }
 
+// Crea la zona da afferrare in fondo alla corda
 void RopeComponent::VPostPostInit()
 {
     ActorBodyDef triggerDef;
@@ -265,6 +268,7 @@ void RopeComponent::ShowFrame(int idx)
     }
 }
 
+// Claw afferra la corda. Appena lasciata, per un quarto di secondo non puo' riprenderla
 void RopeComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType)
 {
     if (m_TimeStanceAttach < 250)
@@ -320,6 +324,7 @@ void RopeComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType trigge
     }
 }
 
+// Claw segue la punta della corda
 void RopeComponent::UpdateAttachedActorPosition(const Point& newPosition)
 {
     assert(m_pAttachedActor != NULL);

@@ -12,6 +12,7 @@
 
 typedef std::vector<ActorSpawnInfo> ActorSpawnInfoList;
 
+// Crea altri attori quando Claw si avvicina
 class ActorSpawnerComponent : public ActorComponent, public TriggerObserver, public AnimationObserver
 {
 public:

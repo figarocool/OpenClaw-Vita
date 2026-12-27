@@ -15,6 +15,7 @@ const SDL_Color COLOR_BLACK = { 0, 0, 0, 255 };
 const SDL_Color COLOR_WHITE = { 255, 255, 255, 255 };
 const SDL_Color COLOR_BLACK_LIGHTER = { 30, 30, 30, 255 };
 
+// Aspetto della console
 struct ConsoleConfig
 {
     ConsoleConfig()
@@ -49,6 +50,7 @@ struct ConsoleConfig
 
 class ConsoleLine;
 
+// La console per scrivere comandi al gioco
 class Console
 {
 public:

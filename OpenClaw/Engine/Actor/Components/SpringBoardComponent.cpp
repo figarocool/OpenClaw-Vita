@@ -20,6 +20,7 @@ SpringBoardComponent::SpringBoardComponent()
 
 }
 
+// Legge spinta e animazioni della pedana
 bool SpringBoardComponent::VInit(TiXmlElement* pData)
 {
     assert(pData != NULL);
@@ -32,6 +33,7 @@ bool SpringBoardComponent::VInit(TiXmlElement* pData)
     return true;
 }
 
+// Prepara l'animazione da ferma e la zona che sente Claw
 void SpringBoardComponent::VPostInit()
 {
     m_pAnimationComponent = MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>()).get();
@@ -118,6 +120,7 @@ void SpringBoardComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType
     OnActorEndContact(pActorWhoLeft);
 }
 
+// Dopo il lancio la pedana torna ferma
 void SpringBoardComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (m_bSpringing && pAnimation->GetName() == m_Properties.springAnimName)
@@ -132,6 +135,7 @@ void SpringBoardComponent::OnActorBeginContact(Actor* pActor)
     m_StandingActorsList.push_back(pActor);
 }
 
+// Chi e' sceso dalla pedana non viene piu' lanciato
 void SpringBoardComponent::OnActorEndContact(Actor* pActor)
 {
     for (auto actorIter = m_StandingActorsList.begin(); actorIter != m_StandingActorsList.end(); ++actorIter)

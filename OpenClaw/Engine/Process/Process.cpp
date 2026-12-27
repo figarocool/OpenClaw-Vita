@@ -5,6 +5,7 @@ Process::Process()
     _state = UNITIALIZED;
 }
 
+// Se sparisce, quello che doveva partire dopo non parte piu'
 Process::~Process()
 {
     if (_pChild)
@@ -13,6 +14,7 @@ Process::~Process()
     }
 }
 
+// Toglie il processo che doveva partire dopo questo e lo restituisce
 StrongProcessPtr Process::RemoveChild()
 {
     if (_pChild)

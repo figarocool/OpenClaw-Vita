@@ -54,6 +54,7 @@ AquatisAIStateComponent::AquatisAIStateComponent()
     m_bDead(false)
 { }
 
+// Aquatis non c'e' piu'
 AquatisAIStateComponent::~AquatisAIStateComponent()
 {
     if (s_pInstance == this)
@@ -95,6 +96,7 @@ double AquatisAIStateComponent::GetHeadY()
     return m_pPositionComponent->GetY() - 50;
 }
 
+// Cambia quello che sta facendo, con la sua animazione e la durata
 void AquatisAIStateComponent::SetPhase(Phase phase, const std::string& animation, int duration)
 {
     m_Phase = phase;
@@ -136,6 +138,7 @@ void AquatisAIStateComponent::Punch(bool isHigh)
     Util::PlaySimpleSound(AQUATIS_SOUNDS + (isHigh ? "00480000.WAV" : "00480001.WAV"));
 }
 
+// Aquatis fa tremare la grotta e poco dopo cade la prossima stalattite
 void AquatisAIStateComponent::StartEarthquake()
 {
     if (!IsFighting() || IsInFrenzy() || m_StalactiteTimer >= 0)
@@ -156,6 +159,7 @@ void AquatisAIStateComponent::StartEarthquake()
     m_StalactiteTimer = 4000;
 }
 
+// Una stalattite l'ha colpito: perde una parte della vita, e con l'ultima muore
 void AquatisAIStateComponent::OnHitByStalactite()
 {
     if (!IsFighting())
@@ -340,6 +344,7 @@ void AquatisAIStateComponent::VOnBossFightStarted()
     Idle();
 }
 
+// Se Aquatis e' morto appare la gemma. Se e' morto Claw tutto torna come all'inizio
 void AquatisAIStateComponent::VOnBossFightEnded(bool isBossDead)
 {
     if (isBossDead)
@@ -369,6 +374,7 @@ AquatisCrackComponent::~AquatisCrackComponent()
     }
 }
 
+// Vero se l'esplosione tocca la crepa o Aquatis
 bool AquatisCrackComponent::IsTouching(const Point& position)
 {
     AquatisAIStateComponent* pKing = AquatisAIStateComponent::GetInstance();
@@ -473,6 +479,7 @@ void AquatisTentacleStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPr
     SetPhase(Phase_Idle, "idle", 1000);
 }
 
+// Cambia quello che sta facendo, con la sua animazione e la durata
 void AquatisTentacleStateComponent::SetPhase(Phase phase, const std::string& animation, int duration)
 {
     m_Phase = phase;
@@ -598,6 +605,7 @@ void AquatisTentacleStateComponent::VUpdate(uint32 msDiff)
     }
 }
 
+// Il tentacolo colpito viene tagliato
 void AquatisTentacleStateComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 {
     if (!m_IsActive || m_Phase == Phase_Dying || m_Phase == Phase_Cut || m_Phase == Phase_Growing)
@@ -610,6 +618,7 @@ void AquatisTentacleStateComponent::VOnResistDamage(DamageType damageType, Point
     SetPhase(Phase_Dying, "killfall", 0);
 }
 
+// Finito il colpo il tentacolo riposa. Se e' tagliato ricresce dopo 20 secondi
 void AquatisTentacleStateComponent::VOnAnimationLooped(Animation* pAnimation)
 {
     if (!m_IsActive)

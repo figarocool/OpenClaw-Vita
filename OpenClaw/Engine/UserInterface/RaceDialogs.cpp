@@ -144,6 +144,7 @@ static std::string GetDefaultName()
     return name.replace(name.find("%s"), 2, Players::GetCurrent().name);
 }
 
+// La finestra per creare una gara
 class RaceCreateDialog : public Dialog
 {
 public:
@@ -462,6 +463,7 @@ private:
     }
 };
 
+// La finestra per collegarsi al server delle gare
 class RaceConnectDialog : public Dialog
 {
 public:

@@ -17,6 +17,7 @@ SawBladeComponent::SawBladeComponent()
 
 }
 
+// Legge tempi e animazioni della sega
 bool SawBladeComponent::VInit(TiXmlElement* pData)
 {
     DO_AND_CHECK(ParseValueFromXmlElem(&m_UpAnimName, pData->FirstChildElement("UpAnimName")));
@@ -48,6 +49,7 @@ void SawBladeComponent::VPostPostInit()
     m_Right -= 20;
 }
 
+// La sega sale, gira e scende. Ferisce solo quando e' tutta fuori
 void SawBladeComponent::VUpdate(uint32 msDiff)
 {
     if (m_State == State_Down && m_Cycle.IsOn())

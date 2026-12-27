@@ -2,6 +2,7 @@
 #include "../SharedDefines.h"
 #include "Util.h"
 
+// Legge un punto, falso se manca
 bool SetPointIfDefined(Point* pDest, TiXmlElement* pElem, const char* elemAttrNameX, const char* elemAttrNameY)
 {
     if (pElem)
@@ -48,6 +49,7 @@ TiXmlElement* GetTiXmlElementFromPath(TiXmlElement* pRootElem, const std::string
     return rootHandle.ToElement();
 }
 
+// Legge un punto, falso se manca
 bool ParseValueFromXmlElem(Point* pDest, TiXmlElement* pElem, const char* elemAttrNameX, const char* elemAttrNameY)
 {
     if (pElem)

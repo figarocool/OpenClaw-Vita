@@ -37,6 +37,7 @@
 
 #include "../../SharedDefines.h"
 
+// Tiene pronti tanti pezzi di memoria uguali, da usare e riusare senza chiederli ogni volta
 class MemoryPool
 {
     unsigned char** m_ppRawMemoryArray;  // blocchi di memoria, ognuno diviso in pezzi collegati

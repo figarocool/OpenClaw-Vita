@@ -91,6 +91,7 @@ WapPal* WAP_PalLoadFromRezArchive(RezArchive* rezArchive, const char* palRezPath
     return WAP_PalLoadFromRezFile(palRezFile);
 }
 
+// Libera i colori
 void WAP_PalDestroy(WapPal* wapPal)
 {
     if (wapPal == NULL)

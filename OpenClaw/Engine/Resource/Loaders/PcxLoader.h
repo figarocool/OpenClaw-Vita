@@ -6,6 +6,7 @@
 #include "../ResourceCache.h"
 
 class Image;
+// Uno sfondo tenuto in memoria
 class PcxResourceExtraData : public IResourceExtraData
 {
 public:
@@ -19,6 +20,7 @@ private:
     shared_ptr<Image> m_pImage;
 };
 
+// Legge i file PCX: gli sfondi dei menu
 class PcxResourceLoader : public IResourceLoader
 {
 public:

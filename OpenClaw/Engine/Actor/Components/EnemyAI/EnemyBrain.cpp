@@ -196,6 +196,7 @@ static int Random(int max)
     return Util::GetRandomNumber(0, max - 1);
 }
 
+// Divide un elenco scritto con il punto e virgola
 static std::vector<std::string> Split(const char* pText)
 {
     std::vector<std::string> list;
@@ -232,6 +233,7 @@ EnemyBrain::EnemyBrain()
 {
 }
 
+// Riconosce il tipo di nemico dal nome nell'XML
 bool EnemyBrain::Init(TiXmlElement* pData)
 {
     std::string name;
@@ -253,6 +255,7 @@ bool EnemyBrain::Init(TiXmlElement* pData)
     return false;
 }
 
+// Prende i componenti del nemico e il livello in cui sta
 void EnemyBrain::PostInit(Actor* pOwner)
 {
     m_pOwner = pOwner;
@@ -389,6 +392,7 @@ bool EnemyBrain::TakeNeedsBorders()
     return bNeeds;
 }
 
+// Larghezza del corpo e altezza dei piedi. Falso per gli animali
 bool EnemyBrain::GetBody(int& left, int& right, int& feet) const
 {
     left = -20;
@@ -494,6 +498,7 @@ void EnemyBrain::PutOnGround()
     }
 }
 
+// Il nemico smette di decidere da solo: rimette a posto gravita', trasparenza e corpo
 void EnemyBrain::Leave()
 {
     if (m_State == State_Hug || m_State == State_StartHug)
@@ -530,6 +535,7 @@ void EnemyBrain::OnDeath()
 double EnemyBrain::X() const { return m_pPosition->GetX(); }
 double EnemyBrain::Y() const { return m_pPosition->GetY(); }
 
+// Cambia animazione. Se il nemico non ce l'ha usa quella da fermo
 void EnemyBrain::Play(const char* pAnimation, bool bRestart)
 {
     std::string name(pAnimation);
@@ -552,6 +558,7 @@ void EnemyBrain::Play(const char* pAnimation, bool bRestart)
     m_bAnimationEnded = false;
 }
 
+// Ogni tanto dice una frase scelta a caso
 void EnemyBrain::Speak(int chance, const Sounds& sounds)
 {
     if (sounds.empty() || Random(100) >= chance)
@@ -563,6 +570,7 @@ void EnemyBrain::Speak(int chance, const Sounds& sounds)
     m_pEnemyAI->TryPlaySpeechSound(100, paths);
 }
 
+// Fa un suono, solo se il nemico e' vicino allo schermo
 void EnemyBrain::Sound(const Sounds& sounds)
 {
     if (!sounds.empty() && m_pEnemyAI->IsOnScreen(150))
@@ -590,6 +598,7 @@ bool EnemyBrain::IsBlocked(double speed)
     return m_bCannotWalk || (speed < 0 && X() <= m_Left) || (speed > 0 && X() >= m_Right);
 }
 
+// Vero se laggiu' c'e' pavimento e nessun muro in mezzo
 bool EnemyBrain::HasGroundAt(double x)
 {
     if (x < m_Left || x > m_Right)
@@ -937,6 +946,7 @@ void EnemyBrain::DecideTownGuardIdle()
     }
 }
 
+// Va avanti e indietro nella sua zona
 void EnemyBrain::Pace()
 {
     if (m_bCannotWalk)
@@ -957,6 +967,7 @@ void EnemyBrain::Pace()
     Move(m_bFacingRight ? speed : -speed);
 }
 
+// Corre verso Claw. Se la strada e' chiusa aspetta
 void EnemyBrain::Run()
 {
     SetState(State_Run);
@@ -967,6 +978,7 @@ void EnemyBrain::Run()
     Move(bBlocked ? 0 : speed);
 }
 
+// Cammina verso Claw. Se la strada e' chiusa aspetta
 void EnemyBrain::Walk()
 {
     SetState(State_Walk);
@@ -978,6 +990,7 @@ void EnemyBrain::Walk()
     Move(bBlocked ? 0 : speed);
 }
 
+// Colpisce da vicino
 void EnemyBrain::Strike()
 {
     if (IsBoss())
@@ -1043,6 +1056,7 @@ bool EnemyBrain::Fire()
     return true;
 }
 
+// Sta fermo per un po'
 void EnemyBrain::Pause(int ms)
 {
     SetState(State_Pause);
@@ -1051,6 +1065,7 @@ void EnemyBrain::Pause(int ms)
     m_Wait = ms;
 }
 
+// Fa un salto indietro, se dietro c'e' pavimento
 void EnemyBrain::JumpBack()
 {
     Face();
@@ -1113,6 +1128,7 @@ void EnemyBrain::JumpTo(const Point& target)
     LaunchTo(Point(target.x - X(), target.y - Y()));
 }
 
+// Para il colpo. Alcuni nemici scivolano indietro
 void EnemyBrain::Block()
 {
     SetState(State_Block);
@@ -1281,6 +1297,7 @@ void EnemyBrain::Lunge()
     Play("strike3");
 }
 
+// Colpisce piu' volte di fila, se Claw e' vicino. Altrimenti gli corre incontro
 void EnemyBrain::Stab(int times)
 {
     Face();
@@ -1296,6 +1313,7 @@ void EnemyBrain::Stab(int times)
     Play("strike1");
 }
 
+// Afferra Claw e lo stringe
 void EnemyBrain::StartHug()
 {
     SetState(State_StartHug);
@@ -1308,6 +1326,7 @@ void EnemyBrain::StartHug()
 
 static const char* const BEAR_HUG_SOUND = "/SOUNDS/BEARSAILOR/BEARHUG.WAV";
 
+// Lascia Claw e ferma il suono
 void EnemyBrain::EndHug()
 {
     if (m_pClaw != NULL && m_pClaw->IsHugged())
@@ -1688,6 +1707,7 @@ bool EnemyBrain::ResistsDamage(DamageType damageType)
     return false;
 }
 
+// Reagisce a un colpo che non l'ha ferito: para, si chiude nel guscio o rotola
 void EnemyBrain::OnResisted()
 {
     Reaction reaction = m_Reaction;
@@ -1763,6 +1783,7 @@ bool EnemyBrain::IsBoss() const
     return m_pKind->kind >= EnemyKind_LaRaux;
 }
 
+// Il pappagallo di Marrow lo solleva
 void EnemyBrain::PickUp()
 {
     if (!m_bActive)
@@ -1775,6 +1796,7 @@ void EnemyBrain::PickUp()
     Speak(100, Split("00430006"));
 }
 
+// Il pappagallo lo porta in giro
 void EnemyBrain::CarryTo(const Point& position)
 {
     if (m_State != State_Carried)
@@ -1786,6 +1808,7 @@ void EnemyBrain::CarryTo(const Point& position)
     m_pPosition->SetPosition(position);
 }
 
+// Torna a terra e ricomincia a muoversi
 void EnemyBrain::PutDown()
 {
     if (m_State == State_Carried)
@@ -1796,6 +1819,7 @@ void EnemyBrain::PutDown()
     }
 }
 
+// Ricorda la salute di adesso, per accorgersi dei prossimi colpi
 void EnemyBrain::RememberHealth()
 {
     if (m_pOwner)
@@ -1805,6 +1829,7 @@ void EnemyBrain::RememberHealth()
     }
 }
 
+// Colpo di un capo: animazione, zona e danno
 void EnemyBrain::StrikeWith(const char* pAnimation, const SDL_Rect& rect, int damage)
 {
     SetState(State_Strike);
@@ -1909,6 +1934,7 @@ void EnemyBrain::Uppercut()
     StrikeWith("strike2", rect, 30);
 }
 
+// Corre verso Claw per dargli un montante
 void EnemyBrain::RunUppercut()
 {
     if (m_State != State_RunUppercut)
@@ -1935,6 +1961,7 @@ void EnemyBrain::EndHit()
     }
 }
 
+// Marrow fischia e aspetta il pappagallo
 void EnemyBrain::CallParrot()
 {
     SetState(State_WaitParrot);
@@ -2008,6 +2035,7 @@ void EnemyBrain::ReactToSword()
     }
 }
 
+// La Raux: colpisce, salta sopra Claw o cambia distanza
 void EnemyBrain::DecideLaRaux()
 {
     const int dice = Random(121);
@@ -2056,6 +2084,7 @@ void EnemyBrain::DecideKatherine()
     }
 }
 
+// Wolvington: da lontano magia o rincorsa, da vicino colpi e passi indietro
 void EnemyBrain::DecideWolvington()
 {
     if (m_Zone <= 2)
@@ -2086,6 +2115,7 @@ void EnemyBrain::DecideWolvington()
     }
 }
 
+// Marrow: da vicino colpisce, da lontano spara
 void EnemyBrain::DecideMarrow()
 {
     const int dice = Random(121);
@@ -2364,6 +2394,8 @@ void EnemyBrain::DecideMercat()
     }
 }
 
+// La sirena da lontano a volte si avvicina, altrimenti attacca.
+// Se non puo' arrivare a Claw va avanti e indietro
 void EnemyBrain::DecideSiren()
 {
     if (m_Now - m_StateStart < m_Wait)
@@ -2632,6 +2664,7 @@ void EnemyBrain::DecideChameleon()
     }
 }
 
+// Il nemico comincia a svanire
 void EnemyBrain::PhaseOut()
 {
     if (m_Now < m_NextPhase)
@@ -2698,6 +2731,7 @@ void EnemyBrain::DecideRat()
     Pace();
 }
 
+// Il ratto tira una bomba. La prossima tra almeno un secondo
 void EnemyBrain::ThrowRatBomb()
 {
     m_NextAttack = m_Now + 1000;
@@ -2716,6 +2750,7 @@ bool EnemyBrain::IsFish() const
     return m_pKind != NULL && m_pKind->kind == EnemyKind_Fish;
 }
 
+// Suono del pesce, solo se Claw e' vicino
 void EnemyBrain::FishSound(const char* pName)
 {
     if (fabs(m_ClawPosition.x - X()) < 400 && fabs(m_ClawPosition.y - Y()) < 300)
@@ -2883,6 +2918,7 @@ void EnemyBrain::ThrowFromNest(const Point& speed)
     m_pPhysics->SetVelocity(Point(speed.x / PIXELS_PER_METER, speed.y / PIXELS_PER_METER));
 }
 
+// Il granchio si nasconde nel guscio per qualche secondo
 void EnemyBrain::CrabHide()
 {
     if (m_State != State_Hide)
@@ -2914,6 +2950,7 @@ void EnemyBrain::CrabAttack()
     Play("strike1");
 }
 
+// Il granchio va verso un punto, se laggiu' c'e' pavimento
 void EnemyBrain::CrabMove(State state, double targetX, int speed)
 {
     if (!HasGroundAt(targetX))
@@ -3031,6 +3068,7 @@ void EnemyBrain::TickCrab()
     }
 }
 
+// Il nemico decide sempre allo stesso ritmo, qualunque sia la velocita' del gioco
 void EnemyBrain::Update(uint32 msDiff)
 {
     if (!m_bActive)

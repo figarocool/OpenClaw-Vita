@@ -85,6 +85,7 @@ typedef int8_t int8;
 const uint32 INVALID_ACTOR_ID = 0;
 const uint32 INVALID_GAME_VIEW_ID = 0xFFFFFFFF;
 
+// Un punto con numeri interi
 struct Position2D
 {
     Position2D(int32 posX, int32 posY) : x(posX), y(posY) { }
@@ -100,6 +101,7 @@ enum Orientation
     Orientation_Right
 };
 
+// Ordina guardando gli oggetti e non gli indirizzi
 template<class T>
 struct SortBy_SharedPtr_Content
 {
@@ -109,6 +111,7 @@ struct SortBy_SharedPtr_Content
     }
 };
 
+// Prende l'oggetto, vuoto se non esiste piu'
 template <class Type>
 inline std::shared_ptr<Type> MakeStrongPtr(std::weak_ptr<Type> pWeakPtr)
 {
@@ -120,6 +123,7 @@ inline std::shared_ptr<Type> MakeStrongPtr(std::weak_ptr<Type> pWeakPtr)
 
 template
 <typename KeyType, typename ValueType>
+// Il valore legato a una chiave, che deve esserci
 ValueType GetValueFromMap(KeyType _key, const std::map<KeyType, ValueType>& _map)
 {
     auto findIt = _map.find(_key);

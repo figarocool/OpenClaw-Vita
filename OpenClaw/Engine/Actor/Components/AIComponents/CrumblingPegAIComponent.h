@@ -8,6 +8,7 @@
 #include <Box2D/Box2D.h>
 
 class AnimationComponent;
+// Piattaforma che si sbriciola dopo che Claw ci e' salito
 class CrumblingPegAIComponent : public ActorComponent, public AnimationObserver
 {
 public:

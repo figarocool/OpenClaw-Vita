@@ -44,6 +44,7 @@ static const double CREDIT_KEPT = 4500;
 static const size_t MAX_LINE = 480;
 static const int MAX_NICK_ATTEMPTS = 8;
 
+// Chiude il collegamento, in modo diverso su Windows
 static void CloseSocket(int socket)
 {
 #ifdef _WIN32
@@ -53,6 +54,7 @@ static void CloseSocket(int socket)
 #endif
 }
 
+// Accende la rete, una volta sola
 static void StartNetwork()
 {
     static bool s_bStarted = false;
@@ -94,6 +96,7 @@ IrcClient::~IrcClient()
     SDL_DestroyMutex(m_pMutex);
 }
 
+// Si collega al server. Il lavoro lo fa un thread a parte, cosi' il gioco non si ferma
 void IrcClient::Connect(const std::string& server, int port, const std::string& nick)
 {
     Disconnect();
@@ -115,6 +118,7 @@ void IrcClient::Connect(const std::string& server, int port, const std::string& 
     }
 }
 
+// Chiude il collegamento e aspetta che il thread finisca
 void IrcClient::Disconnect()
 {
     if (m_pThread != NULL)
@@ -126,6 +130,7 @@ void IrcClient::Disconnect()
     m_State = State_Off;
 }
 
+// A che punto e' il collegamento
 IrcClient::State IrcClient::GetState()
 {
     SDL_LockMutex(m_pMutex);
@@ -134,6 +139,7 @@ IrcClient::State IrcClient::GetState()
     return state;
 }
 
+// Il soprannome in uso
 std::string IrcClient::GetNick()
 {
     SDL_LockMutex(m_pMutex);
@@ -142,6 +148,7 @@ std::string IrcClient::GetNick()
     return nick;
 }
 
+// L'ultimo errore
 std::string IrcClient::GetError()
 {
     SDL_LockMutex(m_pMutex);
@@ -180,6 +187,7 @@ void IrcClient::Send(const std::string& line, const std::string& key)
     SDL_UnlockMutex(m_pMutex);
 }
 
+// Vero se non c'e' piu' niente da mandare
 bool IrcClient::IsIdle()
 {
     SDL_LockMutex(m_pMutex);
@@ -188,6 +196,7 @@ bool IrcClient::IsIdle()
     return bIdle;
 }
 
+// Prende il prossimo messaggio arrivato, falso se non ce ne sono
 bool IrcClient::Poll(Message& message)
 {
     SDL_LockMutex(m_pMutex);
@@ -233,6 +242,7 @@ int IrcClient::ThreadMain(void* pData)
     return 0;
 }
 
+// Il collegamento non e' riuscito
 void IrcClient::Fail(const std::string& error)
 {
     SDL_LockMutex(m_pMutex);
@@ -311,6 +321,7 @@ bool IrcClient::OpenSocket()
     return true;
 }
 
+// Manda una riga al server. Rinuncia se dopo 5 secondi non e' passata
 bool IrcClient::Write(const std::string& line)
 {
     const std::string data = line + "\r\n";

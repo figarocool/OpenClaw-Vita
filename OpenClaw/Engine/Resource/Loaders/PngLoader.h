@@ -5,6 +5,7 @@
 #include "../ResourceCache.h"
 
 class Image;
+// Un'immagine PNG tenuta in memoria
 class PngResourceExtraData : public IResourceExtraData
 {
 public:
@@ -18,6 +19,7 @@ private:
     shared_ptr<Image> m_pImage;
 };
 
+// Legge i file PNG
 class PngResourceLoader : public IResourceLoader
 {
 public:

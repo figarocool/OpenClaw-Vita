@@ -4,6 +4,7 @@
 #include "../SharedDefines.h"
 #include "../Scene/SceneNodes.h"
 
+// Disegna un piano fatto di quadretti
 class SDL2TilePlaneSceneNode : public SceneNode
 {
 public:

@@ -22,6 +22,7 @@ SoundTriggerComponent::~SoundTriggerComponent()
     IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &SoundTriggerComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
 }
 
+// Legge la zona, il suono e quante volte si puo' sentire
 bool SoundTriggerComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
@@ -42,6 +43,7 @@ TiXmlElement* SoundTriggerComponent::VGenerateXml()
     return NULL;
 }
 
+// Morto Claw, il suono si puo' sentire di nuovo
 void SoundTriggerComponent::ClawDiedDelegate(IEventDataPtr pEvent)
 {
     if (m_State == State_WaitForNewLife)

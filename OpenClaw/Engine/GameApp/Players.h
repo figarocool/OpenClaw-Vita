@@ -14,6 +14,7 @@ namespace Players
     // Il primo giocatore c'e' sempre e non si puo' togliere
     extern const char* const DEFAULT_NAME;
 
+    // Un giocatore dell'elenco
     struct Info
     {
         std::string name;

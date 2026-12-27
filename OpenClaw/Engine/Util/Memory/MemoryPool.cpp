@@ -122,6 +122,7 @@ void MemoryPool::Free(void* pMem)
     }
 }
 
+// Azzera tutto, senza liberare la memoria
 void MemoryPool::Reset(void)
 {
     m_ppRawMemoryArray = NULL;

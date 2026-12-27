@@ -118,6 +118,7 @@ bool PickupComponent::IsClawTouching()
     return SDL_HasIntersection(&claw, &area) == SDL_TRUE;
 }
 
+// Controlla se Claw tocca l'oggetto. Se non puo' prenderlo adesso, alcuni riprovano finche' resta li'
 void PickupComponent::VUpdate(uint32 msDiff)
 {
     if (m_bPicked || !VUsesPickupArea())
@@ -188,6 +189,7 @@ TreasurePickupComponent::TreasurePickupComponent()
 {
 }
 
+// Legge quanti punti vale il tesoro
 bool TreasurePickupComponent::VDelegateInit(TiXmlElement* data)
 {
     assert(data);
@@ -200,6 +202,7 @@ bool TreasurePickupComponent::VDelegateInit(TiXmlElement* data)
     return true;
 }
 
+// Prende immagine e posizione, che servono quando il tesoro vola via
 void TreasurePickupComponent::VPostInit()
 {
     PickupComponent::VPostInit();
@@ -307,6 +310,7 @@ void LifePickupComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseElement
 
 }
 
+// Claw prende una vita
 bool LifePickupComponent::VOnApply(Actor* pActorWhoPickedThis)
 {
     shared_ptr<LifeComponent> pLifeComponent =
@@ -354,6 +358,7 @@ void HealthPickupComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseEleme
 
 }
 
+// Claw prende della salute, se non e' gia' al massimo
 bool HealthPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
 {
     shared_ptr<HealthComponent> pHealthComponent =
@@ -427,6 +432,7 @@ void TeleportPickupComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseEle
 
 TeleportPickupComponent* TeleportPickupComponent::s_pBossWarp = NULL;
 
+// Se era il passaggio verso il capo, non c'e' piu'
 TeleportPickupComponent::~TeleportPickupComponent()
 {
     if (s_pBossWarp == this)
@@ -435,6 +441,7 @@ TeleportPickupComponent::~TeleportPickupComponent()
     }
 }
 
+// Dove porta il passaggio verso il capo, falso se non c'e'
 bool TeleportPickupComponent::GetBossWarpDestination(Point& destination)
 {
     if (s_pBossWarp == NULL)
@@ -620,6 +627,7 @@ void AmmoPickupComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseElement
 
 }
 
+// Claw prende delle munizioni
 bool AmmoPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
 {
     shared_ptr<AmmoComponent> pAmmoComponent =

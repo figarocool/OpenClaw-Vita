@@ -12,6 +12,7 @@ class IrcClient
 public:
     enum State { State_Off, State_Connecting, State_Connected, State_Failed };
 
+    // Una riga arrivata dal server
     struct Message
     {
         std::string sender;                 // soprannome di chi scrive
@@ -42,6 +43,7 @@ public:
     static std::string MakeNick(const std::string& name);
 
 private:
+    // Una riga da mandare
     struct Line
     {
         std::string text;

@@ -16,6 +16,7 @@
 #include "Engine/Actor/Components/PositionComponent.h"
 #include "Engine/Physics/ClawPhysics.h"
 #include "Engine/GameApp/GameSaves.h"
+#include "Engine/GameApp/Players.h"
 
 ClawGameLogic::ClawGameLogic()
 {
@@ -426,14 +427,7 @@ void ClawGameLogic::CheckpointReachedDelegate(IEventDataPtr pEventData)
 
         m_pGameSaveMgr->AddCheckpointSave(m_pCurrentLevel->GetLevelNumber(), checkpointSave);
 
-        // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
-        if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
-        {
-            TiXmlDocument saveGamesDoc;
-            saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());
-            std::string savesFilePath = g_pApp->GetGameConfig()->userDirectory + g_pApp->GetGameConfig()->savesFile;
-            saveGamesDoc.SaveFile(savesFilePath.c_str());
-        }
+        Players::SaveProgress();
     }
 }
 

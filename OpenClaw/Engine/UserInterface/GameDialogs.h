@@ -6,7 +6,7 @@
 // Le finestre aperte dalle voci del menu
 namespace GameDialogs
 {
-    // CustomLevel
+    // CustomLevel, EditPlayers
     void Open(const std::string& name);
 }
 

@@ -1,4 +1,6 @@
 #include "Dialogs.h"
+
+#include <numeric>
 #include "MenuEffects.h"
 
 #include <algorithm>
@@ -306,15 +308,15 @@ int Dialog::AddGroup(const std::string& text, int x, int y, int width, int heigh
     return Add(Type_Group, text, x, y, width, height);
 }
 
-int Dialog::AddIcon(const std::vector<std::string>& images, int frameTime, int x, int y)
+int Dialog::AddIcon(const IconFrames& frames, int x, int y)
 {
     const int id = Add(Type_Icon, "", x, y, 0, 0);
-    for (const std::string& path : images)
+    for (const std::pair<std::string, int>& frame : frames)
     {
         // I colori sono quelli del menu, scritti in fondo al suo sfondo
-        m_Controls[id].m_Frames.push_back(PidResourceLoader::LoadAndReturnImage(path.c_str(), MenuEffects::GetMenuPalette()));
+        m_Controls[id].m_Frames.push_back(PidResourceLoader::LoadAndReturnImage(frame.first.c_str(), MenuEffects::GetMenuPalette()));
+        m_Controls[id].m_FrameTimes.push_back(frame.second);
     }
-    m_Controls[id].m_FrameTime = frameTime;
     return id;
 }
 
@@ -730,7 +732,8 @@ void Dialog::RenderControl(SDL_Renderer* pRenderer, const Point& scale, int id)
         }
         case Type_Label:
         {
-            const std::string text = FitText(control.m_Text, rect.w, scale, false);
+            // Allineate a destra le scritte possono sporgere, come nell'originale
+            const std::string text = control.m_Align == Align_Right ? control.m_Text : FitText(control.m_Text, rect.w, scale, false);
             int x = rect.x;
             if (control.m_Align != Align_Left)
             {
@@ -765,7 +768,13 @@ void Dialog::RenderControl(SDL_Renderer* pRenderer, const Point& scale, int id)
             {
                 break;
             }
-            const size_t frame = control.m_FrameTime > 0 ? (m_Time / control.m_FrameTime) % control.m_Frames.size() : 0;
+            int time = (int)(m_Time % std::accumulate(control.m_FrameTimes.begin(), control.m_FrameTimes.end(), 0));
+            size_t frame = 0;
+            while (time >= control.m_FrameTimes[frame])
+            {
+                time -= control.m_FrameTimes[frame];
+                frame++;
+            }
             if (Image* pImage = control.m_Frames[frame].get())
             {
                 const SDL_Rect target = ToScreen({ rect.x - pImage->GetWidth() / 2 + pImage->GetOffsetX(),
@@ -778,7 +787,7 @@ void Dialog::RenderControl(SDL_Renderer* pRenderer, const Point& scale, int id)
         {
             if (m_Style == Style_Stone)
             {
-                FillStone(pRenderer, scale, rect, 225);
+                FillStone(pRenderer, scale, rect, 255);
                 Frame(pRenderer, scale, rect, COLOR_LIGHT, COLOR_BLACK_EDGE);
             }
             else

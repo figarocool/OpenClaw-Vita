@@ -237,6 +237,16 @@ public:
             m_LevelSaveMap[levelSave.levelNumber] = levelSave;
         }
 
+        for (TiXmlElement* pScore = pGameSaveData->FirstChildElement("HighScore"); pScore; pScore = pScore->NextSiblingElement("HighScore"))
+        {
+            int level = 0;
+            int score = 0;
+            if (pScore->QueryIntAttribute("level", &level) == TIXML_SUCCESS && ParseValueFromXmlElem(&score, pScore))
+            {
+                AddHighScore(level, score);
+            }
+        }
+
         if (m_LevelSaveMap.empty())
         {
             /* Parseable file without usable level entries: same recovery as
@@ -246,6 +256,35 @@ public:
         }
 
         return true;
+    }
+
+    // Solo l'inizio del primo livello, con quello che si ha all'inizio del gioco
+    void InitializeNewPlayer()
+    {
+        CheckpointSave start;
+        start.health = 100;
+        start.lives = 2;
+        start.bulletCount = 10;
+        start.magicCount = 5;
+        start.dynamiteCount = 3;
+
+        AddLevelEntry(1, "La Roca");
+        AddCheckpointSave(1, start);
+    }
+
+    // Il miglior punteggio di un livello. Il livello zero e' il gioco intero
+    int GetHighScore(int level) const
+    {
+        auto findIt = m_HighScores.find(level);
+        return findIt == m_HighScores.end() ? 0 : findIt->second;
+    }
+
+    void AddHighScore(int level, int score)
+    {
+        if (score > GetHighScore(level))
+        {
+            m_HighScores[level] = score;
+        }
     }
 
     void InitializeWithAllLevels()
@@ -317,6 +356,13 @@ public:
         for (auto levelSave : m_LevelSaveMap)
         {
             pGameSaves->LinkEndChild(levelSave.second.ToXml());
+        }
+        for (const auto& highScore : m_HighScores)
+        {
+            TiXmlElement* pScore = new TiXmlElement("HighScore");
+            pScore->SetAttribute("level", highScore.first);
+            pScore->LinkEndChild(new TiXmlText(ToStr(highScore.second).c_str()));
+            pGameSaves->LinkEndChild(pScore);
         }
 
         return pGameSaves;
@@ -401,6 +447,7 @@ public:
 
 private:
     LevelSaveMap m_LevelSaveMap;
+    std::map<int, int> m_HighScores;
 };
 
 

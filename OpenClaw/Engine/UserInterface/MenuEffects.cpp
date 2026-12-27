@@ -6,6 +6,8 @@
 
 #include "../Audio/Audio.h"
 #include "../GameApp/BaseGameApp.h"
+#include "../GameApp/Players.h"
+#include "Dialogs.h"
 #include "../Events/EventMgr.h"
 #include "../Events/Events.h"
 #include "../Graphics2D/Image.h"
@@ -599,6 +601,15 @@ void MenuEffects::RenderSmallText(const Point& scale)
         { VERSION_TEXT, (int)(sizeof(VERSION_TEXT) / sizeof(VERSION_TEXT[0])), 607, 456 }
     };
 
+    // Il nome di chi gioca. Quello di partenza e' disegnato punto per punto
+    const std::string& name = Players::GetCurrent().name;
+    const bool bOtherName = name != Players::DEFAULT_NAME;
+    if (bOtherName)
+    {
+        DialogText::Render(m_pRenderer, scale, name, 7, 455, SDL_Color{ 0, 0, 0, 255 }, true);
+        DialogText::Render(m_pRenderer, scale, name, 6, 454, SDL_Color{ 255, 255, 255, 255 }, true);
+    }
+
     // Prima l'ombra, un punto piu' in la'
     for (int shadow = 1; shadow >= 0; shadow--)
     {
@@ -606,6 +617,10 @@ void MenuEffects::RenderSmallText(const Point& scale)
         SDL_SetRenderDrawColor(m_pRenderer, light, light, light, 255);
         for (const Text& text : s_Texts)
         {
+            if (bOtherName && &text == &s_Texts[0])
+            {
+                continue;
+            }
             for (int row = 0; row < text.m_RowsCount; row++)
             {
                 const char* pRow = text.m_pRows[row];

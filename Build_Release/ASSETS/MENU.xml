@@ -2669,7 +2669,6 @@
             <Position x="216" y="160" />
         </MenuItem>
         <MenuItem>
-            <!-- Player profiles are not supported -->
             <Name>EDIT_PLAYERS_BUTTON</Name>
             <Type>Button</Type>
             <Hotkey lang="pl">E</Hotkey>
@@ -2680,7 +2679,7 @@
             <DisabledImage>/MENU_OPTIONS/editplayers_disabled.png</DisabledImage>
             <Position x="188" y="220" />
             <GeneratedEvent>
-                <Type>NotImplemented</Type>
+                <Type>OpenDialog</Type><DialogName>EditPlayers</DialogName>
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>

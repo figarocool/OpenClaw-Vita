@@ -14,6 +14,8 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/CustomLevels.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/GameSaves.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/MainLoop.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Players.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Players.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/TestPlayer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/TestPlayer.cpp
 )

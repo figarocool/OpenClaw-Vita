@@ -31,6 +31,7 @@
 #include "../Util/ClawLevelUtil.h"
 
 #include "GameSaves.h"
+#include "Players.h"
 #include "CustomLevels.h"
 #include "BaseGameLogic.h"
 #include "GameSaves.h"
@@ -95,33 +96,7 @@ bool BaseGameLogic::Initialize()
 {
     m_pActorFactory = VCreateActorFactory();
 
-    // TODO: Add saves to Emscripten indexed DB
-    if (!m_pGameSaveMgr->IsSaveSupported()) {
-        return m_pGameSaveMgr->Initialize(nullptr);
-    }
-
-    std::string savesFilePath = g_pApp->GetGameConfig()->userDirectory + g_pApp->GetGameConfig()->savesFile;
-
-    TiXmlDocument gameSaves(savesFilePath.c_str());
-    gameSaves.LoadFile();
-    if (gameSaves.Error())
-    {
-        /* A saves file truncated by a crash or a power cut must not brick
-         * the core: rebuild the default level saves and keep booting. The
-         * stored progress is unrecoverable anyway. */
-        LOG_ERROR("Error while loading " + savesFilePath
-             + ": " + std::string(gameSaves.ErrorDesc())
-             + " - rebuilding default saves");
-        m_pGameSaveMgr->InitializeWithAllLevels();
-        return true;
-    }
-
-    if (!m_pGameSaveMgr->Initialize(gameSaves.RootElement()))
-    {
-        return false;
-    }
-
-    return true;
+    return Players::Initialize();
 }
 
 std::string BaseGameLogic::GetActorXml(uint32 actorId)
@@ -772,13 +747,12 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
         }
     }
 
-    // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
-    if (!bCustom && m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
+    if (!bCustom)
     {
-        TiXmlDocument saveGamesDoc;
-        saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());
-        std::string savesFilePath = g_pApp->GetGameConfig()->userDirectory + g_pApp->GetGameConfig()->savesFile;
-        saveGamesDoc.SaveFile(savesFilePath.c_str());
+        const CheckpointSave* pStart = m_pGameSaveMgr->GetCheckpointSave(finishedLevelNumber, 0);
+        m_pGameSaveMgr->AddHighScore(finishedLevelNumber, (int)nextLevelCheckpoint.score - (pStart != NULL ? (int)pStart->score : 0));
+        m_pGameSaveMgr->AddHighScore(0, nextLevelCheckpoint.score);
+        Players::SaveProgress();
     }
 
     // Unload the finished level

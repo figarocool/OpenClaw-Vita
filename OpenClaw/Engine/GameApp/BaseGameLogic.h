@@ -81,6 +81,8 @@ public:
 
     shared_ptr<LevelData> GetCurrentLevelData() { return m_pCurrentLevel; }
     shared_ptr<GameSaveMgr> GetGameSaveMgr() { return m_pGameSaveMgr; }
+    // Quando cambia il giocatore
+    void SetGameSaveMgr(shared_ptr<GameSaveMgr> pGameSaveMgr) { m_pGameSaveMgr = pGameSaveMgr; }
 
     void UnloadLevel();
     void SetLevelData(shared_ptr<LevelData> pLevelData) { m_pCurrentLevel = pLevelData; }

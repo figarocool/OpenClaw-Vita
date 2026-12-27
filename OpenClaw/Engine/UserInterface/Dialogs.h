@@ -31,7 +31,9 @@ public:
     int AddTitle(const std::string& text, int x, int y, int width, int height);
     int AddLabel(const std::string& text, int x, int y, int width, Align align = Align_Left);
     int AddGroup(const std::string& text, int x, int y, int width, int height);
-    int AddIcon(const std::vector<std::string>& images, int frameTime, int x, int y);
+    // Le immagini una dopo l'altra, ognuna con quanto resta (in millesimi). La posizione e' il centro
+    typedef std::vector<std::pair<std::string, int> > IconFrames;
+    int AddIcon(const IconFrames& frames, int x, int y);
     int AddButton(const std::string& text, int x, int y, int width, int height);
     int AddList(int x, int y, int width, int height);
     int AddEdit(const std::string& text, int x, int y, int width, int height, size_t maxLength);
@@ -89,7 +91,7 @@ private:
         bool m_bEnabled = true;
         bool m_bVisible = true;
         std::vector<shared_ptr<Image> > m_Frames;
-        int m_FrameTime = 0;
+        std::vector<int> m_FrameTimes;
     };
 
     int Add(Type type, const std::string& text, int x, int y, int width, int height);

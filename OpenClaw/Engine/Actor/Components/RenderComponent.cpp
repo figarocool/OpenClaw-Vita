@@ -25,7 +25,7 @@ const char* TilePlaneRenderComponent::g_Name = "TilePlaneRenderComponent";
 const char* HUDRenderComponent::g_Name = "HUDRenderComponent";
 
 //=================================================================================================
-// BaseRenderComponent Implementation
+// BaseRenderComponent
 //
 //=================================================================================================
 
@@ -84,7 +84,7 @@ static std::vector<ImageToLoad>& GetImagesToLoad(const std::string& imagesPath, 
     std::vector<ImageToLoad> images;
     for (const std::string& imagePath : matchingPathNames)
     {
-        // Only load known image formats
+        // Carica solo i tipi di immagine conosciuti
         if (!WildcardMatch("*.pid", imagePath.c_str()))
         {
             continue;
@@ -106,7 +106,7 @@ static std::vector<ImageToLoad>& GetImagesToLoad(const std::string& imagesPath, 
         }
 
         // Il nome diventa sempre frameXXX, qualunque sia quello del file
-        if (toLoad.fileName.length() > 3 /* Hack for checkpointflag */ || bAlwaysRename)
+        if (toLoad.fileName.length() > 3 /* Trucco per la bandiera del salvataggio */ || bAlwaysRename)
         {
             std::string number = toLoad.fileName;
             number.erase(std::remove_if(number.begin(), number.end(), (int(*)(int))std::isalpha), number.end());
@@ -174,7 +174,7 @@ bool BaseRenderComponent::VInit(TiXmlElement* pXmlData)
                 image->SetDevHead(toLoad.devHead);
             }
 
-            // Check if we dont already have the image loaded
+            // Controlla che non sia gia' caricata
             if (m_ImageMap.count(toLoad.fileName) > 0)
             {
                 LOG_WARNING("Trying to load existing image: " + toLoad.path);
@@ -264,7 +264,7 @@ bool BaseRenderComponent::HasImage(int32 imageId)
 //=================================================================================================
 // [ActorComponent::BaseRenderComponent::ActorRenderComponent]
 // 
-//      ActorRenderComponent Implementation
+//      ActorRenderComponent
 //
 //=================================================================================================
 
@@ -272,7 +272,7 @@ ActorRenderComponent::ActorRenderComponent()
     :
     m_Alpha(255)
 {
-    // Everything is visible by default, should be explicitly stated that its not visible
+    // Tutto e' visibile, se non e' scritto il contrario
     m_IsVisible = true;
     m_IsMirrored = false;
     m_IsInverted = false;
@@ -332,7 +332,7 @@ bool ActorRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
         m_IsCachedImageExpired = false;
     }
 
-    // Hacky. Rebuild image names which dont have "frame" in it after initialization
+    // Rifa' i nomi delle immagini che non hanno "frame"
     if (m_ImageMap.begin()->first.find("frame") == std::string::npos)
     {
         ImageMap normalizedImageMap;
@@ -419,7 +419,7 @@ shared_ptr<SceneNode> ActorRenderComponent::VCreateSceneNode()
     shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
     if (!pPositionComponent)
     {
-        // can't render without a transform
+        // senza posizione non si puo' disegnare
         return shared_ptr<SceneNode>();
     }
 
@@ -442,7 +442,7 @@ void ActorRenderComponent::SetImage(std::string imageName) {
 }
 
 void ActorRenderComponent::UpdateCurrentImage() {
-    // Hack.. only 2, 3, 4
+    // Trucco: solo 2, 3, 4
     /*if (m_pOwner->GetName() == "LEVEL_TORCH2")
     {
         imageName = imageName.substr(7);
@@ -454,7 +454,7 @@ void ActorRenderComponent::UpdateCurrentImage() {
         imageName = imageName.substr(5);
     }*/
 
-    // Hacks
+    // Soluzioni arrangiate
     /*if (m_pOwner->GetName() == "StaticImage")
     {
         LOG("Map:");
@@ -476,14 +476,14 @@ void ActorRenderComponent::UpdateCurrentImage() {
     }
     else
     {
-        // Known... Treasure chest HUD
+        // Caso conosciuto: il forziere in alto sullo schermo
         if (m_CurrentImageName == "frame000")
         {
             return;
         }
         else if (m_pOwner->GetName() == "Level6_GroundBlower")
         {
-            // This actor is missing a frame with empty image
+            // A questo attore manca l'immagine vuota
             SetAlpha(0);
             return;
         }
@@ -497,7 +497,7 @@ void ActorRenderComponent::UpdateCurrentImage() {
         return;
         assert(false);
 
-        // Try 01, 02, 03...
+        // Prova 01, 02, 03...
         std::string newImageName = m_CurrentImageName.substr(6);
         if (m_ImageMap.count(newImageName) > 0)
         {
@@ -536,7 +536,7 @@ weak_ptr<Image> ActorRenderComponent::GetCurrentImage() {
 //=================================================================================================
 // [ActorComponent::BaseRenderComponent::TilePlaneRenderComponent]
 // 
-//      TilePlaneRenderComponent Implementation
+//      TilePlaneRenderComponent
 //
 //=================================================================================================
 
@@ -550,7 +550,7 @@ void TilePlaneRenderComponent::ProcessMainPlaneTiles(const TileList& tileList)
         TileList continuousTiles = GetAllContinuousTiles(tileList, currentTileIdx);
         assert(continuousTiles.size() >= 1);
 
-        // Discard all empty tiles
+        // Salta le caselle vuote
         if (continuousTiles[0] > -1)
         {
             int tileWidth = m_PlaneProperties.tilePixelWidth;
@@ -582,17 +582,17 @@ TileList TilePlaneRenderComponent::GetAllContinuousTiles(const TileList& tileLis
 
     TileList continuousTileList;
 
-    // First tile always belongs in the list
+    // La prima casella va sempre nell'elenco
     TileInfo currentTile = GetTileInfo(tileList, fromTileIdx);
     continuousTileList.push_back(currentTile.tileId);
 
-    // We already have the first tile, check next one
+    // La prima c'e' gia', si passa alla seguente
     int currentTileIdx = fromTileIdx + 1;
 
-    // Continue adding tiles as long as its ID and Y position matches the first tile
+    // Aggiunge caselle finche' numero e Y sono uguali alla prima
     while (true)
     {
-        // Keep track of the idx so we do not step out of bounds
+        // Tiene il conto, per non uscire dall'elenco
         if (currentTileIdx >= tilesCount)
         {
             break;
@@ -636,9 +636,7 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
         return false;
     }
 
-    // If anyone knows a better way, tell me
-    //-------------------------------------------------------------------------
-    // Fill plane properties
+    // Dati del piano
     //-------------------------------------------------------------------------
     if (TiXmlElement* node = pPlaneProperties->FirstChildElement("PlaneName"))
     {
@@ -691,7 +689,7 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
     m_PlaneProperties.tilesOnAxisX = m_PlaneProperties.planePixelWidth / m_PlaneProperties.tilePixelWidth;
     m_PlaneProperties.tilesOnAxisY = m_PlaneProperties.planePixelHeight / m_PlaneProperties.tilePixelHeight;
 
-    // Filler tile - for the background plane
+    // Casella di riempimento, per il piano di sfondo
 
     WapPal* pPallette = g_pApp->GetCurrentPalette();
     assert(m_PlaneProperties.fillColor >= 0 && m_PlaneProperties.fillColor <= 255);
@@ -706,7 +704,7 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
     assert(m_pFillImage != nullptr);
 
     //-------------------------------------------------------------------------
-    // Fill plane tiles
+    // Mette le caselle del piano
     //-------------------------------------------------------------------------
 
     TiXmlElement* pTileElements = pXmlData->FirstChildElement("Tiles");
@@ -725,11 +723,11 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
     {
         std::string tileFileName(pTileNode->GetText());
 
-        // Temporarily keep track of the tiles stored
+        // Tiene per un momento le caselle gia' messe
         int32 tileId = std::stoi(tileFileName);
         tileList.push_back(tileId);
 
-        // Convert to three digits, e.g. "2" -> "002" or "15" -> "015"
+        // Porta il numero a tre cifre, per esempio "2" -> "002" o "15" -> "015"
         if (tileFileName.length() == 1) 
         { 
             tileFileName = "00" + tileFileName; 
@@ -749,17 +747,17 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
         {
             m_TileImageList.push_back(NULL);
         }
-        else if (m_PlaneProperties.name == "Background") // Use fill color, only aplicable to background
+        else if (m_PlaneProperties.name == "Background") // Colore di riempimento, solo per lo sfondo
         {
             assert(m_pFillImage != nullptr);
 
             m_TileImageList.push_back(m_pFillImage.get());
         }
-        else if (m_PlaneProperties.name == "Front") // Empty image on front plane most likely. First occurance on level 7
+        else if (m_PlaneProperties.name == "Front") // Quasi sempre un'immagine vuota nel piano davanti. Succede dal livello 7
         {
             m_TileImageList.push_back(NULL);
         }
-        else if (m_PlaneProperties.name == "Action") // Fill image ?. First occurance on level 8
+        else if (m_PlaneProperties.name == "Action") // Immagine di riempimento? Succede dal livello 8
         {
             // Il colore di fondo va solo sui riquadri "pieni"; quelli senza immagine non si disegnano
             m_TileImageList.push_back(tileId == (int32)0xEEEEEEEE ? m_pFillImage.get() : NULL);
@@ -785,12 +783,12 @@ bool TilePlaneRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
         return false;
     }
 
-    // Wrapped planes are "infinite". SDL3 (also via sdl2-compat) rejects rects whose
-    // coordinates or size reach INT_MAX / 2 as a potential overflow, so SDL_HasIntersection
-    // would always fail for INT32_MAX and the plane would never be rendered.
+    // I piani che si ripetono sono "infiniti". SDL3 (anche tramite sdl2-compat) rifiuta
+    // i rettangoli che arrivano a INT_MAX / 2: con INT32_MAX SDL_HasIntersection direbbe
+    // sempre di no e il piano non si vedrebbe mai.
     const int wrappedPlaneSize = 1 << 28;
 
-    // Wrapped axes extend to the negative side too, so a camera left of / above the level origin still sees them
+    // Si ripetono anche in negativo, cosi' si vedono pure a sinistra e sopra l'inizio del livello
     int planeX = 0;
     int planeY = 0;
     int planeWidth = m_PlaneProperties.planePixelWidth;
@@ -821,7 +819,7 @@ shared_ptr<SceneNode> TilePlaneRenderComponent::VCreateSceneNode()
     shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
     if (!pPositionComponent)
     {
-        // can't render without a transform
+        // senza posizione non si puo' disegnare
         return shared_ptr<SceneNode>();
     }
 
@@ -858,7 +856,7 @@ void TilePlaneRenderComponent::VCreateInheritedXmlElements(TiXmlElement* pBaseEl
 //=================================================================================================
 // [ActorComponent::BaseRenderComponent::ActorRenderComponent::HUDRenderComponent]
 // 
-//      HUDRenderComponent Implementation
+//      HUDRenderComponent
 //
 //=================================================================================================
 
@@ -893,7 +891,7 @@ bool HUDRenderComponent::VDelegateInit(TiXmlElement* pXmlData)
 
 SDL_Rect HUDRenderComponent::VGetPositionRect()
 {
-    // HACK: Always visible
+    // Trucco: sempre visibile
     return { 0, 0, 1000000, 1000000 };
 }
 
@@ -902,7 +900,7 @@ shared_ptr<SceneNode> HUDRenderComponent::VCreateSceneNode()
     shared_ptr<PositionComponent> pPositionComponent = m_pOwner->GetPositionComponent();
     if (!pPositionComponent)
     {
-        // can't render without a transform
+        // senza posizione non si puo' disegnare
         return shared_ptr<SceneNode>();
     }
 

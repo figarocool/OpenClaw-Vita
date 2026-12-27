@@ -30,7 +30,7 @@ namespace ClawLauncher
         public bool bSoundOn;
         public bool bMusicOn;
         
-        // Assets
+        // File del gioco
         public string RezArchivePath;
         public string ZipArchivePath;
         public string SavesFilePath;
@@ -55,7 +55,7 @@ namespace ClawLauncher
 
         private void SaveOptionsToConfig()
         {
-            // lol
+            // I tre bottoni non usano questi valori
             object o = null;
             EventArgs e = null;
 
@@ -94,7 +94,7 @@ namespace ClawLauncher
             config.bSoundOn = bool.Parse(audioRoot.SelectSingleNode("SoundOn").InnerText);
             config.bMusicOn = bool.Parse(audioRoot.SelectSingleNode("MusicOn").InnerText);
 
-            // ============= Assets ==============
+            // ============= File del gioco ==============
             XmlNode assetsRoot = root.SelectSingleNode("Assets");
 
             config.RezArchivePath = assetsRoot.SelectSingleNode("RezArchive").InnerText;
@@ -105,7 +105,7 @@ namespace ClawLauncher
             // ============= Console ==============
             XmlNode consoleRoot = root.SelectSingleNode("Console");
 
-            // ============= Gameplay ==============
+            // ============= Gioco ==============
             XmlNode gameplayRoot = root.SelectSingleNode("Gameplay");
 
             return config;
@@ -115,7 +115,7 @@ namespace ClawLauncher
         {
             // ============= Video ==============
 
-            // Video Resolution
+            // Risoluzione
             Video_ResolutionComboBox.SelectedItem =
                 Video_ResolutionComboBox.Items[Video_ResolutionComboBox.Items.Count - 1];
             string resolutionCmpText = config.Resolution.X + "x" + config.Resolution.Y;
@@ -129,10 +129,10 @@ namespace ClawLauncher
                 }
             }
 
-            // Video Scale
+            // Ingrandimento
             Video_ScaleTextBox.Text = config.Scale.ToString();
 
-            // Video Vertical Sync
+            // Sincronia verticale
             if (config.bVerticalSync)
             {
                 Video_VerticalSyncCheckBox.Checked = true;
@@ -142,29 +142,29 @@ namespace ClawLauncher
                 Video_VerticalSyncCheckBox.Checked = false;
             }
 
-            // Video Display Mode
+            // Finestra o schermo intero
             if (!config.bFullscreen && !config.bFullscreenDesktop)
             {
-                // Windowed
+                // In finestra
                 Video_DisplayModeComboBox.SelectedItem =
                     Video_DisplayModeComboBox.Items[0];
             }
             else if (config.bFullscreen)
             {
-                // Fullscreen Desktop
+                // Schermo intero alla risoluzione del desktop
                 Video_DisplayModeComboBox.SelectedItem =
                     Video_DisplayModeComboBox.Items[2];
             }
             else
             {
-                // Fullscreen 
+                // Schermo intero
                 Video_DisplayModeComboBox.SelectedItem =
                     Video_DisplayModeComboBox.Items[1];
             }
 
             if (config.bFullscreen || config.bFullscreenDesktop)
             {
-                // Custom resolution
+                // Risoluzione scelta a mano
                 Video_ResolutionComboBox.SelectedItem =
                     Video_ResolutionComboBox.Items[Video_ResolutionComboBox.Items.Count - 1];
 
@@ -173,7 +173,7 @@ namespace ClawLauncher
 
             // ============= Audio ==============
             {
-                // Frequency
+                // Frequenza
                 Audio_FrequencyComboBox.SelectedItem =
                     Audio_FrequencyComboBox.Items[Audio_FrequencyComboBox.Items.Count - 1];
                 string cmpText = config.Frequency.ToString();
@@ -187,29 +187,29 @@ namespace ClawLauncher
                     }
                 }
 
-                // 3D Sound Channles - fixed
+                // Canali del suono, sempre gli stessi
                 Audio_3DSoundChannelsComboBox.SelectedItem = Audio_3DSoundChannelsComboBox.Items[0];
 
-                // Mixing Channels
+                // Suoni insieme
                 Audio_MixingChannelsSlider.Value = config.MixingChannels;
                 Audio_MixingChannelsTextBox.Text = config.MixingChannels.ToString();
 
-                // Sound Volume
+                // Volume dei suoni
                 Audio_SoundVolumeSlider.Value = config.SoundVolume;
                 Audio_SoundVolumeTextBox.Text = config.SoundVolume.ToString();
 
-                // Music Volume
+                // Volume della musica
                 Audio_MusicVolumeSlider.Value = config.MusicVolume;
                 Audio_MusicVolumeTextBox.Text = config.MusicVolume.ToString();
 
-                // Sound On
+                // Suoni accesi
                 Audio_SoundOnCheckBox.Checked = config.bSoundOn;
 
-                // Music On
+                // Musica accesa
                 Audio_MusicOnCheckBox.Checked = config.bMusicOn;
             }
 
-            // ============= Assets ==============
+            // ============= File del gioco ==============
             Assets_RezArchivePathTextBox.Text = config.RezArchivePath;
             Assets_ZipArchivePathTextBox.Text = config.ZipArchivePath;
             Assets_SavesFilePathTextBox.Text = config.SavesFilePath;
@@ -296,7 +296,7 @@ namespace ClawLauncher
             XmlNode videoRoot = root.SelectSingleNode("Display");
             try
             {
-                // Resolution
+                // Risoluzione
                 if (!Video_ResolutionComboBox.SelectedItem.ToString().Contains("Custom"))
                 {
                     string resolutionStr = Video_ResolutionComboBox.SelectedItem.ToString();
@@ -308,17 +308,17 @@ namespace ClawLauncher
                     videoRoot.SelectSingleNode("Size").Attributes["height"].InnerText = heightStr;
                 }
 
-                // Scale
+                // Ingrandimento
                 float dummy = 0;
                 if (float.TryParse(Video_ScaleTextBox.Text, out dummy))
                 {
                     videoRoot.SelectSingleNode("Scale").InnerText = Video_ScaleTextBox.Text;
                 }
 
-                // Vertical Sync
+                // Sincronia verticale
                 videoRoot.SelectSingleNode("UseVerticalSync").InnerText = Video_VerticalSyncCheckBox.Checked.ToString().ToLower();
 
-                // Display Mode
+                // Finestra o schermo intero
                 string displayModeStr = Video_DisplayModeComboBox.SelectedItem.ToString();
                 if (displayModeStr.Equals("Windowed Fullscreen"))
                 {
@@ -328,7 +328,7 @@ namespace ClawLauncher
                     videoRoot.SelectSingleNode("Size").Attributes["width"].InnerText = Screen.PrimaryScreen.Bounds.Width.ToString();
                     videoRoot.SelectSingleNode("Size").Attributes["height"].InnerText = Screen.PrimaryScreen.Bounds.Height.ToString();
 
-                    // Custom resolution
+                    // Risoluzione scelta a mano
                     Video_ResolutionComboBox.SelectedItem =
                         Video_ResolutionComboBox.Items[Video_ResolutionComboBox.Items.Count - 1];
                 }
@@ -340,7 +340,7 @@ namespace ClawLauncher
                     videoRoot.SelectSingleNode("Size").Attributes["width"].InnerText = Screen.PrimaryScreen.Bounds.Width.ToString();
                     videoRoot.SelectSingleNode("Size").Attributes["height"].InnerText = Screen.PrimaryScreen.Bounds.Height.ToString();
 
-                    // Custom resolution
+                    // Risoluzione scelta a mano
                     Video_ResolutionComboBox.SelectedItem =
                         Video_ResolutionComboBox.Items[Video_ResolutionComboBox.Items.Count - 1];
                 }
@@ -359,7 +359,7 @@ namespace ClawLauncher
             XmlNode audioRoot = root.SelectSingleNode("Audio");
             try
             {
-                // Frequency
+                // Frequenza
                 string frequencyStr = Audio_FrequencyComboBox.SelectedItem.ToString();
                 if (frequencyStr.Equals("11025 Hz"))
                 {
@@ -374,19 +374,19 @@ namespace ClawLauncher
                     audioRoot.SelectSingleNode("Frequency").InnerText = "44100";
                 }
 
-                // Mixing Channels
+                // Suoni insieme
                 audioRoot.SelectSingleNode("MixingChannels").InnerText = Audio_MixingChannelsTextBox.Text;
 
-                // Sound Volume
+                // Volume dei suoni
                 audioRoot.SelectSingleNode("SoundVolume").InnerText = Audio_SoundVolumeTextBox.Text;
 
-                // Music Volume
+                // Volume della musica
                 audioRoot.SelectSingleNode("MusicVolume").InnerText = Audio_MusicVolumeTextBox.Text;
 
-                // Sound On
+                // Suoni accesi
                 audioRoot.SelectSingleNode("SoundOn").InnerText = Audio_SoundOnCheckBox.Checked.ToString().ToLower();
 
-                // Music On
+                // Musica accesa
                 audioRoot.SelectSingleNode("MusicOn").InnerText = Audio_MusicOnCheckBox.Checked.ToString().ToLower();
             }
             catch (Exception ex)
@@ -409,7 +409,7 @@ namespace ClawLauncher
             XmlNode audioRoot = root.SelectSingleNode("Audio");
             try
             {
-                // Frequency
+                // Frequenza
                 string frequencyStr = Audio_FrequencyComboBox.SelectedItem.ToString();
                 if (frequencyStr.Equals("11025 Hz"))
                 {
@@ -424,19 +424,19 @@ namespace ClawLauncher
                     audioRoot.SelectSingleNode("Frequency").InnerText = "44100";
                 }
 
-                // Mixing Channels
+                // Suoni insieme
                 audioRoot.SelectSingleNode("MixingChannels").InnerText = Audio_MixingChannelsTextBox.Text;
 
-                // Sound Volume
+                // Volume dei suoni
                 audioRoot.SelectSingleNode("SoundVolume").InnerText = Audio_SoundVolumeTextBox.Text;
 
-                // Music Volume
+                // Volume della musica
                 audioRoot.SelectSingleNode("MusicVolume").InnerText = Audio_MusicVolumeTextBox.Text;
 
-                // Sound On
+                // Suoni accesi
                 audioRoot.SelectSingleNode("SoundOn").InnerText = Audio_SoundOnCheckBox.Checked.ToString().ToLower();
 
-                // Music On
+                // Musica accesa
                 audioRoot.SelectSingleNode("MusicOn").InnerText = Audio_MusicOnCheckBox.Checked.ToString().ToLower();
             }
             catch (Exception ex)
@@ -455,20 +455,20 @@ namespace ClawLauncher
 
             XmlElement root = configDoc.DocumentElement;
 
-            // ============= Assets ==============
+            // ============= File del gioco ==============
             XmlNode assetsRoot = root.SelectSingleNode("Assets");
             try
             {
-                // REZ Archive
+                // Archivio REZ
                 assetsRoot.SelectSingleNode("RezArchive").InnerText = Assets_RezArchivePathTextBox.Text;
 
-                // ZIP Archive
+                // Archivio ZIP
                 assetsRoot.SelectSingleNode("CustomArchive").InnerText = Assets_ZipArchivePathTextBox.Text;
 
-                // Saves File
+                // File dei salvataggi
                 assetsRoot.SelectSingleNode("SavesFile").InnerText = Assets_SavesFilePathTextBox.Text;
 
-                // Resource Cache Size
+                // Memoria per le risorse
                 assetsRoot.SelectSingleNode("ResourceCacheSize").InnerText = Assets_ResCacheSizeTextBox.Text;
             }
             catch (Exception ex)
@@ -495,7 +495,7 @@ namespace ClawLauncher
             {
                 Video_ResolutionComboBox.Enabled = false;
 
-                // Custom resolution
+                // Risoluzione scelta a mano
                 Video_ResolutionComboBox.SelectedItem =
                     Video_ResolutionComboBox.Items[Video_ResolutionComboBox.Items.Count - 1];
             }

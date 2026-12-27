@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// Gap between two movies in CLAW.FEC is less than 1 KB, search a lot further to be safe
+// Tra due filmati in CLAW.FEC c'e' meno di 1 KB: per sicurezza si cerca molto piu' avanti
 static const size_t SEARCH_WINDOW_SIZE = 1024 * 1024;
 
 static bool SeekFile(FILE* pFile, uint64_t position)
@@ -27,7 +27,7 @@ static uint64_t GetFileSize(FILE* pFile)
 #endif
 }
 
-// Returns offset of first Smacker signature at or after searchStart within search window, or false
+// Trova dove comincia il prossimo filmato Smacker da searchStart in poi, falso se non c'e'
 static bool FindSmackerSignature(FILE* pFile, uint64_t searchStart, uint64_t fileSize, uint64_t& outOffset)
 {
     if (searchStart >= fileSize)
@@ -80,7 +80,7 @@ bool MovieArchive::Open(const std::string& filePath)
         }
         else
         {
-            // False positive
+            // Sembrava un filmato ma non lo e'
             searchStart = movieOffset + 1;
         }
     }

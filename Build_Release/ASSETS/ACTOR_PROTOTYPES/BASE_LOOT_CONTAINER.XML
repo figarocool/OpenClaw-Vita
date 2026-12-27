@@ -1,6 +1,6 @@
 <Actor Type="Base_LootContainer" ActorPrototypeName="ActorPrototype_BaseLootContainer">
 	<PositionComponent>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
 		<Position x="-1" y="-1" /> 
 	</PositionComponent>
 	<ActorRenderComponent>
@@ -20,13 +20,13 @@
 		</SpecialAnimation>
 	</AnimationComponent>
     <HealthComponent>
-        <!-- OVERRIDEN IN PROTOTYPE -->
+        <!-- LO CAMBIA OGNI MODELLO -->
         <Health>1</Health>
         <MaxHealth>1</MaxHealth>
     </HealthComponent>
     <LootComponent>
         <LootSoundChance>33</LootSoundChance>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
     </LootComponent>
     <DestroyableComponent>
         <DeleteOnDestruction>true</DeleteOnDestruction>

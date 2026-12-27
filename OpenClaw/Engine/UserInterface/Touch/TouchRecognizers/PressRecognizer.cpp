@@ -57,7 +57,7 @@ RecognizerState PressRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt
             }
 
             if (evt.timestamp - firstEvent.timestamp >= m_ThresholdTime) {
-                // time is out
+                // il tempo e' finito
                 m_Events[evt.fingerId] = std::make_pair(Touch_PressEvent{firstEvent}, EventState::DOWN_READY);
                 m_Candidates.erase(it);
                 return RecognizerStateByEventState(EventState::DOWN_READY);
@@ -106,7 +106,7 @@ void PressRecognizer::VOnUpdate() {
         const auto &fingerId = it->first;
         const auto &firstEvent = it->second;
         if (SDL_GetTicks() - firstEvent.timestamp > m_ThresholdTime) {
-            // time is out
+            // il tempo e' finito
             m_Events[fingerId] = std::make_pair(Touch_PressEvent{firstEvent}, EventState::DOWN_READY);
             it = m_Candidates.erase(it);
         } else {

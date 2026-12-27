@@ -39,20 +39,20 @@ bool ClawHumanView::VOnEvent(SDL_Event& event)
         return true;
     }
     
-    // Handle game specific events
+    // Eventi propri di questo gioco
     return false;
 }
 
 void ClawHumanView::VOnUpdate(uint32 msDiff)
 {
-    // Update engine, then game specific stuff
+    // Prima il motore, poi le cose proprie del gioco
     HumanView::VOnUpdate(msDiff);
 }
 
 // Prima che i personaggi si muovano, cosi' un tasto vale nello stesso fotogramma
 void ClawHumanView::VReadControls(uint32 msDiff)
 {
-    // Actor controller has higher priority
+    // I comandi del personaggio hanno la precedenza
     if (m_pActorController)
     {
         m_pActorController->OnUpdate(msDiff);
@@ -126,7 +126,7 @@ bool ClawHumanView::VLoadGameDelegate(TiXmlElement* pLevelXmlElem, LevelData* pL
 }
 
 //=====================================================================================================================
-// ClawHumanView: Private implementations
+// ClawHumanView: funzioni interne
 //=====================================================================================================================
 
 void ClawHumanView::RegisterAllDelegates()

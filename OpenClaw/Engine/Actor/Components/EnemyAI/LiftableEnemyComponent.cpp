@@ -91,7 +91,7 @@ void LiftableEnemyComponent::VPostInit()
 
     m_pHealthComponent->AddObserver(this);
 
-    // Early levels name the grab animation "lifted", later ones "lifted1"
+    // Nei primi livelli l'animazione si chiama "lifted", negli altri "lifted1"
     std::string liftedAnim = "lifted";
     std::string liftedAnim1 = "lifted1";
     std::string carriedAnim = "lifted2";
@@ -113,7 +113,7 @@ void LiftableEnemyComponent::VPostInit()
         m_ThrownAnimation = thrownAnim;
     }
 
-    // Enemies without full set of lift animations cannot be lifted
+    // Chi non ha tutte le animazioni non si puo' sollevare
     m_bHasLiftAnimations = !m_LiftedAnimation.empty() && !m_CarriedAnimation.empty() && !m_ThrownAnimation.empty();
 }
 
@@ -153,7 +153,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
     {
         m_bPendingLift = false;
 
-        // While carried the enemy does not take part in physics simulation, it just follows Claw
+        // Finche' e' in braccio non partecipa alla fisica: segue Claw
         m_pPhysics->VSetLinearSpeed(enemyId, Point(0, 0));
         m_pPhysics->VDeactivate(enemyId);
     }
@@ -184,7 +184,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
 
         m_pPhysics->VSetPosition(enemyId, m_CarryPosition);
         m_pPhysics->VActivate(enemyId);
-        // Restored when the enemy gets up, it can survive the throw
+        // Da rimettere a posto quando si rialza, perche' puo' sopravvivere al lancio
         m_SavedCollisionFilters = m_pPhysics->VGetCollisionFilters(enemyId);
         std::vector<std::pair<uint32_t, uint32_t>> thrownFilters = m_SavedCollisionFilters;
         for (auto& filter : thrownFilters)
@@ -192,12 +192,12 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
             const uint32_t clawFlags = CollisionFlag_Controller | CollisionFlag_InvisibleController;
             if ((filter.second & ~clawFlags) == 0)
             {
-                // Agro range sensors (they only look for Claw) must not sense anything during the flight
+                // Durante il volo i sensori che cercano Claw non devono sentire niente
                 filter.second = 0;
             }
             else
             {
-                // Body and hitbox behave like a projectile - other enemies' hitboxes react to it
+                // In volo vale come un proiettile, cosi' colpisce gli altri nemici
                 if (filter.first & CollisionFlag_DynamicActor)
                 {
                     filter.first = (filter.first & ~CollisionFlag_DynamicActor) | CollisionFlag_Bullet;
@@ -223,7 +223,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
         m_State = LiftableEnemyState_Thrown;
     }
 
-    // Enemies (and crates, kegs) the thrown enemy flies through lose its attack damage, it flies on
+    // Nemici, casse e barili attraversati perdono il danno del suo colpo e lui va avanti
     for (uint32 hitActorId : m_PendingHitActorIds)
     {
         StrongActorPtr pHitActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(hitActorId));
@@ -241,12 +241,12 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
         {
             m_bPendingWallHit = false;
 
-            // Hitting a wall stops the flight forward, the enemy falls down
+            // Contro un muro si ferma e cade giu'
             Point velocity = m_pPhysics->VGetVelocity(enemyId);
             m_pPhysics->VSetLinearSpeed(enemyId, Point(0, velocity.y > 0 ? velocity.y : 0));
         }
 
-        // Last low bounce may not even leave the ground (no new contact) - resting counts as landing
+        // L'ultimo rimbalzo puo' non staccarsi da terra: se e' fermo, e' atterrato
         if (m_BounceCount > 0 && !m_bPendingLanding)
         {
             Point velocity = m_pPhysics->VGetVelocity(enemyId);
@@ -270,7 +270,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
 
             if (m_BounceCount <= m_MaxBounces)
             {
-                // Bounce off the ground with 1/3 of the speed
+                // Rimbalza con un terzo della velocita'
                 Point bounceSpeed(
                     m_LandingVelocity.x * m_BounceSpeedFactor,
                     -1.0 * fabs(m_LandingVelocity.y) * m_BounceSpeedFactor);
@@ -278,7 +278,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
             }
             else
             {
-                // Stop and lie on the ground for a while
+                // Si ferma e resta a terra per un po'
                 m_pPhysics->VSetLinearSpeed(enemyId, Point(0, 0));
                 m_PauseTimeLeft = m_PauseTime;
                 m_State = LiftableEnemyState_Paused;
@@ -286,7 +286,7 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
         }
         else if (m_BounceCount == 0)
         {
-            // Still in the air long after the throw - it fell off somewhere
+            // Ancora in aria molto dopo il lancio: e' caduto chissa' dove
             m_FlyTime += msDiff;
             if (m_FlyTime > m_MaxFlyTime)
             {
@@ -317,7 +317,7 @@ void LiftableEnemyComponent::Recover()
     const uint32 enemyId = m_pOwner->GetGUID();
     Point position = m_pOwner->GetPositionComponent()->GetPosition();
 
-    // Enemy is a regular enemy again ...
+    // Torna un nemico normale...
     m_pPhysics->VSetCollisionFilters(enemyId, m_SavedCollisionFilters);
     m_pOwner->GetPhysicsComponent()->RestoreGravityScale();
 
@@ -404,7 +404,7 @@ void LiftableEnemyComponent::VOnLifted(int carrierActorId)
     m_State = LiftableEnemyState_Carried;
     m_bPendingLift = true;
 
-    // AI has to stop immediately - no attacking Claw while being grabbed
+    // Smette subito di pensare: non deve colpire Claw mentre viene preso
     m_pEnemyAIComponent->SetLifted(true);
     if (EnemyBrain* pBrain = m_pEnemyAIComponent->GetBrain())
     {
@@ -454,7 +454,7 @@ void LiftableEnemyComponent::VOnDropped(double speedX)
 
 bool LiftableEnemyComponent::VIsImpactFixture(FixtureType fixtureType) const
 {
-    // Only the body, not the agro range sensors
+    // Solo il corpo, non i sensori che cercano Claw
     return fixtureType == FixtureType_EnemyAI;
 }
 

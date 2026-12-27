@@ -5,9 +5,9 @@
 #include "../ResourceMgr.h"
 
 //=================================================================================================
-// class PngResourceExtraData
+// PngResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Immagine letta da un file PNG
 //
 
 void PngResourceExtraData::LoadImage(char* rawBuffer, uint32 size)
@@ -19,9 +19,9 @@ void PngResourceExtraData::LoadImage(char* rawBuffer, uint32 size)
 }
 
 //=================================================================================================
-// class PngResourceLoader
+// PngResourceLoader
 //
-//     This class implements the IResourceLoader interface with PNG file loading
+//     Carica le immagini PNG
 //
 
 shared_ptr<Image> PngResourceLoader::LoadAndReturnImage(const char* resourceString)

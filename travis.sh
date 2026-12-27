@@ -52,7 +52,7 @@ build() {
 
     case "$PLATFORM" in
         windows)
-            # TODO: MSBuild.exe command not found. Why???
+            # TODO: non trova MSBuild.exe, da capire perche'
             "/C/Program Files (x86)/Microsoft Visual Studio/2017/BuildTools/MSBuild/15.0/Bin/MSBuild.exe" OpenClaw.sln //p:Configuration=Debug //p:Platform="Win32"
             ;;
         *)

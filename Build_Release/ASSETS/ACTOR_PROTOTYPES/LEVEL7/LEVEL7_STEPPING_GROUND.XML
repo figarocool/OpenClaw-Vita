@@ -1,6 +1,6 @@
 <Actor Type="Level7_SteppingGround" Parent="ActorPrototype_BaseSteppingGround" ActorPrototypeName="ActorPrototype_Level7_SteppingGround">
 	<PositionComponent>
-		<!-- DEFINED IN CODE -->
+		<!-- LO DECIDE IL CODICE -->
 		<Position x="-1" y="-1" /> 
 	</PositionComponent>
 	<ActorRenderComponent>

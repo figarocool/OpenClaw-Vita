@@ -4,15 +4,15 @@
 #include <vector>
 #include <string>
 
-#define MAX_DIGITS_IN_INT 12  // max number of digits in an int (-2147483647 = 11 digits, +1 for the '\0')
+#define MAX_DIGITS_IN_INT 12  // cifre di un int al massimo (-2147483647 sono 11, piu' lo zero finale)
 
-// Removes leading white space
+// Toglie gli spazi all'inizio
 extern void TrimLeft(std::string &s);
 
-// Counts the number of lines in a block of text
+// Conta le righe di un testo
 extern int CountLines(const std::wstring &s);
 
-// Does a classic * & ? pattern match on a file name - this is case sensitive!
+// Confronta un nome con un modello con * e ? - maiuscole e minuscole contano!
 extern bool WildcardMatch(const char *pat, const char *str);
 
 extern std::string ToStr(int num, int base = 10);
@@ -25,11 +25,11 @@ extern std::string ToStr(char* val);
 extern std::string ToStr(const char* val);
 extern std::string ToStr(std::string str);
 
-// Splits a string by the delimeter into a vector of strings.  For example, say you have the following string:
+// Divide un testo a ogni separatore. Per esempio, con
 // std::string test("one,two,three");
-// You could call Split() like this:
+// la chiamata
 // Split(test, outVec, ',');
-// outVec will have the following values:
+// mette in outVec:
 // "one", "two", "three"
 void Split(const std::string& str, std::vector<std::string>& vec, char delimiter);
 

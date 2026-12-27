@@ -15,7 +15,7 @@ uint32_t ProcessMgr::UpdateProcesses(uint32_t msDiff)
     {
         StrongProcessPtr currentProcess = (*processIter);
 
-        // Save the iterator and increment the old one in case we need to remove this process from the list
+        // Tiene da parte l'iteratore e va avanti: forse questo processo va tolto
         ProcessList::iterator currentIter = processIter;
         ++processIter;
 
@@ -31,7 +31,7 @@ uint32_t ProcessMgr::UpdateProcesses(uint32_t msDiff)
 
         if (currentProcess->IsDead())
         {
-            // Run appropriate exit function
+            // Chiama la funzione di chiusura giusta
             switch (currentProcess->GetState())
             {
                 case Process::SUCCEEDED:
@@ -66,7 +66,7 @@ uint32_t ProcessMgr::UpdateProcesses(uint32_t msDiff)
                 }
             }
 
-            // Remove the process and destroy it
+            // Toglie il processo e lo distrugge
             _processList.erase(currentIter);
         }
     }

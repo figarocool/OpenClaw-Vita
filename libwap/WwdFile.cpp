@@ -24,13 +24,13 @@ static void ReadPlaneTiles(WwdPlane* plane, InputStream& inputStream)
 
     if (plane->tilesCount > 0)
     {
-        // Allocate space for plane's tiles
+        // Prende la memoria per le caselle del piano
         plane->tiles = new int32_t[plane->tilesCount];
 
-        // Move cursor to plane's tiles beginning
+        // Va dove cominciano le caselle
         inputStream.seek(plane->properties.tilesOffset);
 
-        // Read plane's tiles
+        // Legge le caselle
         for (i = 0; i < plane->tilesCount; i++)
         {
             inputStream.read(plane->tiles[i]);
@@ -44,15 +44,15 @@ static void ReadPlaneImageSets(WwdPlane* plane, InputStream& inputStream)
 
     if (plane->imageSetsCount > 0)
     {
-        // Allocate space for plane's image sets
+        // Prende la memoria per i gruppi di immagini
         plane->imageSets = new char*[plane->imageSetsCount];
 
-        // Move cursor to plane's image sets beginning
+        // Va dove cominciano i gruppi di immagini
         inputStream.seek(plane->properties.imageSetsOffset);
 
         for (i = 0; i < plane->imageSetsCount; i++)
         {
-            // Allocate and set read null terminated string
+            // Legge un testo che finisce con uno zero
             plane->imageSets[i] = ReadNullTerminatedString(inputStream);
         }
     }
@@ -64,10 +64,10 @@ static void ReadPlaneObjects(WwdPlane* plane, InputStream& inputStream)
 
     if (plane->objectsCount > 0)
     {
-        // Allocate space for plane's objects
+        // Prende la memoria per gli oggetti
         plane->objects = new WwdObject[plane->objectsCount];
 
-        // move cursor to plane's objects beginning
+        // va dove cominciano gli oggetti
         inputStream.seek(plane->properties.objectsOffset);
 
         for (i = 0; i < plane->objectsCount; i++)
@@ -141,21 +141,21 @@ static void ReadPlanes(WapWwd* wapWwd, InputStream& inputStream)
 {
     uint32_t i;
 
-    // Allocate space for WWD planes
+    // Prende la memoria per i piani
     wapWwd->planes = new WwdPlane[wapWwd->planesCount];
 
-    // Move cursor to WWD planes beginning
+    // Va dove cominciano i piani
     inputStream.seek(wapWwd->properties.planesOffset);
 
-    // Read WWD planes
+    // Legge i piani
     for (i = 0; i < wapWwd->planesCount; i++)
     {
-        // Set default values
+        // Mette i valori di partenza
         wapWwd->planes[i] = { 0 };
 
-        /********************** PLANE'S PROPERTIES **********************/
+        /********************** DATI DEL PIANO **********************/
 
-        // Read plane's properties
+        // Legge i dati del piano
         inputStream.read(wapWwd->planes[i].properties.signature,
             wapWwd->planes[i].properties.null0,
             wapWwd->planes[i].properties.flags,
@@ -182,24 +182,24 @@ static void ReadPlanes(WapWwd* wapWwd, InputStream& inputStream)
             wapWwd->planes[i].properties.null5,
             wapWwd->planes[i].properties.null6);
 
-        // Data duplication for sanity reasons
+        // Ripetuto, per comodita'
         wapWwd->planes[i].tilesCount = wapWwd->planes[i].properties.tilesOnAxisX * wapWwd->planes[i].properties.tilesOnAxisY;
         wapWwd->planes[i].imageSetsCount = wapWwd->planes[i].properties.imageSetsCount;
         wapWwd->planes[i].objectsCount = wapWwd->planes[i].properties.objectsCount;
     }
 
-    // Read plane tiles, image sets and objects
+    // Legge caselle, gruppi di immagini e oggetti
     for (i = 0; i < wapWwd->planesCount; i++)
     {
-        /********************** PLANE'S TILES **********************/
+        /********************** CASELLE DEL PIANO **********************/
 
         ReadPlaneTiles(&(wapWwd->planes[i]), inputStream);
 
-        /********************** PLANE'S IMAGE SETS **********************/
+        /********************** GRUPPI DI IMMAGINI DEL PIANO **********************/
 
         ReadPlaneImageSets(&(wapWwd->planes[i]), inputStream);
 
-        /********************** PLANE'S OBJECTS **********************/
+        /********************** OGGETTI DEL PIANO **********************/
 
         ReadPlaneObjects(&(wapWwd->planes[i]), inputStream);
     }
@@ -209,13 +209,13 @@ void ReadTileDescriptions(WapWwd* wapWwd, InputStream& inputStream)
 {
     uint32_t i;
 
-    // Move cursor to WWD tile descriptions beginning
+    // Va dove cominciano le descrizioni delle caselle
     inputStream.seek(wapWwd->properties.tileDescriptionsOffset);
 
-    // Read count of tile descriptions along with junk values
+    // Legge quante sono, insieme a valori che non servono
     inputStream.read(32, 0, wapWwd->tileDescriptionsCount, 0, 0, 0, 0, 0);
 
-    // Allocate space for WWD tile descriptions
+    // Prende la memoria per le descrizioni
     wapWwd->tileDescriptions = new WwdTileDescription[wapWwd->tileDescriptionsCount];
 
     for (i = 0; i < wapWwd->tileDescriptionsCount; i++)
@@ -248,17 +248,17 @@ WapWwd* WAP_TryWwdLoadFromImpl(char* data, uint32_t length)
         return NULL;
     }
 
-    /********************** WWD HEADER/PROPERTIES **********************/
+    /********************** INTESTAZIONE DEL FILE WWD **********************/
 
     wapWwd = new WapWwd;
 
-    // Set default values
+    // Mette i valori di partenza
     (*wapWwd) = { 0 };
 
     InputStream wwdFileStream(data, length);
     wwdFileStream.read(wapWwd->properties.wwdSignature);
-    // Signature holds WWD header size, if size doesnt match then it is not
-    // supported WWD file
+    // Il primo valore e' la lunghezza dell'intestazione: se non torna
+    // il file non si puo' leggere
     if (wapWwd->properties.wwdSignature != EXPECTED_HEADER_SIZE)
     {
         delete wapWwd;
@@ -293,40 +293,40 @@ WapWwd* WAP_TryWwdLoadFromImpl(char* data, uint32_t length)
         wapWwd->properties.prefix3,
         wapWwd->properties.prefix4);
 
-    // Data duplication for sanity reasons
+    // Ripetuto, per comodita'
     wapWwd->planesCount = wapWwd->properties.numPlanes;
 
-    // Compressed WWD file payload info
+    // Livello compresso
     const char* compressedMainBlock = data + wapWwd->properties.planesOffset;
     size_t compressedMainBlockSize = length - wapWwd->properties.planesOffset;
 
-    // Uncompressed WWD file payload info
+    // Livello non compresso
     std::vector<char> decompressedMainBlockVector(wapWwd->properties.planesOffset + wapWwd->properties.mainBlockLength);
     memcpy(decompressedMainBlockVector.data(), data, wapWwd->properties.planesOffset);
     char* decompressedMainBlock = decompressedMainBlockVector.data() + wapWwd->properties.planesOffset;
 
-    // Inflate compressed WWD file payload
+    // Scompatta il livello
     int32_t ret = uncompress((Bytef*)decompressedMainBlock, (uLong*)(&(wapWwd->properties.mainBlockLength)),
         (Bytef*)compressedMainBlock, compressedMainBlockSize);
-    // Check if inflation succeeded, if not, free allocated resources and return NULL
+    // Se non ci riesce libera tutto e restituisce NULL
     if (ret != Z_OK)
     {
         delete wapWwd;
         return NULL;
     }
 
-    // Create new file stream from inflated WWD file payload
+    // Legge dai dati scompattati come se fossero un file
     InputStream wwdFileStreamInflated(decompressedMainBlockVector.data(), decompressedMainBlockVector.size());
 
     /**************************************************************************************/
-    /***************************** READ LEVEL INFORMATIONS ********************************/
+    /***************************** LETTURA DEL LIVELLO ********************************/
     /**************************************************************************************/
 
-    /********************** WWD PLANES **********************/
+    /********************** PIANI **********************/
 
     ReadPlanes(wapWwd, wwdFileStreamInflated);
 
-    /********************** WWD TILE DESCRIPTIONS **********************/
+    /********************** DESCRIZIONI DELLE CASELLE **********************/
 
     ReadTileDescriptions(wapWwd, wwdFileStreamInflated);
 
@@ -355,7 +355,7 @@ WapWwd* WAP_WwdLoadFromFile(char* wwdFilePath)
         return NULL;
     }
 
-    // Read whole file
+    // Legge tutto il file
     std::vector<char> wwdFileContents((std::istreambuf_iterator<char>(wwdFileStream)), std::istreambuf_iterator<char>());
     if (!wwdFileStream.good())
     {
@@ -367,7 +367,7 @@ WapWwd* WAP_WwdLoadFromFile(char* wwdFilePath)
 
 WapWwd* WAP_WwdLoadFromRezFile(RezFile* rezFile)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if (rezFile == NULL)
     {
         return NULL;
@@ -384,7 +384,7 @@ WapWwd* WAP_WwdLoadFromRezFile(RezFile* rezFile)
 
 WapWwd* WAP_WwdLoadFromRezArchive(RezArchive* rezArchive, const char* wwdFilePath)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if ((rezArchive == NULL) || (wwdFilePath == NULL))
     {
         return NULL;
@@ -403,12 +403,12 @@ RezDirectory* FindRezSubDirectory(RezDirectory* rezDirectory, char* searchedName
 {
     uint32_t i;
     RezDirectory* searchedDirectory = NULL;
-    // Check for validity
+    // Controlla che sia valido
     if (rezDirectory == NULL || rezDirectory->directoryContents == NULL)
     {
         return NULL;
     }
-    // Find folder according to levelName
+    // Cerca la cartella del livello
     for (i = 0; i < rezDirectory->directoryContents->rezDirectoriesCount; i++)
     {
         if (strcmp(searchedName, rezDirectory->directoryContents->rezDirectories[i]->name) == 0)
@@ -425,13 +425,13 @@ RezFile* FindRezFile(RezDirectory* rezDirectory, char* name, char* extension)
 {
     uint32_t i;
     RezFile* searchedRezFile = NULL;
-    // Check for validity
+    // Controlla che sia valido
     if (rezDirectory == NULL || rezDirectory->directoryContents == NULL)
     {
         return NULL;
     }
 
-    // Find folder according to levelName
+    // Cerca la cartella del livello
     for (i = 0; i < rezDirectory->directoryContents->rezFilesCount; i++)
     {
         if ((strcmp(name, rezDirectory->directoryContents->rezFiles[i]->name) == 0) &&
@@ -445,33 +445,33 @@ RezFile* FindRezFile(RezDirectory* rezDirectory, char* name, char* extension)
     return searchedRezFile;
 }
 
-// Valgrind - "All heap blocks were freed -- no leaks are possible"
+// Provato con Valgrind: tutta la memoria viene liberata
 void WAP_WwdDestroy(WapWwd* wapWwd)
 {
     uint32_t i;
 
-    // Check for sanity
+    // Controllo di sicurezza
     if (wapWwd == NULL)
     {
         return;
     }
 
-    // Delete planes
+    // Libera i piani
     for (i = 0; i < wapWwd->planesCount; i++)
     {
         uint32_t j;
 
-        // Delete plane's image sets
+        // Libera i gruppi di immagini
         for (j = 0; j < wapWwd->planes[i].imageSetsCount; j++)
         {
             delete[] wapWwd->planes[i].imageSets[j];
         }
         delete[] wapWwd->planes[i].imageSets;
 
-        // Delete plane's tiles
+        // Libera le caselle
         delete[] wapWwd->planes[i].tiles;
 
-        // Delete plane's object names
+        // Libera i nomi degli oggetti
         for (j = 0; j < wapWwd->planes[i].objectsCount; j++)
         {
             delete[] wapWwd->planes[i].objects[j].name;
@@ -480,16 +480,16 @@ void WAP_WwdDestroy(WapWwd* wapWwd)
             delete[] wapWwd->planes[i].objects[j].sound;
         }
 
-        // Delete plane's objects
+        // Libera gli oggetti
         delete[] wapWwd->planes[i].objects;
     }
-    // Delete planes itselves
+    // Libera i piani veri e propri
     delete[] wapWwd->planes;
 
-    // Delete tile descriptions
+    // Libera le descrizioni delle caselle
     delete[] wapWwd->tileDescriptions;
 
-    // Delete WAP_WWD
+    // Libera WAP_WWD
     delete wapWwd;
     wapWwd = NULL;
 }

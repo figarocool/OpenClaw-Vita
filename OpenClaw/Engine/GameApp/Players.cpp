@@ -136,9 +136,9 @@ namespace Players
                 pSaves->InitializeNewPlayer();
                 return true;
             }
-            /* A saves file truncated by a crash or a power cut must not brick
-             * the core: rebuild the default level saves and keep booting. The
-             * stored progress is unrecoverable anyway. */
+            /* Un file dei salvataggi troncato (corrente mancata o chiusura improvvisa)
+             * non deve bloccare il gioco: si rifanno i salvataggi di partenza.
+             * Quello che c'era dentro e' comunque perso. */
             LOG_ERROR("Error while loading " + path + ": " + std::string(document.ErrorDesc()) + " - rebuilding default saves");
             pSaves->InitializeWithAllLevels();
             return true;

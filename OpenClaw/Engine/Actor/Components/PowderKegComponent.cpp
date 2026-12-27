@@ -68,7 +68,7 @@ void PowderKegComponent::VPostInit()
 
     m_pHealthComponent->AddObserver(this);
 
-    // Idle keg is the first frame of its explode animation
+    // Il barile fermo e' la prima immagine del suo scoppio
     m_pAnimationComponent->SetAnimation("explode");
     m_pAnimationComponent->PauseAnimation();
 }
@@ -119,7 +119,7 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
     {
         m_bPendingLift = false;
 
-        // While carried the keg does not take part in physics simulation, it just follows Claw
+        // Finche' e' in braccio non partecipa alla fisica: segue Claw
         m_pPhysics->VDeactivate(kegId);
     }
 
@@ -143,7 +143,7 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
         StartFlight(Point(m_DropSpeedX, 0));
     }
 
-    // Enemies (and crates, kegs) hit by the flying keg take its damage, the keg flies on
+    // Nemici, casse e barili colpiti in volo si feriscono e il barile va avanti
     for (uint32 hitActorId : m_PendingHitActorIds)
     {
         StrongActorPtr pHitActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(hitActorId));
@@ -168,8 +168,8 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
     {
         m_bPendingExplode = false;
 
-        // Reuses standard keg destruction: DestroyableComponent plays explode animation
-        // and sound, ExplodeableComponent spawns the area damage
+        // Lo distrugge nel solito modo: DestroyableComponent fa animazione e suono,
+        // ExplodeableComponent crea il danno intorno
         m_pHealthComponent->AddHealth(
             -1 * (m_pHealthComponent->GetHealth() + 1),
             DamageType_Explosion,
@@ -263,7 +263,7 @@ void PowderKegComponent::VOnThrownImpact(Actor* pOtherActor, bool bLanded, const
         return;
     }
 
-    // Explodes when it hits the level
+    // Scoppia quando urta il livello
     m_bPendingExplode = true;
 }
 
@@ -274,7 +274,7 @@ void PowderKegComponent::StartFlight(const Point& speed)
     ApplyCarryPosition();
     SetFlightBody();
     m_pPhysics->VActivate(kegId);
-    // Thrown keg behaves like a projectile - enemies' hitboxes react to it
+    // Il barile lanciato vale come un proiettile, cosi' colpisce i nemici
     m_pPhysics->VChangeCollisionFlag(kegId, CollisionFlag_PowderKeg, CollisionFlag_Bullet);
     m_pPhysics->VSetCollisionMask(kegId,
         CollisionFlag_Solid |
@@ -359,6 +359,6 @@ void PowderKegComponent::PutOnFloor()
 
 void PowderKegComponent::ApplyCarryPosition()
 {
-    // Physics sync then moves the actor and its scene node to the new body position
+    // Poi la fisica sposta l'attore e la sua immagine nel punto nuovo
     m_pPhysics->VSetPosition(m_pOwner->GetGUID(), m_CarryPosition);
 }

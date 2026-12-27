@@ -22,7 +22,7 @@ public:
     virtual void VUpdate(uint32 msDiff) override;
 
 private:
-    // XML Data
+    // Dati letti dall'XML
     TimedCycle m_Cycle;
     std::string m_ActivateSound;
     std::string m_DeactivateSound;
@@ -31,7 +31,7 @@ private:
 
     void PlayMoveSound(const std::string& soundPath);
 
-    // Internal state
+    // Stato interno
     State m_State;
     FrameRunner m_Frames;
     // Dove punge, attorno alla sua posizione

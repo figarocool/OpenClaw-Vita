@@ -15,7 +15,7 @@
 
 //=====================================================================================================================
 //
-// BossStagerTriggerComponent Implementation
+// BossStagerTriggerComponent
 //
 //=====================================================================================================================
 
@@ -84,7 +84,7 @@ void BossStagerTriggerComponent::VPostInit()
 
 TiXmlElement* BossStagerTriggerComponent::VGenerateXml()
 {
-    // TODO: Implement
+    // TODO: da scrivere
     return NULL;
 }
 
@@ -260,7 +260,7 @@ void BossStagerTriggerComponent::VUpdate(uint32 msDiff)
 
 void BossStagerTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedThis, FixtureType triggerType)
 {
-    // Boss staging already commenced
+    // L'entrata del boss e' gia' cominciata
     if (m_bActivated)
     {
         return;
@@ -276,7 +276,7 @@ void BossStagerTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedTh
 
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Entered_Boss_Area(m_ActorWhoEnteredId, INVALID_ACTOR_ID)));
 
-    // We already died to the boss at least once
+    // Contro questo boss si e' gia' perso almeno una volta
     if (m_State == BossStagerState_Done)
     {
         m_bStartFight = true;
@@ -314,7 +314,7 @@ void BossStagerTriggerComponent::BossFightEndedDelegate(IEventDataPtr pEvent)
     }
 }
 
-// Hack - no easy way to clear contact list, I need to force boss stager to go through its logic
+// I contatti non si possono azzerare facilmente: si fa ripartire tutto il controllo
 void BossStagerTriggerComponent::ClawRespawnedDelegate(IEventDataPtr pEvent)
 {
     shared_ptr<EventData_Claw_Respawned> pCastEventData =
@@ -322,7 +322,7 @@ void BossStagerTriggerComponent::ClawRespawnedDelegate(IEventDataPtr pEvent)
 
     if (m_State == BossStagerState_Done && m_bBossAlreadyMet)
     {
-        // Make sure it is Claw
+        // Controlla che sia Claw
         StrongActorPtr pClawActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(pCastEventData->GetActorId()));
         assert(pClawActor != nullptr);
 

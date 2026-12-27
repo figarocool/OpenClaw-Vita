@@ -14,7 +14,7 @@ bool SetPointIfDefined(Point* pDest, TiXmlElement* pElem, const char* elemAttrNa
     return false;
 }
 
-// pathToNode in format: elem1.elem2.elem3
+// pathToNode e' scritto cosi': elem1.elem2.elem3
 TiXmlElement* GetTiXmlElementFromPath(TiXmlElement* pRootElem, const std::string& pathToNode)
 {
     assert(pRootElem != NULL);
@@ -30,7 +30,7 @@ TiXmlElement* GetTiXmlElementFromPath(TiXmlElement* pRootElem, const std::string
         return NULL;
     }
 
-    // Check for root element here
+    // Qui controlla la radice
     if (std::string(pRootElem->Value()) != nodes[0])
     {
         return NULL;

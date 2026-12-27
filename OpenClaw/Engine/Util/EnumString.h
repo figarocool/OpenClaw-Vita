@@ -1,5 +1,5 @@
 
-//  EnumString - A utility to provide stringizing support for C++ enums
+//  EnumString - da valori enum a testo e ritorno
 //  Author: Francis Xavier Joseph Pulikotil
 //
 //  This code is free software: you can do whatever you want with it,
@@ -12,16 +12,16 @@
 #ifndef ENUMSTRING_HEADER
 #define ENUMSTRING_HEADER
 
-/* Usage example
+/* Esempio
 
-// WeekEnd enumeration
+L'elenco WeekEnd
 enum WeekEnd
 {
 Sunday = 1,
 Saturday = 7
 };
 
-// String support for WeekEnd
+I testi di WeekEnd
 Begin_Enum_String( WeekEnd )
 {
 Enum_String( Sunday );
@@ -29,21 +29,21 @@ Enum_String( Saturday );
 }
 End_Enum_String;
 
-// Convert from WeekEnd to string
+Da WeekEnd a testo
 const std::string &str = EnumString<WeekEnd>::From( Saturday );
-// str should now be "Saturday"
+ora str e' "Saturday"
 
-// Convert from string to WeekEnd
+Da testo a WeekEnd
 WeekEnd w;
 EnumString<WeekEnd>::To( w, "Sunday" );
-// w should now be Sunday
+ora w e' Sunday
 */
 
 #include <string>
 #include <map>
 #include <cassert>
 
-// Helper macros
+// Macro di aiuto
 
 #define Begin_Enum_String(EnumerationName)                                      \
     template <> struct EnumString<EnumerationName> :                            \
@@ -59,62 +59,62 @@ EnumString<WeekEnd>::To( w, "Sunday" );
 #define End_Enum_String                                                         \
     }
 
-// The EnumString base class
+// Classe base di EnumString
 template <class DerivedType, class EnumType>
 class EnumStringBase
 {
-    // Types
+    // Tipi
 protected:
     typedef std::map<std::string, EnumType> AssocMap;
 
 protected:
-    // Constructor / Destructor
+    // Costruttore e distruttore
     explicit EnumStringBase();
     ~EnumStringBase();
 
 private:
-    // Copy Constructor / Assignment Operator
+    // Copia e assegnazione
     EnumStringBase(const EnumStringBase &);
     const EnumStringBase &operator =(const EnumStringBase &);
 
-    // Functions
+    // Funzioni
 private:
     static AssocMap &GetMap();
 
 protected:
-    // Use this helper function to register each enumerator
-    // and its string representation.
+    // Registra un valore
+    // e il suo testo.
     static void RegisterEnumerator(const EnumType e, const std::string &eStr);
 
 public:
-    // Converts from an enumerator to a string.
-    // Returns an empty string if the enumerator was not registered.
+    // Da valore a testo.
+    // Testo vuoto se il valore non e' registrato.
     static const std::string &From(const EnumType e);
 
-    // Converts from a string to an enumerator.
-    // Returns true if the conversion is successful; false otherwise.
+    // Da testo a valore.
+    // Vero se ci riesce, falso altrimenti.
     static const bool To(EnumType &e, const std::string &str);
 };
 
-// The EnumString class
-// Note: Specialize this class for each enumeration, and implement
-//       the RegisterEnumerators() function.
+// EnumString
+// Ogni elenco ha la sua versione di questa classe,
+//       con la propria RegisterEnumerators().
 template <class EnumType>
 struct EnumString : public EnumStringBase< EnumString<EnumType>, EnumType >
 {
     static void RegisterEnumerators();
 };
 
-// Function definitions
+// Funzioni
 
 template <class D, class E>
 typename EnumStringBase<D, E>::AssocMap &EnumStringBase<D, E>::GetMap()
 {
-    // A static map of associations from strings to enumerators
+    // Dal testo al valore
     static AssocMap assocMap;
     static bool     bFirstAccess = true;
 
-    // If this is the first time we're accessing the map, then populate it.
+    // La prima volta l'elenco va riempito.
     if (bFirstAccess)
     {
         bFirstAccess = false;
@@ -130,39 +130,39 @@ void EnumStringBase<D, E>::RegisterEnumerator(const E e, const std::string &eStr
 {
     const bool bRegistered = GetMap().insert(typename AssocMap::value_type(eStr, e)).second;
     assert(bRegistered);
-    (void)sizeof(bRegistered); // This is to avoid the pesky 'unused variable' warning in Release Builds.
+    (void)sizeof(bRegistered); // Evita l'avviso di variabile non usata nella versione finale.
 }
 
 template <class D, class E>
 const std::string &EnumStringBase<D, E>::From(const E e)
 {
-    for (;;) // Code block
+    for (;;) // Blocco di codice
     {
-        // Search for the enumerator in our map
+        // Cerca il valore nell'elenco
         typename AssocMap::const_iterator i;
         for (i = GetMap().begin(); i != GetMap().end(); ++i)
         if ((*i).second == e)
             break;
 
-        // If we didn't find it, we can't do this conversion
+        // Se non c'e' non si puo' convertire
         if (i == GetMap().end())
             break;
 
-        // Keep searching and see if we find another one with the same value
+        // Guarda se ce n'e' un altro con lo stesso valore
         typename AssocMap::const_iterator j(i);
         for (++j; j != GetMap().end(); ++j)
         if ((*j).second == e)
             break;
 
-        // If we found another one with the same value, we can't do this conversion
+        // Se ce n'e' un altro uguale non si sa quale scegliere
         if (j != GetMap().end())
             break;
 
-        // We found exactly one string which matches the required enumerator
+        // Un solo testo corrisponde al valore
         return (*i).first;
     }
 
-    // We couldn't do this conversion; return an empty string.
+    // Non si puo' convertire: testo vuoto.
     static const std::string dummy;
     return dummy;
 }
@@ -170,17 +170,17 @@ const std::string &EnumStringBase<D, E>::From(const E e)
 template <class D, class E>
 const bool EnumStringBase<D, E>::To(E &e, const std::string &str)
 {
-    // Search for the string in our map.
+    // Cerca il testo nell'elenco.
     const typename AssocMap::const_iterator itr(GetMap().find(str));
 
-    // If we have it, then return the associated enumerator.
+    // Se c'e' restituisce il suo valore.
     if (itr != GetMap().end())
     {
         e = (*itr).second;
         return true;
     }
 
-    // We don't have it; the conversion failed.
+    // Non c'e': non si puo' convertire.
     return false;
 }
 

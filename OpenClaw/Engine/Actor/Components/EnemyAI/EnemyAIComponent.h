@@ -54,7 +54,7 @@ public:
 
     BaseEnemyAIStateComponent* GetCurrentState();
 
-    // While lifted by Claw the enemy does not think at all, no state can be entered
+    // Quando Claw lo tiene in alto il nemico non pensa: non entra in nessuno stato
     void SetLifted(bool bLifted);
     bool IsLifted() const { return m_bLifted; }
     bool IsDead() const { return m_bDead; }

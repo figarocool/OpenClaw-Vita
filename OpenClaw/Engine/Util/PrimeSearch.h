@@ -2,7 +2,7 @@
 #define __PRIME_SEARCH_H__
 
 //========================================================================
-// PrimeSearch.h -  traverse a known set of items randomly only once
+// PrimeSearch.h -  passa una volta sola, in ordine sparso, su un insieme di elementi
 //
 // (c) Copyright 2012 Michael L. McShaffry and David Graham
 //
@@ -22,13 +22,12 @@
 //========================================================================
 
 /******************************************************************
-This class enables you to visit each and every member of an array
-exactly once in an apparently random order.
+Passa una volta sola da ogni elemento di un vettore, in un ordine
+che sembra casuale.
 
-An application of this algorithim would be a good pixel fade in/fade out
-where each pixel of the frame buffer was set to black one at a time.
+Serve per esempio a oscurare lo schermo un punto alla volta.
 
-Here's how you would implement a pixel fade using this class:
+Ecco come si farebbe:
 
 void FadeToBlack(Screen *screen)
 {
@@ -48,14 +47,13 @@ int y = h / p;
 
 screen.SetPixel(x, y, BLACK);
 
-// of course, you wouldn't blit every pixel change.
+// in un gioco vero non si ridisegna a ogni punto
 screen.Blit();
 }
 }
 
 
-NOTE: If you want the search to start over at the beginning again -
-you must call the Restart() method, OR call GetNext(true).
+Per ricominciare dall'inizio si chiama Restart() oppure GetNext(true).
 
 ********************************************************************/
 

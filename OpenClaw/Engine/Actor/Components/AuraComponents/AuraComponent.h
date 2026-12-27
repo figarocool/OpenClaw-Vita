@@ -4,12 +4,12 @@
 #include "../../ActorComponent.h"
 
 //=====================================================================================================================
-// BaseAuraComponent - base class for derived pickup components
+// BaseAuraComponent - base delle zone che hanno effetto su chi ci entra
 //
-// Note: Actor with this component has to provide AuraFixture in its physics body (sensor)
+// L'attore deve avere un sensore AuraFixture nel suo corpo
 //=====================================================================================================================
 
-// Each pulse is unique for each actor
+// Ogni attore ha il suo ritmo
 struct PulseInfo
 {
     PulseInfo()
@@ -54,7 +54,7 @@ protected:
     virtual bool VDelegateInit(TiXmlElement* data) { return true; }
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) { };
 
-    // XML Data members
+    // Dati letti dall'XML
     bool m_bIsPulsating;
     bool m_bIsGroupPulse;
     bool m_bApplyAuraOnEnter;
@@ -62,7 +62,7 @@ protected:
     int m_PulseInterval;
     ActorFixtureDef m_AuraFixtureDef;
 
-    // Internal members
+    // Dati interni
     ActivePulseList m_ActivePulseList;
     int m_TimeSinceLastPulse;
     bool m_bIsEnabled;

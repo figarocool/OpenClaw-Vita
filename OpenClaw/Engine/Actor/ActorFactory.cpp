@@ -9,7 +9,7 @@
 
 #include "../Resource/Loaders/XmlLoader.h"
 
-// Components
+// Componenti
 #include "Components/PositionComponent.h"
 #include "Components/CollisionComponent.h"
 #include "Components/PhysicsComponent.h"
@@ -168,7 +168,7 @@ StrongActorPtr ActorFactory::CreateActor(TiXmlElement* pActorRoot, TiXmlElement*
         return NULL;
     }
 
-    // Loop through each child element and load the component
+    // Carica un componente per ogni elemento figlio
     for (TiXmlElement* node = pActorRoot->FirstChildElement(); node != NULL; node = node->NextSiblingElement())
     {
         StrongActorComponentPtr component = VCreateComponent(node);
@@ -190,7 +190,7 @@ StrongActorPtr ActorFactory::CreateActor(TiXmlElement* pActorRoot, TiXmlElement*
         ModifyActor(actor, overrides);
     }
 
-    // Place for some hacks
+    // Posto per qualche aggiustamento
 
     actor->PostInit();
     actor->PostPostInit();
@@ -200,7 +200,7 @@ StrongActorPtr ActorFactory::CreateActor(TiXmlElement* pActorRoot, TiXmlElement*
 
 StrongActorPtr ActorFactory::CreateActor(const char* actorResource, TiXmlElement* overrides)
 {
-    // Grab the root XML node
+    // Prende la radice dell'XML
     auto deleter = [](TiXmlElement *e) { delete e->GetDocument(); };
 
     std::unique_ptr<TiXmlElement, decltype(deleter)> root { XmlResourceLoader::LoadAndReturnRootXmlElement(actorResource, true), deleter};
@@ -243,7 +243,7 @@ StrongActorComponentPtr ActorFactory::VCreateComponent(TiXmlElement* data)
     const char* name = data->Value();
     StrongActorComponentPtr component(_componentFactory.Create(ActorComponent::GetIdFromName(name)));
 
-    // Initialize the component if we found one
+    // Se il componente esiste, lo prepara
     if (component)
     {
         if (!component->VInit(data))

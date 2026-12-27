@@ -32,7 +32,7 @@ std::shared_ptr<ResourceHandle> ResourceMgrImpl::VGetHandle(Resource* r, const s
 
 
 
-    // Find res cache by name
+    // Cerca un archivio dal nome
     if (!resCacheName.empty())
     {
         std::shared_ptr<ResourceCache> pResCache = VGetResourceCacheFromName(resCacheName);
@@ -40,7 +40,7 @@ std::shared_ptr<ResourceHandle> ResourceMgrImpl::VGetHandle(Resource* r, const s
 
         return pResCache->GetHandle(r);
     }
-    else // Find in all available res caches
+    else // Cerca in tutti gli archivi
     {
         for (auto &pResCache : m_ResourceCacheList)
         {
@@ -60,7 +60,7 @@ int32 ResourceMgrImpl::VPreload(const std::string pattern, void(*progressCallbac
 
     int32 totalLoaded = 0;
 
-    // Preload res cache by name
+    // Prepara un archivio dal nome
     if (!resCacheName.empty())
     {
         std::shared_ptr<ResourceCache> pResCache = VGetResourceCacheFromName(resCacheName);
@@ -68,7 +68,7 @@ int32 ResourceMgrImpl::VPreload(const std::string pattern, void(*progressCallbac
 
         return pResCache->Preload(pattern, progressCallback);
     }
-    else // Preload all available res caches
+    else // Prepara tutti gli archivi
     {
         for (auto &pResCache : m_ResourceCacheList)
         {

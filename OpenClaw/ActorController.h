@@ -15,7 +15,7 @@ public:
     void OnUpdate(uint32 msDiff);
     void HandleAction(ActionType actionType);
 
-    // Interface
+    // Funzioni pubbliche
     bool VOnKeyDown(SDL_Keycode key);
     bool VOnKeyUp(SDL_Keycode key);
 
@@ -42,10 +42,10 @@ private:
     shared_ptr<SceneNode> m_pControlledObject;
     float m_Speed;
 
-    // Held movement / jump actions
+    // Movimento e salto tenuti premuti
     bool m_ActionPressed[KeyBindingAction_Count];
 
-    // SDL_Scancode array
+    // Stato di ogni tasto, secondo il suo SDL_Scancode
     const uint8* m_pKeyStates;
 
     bool m_MouseLeftButtonDown;

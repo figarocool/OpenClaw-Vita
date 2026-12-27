@@ -21,17 +21,17 @@ public:
     virtual void VPostInit() override;
     virtual void VOnWorldFinishedLoading() override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainGabriel; }
     virtual void VUpdate(uint32 msDiff) override;
     virtual bool VCanEnter() override { return true; }
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
 
-    // HealthObserver API
+    // Funzioni di HealthObserver
     virtual bool VCanResistDamage(DamageType damageType, Point impactPoint) override { return true; }
     virtual void VOnResistDamage(DamageType damageType, Point impactPoint) override;
 
@@ -107,7 +107,7 @@ public:
 
     void Reset();
 
-    // TriggerObserver API
+    // Funzioni di TriggerObserver
     virtual void VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType);
 
 private:

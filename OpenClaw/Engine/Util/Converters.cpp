@@ -244,18 +244,18 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         }
     }
 
-    // Defalt
+    // Di partenza
     int mainPlaneIdx = -1;
 
     std::string tileRootDirPath = wapWwd->properties.imageDirectoryPath;
     std::replace(tileRootDirPath.begin(), tileRootDirPath.end(), '\\', '/');
-    // Level 2 does not have /LEVEL2/TILES but only LEVEL2/TILES
+    // Il livello 2 ha LEVEL2/TILES senza la barra davanti
     if (tileRootDirPath[0] != '/')
     {
         tileRootDirPath.insert(0, "/");
     }
 
-    //---- [Level::Actor type=Plane]
+    //---- [Level::Actor tipo=Plane]
     for (uint16 planeIdx = 0; planeIdx < wapWwd->properties.numPlanes; ++planeIdx)
     {
         WwdPlane wwdPlane = wapWwd->planes[planeIdx];
@@ -330,7 +330,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         }
     }
 
-    // There has to be a main plane in the game
+    // Ogni livello deve avere un piano principale
     assert(mainPlaneIdx != -1);
 
     //---- [Level::Actors]
@@ -359,8 +359,8 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         std::string imageSet = actorProperties.imageSet;
         std::string sound = actorProperties.sound;
 
-        // Get image set of actor, e.g. /LEVEL1/IMAGES/SOLDIER/*.PID
-        // TODO: This is code duplication. Fix it
+        // Immagini dell'attore, per esempio /LEVEL1/IMAGES/SOLDIER/*.PID
+        // TODO: codice ripetuto, da sistemare
         static int nextPlankRowId = 0;
         std::string tmpImagesRootPath = imagesRootPath;
         std::string tmpImageSet = wwdObject->imageSet;
@@ -368,14 +368,14 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 
         if (tmpImageSet.find("LEVEL_") == 0)
         {
-            // Remove "LEVEL_" from tmpImageSet, e.g. "LEVEL_SOLDIER" -> "SOLDIER"
+            // Toglie "LEVEL_" da tmpImageSet, per esempio "LEVEL_SOLDIER" -> "SOLDIER"
             tmpImageSet.erase(0, strlen("LEVEL_"));
             tmpImagesRootPath = "/LEVEL" + ToStr(levelNumber) + "/IMAGES/";
             imageSetValid = true;
         }
         else if (tmpImageSet.find("GAME_") == 0)
         {
-            // Remove "GAME_" from tmpImageSet, e.g. "GAME_TREASURE_COINS" -> "TREASURE_COINS"
+            // Toglie "GAME_" da tmpImageSet, per esempio "GAME_TREASURE_COINS" -> "TREASURE_COINS"
             tmpImageSet.erase(0, strlen("GAME_"));
             tmpImagesRootPath = std::string("/GAME/IMAGES/");
             std::replace(tmpImageSet.begin(), tmpImageSet.end(), '_', '/');
@@ -428,7 +428,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 
         TiXmlNode* pLastBefore = root->LastChild();
 
-        // Here should be any objects that cant for some reason by created in that function
+        // Qui vanno gli oggetti che quella funzione non riesce a creare
         if (logic.find("StackedCrates") != std::string::npos)
         {
             // Le casse in pila sono tante quanti gli oggetti indicati: la prima c'e' sempre, "height" non conta
@@ -473,7 +473,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
                 default: notLoadedActorList.push_back(actorProperties.logic); continue;
             }
 
-            // Temporary hack
+            // Provvisorio
             assert(
                 proto == ActorPrototype_Level5_CrumblingPeg 
                 || proto == ActorPrototype_Level11_BreakPlank
@@ -522,7 +522,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 
     if (notLoadedActorList.size() > 0)
     {
-        // sort | uniq
+        // ordina e toglie i doppioni
         std::sort(notLoadedActorList.begin(), notLoadedActorList.end());
         notLoadedActorList.erase(unique(notLoadedActorList.begin(), notLoadedActorList.end()), notLoadedActorList.end());
 
@@ -537,7 +537,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
 
     root->LinkEndChild(CreateClawActor(wapWwd));
 
-    // Create HUD
+    // Crea numeri e simboli sullo schermo
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/TREASURECHEST/*", 150, "/GAME/ANIS/INTERFACE/CHEST.ANI", Point(14, 15), false, false, "score"));
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/STOPWATCH/*", 125, "", Point(10, 48), false, false, "stopwatch", false));
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/HEALTHHEART/*", 125, "", Point(-31, 15), true, false, "health"));
@@ -546,7 +546,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/WEAPONS/DYNAMITE/*", 0, "/GAME/ANIS/INTERFACE/DYNAMITE.ANI", Point(-26, 44), true, false, "dynamite", false));
     root->LinkEndChild(CreateHUDElement("/GAME/IMAGES/INTERFACE/LIVESHEAD/*", 0, "/GAME/ANIS/INTERFACE/LIVES.ANI", Point(-18, 72), true, false, "lives"));
 
-    // Boss Bar
+    // Barra del boss
     HUDElementDef def;
     def.imageSet = "/GAME/IMAGES/BOSSBAR/*";
     def.isPositionProtortional = true;

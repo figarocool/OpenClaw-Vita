@@ -13,14 +13,14 @@
 Resource::Resource(const std::string& name)
 {
     _name = name;
-    // Transform resource name into lower case characters
+    // Porta il nome in minuscolo
     std::transform(_name.begin(), _name.end(), _name.begin(), (int(*)(int)) std::tolower);
 }
 
 //=================================================================================================
-// class ResourceRezArchive
+// ResourceRezArchive
 //
-//     This class implements the IResourceFile interface with RezArchive
+//     Legge le risorse da un archivio REZ
 //
 
 ResourceRezArchive::ResourceRezArchive(const std::string rezArchiveFileName)
@@ -31,7 +31,7 @@ ResourceRezArchive::ResourceRezArchive(const std::string rezArchiveFileName)
 
 ResourceRezArchive::~ResourceRezArchive()
 {
-    // This pointer is owned by libwap library
+    // Questo puntatore e' di libwap
     if (_rezArchive)
     {
         WAP_DestroyRezArchive(_rezArchive);
@@ -62,7 +62,7 @@ int32 ResourceRezArchive::VGetRawResourceSize(Resource* r)
     return rezFile->size;
 }
 
-// Remark: outBuffer is valid heap pointer
+// outBuffer deve essere memoria valida
 int32 ResourceRezArchive::VGetRawResource(Resource* r, char* outBuffer)
 {
     assert(outBuffer != NULL);
@@ -74,7 +74,7 @@ int32 ResourceRezArchive::VGetRawResource(Resource* r, char* outBuffer)
         return -1;
     }
 
-    // This this buffer is owner by libwap => we need to create our own
+    // Questa memoria e' di libwap, quindi se ne fa una copia
     char* data = WAP_GetRezFileData(rezFile);
     //LOG_WARNING("rezFile->fullName = " + std::string(rezFile->fullPathAndName));
     if (data == NULL)
@@ -86,7 +86,7 @@ int32 ResourceRezArchive::VGetRawResource(Resource* r, char* outBuffer)
     // 
     memcpy(outBuffer, data, rezFile->size);
 
-    // We dont need libwaps data anymore
+    // I dati di libwap non servono piu'
     WAP_FreeFileData(rezFile);
 
     return rezFile->size;
@@ -129,9 +129,9 @@ std::vector<std::string> ResourceRezArchive::GetAllFilesInDirectory(const char* 
 }
 
 //=================================================================================================
-// class ResourceZipArchive
+// ResourceZipArchive
 //
-//     This class implements the IResourceFile interface with ZipFile
+//     Legge le risorse da un file ZIP
 //
 
 ResourceZipArchive::~ResourceZipArchive()
@@ -195,7 +195,7 @@ std::vector<std::string> ResourceZipArchive::GetAllFilesInDirectory(const char* 
     std::vector<std::string> filesInDirectory;
 
     std::string dirPath = directoryPath;
-    // Our directories beging and end with "/"
+    // Le nostre cartelle cominciano e finiscono con "/"
     if (dirPath.size() > 0 && dirPath[0] != '/')
     {
         dirPath.insert(0, "/");
@@ -214,7 +214,7 @@ std::vector<std::string> ResourceZipArchive::GetAllFilesInDirectory(const char* 
 }
 
 //=================================================================================================
-// class ResourceHandle
+// ResourceHandle
 //
 
 ResourceHandle::ResourceHandle(Resource& resource, char* buffer, uint32 size, ResourceCache* resCache)
@@ -234,7 +234,7 @@ ResourceHandle::~ResourceHandle()
 }
 
 //=================================================================================================
-// class ResourceCache
+// ResourceCache
 //
 
 ResourceCache::ResourceCache(const uint32 sizeInMB, IResourceFile* resourceFile, std::string name)
@@ -346,13 +346,13 @@ std::shared_ptr<ResourceHandle> ResourceCache::Load(Resource* r)
     char* buffer = NULL;
     uint32 size = 0;
 
-    // Just store binary data + size in handle
+    // Tiene solo i dati grezzi e la loro lunghezza
     if (loader->VUseRawFile())
     {
         buffer = rawBuffer;
         handle = std::shared_ptr<ResourceHandle>(new ResourceHandle(*r, buffer, rawSize, this));
     }
-    else // Or store meaningful arbitrary file format
+    else // Oppure il contenuto gia' letto
     {
         size = loader->VGetLoadedResourceSize(rawBuffer, rawSize);
         const bool bOnlyCount = loader->VKeepsOnlyExtraData();
@@ -480,7 +480,7 @@ bool ResourceCache::MakeRoom(uint32 size)
     int64 x = _cacheSize - _allocated;
     //LOG("Room left: " + ToStr(x));
 
-    // Return NULL if there is no possibility to allocate memory
+    // NULL se non c'e' abbastanza memoria
     while (size > (_cacheSize - _allocated))
     {
         if (_lruList.empty())
@@ -519,7 +519,7 @@ std::vector<std::string> ResourceCache::Match(const std::string pattern)
         return matchingNames;
     }
 
-    // Everything is converted into lower case so maintain consistency
+    // E' tutto in minuscolo, quindi si fa lo stesso anche qui
     std::string patternCopy = pattern;
     std::transform(patternCopy.begin(), patternCopy.end(), patternCopy.begin(), (int(*)(int)) std::tolower);
 
@@ -582,7 +582,7 @@ int32 ResourceCache::Preload(const std::string pattern, void(*progressCallback)(
     int32 loaded = 0;
     bool cancel = false;
 
-    // Everything is converted into lower case so maintain consistency
+    // E' tutto in minuscolo, quindi si fa lo stesso anche qui
     std::string patternCopy = pattern;
     std::transform(patternCopy.begin(), patternCopy.end(), patternCopy.begin(), (int(*)(int)) std::tolower);
 
@@ -593,7 +593,7 @@ int32 ResourceCache::Preload(const std::string pattern, void(*progressCallback)(
 
         if (WildcardMatch(patternCopy.c_str(), resource.GetName().c_str()))
         {
-            // This loads unloaded resource and skips loaded ones
+            // Carica quelle che mancano e salta le altre
             GetHandle(&resource);
             ++loaded;
         }

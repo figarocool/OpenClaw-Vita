@@ -8,7 +8,7 @@ class Image;
 typedef std::map<std::string, shared_ptr<Image>> ImageMap;
 
 //=================================================================================================
-// BaseRenderComponent Declaration
+// BaseRenderComponent
 //
 
 class PositionComponent;
@@ -28,17 +28,17 @@ public:
 
     uint32 GetImagesCount() const { return m_ImageMap.size(); }
 
-    // Gets actor's X-Y-W-H
+    // Posizione e dimensioni dell'attore
     virtual SDL_Rect VGetPositionRect() = 0;
 
     shared_ptr<SceneNode> GetScneNodePublicTest() { return GetSceneNode(); }
 
 protected:
-    // loads the SceneNode specific data (represented in the <SceneNode> tag)
+    // legge i dati per il disegno (quelli nel nodo <SceneNode>)
     virtual bool VDelegateInit(TiXmlElement* pData) { return true; }
-    virtual shared_ptr<SceneNode> VCreateSceneNode(void) = 0;  // factory method to create the appropriate scene node
+    virtual shared_ptr<SceneNode> VCreateSceneNode(void) = 0;  // crea il nodo giusto per la scena
 
-    // editor stuff
+    // per l'editor
     virtual TiXmlElement* VCreateBaseElement(void) { return NULL; /*return new TiXmlElement(VGetName());*/ }
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) = 0;
 
@@ -56,7 +56,7 @@ private:
 
 
 //=================================================================================================
-// ActorRenderComponent Declaration
+// ActorRenderComponent
 //
 
 class ActorRenderComponent : public BaseRenderComponent
@@ -71,9 +71,8 @@ public:
 
     virtual SDL_Rect VGetPositionRect() override;
 
-    // It was very expensive set of functions. ALL WORLD ACTORS (even invisible) each time
-    // try to find an image in the image map.
-    // Now it is lazy functions. It does not update image until a GetCurrentImage call.
+    // Prima era molto lento: a ogni giro tutti gli attori, anche quelli invisibili, cercavano
+    // la loro immagine. Ora la si cerca solo quando qualcuno chiama GetCurrentImage.
     weak_ptr<Image> GetCurrentImage();
     void SetImage(std::string imageName);
     const std::string& GetImageName() const { return m_CurrentImageName; }
@@ -104,7 +103,7 @@ public:
 protected:
     virtual shared_ptr<SceneNode> VCreateSceneNode() override;
 
-    // Editor stuff
+    // Per l'editor
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) override;
 
     void UpdateCurrentImage();
@@ -128,7 +127,7 @@ private:
 
 
 //=================================================================================================
-// TilePlaneRenderComponent Declaration
+// TilePlaneRenderComponent
 //
 
 enum TilePlaneRenderPosition
@@ -167,7 +166,7 @@ struct TilePlaneProperties
     bool isTileAutosized;
 };
 
-// Helper struct
+// Struttura di aiuto
 struct TileInfo
 {
     int tileId;
@@ -192,7 +191,7 @@ public:
 protected:
     virtual shared_ptr<SceneNode> VCreateSceneNode() override;
 
-    // Editor stuff
+    // Per l'editor
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) override;
 
 private:
@@ -200,27 +199,27 @@ private:
     TileList GetAllContinuousTiles(const TileList& tileList, int fromTileIdx);
     TileInfo GetTileInfo(const TileList& tileList, int tileIdx);
 
-    // Background, action, foreground
+    // Sfondo, azione, primo piano
     TilePlaneRenderPosition m_RenderLocation;
 
     std::string m_PlaneName;
 
     TilePlaneProperties m_PlaneProperties;
 
-    // This is 1D array representing all tiles from top left to bottom right corner
+    // Tutte le caselle in fila, da in alto a sinistra a in basso a destra
     TileImageList m_TileImageList;
 
-    // Fill color
+    // Colore di riempimento
     shared_ptr<Image> m_pFillImage;
 
-    // How far does this plane span
+    // Fin dove arriva questo piano
     SDL_Rect m_PositionRect;
 };
 
 //=================================================================================================
 
 //=================================================================================================
-// HUDRenderComponent Declaration
+// HUDRenderComponent
 //
 
 class HUDRenderComponent : public ActorRenderComponent
@@ -240,7 +239,7 @@ public:
 protected:
     virtual shared_ptr<SceneNode> VCreateSceneNode() override;
 
-    // Editor stuff
+    // Per l'editor
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) override;
 
 private:

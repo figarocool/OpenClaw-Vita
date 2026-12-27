@@ -17,7 +17,7 @@ public:
     virtual void VPostPostInit() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    // Internal
+    // Dati interni
     void OnActorBeginContact(Actor* pActor);
     void OnActorEndContact(Actor* pActor);
 

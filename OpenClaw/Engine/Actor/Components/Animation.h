@@ -47,7 +47,7 @@ struct AnimationFrame
     int signal;
 };
 
-// AnimationComponent and Animation are tightly coupled together
+// AnimationComponent e Animation lavorano sempre insieme
 class AnimationComponent;
 class Animation
 {

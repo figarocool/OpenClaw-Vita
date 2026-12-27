@@ -4,7 +4,7 @@
 #include <SDL2/SDL.h>
 #include <string>
 
-// Player actions which can be bound to a keyboard key
+// Azioni a cui si puo' assegnare un tasto
 enum KeyBindingAction
 {
     KeyBindingAction_MoveLeft,
@@ -36,11 +36,11 @@ public:
 
     SDL_Scancode GetKey(KeyBindingAction action) const { return m_Keys[action]; }
 
-    // Binds the key to the action. Action which had this key before gets the previous key
-    // of the rebound action, so that every action stays reachable.
+    // Assegna il tasto all'azione. Se era gia' di un'altra azione, questa prende il tasto
+    // vecchio: cosi' nessuna resta senza.
     void SetKey(KeyBindingAction action, SDL_Scancode key);
 
-    // Returns KeyBindingAction_None when the key is not bound
+    // KeyBindingAction_None se il tasto non e' assegnato
     KeyBindingAction GetAction(SDL_Scancode key) const;
 
     // Joypad: ogni pulsante (numerazione della SDL) ha una sola azione, un'azione puo' averne piu' d'uno
@@ -52,20 +52,20 @@ public:
     std::string GetPadCaption(KeyBindingAction action) const;
     static const int PAD_BUTTONS_COUNT = 15;
 
-    // Name of the action in config.xml, e.g. "MoveLeft"
+    // Nome dell'azione in config.xml, per esempio "MoveLeft"
     static const char* GetActionConfigName(KeyBindingAction action);
     static KeyBindingAction ConfigNameToAction(const std::string& name);
 
-    // Name of the key in config.xml. SDL key names differ between platforms (e.g. "Left Alt"
-    // is "Left Option" on macOS) and SDL cannot parse some of them back, so these are fixed.
+    // Nome del tasto in config.xml. Quelli di SDL cambiano da un sistema all'altro (per esempio
+    // "Left Alt" su macOS e' "Left Option") e non sempre si rileggono: questi sono fissi.
     static std::string KeyToConfigName(SDL_Scancode key);
     static SDL_Scancode ConfigNameToKey(const std::string& name);
 
-    // Caption shown in the controls menu in the language of the game data
+    // Scritta nel menu dei comandi, nella lingua dei dati del gioco
     static std::string GetActionCaption(KeyBindingAction action);
     static std::string GetKeyCaption(SDL_Scancode key);
 
-    // Keys which are reserved and cannot be bound (menu, console)
+    // Tasti riservati, che non si possono assegnare (menu, console)
     static bool IsKeyBindable(SDL_Scancode key);
 
 private:

@@ -45,7 +45,7 @@ void PowerupComponent::VPostInit()
         BroadcastPowerupTimeUpdated(m_pOwner->GetGUID(), m_ActivePowerup, m_RemainingPowerupTime);
     }
 
-    // Create powerup sparkles. Is this a good place ?
+    // Luccichii del potere. E' il posto giusto?
     m_PowerupSparkles.reserve(30);
     for (int i = 0; i < 30; i++)
     {
@@ -109,7 +109,7 @@ void PowerupComponent::ApplyPowerup(PowerupType powerupType, int32 msDuration)
         }
         else if (m_ActivePowerup != PowerupType_None)
         {
-            // Clear internal state
+            // Azzera lo stato interno
             SetPowerupSparklesVisibility(false);
         }
 
@@ -166,7 +166,7 @@ void PowerupComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 }
 
 //=====================================================================================================================
-// PowerupSubject implementation
+// PowerupSubject
 //=====================================================================================================================
 
 void PowerupSubject::NotifyPowerupStatusUpdated(PowerupType powerupType, bool isPowerupFinished)

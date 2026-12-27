@@ -9,12 +9,12 @@ struct KeyBindingActionInfo
     const char* configName;
     SDL_Scancode classicKey;
     SDL_Scancode alternateKey;
-    // Polish captions are written without diacritics, which the console font does not have
+    // Le scritte polacche sono senza accenti, che mancano nel carattere della console
     const char* captionEn;
     const char* captionPl;
 };
 
-// Same order as KeyBindingAction enum
+// Stesso ordine di KeyBindingAction
 static const KeyBindingActionInfo s_ActionInfo[KeyBindingAction_Count] =
 {
     { "MoveLeft",   SDL_SCANCODE_LEFT,   SDL_SCANCODE_A,      "Move left",     "W lewo" },
@@ -280,6 +280,6 @@ std::string KeyBindings::GetKeyCaption(SDL_Scancode key)
 bool KeyBindings::IsKeyBindable(SDL_Scancode key)
 {
     return key != SDL_SCANCODE_UNKNOWN &&
-           key != SDL_SCANCODE_ESCAPE &&    // Ingame menu
+           key != SDL_SCANCODE_ESCAPE &&    // Menu durante il gioco
            key != SDL_SCANCODE_GRAVE;       // Console
 }

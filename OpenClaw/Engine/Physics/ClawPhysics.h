@@ -18,12 +18,12 @@ public:
     ClawPhysics();
     virtual ~ClawPhysics();
 
-    // Initialization and maintanance of the Physics World
+    // Avvio e aggiornamento della fisica
     virtual bool VInitialize() override;
     virtual void VSyncVisibleScene() override;
     virtual void VOnUpdate(const uint32_t msDiff) override;
 
-    // Initialization of Physics Objects
+    // Creazione degli oggetti
     virtual void VAddCircle(float radius, uint32_t thickness, WeakActorPtr pTargetActor) override;
     virtual void VAddRect(uint32_t thickness, WeakActorPtr pTargetActor) override;
     virtual void VAddLine(Point from, Point to, uint32_t thickness) override;
@@ -37,10 +37,10 @@ public:
     virtual void VAddActorBody(const ActorBodyDef* actorBodyDef) override;
     virtual void VAddActorFixtureToBody(uint32_t actorId, const ActorFixtureDef* pFixtureDef) override;
 
-    // Debugging
+    // Per le prove
     virtual void VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraNode> pCamera) override;
 
-    // Physics world modifiers
+    // Modifiche al mondo
     virtual void VCreateTrigger(WeakActorPtr pActor, const Point& pos, Point& size, bool isStatic) override;
     virtual void VApplyForce(uint32_t actorId, const Point& force) override;
     virtual void VApplyLinearImpulse(uint32_t actorId, const Point& impulse) override;
@@ -48,7 +48,7 @@ public:
 
     virtual Point GetGravity() const override;
 
-    // Physics actor states
+    // Stato degli attori
     virtual void VStopActor(uint32_t actorId) override;
     virtual Point VGetVelocity(uint32_t actorId) override;
     virtual b2Body* VGetActorBody(uint32_t actorId) override { return FindBox2DBody(actorId); }
@@ -97,10 +97,8 @@ private:
     void ScheduleActorForRemoval(uint32 actorId) { m_ActorsToBeDestroyed.push_back(actorId); }
     void AddActorFixtureToBody(b2Body* pBody, const ActorFixtureDef* pFixtureDef);
     
-    // Leftover time from the fixed-timestep loop in VOnUpdate. Must be a
-    // member, not a function-local static: it has to reset when the physics
-    // world is recreated (level load, restart), otherwise up to one timestep
-    // of the previous world's time leaks into the new one.
+    // Tempo avanzato dai passi della fisica. Sta nella classe perche' deve ripartire
+    // da zero insieme al mondo (livello nuovo o ricominciato).
     float m_PhysicsAccumulator;
 
     unique_ptr<b2World> m_pWorld;
@@ -137,9 +135,8 @@ extern IGamePhysics* CreateClawPhysics();
 
 const float METERS_TO_PIXELS = 75.0f;
 
-// The b2World's gravity, in m/s^2. Named here rather than left as a literal in
-// VInitialize() because PhysicsComponent needs it to work out how far Claw
-// coasts after the jump is cut, and the two must not drift apart.
+// Gravita' del mondo, in metri al secondo quadrato. Ha un nome perche' serve anche a
+// PhysicsComponent, per sapere quanto sale ancora Claw quando si lascia il salto.
 const float WORLD_GRAVITY = 9.8f;
 
 inline b2Vec2 PixelsToMeters(const b2Vec2& pixels)
@@ -173,7 +170,7 @@ inline b2Vec2 PointToB2Vec2(const Point& point)
 }
 
 //-------------------------------------------------------------------------------------------------
-// NullPhysics - everything is stubbed out
+// NullPhysics - non fa niente
 //-------------------------------------------------------------------------------------------------
 
 class NullPhysics : public IGamePhysics
@@ -182,12 +179,12 @@ public:
     NullPhysics() { }
     virtual ~NullPhysics() { }
 
-    // Initialization and maintanance of the Physics World
+    // Avvio e aggiornamento della fisica
     virtual bool VInitialize() override { return true; }
     virtual void VSyncVisibleScene() override { }
     virtual void VOnUpdate(const uint32_t msDiff) override { }
 
-    // Initialization of Physics Objects
+    // Creazione degli oggetti
     virtual void VAddCircle(float radius, uint32_t thickness, WeakActorPtr pTargetActor) override { }
     virtual void VAddRect(uint32_t thickness, WeakActorPtr pTargetActor) override { }
     virtual void VAddLine(Point from, Point to, uint32_t thickness) override { }
@@ -201,10 +198,10 @@ public:
     virtual void VAddActorBody(const ActorBodyDef* actorBodyDef) override { }
     virtual void VAddActorFixtureToBody(uint32_t actorId, const ActorFixtureDef* pFixtureDef) override { }
 
-    // Debugging
+    // Per le prove
     virtual void VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraNode> pCamera) override { }
 
-    // Physics world modifiers
+    // Modifiche al mondo
     virtual void VCreateTrigger(WeakActorPtr pActor, const Point& pos, Point& size, bool isStatic) override { }
     virtual void VApplyForce(uint32_t actorId, const Point& force) override { }
     virtual void VApplyLinearImpulse(uint32_t actorId, const Point& impulse) override { }
@@ -212,7 +209,7 @@ public:
 
     virtual Point GetGravity() const override { return Point(); }
 
-    // Physics actor states
+    // Stato degli attori
     virtual void VStopActor(uint32_t actorId) override { }
     virtual Point VGetVelocity(uint32_t actorId) override { return Point(); }
     virtual b2Body* VGetActorBody(uint32_t actorId) override { return NULL; }

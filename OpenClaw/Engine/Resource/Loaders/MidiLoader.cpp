@@ -3,12 +3,12 @@
 #include "../../GameApp/BaseGameApp.h"
 
 //=================================================================================================
-// class MidiResourceExtraData
+// MidiResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Musica letta da un file MIDI
 //
 
-// Custom deallocator libwap stuff
+// Per i dati creati da libwap
 void DeleteMidiFile(MidiFile* pMidiFile)
 {
     WAP_MidiDestroy(pMidiFile);
@@ -16,13 +16,13 @@ void DeleteMidiFile(MidiFile* pMidiFile)
 
 MidiResourceExtraData::~MidiResourceExtraData()
 {
-    // Sound takes care of its own destruction
+    // Il suono si libera da solo
 }
 
 void MidiResourceExtraData::LoadMidiFile(char* rawBuffer, uint32 size)
 {
     MidiFile* pMidiFile = WAP_XmiToMidiFromData(rawBuffer, size);
-    // TODO: After testing comment this assert
+    // TODO: finite le prove, togliere questo controllo
     assert(pMidiFile != NULL && "Failed to load MidiFile");
 
     m_pMidiFile = shared_ptr<MidiFile>(pMidiFile, DeleteMidiFile);
@@ -33,9 +33,9 @@ void MidiResourceExtraData::LoadMidiFile(char* rawBuffer, uint32 size)
 }
 
 //=================================================================================================
-// class MidiResourceLoader
+// MidiResourceLoader
 //
-//     This class implements the IResourceLoader interface with Midi "file handle"
+//     Carica le musiche MIDI
 //
 
 bool MidiResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shared_ptr<ResourceHandle> handle)
@@ -61,7 +61,7 @@ bool MidiResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::sha
 
 uint32 MidiResourceLoader::VGetLoadedResourceSize(char* rawBuffer, uint32 rawSize)
 {
-    // It is how it is - thats how Mix_Chunk consumes it.
+    // Mix_Chunk li vuole cosi'.
     return rawSize;
 }
 

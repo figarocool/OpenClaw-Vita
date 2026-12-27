@@ -1,5 +1,5 @@
 //========================================================================
-// PrimeSearch.cpp -  traverse a known set of items randomly only once
+// PrimeSearch.cpp -  passa una volta sola, in ordine sparso, su un insieme di elementi
 //
 //
 // (c) Copyright 2012 Michael L. McShaffry and David Graham
@@ -25,7 +25,7 @@
 
 
 /////////////////////////////////////////////////////////////////////////////
-// DEBUG info
+// Dati per le prove
 /////////////////////////////////////////////////////////////////////////////
 
 #define max(a,b)            (((a) > (b)) ? (a) : (b))
@@ -54,8 +54,8 @@ int PrimeSearch::prime_array[] =
     907, 911, 919, 929, 937, 941, 947,
     953, 967, 971, 977, 983, 991, 997,
 
-    // after 1000, for space efficiency reasons, 
-    // we choose to include fewer prime numbers the bigger the number get.
+    // dopo 1000, per risparmiare spazio,
+    // si mettono sempre meno numeri primi.
 
     1009, 1051, 1103, 1151, 1201, 1259, 1301, 1361, 1409, 1451,
     1511, 1553, 1601, 1657, 1709, 1753, 1801, 1861, 1901, 1951,
@@ -67,7 +67,7 @@ int PrimeSearch::prime_array[] =
     4001, 4051, 4111, 4153, 4201, 4253, 4327, 4357, 4409, 4451,
     4507, 4561, 4603, 4651, 4703, 4751, 4801, 4861, 4903, 4951,
 
-    // begin to skip even more primes
+    // qui se ne saltano ancora di piu'
 
     5003, 5101, 5209, 5303, 5407, 5501, 5623, 5701, 5801, 5903,
     6007, 6101, 6211, 6301, 6421, 6521, 6607, 6701, 6803, 6907,
@@ -75,14 +75,14 @@ int PrimeSearch::prime_array[] =
     8009, 8101, 8209, 8311, 8419, 8501, 8609, 8707, 8803, 8923,
     9001, 9103, 9203, 9311, 9403, 9511, 9601, 9719, 9803, 9901,
 
-    // and even more
+    // e ancora di piu'
     10007, 10501, 11003, 11503, 12007, 12503, 13001, 13513, 14009, 14503,
     15013, 15511, 16033, 16519, 17011, 17509, 18013, 18503, 19001, 19501,
     20011, 20507, 21001, 21503, 22003, 22501, 23003, 23509, 24001, 24509
 
-    // if you need more - go get them yourself!!!!
+    // se non bastano, vanno aggiunti
 
-    // Create a bigger array of prime numbers by using this web site: 
+    // Per un elenco piu' lungo di numeri primi:
     // http://www.rsok.com/~jrm/printprimes.html
 
 };
@@ -99,15 +99,15 @@ PrimeSearch::PrimeSearch(int elements)
     int c = (rand() % 5) + 1;
 
     skip = (a * maxElements * maxElements) + (b * maxElements) + c;
-    skip &= ~0xc0000000;        // this keeps skip from becoming too large....
+    skip &= ~0xc0000000;        // cosi' il salto non diventa troppo grande
 
     Restart();
 
     currentPrime = prime_array;
     int s = sizeof(prime_array) / sizeof(prime_array[0]);
 
-    // if this GCC_ASSERT gets hit you didn't have enough prime numbers to deal with this number of 
-    // elements. Go back to the web site.
+    // se si ferma qui i numeri primi non bastano per tutti questi elementi:
+    // bisogna allungare l'elenco dal sito.
     assert(prime_array[s - 1]>maxElements);
 
     while (*currentPrime < maxElements)

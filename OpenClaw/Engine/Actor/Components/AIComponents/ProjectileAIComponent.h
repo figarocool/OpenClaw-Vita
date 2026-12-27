@@ -35,9 +35,9 @@ private:
 
     void Detonate();
 
-    // XML Data
+    // Dati letti dall'XML
     int32 m_Damage;
-    // Damage of the area explosion of an exploding projectile, on top of the direct hit damage
+    // Danno dello scoppio, oltre a quello del colpo diretto
     int32 m_ExplosionDamage;
     DamageType m_DamageType;
     Point m_ProjectileSpeed;
@@ -58,7 +58,7 @@ private:
     std::string m_ImpactPrototype;
     std::string m_ImpactSound;
 
-    // Internal state
+    // Stato interno
     shared_ptr<IGamePhysics> m_pPhysics;
     bool m_IsActive;
     std::vector<StrongActorPtr> m_PowerupSparkles;

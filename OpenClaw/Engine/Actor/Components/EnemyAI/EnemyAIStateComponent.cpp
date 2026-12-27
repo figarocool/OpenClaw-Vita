@@ -41,7 +41,7 @@ const char* RollEnemyAIStateComponent::g_Name = "RollEnemyAIStateComponent";
 #define MAX_STATE_PRIORITY INT32_MAX
 #define MIN_STATE_PRIORITY INT32_MIN
 
-// TODO: Returning pointer like this is inconsistent...
+// TODO: restituire un puntatore cosi' non e' uniforme
 static shared_ptr<EnemyAttackAction> XmlToEnemyAttackActionPtr(TiXmlElement* pElem)
 {
     assert(pElem != NULL);
@@ -79,7 +79,7 @@ static shared_ptr<EnemyAttackAction> XmlToEnemyAttackActionPtr(TiXmlElement* pEl
         pAttackAction->damage = std::stoi(pDamageElem->GetText());
     }
 
-    // This should be used, the stuff behind (AttackFxImageSet, AttackAreaSize, ...) is deprecated
+    // Va usato questo; quello che segue (AttackFxImageSet, AttackAreaSize...) e' superato
     std::string projectileProtoStr;
     if (ParseValueFromXmlElem(&projectileProtoStr, pElem->FirstChildElement("ProjectilePrototype")))
     {
@@ -160,7 +160,7 @@ bool BaseEnemyAIStateComponent::IsActorWithinLOS(Actor* pActor)
         CollisionFlag_Solid);
     if (raycastResult.foundIntersection)
     {
-        // Vision is obstructed
+        // Qualcosa copre la vista
         return false;
     }
 
@@ -224,7 +224,7 @@ void TakeDamageAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPrevi
     std::string takeDamageAnim = m_TakeDamageAnimations[randomAnimIdx];
     m_pAnimationComponent->SetAnimation(takeDamageAnim);
 
-    // When taking damage, nothing can interrupt him
+    // Mentre viene ferito niente lo interrompe
     m_StatePriority = MAX_STATE_PRIORITY;
 
     m_IsActive = true;
@@ -243,7 +243,7 @@ void TakeDamageAIStateComponent::VOnAnimationAtLastFrame(Animation* pAnimation)
         return;
     }
 
-    // When done taking damage, everything takes precedence
+    // Finita la ferita, tutto il resto ha la precedenza
     m_StatePriority = MIN_STATE_PRIORITY;
 
     m_pEnemyAIComponent->EnterBestState(true);
@@ -270,9 +270,8 @@ bool FallAIStateComponent::VDelegateInit(TiXmlElement* pData)
 
 void FallAIStateComponent::VUpdate(uint32 msDiff)
 {
-    // This is not sticking to original design, but there is no easy way around it
-    // I need to constantly check if this unit is in air to be able to force
-    // state transition as soon as it is in air
+    // Non e' il modo piu' pulito, ma bisogna controllare di continuo se e' in aria,
+    // per cambiare stato appena si stacca da terra
 
     if (m_bAlreadyFell)
     {
@@ -528,7 +527,7 @@ void PatrolEnemyAIStateComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    // If this unit does not have room to move, just let it be idle
+    // Se non ha spazio per muoversi resta fermo
     if (m_IsAlwaysIdle)
     {
         if (m_pIdleAction && !m_pIdleAction->isActive)
@@ -544,7 +543,7 @@ void PatrolEnemyAIStateComponent::VUpdate(uint32 msDiff)
         TryChaseEnemy();
     }
 
-    // Only makes sense to check for stuff when walking
+    // Ha senso controllare solo mentre cammina
     if (m_pWalkAction->isActive)
     {
         if (fabs(m_pPhysics->VGetVelocity(m_pOwner->GetGUID()).x) < 0.1)
@@ -580,7 +579,7 @@ void PatrolEnemyAIStateComponent::VOnStateLeave(BaseEnemyAIStateComponent* pNext
         m_pBrain->Leave();
     }
 
-    // Since this state set speed to this actor, we need to stop it moving
+    // Questo stato lo faceva muovere: uscendo va fermato
     if (pNextState && pNextState->VGetStateType() != EnemyAIState_Falling)
     {
         m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), Point(0.0, 0.0));
@@ -655,14 +654,14 @@ void PatrolEnemyAIStateComponent::CalculatePatrolBorders()
     {
         LOG_WARNING("Did not find raycastResultLeft intersection for actor: " + m_pOwner->GetName() +
             " with position: " + m_pOwner->GetPositionComponent()->GetPosition().ToString());
-        // Dummy large value, should be sufficient
+        // Un valore grande qualunque, basta e avanza
         raycastResultLeft.deltaX = center.x - 10000;
     }
     if (!raycastResultRight.foundIntersection)
     {
         LOG_WARNING("Did not find raycastResultRight intersection for actor: " + m_pOwner->GetName() +
             " with position: " + m_pOwner->GetPositionComponent()->GetPosition().ToString());
-        // Dummy large value, should be sufficient
+        // Un valore grande qualunque, basta e avanza
         raycastResultRight.deltaX = center.x + 10000;
     }
 
@@ -699,7 +698,7 @@ void PatrolEnemyAIStateComponent::CalculatePatrolBorders()
         m_RightPatrolBorder = (int)patrolRightBorder - 25;
     }
 
-    // Some min and max x's were stupidly preset
+    // Alcuni limiti sinistro e destro erano scritti male
     if (m_RightPatrolBorder < m_LeftPatrolBorder)
     {
         m_RightPatrolBorder = (int)patrolRightBorder - 25;
@@ -708,15 +707,15 @@ void PatrolEnemyAIStateComponent::CalculatePatrolBorders()
     m_LeftPatrolBorder += 10;
     m_RightPatrolBorder -= 10;
 
-    // Not enough room for the unit to move, dont force it, it would fall
+    // Non c'e' spazio: se lo si forza a muoversi cade
     if (m_LeftPatrolBorder >= m_RightPatrolBorder)
     {
         m_IsAlwaysIdle = true;
         m_bRetainDirection = true;
     }
 
-    // Move them into the middle of their patrol path at the beginning
-    // Doing not so caused some bugs with level resets
+    // All'inizio li mette a meta' della ronda,
+    // altrimenti dava problemi quando il livello ricominciava
     /*Point spawnPosition((m_LeftPatrolBorder + m_RightPatrolBorder) / 2, m_pPositionComponent->GetY());
     m_pPhysics->VSetPosition(m_pOwner->GetGUID(), spawnPosition);
     m_pPositionComponent->SetPosition(spawnPosition);*/
@@ -776,9 +775,9 @@ void PatrolEnemyAIStateComponent::CommenceIdleBehaviour()
         m_pAnimationComponent->GetCurrentAnimation()->SetDelay(m_pIdleAction->animDelay);
         m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), Point(0.0, 0.0));
         
-        // TODO: Try to play idle sound
+        // TODO: provare a far sentire il suono da fermo
 
-        // Hack
+        // Soluzione arrangiata
         StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
         assert(pClaw);
 
@@ -800,7 +799,7 @@ bool PatrolEnemyAIStateComponent::TryChaseEnemy()
         return false;
     }
 
-    // Just pick the first one, it can only be Claw
+    // Prende il primo: puo' essere solo Claw
     Actor* pChasedActor = m_ChasedActorsList[0];
     
 
@@ -928,7 +927,7 @@ void ParryEnemyAIStateComponent::VOnStateEnter(BaseEnemyAIStateComponent* pPrevi
 
     Util::PlayRandomSoundFromList(m_ParrySoundList);
 
-    // When taking damage, nothing can interrupt him
+    // Mentre viene ferito niente lo interrompe
     m_StatePriority = MAX_STATE_PRIORITY;
 
     m_IsActive = true;
@@ -972,7 +971,7 @@ bool ParryEnemyAIStateComponent::CanParry(DamageType damageType, EnemyAIState cu
     int parryChance = findIt->second;
     int parryRand = Util::GetRandomNumber(1, 100);
 
-    // If unit is capable of parrying and it is already parrying, he should be able to parry again
+    // Se sa parare e lo sta gia' facendo, puo' parare di nuovo
     if (currentState == EnemyAIState_Parry)
     {
         parryRand = 0;
@@ -982,7 +981,7 @@ bool ParryEnemyAIStateComponent::CanParry(DamageType damageType, EnemyAIState cu
              currentState == EnemyAIState_DuckRangedAttacking ||
              currentState == EnemyAIState_DuckRangedAttacking)
     {
-        // Lower chance to parry if enemy is already attacking 
+        // Para meno spesso se l'avversario sta gia' attaccando 
         if (m_pAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame()->idx > 1)
         {
             parryChance /= 2;
@@ -1068,7 +1067,7 @@ void BaseAttackAIStateComponent::VPostPostInit()
             m_pOwner->GetGUID(),
             &pAttackAction->agroSensorFixture);
 
-        // Hack
+        // Soluzione arrangiata
         break;
     }
 }
@@ -1108,7 +1107,7 @@ void BaseAttackAIStateComponent::VExecuteAttack()
 
     srand((long)(intptr_t)this + time(NULL));
 
-    // TODO: Pick randomly melee action ?
+    // TODO: scegliere a caso il colpo da vicino?
 
     m_pAnimationComponent->SetAnimation(m_AttackActions[m_CurrentAttackActionIdx]->animation);
 }
@@ -1120,7 +1119,7 @@ void BaseAttackAIStateComponent::VOnAnimationLooped(Animation* pAnimation)
         return;
     }
 
-    // This was the last attack action
+    // Era l'ultimo colpo
     if (m_CurrentAttackActionIdx > (m_AttackActions.size() - 1))
     {
         m_CurrentAttackActionIdx = 0;
@@ -1147,7 +1146,7 @@ void BaseAttackAIStateComponent::VOnAnimationFrameChanged(
         return;
     }
 
-    // Could be leftover from past state which changed just now
+    // Puo' essere rimasto dallo stato di prima, appena cambiato
     if (m_pAnimationComponent->GetCurrentAnimation()->GetCurrentAnimationFrame() != pNewFrame)
     {
         return;
@@ -1263,13 +1262,13 @@ bool BaseAttackAIStateComponent::VCanEnter()
         return false;
     }
 
-    // TODO: Only Claw is the enemy at the moment, if the need to have more enemies arises, this needs to be changed
-    // Since the first found actor is picked
+    // TODO: per ora l'unico avversario e' Claw e si prende il primo trovato.
+    // Se ce ne saranno altri, qui va cambiato
 
-    // TODO: Revisit this if enemy ever has more than one attack action per AttackAIStateComponent
+    // TODO: da rivedere se un nemico avra' piu' colpi in uno stesso AttackAIStateComponent
     EnemyAttackAction& action = *m_AttackActions[m_CurrentAttackActionIdx];
 
-    // Check if enemy is within line of sight
+    // Guarda se l'avversario e' in vista
     Point fromPoint = m_pOwner->GetPositionComponent()->GetPosition() + action.agroSensorFixture.offset;
     Point toPoint(m_EnemyAgroList[0]->GetPositionComponent()->GetPosition().x,
             m_pOwner->GetPositionComponent()->GetPosition().y + action.agroSensorFixture.offset.y);
@@ -1280,7 +1279,7 @@ bool BaseAttackAIStateComponent::VCanEnter()
         CollisionFlag_Solid);
     if (raycastResult.foundIntersection)
     {
-        // Vision is obstructed
+        // Qualcosa copre la vista
         return false;
     }
 
@@ -1333,7 +1332,7 @@ void MeleeAttackAIStateComponent::VOnAttackFrame(std::shared_ptr<EnemyAttackActi
         dir,
         m_pOwner->GetGUID());
 
-    // Play melee attack sound
+    // Suono del colpo da vicino
     Util::PlayRandomSoundFromList(m_pEnemyAIComponent->GetMeleeAttackSounds());
 }
 
@@ -1377,7 +1376,7 @@ void DuckMeleeAttackAIStateComponent::VOnAttackFrame(std::shared_ptr<EnemyAttack
         dir,
         m_pOwner->GetGUID());
 
-    // Play melee attack sound
+    // Suono del colpo da vicino
     Util::PlayRandomSoundFromList(m_pEnemyAIComponent->GetMeleeAttackSounds());
 }
 
@@ -1432,7 +1431,7 @@ void RangedAttackAIStateComponent::VOnAttackFrame(std::shared_ptr<EnemyAttackAct
             m_pOwner->GetGUID());
     }
 
-    // Play ranged attack sound
+    // Suono del colpo da lontano
     Util::PlayRandomSoundFromList(m_pEnemyAIComponent->GetRangedAttackSounds());
 }
 
@@ -1487,7 +1486,7 @@ void DuckRangedAttackAIStateComponent::VOnAttackFrame(std::shared_ptr<EnemyAttac
             m_pOwner->GetGUID());
     }
 
-    // Play ranged attack sound
+    // Suono del colpo da lontano
     Util::PlayRandomSoundFromList(m_pEnemyAIComponent->GetRangedAttackSounds());
 }
 
@@ -1509,7 +1508,7 @@ bool DuckRangedAttackAIStateComponent::VCanEnter()
         return false;
     }
 
-    // TODO: This assumes that the only hostile actor can be Claw.
+    // TODO: da' per scontato che l'avversario sia solo Claw
     shared_ptr<ClawControllableComponent> pClawComponent =
         MakeStrongPtr(pClosestEnemy->GetComponent<ClawControllableComponent>(ClawControllableComponent::g_Name));
     if (pClawComponent == nullptr)
@@ -1779,7 +1778,7 @@ void BaseBossAIStateComponennt::BossFightEndedDelegate(IEventDataPtr pEvent)
 {
     m_bBossFightStarted = false;
 
-    // Reset health if boss did not die (Claw died) and reset his position
+    // Se e' morto Claw e non il boss, il boss riprende salute e posizione
     if (m_pHealthComponent->GetCurrentHealth() > 0)
     {
         m_pEnemyAIComponent->EnterBestState(true);
@@ -1946,7 +1945,7 @@ bool WolvingtonBossAIStateComponent::VDelegateInit(TiXmlElement* pData)
 
 void WolvingtonBossAIStateComponent::VOnBossFightStarted()
 {
-    // To refresh contact list after Claw's death
+    // Per aggiornare i contatti dopo la morte di Claw
     g_pApp->GetGameLogic()->VGetGamePhysics()->VActivate(m_pOwner->GetGUID());
 
     m_pEnemyAIComponent->EnterBestState(true);
@@ -1962,7 +1961,7 @@ void WolvingtonBossAIStateComponent::VOnBossFightEnded(bool isBossDead)
     }
     else
     {
-        // To refresh contact list after Claw's death
+        // Per aggiornare i contatti dopo la morte di Claw
         g_pApp->GetGameLogic()->VGetGamePhysics()->VDeactivate(m_pOwner->GetGUID());
     }
 }
@@ -2119,8 +2118,7 @@ Direction RollEnemyAIStateComponent::DetermineRollDirection()
     int leftPatrolBorder = m_pPatrolStateComponent->GetLeftPatrolBorder();
     int rightPatrolBorder = m_pPatrolStateComponent->GetRightPatrolBorder();
 
-    // Determine to where to roll - if he is further from left patrol border, roll to that direction
-    // and vice versa
+    // Rotola verso il limite della ronda piu' lontano
 
     int leftDelta = abs((int)m_pPositionComponent->GetX() - leftPatrolBorder);
     int rightDelta = abs((int)m_pPositionComponent->GetX() - rightPatrolBorder);

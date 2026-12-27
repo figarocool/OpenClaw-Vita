@@ -1,9 +1,9 @@
 #!/bin/bash
-# Builds dist/OpenClaw.app and dist/OpenClaw-<version>-arm64.dmg from an already built
-# Build_Release/openclaw. The app contains no files of the original game.
+# Crea dist/OpenClaw.app e dist/OpenClaw-<versione>-arm64.dmg da Build_Release/openclaw,
+# che deve essere gia' compilato. Nell'app non ci sono file del gioco originale.
 #
-# Usage: Scripts/package_macos.sh <version>
-# Requires: Homebrew SDL2 libraries the game was linked with, dylibbundler (brew install dylibbundler)
+# Uso: Scripts/package_macos.sh <versione>
+# Servono: le librerie SDL2 di Homebrew usate per compilare e dylibbundler (brew install dylibbundler)
 
 set -euo pipefail
 
@@ -28,7 +28,7 @@ mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources" "$FRAMEWORKS"
 
 echo "Assemble OpenClaw.app ..."
 cp "$RELEASE_DIR/openclaw" "$CONTENTS/MacOS/OpenClaw"
-# ASSETS.ZIP is built from Build_Release/ASSETS, so the app always has the current assets
+# ASSETS.ZIP si rifa' da Build_Release/ASSETS, cosi' e' sempre aggiornato
 (cd "$RELEASE_DIR/ASSETS" && zip -qr -X "$CONTENTS/Resources/ASSETS.ZIP" .)
 for file in clacon.ttf console02.tga config.template.xml SAVES.template.XML; do
     cp "$RELEASE_DIR/$file" "$CONTENTS/Resources/"
@@ -50,15 +50,15 @@ iconutil -c icns "$ICONSET" -o "$CONTENTS/Resources/OpenClaw.icns"
 rm -rf "$ICON_TMP"
 
 echo "Bundle libraries ..."
-# The build leaves rpaths to the static libwap and Box2D directories, dylibbundler would turn them
-# into duplicate rpaths, which dyld refuses to load
+# Restano i percorsi delle cartelle di libwap e Box2D: dylibbundler li farebbe diventare
+# doppi e macOS non avvierebbe il programma
 for rpath in $(otool -l "$CONTENTS/MacOS/OpenClaw" | awk '/cmd LC_RPATH/ { getline; getline; print $2 }'); do
     install_name_tool -delete_rpath "$rpath" "$CONTENTS/MacOS/OpenClaw"
 done
 dylibbundler -of -b -x "$CONTENTS/MacOS/OpenClaw" -d "$FRAMEWORKS" -p @executable_path/../Frameworks/ > /dev/null 2>&1
 
-# sdl2-compat loads SDL3 at runtime with dlopen (it looks for @loader_path/libSDL3.dylib),
-# so dylibbundler can't see it.
+# sdl2-compat carica SDL3 solo all'avvio (cerca @loader_path/libSDL3.dylib),
+# quindi dylibbundler non la vede.
 SDL3_LIB="$(brew --prefix sdl3)/lib/libSDL3.0.dylib"
 cp "$SDL3_LIB" "$FRAMEWORKS/libSDL3.dylib"
 chmod u+w "$FRAMEWORKS/libSDL3.dylib"
@@ -69,7 +69,7 @@ if otool -L "$FRAMEWORKS/libSDL3.dylib" | tail -n +2 | grep -q -e /opt/homebrew 
     exit 1
 fi
 
-# Every binary in the app must only use system libraries and the bundled ones
+# I programmi nell'app possono usare solo le librerie del sistema e quelle incluse
 for binary in "$CONTENTS/MacOS/OpenClaw" "$FRAMEWORKS"/*.dylib; do
     if otool -L "$binary" | tail -n +2 | grep -e /opt/homebrew -e /usr/local; then
         echo "$binary still refers to libraries outside the app" >&2
@@ -77,7 +77,7 @@ for binary in "$CONTENTS/MacOS/OpenClaw" "$FRAMEWORKS"/*.dylib; do
     fi
 done
 
-# The app runs on the oldest macOS all of its binaries were built for
+# L'app funziona dal macOS piu' vecchio che va bene a tutti i suoi programmi
 MIN_MACOS="$(for binary in "$CONTENTS/MacOS/OpenClaw" "$FRAMEWORKS"/*.dylib; do
     vtool -show-build "$binary" 2> /dev/null | awk '/minos/ { print $2 }'
 done | sort -t. -k1,1n -k2,2n | tail -n 1)"

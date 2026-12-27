@@ -6,10 +6,10 @@
 #include <string>
 #include <vector>
 
-// Decoder for Smacker (SMK2 / SMK4) videos which were used for cutscenes in the original game.
-// Video is decoded into 8-bit paletted frames, audio (track 0 only) into raw PCM.
+// Legge i filmati Smacker (SMK2 / SMK4), quelli tra un capitolo e l'altro.
+// Le immagini escono a 256 colori, l'audio (solo la traccia 0) senza compressione.
 //
-// The video can be embedded inside another file (e.g. CLAW.FEC), so it is opened with an offset.
+// Il filmato puo' stare dentro un altro file (per esempio CLAW.FEC), quindi si dice dove comincia.
 class SmackerDecoder
 {
 public:
@@ -20,23 +20,23 @@ public:
     void Close();
     bool IsOpen() const { return m_pFile != NULL; }
 
-    // Decodes next video frame. Returns false when there are no more frames or on error
+    // Legge la prossima immagine. Falso se sono finite o c'e' un errore
     bool DecodeNextFrame();
 
-    // Decodes audio track 0 of given frame and appends it as PCM samples (format described by GetAudio* methods).
-    // Audio is usually stored ahead of video, so it is decoded independently of video decoding state.
+    // Legge l'audio di quell'immagine (traccia 0) e lo aggiunge in fondo, nel formato detto dalle funzioni GetAudio*.
+    // Di solito l'audio e' scritto in anticipo sulle immagini, quindi si legge per conto suo.
     bool DecodeFrameAudio(int frameIdx, std::vector<uint8_t>& outPcm);
 
     int GetWidth() const { return m_Width; }
     int GetHeight() const { return m_Height; }
     int GetFrameCount() const { return m_FrameCount; }
-    // Index of last decoded frame, -1 if no frame was decoded yet
+    // Numero dell'ultima immagine letta, -1 se non ce n'e' ancora
     int GetCurrentFrame() const { return m_CurrentFrame; }
     double GetFramesPerSecond() const { return m_Fps; }
 
-    // Width * Height palette indices
+    // Un numero di colore per ogni punto (larghezza * altezza)
     const uint8_t* GetFrameData() const { return m_Frame.data(); }
-    // 256 RGB triplets
+    // 256 colori in rosso, verde e blu
     const uint8_t* GetPalette() const { return m_Palette; }
 
     bool HasAudio() const { return m_AudioRate != 0; }
@@ -44,12 +44,12 @@ public:
     int GetAudioChannels() const { return m_AudioChannels; }
     int GetAudioBitsPerSample() const { return m_AudioBits; }
 
-    // Total size of the Smacker stream (header + all frames) in bytes
+    // Lunghezza di tutto il filmato in byte
     static bool GetStreamSize(FILE* pFile, uint64_t offset, uint64_t& outSize);
 
 private:
-    // Huffman tree stored in a flat array. Node entries have NODE flag set and contain
-    // size of their left subtree, leaf entries contain decoded value.
+    // Albero di Huffman scritto in fila. Le voci con il segno NODE dicono quanto e' lungo
+    // il loro ramo sinistro, le altre contengono il valore.
     typedef std::vector<uint32_t> HuffTree;
 
     struct BigTree

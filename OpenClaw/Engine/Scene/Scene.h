@@ -27,7 +27,7 @@ public:
     // Sposta un oggetto davanti o dietro agli altri
     void SetActorDepth(uint32 actorId, int32 zCoord);
 
-    // Event delegates
+    // Risposte agli eventi
     void NewRenderComponentDelegate(IEventDataPtr pEventData);
     void ModifiedRenderComponentDelegate(IEventDataPtr pEventData);
     void DestroyActorDelegate(IEventDataPtr pEventData);

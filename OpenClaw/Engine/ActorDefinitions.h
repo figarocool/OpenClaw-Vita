@@ -5,7 +5,7 @@
 #include "Util/Point.h"
 
 //-------------------------------------------------------------------------------------------------
-// ActorFixtureDef - Physics
+// ActorFixtureDef - parte di un corpo, per la fisica
 //-------------------------------------------------------------------------------------------------
 
 struct ActorFixtureDef
@@ -41,7 +41,7 @@ struct ActorFixtureDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// ActorBodyDef - Physics
+// ActorBodyDef - corpo intero, per la fisica
 //-------------------------------------------------------------------------------------------------
 
 struct ActorBodyDef
@@ -97,14 +97,14 @@ struct ActorBodyDef
     float density;
     float restitution;
     std::string prefabType;
-    // TODO: This is a bit hacky - used for ducking 
+    // TODO: un po' arrangiato, serve per abbassarsi
     bool isActive;
 
     std::vector<ActorFixtureDef> fixtureList;
 };
 
 //-------------------------------------------------------------------------------------------------
-// ElevatorDef - KinematicComponent
+// ElevatorDef - per KinematicComponent
 //-------------------------------------------------------------------------------------------------
 
 struct ElevatorDef
@@ -163,7 +163,7 @@ struct ElevatorDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// TogglePegDef - TogglePegAIComponent
+// TogglePegDef - per TogglePegAIComponent
 //-------------------------------------------------------------------------------------------------
 
 struct TogglePegDef
@@ -209,7 +209,7 @@ struct TogglePegDef
         cond_assert(strict, ParseValueFromXmlElem(&delay, pElem->FirstChildElement("Delay")));
     }
 
-    // All time values in miliseconds (ms)
+    // Tutti i tempi sono in millesimi di secondo
 
     bool isAlwaysOn;
     int timeOff;
@@ -220,7 +220,7 @@ struct TogglePegDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// CrumblingPegDef - CrumblingPegAIComponent
+// CrumblingPegDef - per CrumblingPegAIComponent
 //-------------------------------------------------------------------------------------------------
 
 struct CrumblingPegDef
@@ -268,7 +268,7 @@ struct CrumblingPegDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// ProjectileDef - ProjectileAIComponent
+// ProjectileDef - per ProjectileAIComponent
 //-------------------------------------------------------------------------------------------------
 
 struct ProjectileDef
@@ -312,7 +312,7 @@ struct ProjectileDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// ProjectileSpawnerDef - ProjectileSpawnerComponent
+// ProjectileSpawnerDef - per ProjectileSpawnerComponent
 //-------------------------------------------------------------------------------------------------
 
 struct ProjectileSpawnerDef
@@ -400,7 +400,7 @@ struct AmbientSoundDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// DestroyableComponentDef - DestroyableComponent
+// DestroyableComponentDef - per DestroyableComponent
 //-------------------------------------------------------------------------------------------------
 
 struct DestroyableComponentDef
@@ -425,7 +425,7 @@ struct DestroyableComponentDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// ElevatorStepDef - PathElevatorComponent
+// ElevatorStepDef - per PathElevatorComponent
 //-------------------------------------------------------------------------------------------------
 
 struct ElevatorStepDef
@@ -479,7 +479,7 @@ struct ElevatorStepDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// PathElevatorDef - PathElevatorComponent
+// PathElevatorDef - per PathElevatorComponent
 //-------------------------------------------------------------------------------------------------
 
 struct PathElevatorDef
@@ -537,7 +537,7 @@ struct PathElevatorDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// RopeDef - RopeComponent
+// RopeDef - per RopeComponent
 //-------------------------------------------------------------------------------------------------
 
 struct RopeDef
@@ -574,7 +574,7 @@ struct RopeDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// SteppingGroundDef - SteppingGroundComponent
+// SteppingGroundDef - per SteppingGroundComponent
 //-------------------------------------------------------------------------------------------------
 
 struct SteppingGroundDef
@@ -616,7 +616,7 @@ struct SteppingGroundDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// SpringBoardDef - SpringBoardComponent
+// SpringBoardDef - per SpringBoardComponent
 //-------------------------------------------------------------------------------------------------
 
 struct SpringBoardDef
@@ -663,7 +663,7 @@ struct SpringBoardDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// AnimationDef - AnimationComponent
+// AnimationDef - per AnimationComponent
 //-------------------------------------------------------------------------------------------------
 
 struct AnimationDef
@@ -682,7 +682,7 @@ struct AnimationDef
 };
 
 //-------------------------------------------------------------------------------------------------
-// CollisionInfo - Contains collisonFlag an collisionMask for PhysicsComponent
+// CollisionInfo - che cos'e' un corpo e con che cosa si scontra
 //-------------------------------------------------------------------------------------------------
 
 struct CollisionInfo
@@ -704,7 +704,7 @@ struct CollisionInfo
 };
 
 //-------------------------------------------------------------------------------------------------
-// EnemyAttackAction - EnemyAIComponent, EnemyAIStateComponent
+// EnemyAttackAction - un colpo del nemico
 //-------------------------------------------------------------------------------------------------
 
 struct EnemyAttackAction
@@ -727,24 +727,24 @@ struct EnemyAttackAction
 
     DamageType attackDamageType;
 
-    // Used to spawn area damage
+    // Per creare la zona colpita
 
-    // Considering enemy is looking left
+    // Con il nemico girato a sinistra
     Point attackSpawnPositionOffset;
 
-    // Applicable only to melee attacks
+    // Solo per i colpi da vicino
     Point attackAreaSize;
 
-    // Damage which the attack will deal to enemies
+    // Danno fatto all'avversario
     uint32 damage;
 
-    // Enemy agro range bound to this attack action - attack action
-    // can only be performed when enemy is within it
+    // Distanza a cui il nemico usa questo colpo:
+    // lo fa solo se l'avversario e' qui dentro
     ActorFixtureDef agroSensorFixture;
 };
 
 //-------------------------------------------------------------------------------------------------
-// PredefinedMove - EnemyAIComponent, EnemyAIStateComponent
+// PredefinedMove - uno spostamento gia' deciso
 //-------------------------------------------------------------------------------------------------
 
 struct PredefinedMove
@@ -762,7 +762,7 @@ struct PredefinedMove
 };
 
 //-------------------------------------------------------------------------------------------------
-// SoundInfo - Used as definition of sound being played
+// SoundInfo - dati di un suono da far sentire
 //-------------------------------------------------------------------------------------------------
 
 struct SoundInfo

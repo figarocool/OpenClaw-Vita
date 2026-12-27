@@ -103,19 +103,19 @@ public:
 
     bool IsActive() { return m_IsActive; }
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
 
-    // @pPreviousState can be NULL !
+    // @pPreviousState puo' essere NULL!
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) = 0;
 
-    // @pNextState can be NULL !
+    // @pNextState puo' essere NULL!
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) = 0;
     virtual EnemyAIState VGetStateType() const = 0;
 
-    // Can enemy enter this state ?
+    // Il nemico puo' entrare in questo stato?
     virtual bool VCanEnter() = 0;
 
-    // Priority of this state - the higher, the more important priority
+    // Precedenza dello stato: piu' e' alta, piu' conta
     virtual int VGetPriority() { return m_StatePriority; }
 
 protected:
@@ -150,16 +150,16 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // This state is entered manually
+    // In questo stato si entra solo a comando
     virtual bool VCanEnter() override { return false; }
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override;
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_TakingDamage; }
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
 
 private:
@@ -180,10 +180,10 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // This state is entered manually
+    // In questo stato si entra solo a comando
     virtual bool VCanEnter() override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override;
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
@@ -213,16 +213,16 @@ public:
 
     virtual bool VCanEnter() override { return true; }
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override;
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_Patrolling; }
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
-    // TriggerObserver API
+    // Funzioni di TriggerObserver
     virtual void VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType) override;
     virtual void VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType) override;
 
@@ -286,7 +286,7 @@ public:
 
     virtual bool VCanEnter() override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_Rolling; }
@@ -302,13 +302,13 @@ public:
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
 private:
-    // XML Data
+    // Dati letti dall'XML
     double m_RollSpeed;
     std::string m_ForwardRollAnimation;
     std::string m_BackwardRollAnimation;
     ActorFixtureDef m_RollSensorFixtureDef;
 
-    // Internal
+    // Dati interni
     Direction DetermineRollDirection();
 
     Direction m_LastRollDirection;
@@ -346,18 +346,18 @@ public:
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
 
-    // Only on-demand
+    // Solo su richiesta
     virtual bool VCanEnter() override { return false; }
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_Parry; }
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
-    // Component specific
+    // Dati di questo componente
     bool CanParry(DamageType damageType, EnemyAIState currentState);
 
 private:
@@ -386,7 +386,7 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override { };
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
@@ -396,7 +396,7 @@ public:
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
     virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
 
-    // BaseAttackAIStateComponent API
+    // Funzioni di BaseAttackAIStateComponent
     virtual void VExecuteAttack();
     virtual void VOnAttackFrame(std::shared_ptr<EnemyAttackAction> pAttack, Direction dir, const Point& offset) = 0;
 
@@ -435,10 +435,10 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_MeleeAttacking; }
 
-    // BaseAttackAIStateComponent API
+    // Funzioni di BaseAttackAIStateComponent
     virtual void VOnAttackFrame(std::shared_ptr<EnemyAttackAction> pAttack, Direction dir, const Point& offset) override;
 };
 
@@ -456,10 +456,10 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_DuckMeleeAttacking; }
 
-    // BaseAttackAIStateComponent API
+    // Funzioni di BaseAttackAIStateComponent
     virtual void VOnAttackFrame(std::shared_ptr<EnemyAttackAction> pAttack, Direction dir, const Point& offset) override;
 };
 
@@ -477,10 +477,10 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_RangedAttacking; }
 
-    // BaseAttackAIStateComponent API
+    // Funzioni di BaseAttackAIStateComponent
     virtual void VOnAttackFrame(std::shared_ptr<EnemyAttackAction> pAttack, Direction dir, const Point& offset) override;
 };
 
@@ -498,19 +498,19 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_DuckRangedAttacking; }
 
-    // BaseAttackAIStateComponent API
+    // Funzioni di BaseAttackAIStateComponent
     virtual void VOnAttackFrame(std::shared_ptr<EnemyAttackAction> pAttack, Direction dir, const Point& offset) override;
     virtual bool VCanEnter() override;
 };
 
 //=====================================================================================================================
 // DiveAttackAIStateComponent
-//=====================================================================================================================
-// Lots of duplicated code here, should have better design
-// Il gabbiano: va e viene tra i suoi due limiti, si butta su Claw e risale
+//
+// Il gabbiano: va e viene tra i suoi due limiti, si butta su Claw e risale.
+// Molto codice e' ripetuto, si potrebbe disegnare meglio
 class DiveAttackAIStateComponent : public BaseEnemyAIStateComponent
 {
     enum DiveState
@@ -532,7 +532,7 @@ public:
 
     virtual void VUpdate(uint32 msDiff) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_DiveAttacking; }
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
@@ -550,7 +550,7 @@ private:
     float m_FlySpeed;   // Punti al secondo
     float m_DiveSpeed;
 
-    // Internal state
+    // Stato interno
     DiveState m_DiveState;
     Point m_InitialPosition;
     Point m_Speed;
@@ -574,13 +574,13 @@ public:
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override = 0;
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override = 0;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override = 0;
     virtual EnemyAIState VGetStateType() const override = 0;
 
-    // Can enemy enter this state ?
+    // Il nemico puo' entrare in questo stato?
     virtual bool VCanEnter() = 0;
 
     virtual void VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId) override;
@@ -622,13 +622,13 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override;
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainLaRaux; }
 
-    // Can enemy enter this state ?
+    // Il nemico puo' entrare in questo stato?
     virtual bool VCanEnter() override { return m_bBossFightStarted == false; }
 
 protected:
@@ -650,13 +650,13 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override;
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainKatherine; }
 
-    // Can enemy enter this state ?
+    // Il nemico puo' entrare in questo stato?
     virtual bool VCanEnter() override { return m_bBossFightStarted == false; }
 
 protected:
@@ -678,13 +678,13 @@ public:
 
     virtual bool VDelegateInit(TiXmlElement* pData) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VUpdate(uint32 msDiff) override { }
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override { }
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override { }
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainWolvington; }
 
-    // Can enemy enter this state ?
+    // Il nemico puo' entrare in questo stato?
     virtual bool VCanEnter() override { return m_bBossFightStarted == false; }
 
 protected:

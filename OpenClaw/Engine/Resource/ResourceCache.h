@@ -22,7 +22,7 @@ protected:
 };
 
 //-------------------------------------------------------------------------------------------------
-// Interfaces
+// Interfacce
 //-------------------------------------------------------------------------------------------------
 
 class IResourceExtraData
@@ -31,8 +31,8 @@ public:
     virtual std::string VToString() = 0;
 };
 
-// This would work well in a perfect universe witihout any code repetition but not all
-// resources have this simple LoadAndReturn routine
+// Comodo per non ripetere codice, ma non tutte le risorse
+// si caricano con un semplice LoadAndReturn
 /*template <typename T>
 class IResourceExtraData
 {
@@ -95,7 +95,7 @@ public:
     ResourceRezArchive(const std::string rezArchiveFileName);
     virtual ~ResourceRezArchive();
 
-    // Interface
+    // Funzioni pubbliche
     virtual bool VOpen();
     virtual std::string VGetName() const { return _rezArchiveFileName; }
     virtual int32 VGetRawResourceSize(Resource* r);

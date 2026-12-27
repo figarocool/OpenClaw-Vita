@@ -1,6 +1,6 @@
 <Actor Type="ActorPrototype_Null" ActorPrototypeName="ActorPrototype_Null">
 	<PositionComponent>
-		<!-- DEFINED IN CODE -->
+		<!-- LO DECIDE IL CODICE -->
 		<Position x="-1" y="-1" /> 
 	</PositionComponent>
 	<ActorRenderComponent>

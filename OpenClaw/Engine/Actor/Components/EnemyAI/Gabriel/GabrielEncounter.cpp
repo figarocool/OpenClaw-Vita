@@ -521,7 +521,7 @@ void GabrielAIStateComponent::VOnBossFightStarted()
 {
     BaseBossAIStateComponennt::VOnBossFightStarted();
 
-    // To refresh contact list after Claw's death
+    // Per aggiornare i contatti dopo la morte di Claw
     g_pApp->GetGameLogic()->VGetGamePhysics()->VActivate(m_pOwner->GetGUID());
 
     m_Home = m_pPositionComponent->GetPosition();
@@ -570,7 +570,7 @@ void GabrielAIStateComponent::VOnBossFightEnded(bool isBossDead)
         m_Phase = Phase_Idle;
         m_pRenderComponent->SetMirrored(false);
 
-        // To refresh contact list after Claw's death
+        // Per aggiornare i contatti dopo la morte di Claw
         g_pApp->GetGameLogic()->VGetGamePhysics()->VDeactivate(m_pOwner->GetGUID());
     }
 }
@@ -638,7 +638,7 @@ void GabrielCannonButtonComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntere
         return;
     }
 
-    // Switch is red
+    // L'interruttore e' rosso
     if (m_pAnimationComponent->GetCurrentAnimation()->IsPaused())
     {
         return;

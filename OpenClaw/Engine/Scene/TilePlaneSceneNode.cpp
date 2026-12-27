@@ -41,7 +41,7 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     shared_ptr<CameraNode> camera = pScene->GetCamera();
     SDL_Renderer* renderer = pScene->GetRenderer();
 
-    // Multiple times user variables
+    // Valori usati piu' volte
     int32 tilePixelWidth = pProperties->tilePixelWidth;
     int32 tilePixelHeight = pProperties->tilePixelHeight;
 
@@ -75,16 +75,16 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
         }
     }
 
-    // floor, so that a camera left of / above the plane origin starts at a negative tile
+    // floor, cosi' a sinistra e sopra l'inizio del piano le caselle sono negative
     int32_t startCol = (int32_t)std::floor(parallaxCameraPosX / tilePixelWidth) - numTilesPadding;
     int32_t startRow = (int32_t)std::floor(parallaxCameraPosY / tilePixelHeight) - numTilesPadding;
 
-    // We need to add 2 due to startCol/startRow + colTilesToRender/rowTilesToRender float->int casting
+    // Se ne aggiungono 2 per gli arrotondamenti di startCol/startRow e colTilesToRender/rowTilesToRender
     int32_t colTilesToRender = (uint32_t)(cameraRect.w / tilePixelWidth) + 2 + numTilesPadding;
     int32_t rowTilesToRender = (uint32_t)(cameraRect.h / tilePixelHeight) + 2 + numTilesPadding;
 
-    // Some planes (Back, Front) repeat themselves, which means they can be rendered
-    // even when out of bounds
+    // Alcuni piani (sfondo, primo piano) si ripetono,
+    // quindi si disegnano anche fuori dai bordi
     int32_t maxTileIdxX = pProperties->tilesOnAxisX;
     int32_t maxTileIdxY = pProperties->tilesOnAxisY;
     int32_t minTileIdxX = 0;
@@ -100,7 +100,7 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
         minTileIdxY = INT32_MIN;
     }
 
-    // Wrapped tile index, also for negative rows/columns
+    // Casella ripetuta, anche per righe e colonne negative
     auto wrapIndex = [](int32_t idx, int32_t count) { return ((idx % count) + count) % count; };
 
     int32_t row, col;
@@ -114,7 +114,7 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
 
         for (col = startCol; col < (startCol + colTilesToRender) && col <= maxTileIdxX; col++)
         {
-            // Dont render anything out of bounds
+            // Fuori dai bordi non disegna niente
             if (col < minTileIdxX)
             {
                 continue;

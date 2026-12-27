@@ -45,7 +45,7 @@ RecognizerState SwipeRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt
         if (it != m_Candidates.end()) {
             const auto &firstEvent = it->second;
             if (evt.timestamp - firstEvent.timestamp > m_ThresholdTime) {
-                // time is out
+                // il tempo e' finito
                 m_Candidates.erase(it);
                 return RecognizerState::Failed;
             } else {
@@ -56,7 +56,7 @@ RecognizerState SwipeRecognizer::VOnFingerMotion(const SDL_TouchFingerEvent &evt
                     m_Candidates.erase(it);
                     return RecognizerStateByEventState(EventState::START_READY);
                 } else {
-                    // time is not out but finger goes small distance
+                    // c'e' ancora tempo, ma il dito si e' mosso poco
                     return RecognizerState::Recognizing;
                 }
             }
@@ -102,7 +102,7 @@ void SwipeRecognizer::VOnUpdate() {
     for (auto it = m_Candidates.begin(); it != m_Candidates.end();) {
         const auto &firstEvent = it->second;
         if (SDL_GetTicks() - firstEvent.timestamp > m_ThresholdTime) {
-            // time is out
+            // il tempo e' finito
             it = m_Candidates.erase(it);
         } else {
             ++it;

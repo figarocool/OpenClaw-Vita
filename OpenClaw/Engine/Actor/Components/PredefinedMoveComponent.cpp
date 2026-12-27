@@ -59,7 +59,7 @@ void PredefinedMoveComponent::VPostInit()
 
 void PredefinedMoveComponent::VUpdate(uint32 msDiff)
 {
-    // If there are no more cycles to loop through, popup is at end
+    // Finiti i giri, lo spostamento e' concluso
     if (!m_bIsInfinite && m_CurrMoveIdx >= m_PredefinedMoves.size())
     {
         shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
@@ -67,7 +67,7 @@ void PredefinedMoveComponent::VUpdate(uint32 msDiff)
     }
     else
     {
-        // Update position with regards to current direction and speed
+        // Si sposta secondo direzione e velocita'
         Point currentPos = m_pPositonComponent->GetPosition();
         Point moveDelta = Point(
             m_PredefinedMoves[m_CurrMoveIdx].pixelsPerSecond.x * (double)(msDiff / 1000.0),

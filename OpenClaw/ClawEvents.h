@@ -4,7 +4,7 @@
 #include "Engine/Events/Events.h"
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Request_Move_Actor - sent when 
+// EventData_Request_Move_Actor - quando si chiede di spostare un attore
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Actor_Start_Move : public BaseEventData
 {

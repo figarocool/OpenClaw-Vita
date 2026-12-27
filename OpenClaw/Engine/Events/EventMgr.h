@@ -12,7 +12,7 @@
 using fastdelegate::MakeDelegate;
 
 //---------------------------------------------------------------------------------------------------------------------
-// Forward declaration & typedefs
+// Dichiarazioni e nomi abbreviati
 //---------------------------------------------------------------------------------------------------------------------
 class IEventData;
 
@@ -21,7 +21,7 @@ typedef std::shared_ptr<IEventData> IEventDataPtr;
 typedef fastdelegate::FastDelegate1<IEventDataPtr> EventListenerDelegate;
 
 //---------------------------------------------------------------------------------------------------------------------
-// Macro for event registration
+// Macro per registrare gli eventi
 //---------------------------------------------------------------------------------------------------------------------
 extern GenericObjectFactory<IEventData, EventType> g_EventFactory;
 #define REGISTER_EVENT(eventClass) g_EventFactory.Register<eventClass>(eventClass::sk_EventType)
@@ -30,8 +30,8 @@ extern GenericObjectFactory<IEventData, EventType> g_EventFactory;
 
 //---------------------------------------------------------------------------------------------------------------------
 // IEventData
-// Base type for event object hierarchy, may be used itself for simplest event notifications such as those that do 
-// not carry additional payload data. If any event needs to propagate with payload data it must be defined separately.
+// Base di tutti gli eventi. Basta da sola per quelli che non portano dati;
+// chi ne porta deve avere una sua classe.
 //---------------------------------------------------------------------------------------------------------------------
 class IEventData
 {
@@ -49,19 +49,19 @@ public:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// class BaseEventData
+// BaseEventData
 //---------------------------------------------------------------------------------------------------------------------
 class BaseEventData : public IEventData
 {
 public:
     explicit BaseEventData(const float timeStamp = 0.0f) : m_TimeStamp(timeStamp) { }
 
-    // Returns the type of the event
+    // Tipo dell'evento
     virtual const EventType& VGetEventType(void) const = 0;
 
     float GetTimeStamp(void) const { return m_TimeStamp; }
 
-    // Serializing for network input / output
+    // Scrittura e lettura per la rete
     virtual void VSerialize(std::ostringstream &out) const    { }
     virtual void VDeserialize(std::istringstream& in) { }
 
@@ -71,19 +71,16 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// IEventManager Description
+// IEventManager
 //
-// This is the object which maintains the list of registered events and their listeners.
+// Tiene l'elenco degli eventi e di chi li ascolta.
 //
-// This is a many-to-many relationship, as both one listener can be configured to process multiple event types and 
-// of course multiple listeners can be registered to each event type.
+// Uno stesso ascoltatore puo' seguire piu' eventi, e uno stesso evento puo' avere piu' ascoltatori.
 //
-// The interface to this construct uses smart pointer wrapped objects, the purpose being to ensure that no object 
-// that the registry is referring to is destroyed before it is removed from the registry AND to allow for the registry 
-// to be the only place where this list is kept ... the application code does not need to maintain a second list.
+// Usa puntatori intelligenti: niente viene distrutto finche' e' nell'elenco, e il resto del
+// programma non deve tenerne un secondo.
 //
-// Simply tearing down the registry (e.g.: destroying it) will automatically clean up all pointed-to objects (so long 
-// as there are no other outstanding references, of course).
+// Distruggendo il gestore si libera tutto, se nessun altro lo sta ancora usando.
 //---------------------------------------------------------------------------------------------------------------------
 class IEventMgr
 {
@@ -94,47 +91,42 @@ public:
     explicit IEventMgr(const char* pName, bool setAsGlobal);
     virtual ~IEventMgr(void);
 
-    // Registers a delegate function that will get called when the event type is triggered.  Returns true if 
-    // successful, false if not.
+    // Registra una funzione da chiamare quando arriva quell'evento. Vero se e' riuscita.
     virtual bool VAddListener(const EventListenerDelegate& eventDelegate, const EventType& type) = 0;
 
-    // Removes a delegate / event type pairing from the internal tables.  Returns false if the pairing was not found.
+    // Toglie la coppia funzione ed evento. Falso se non c'era.
     virtual bool VRemoveListener(const EventListenerDelegate& eventDelegate, const EventType& type) = 0;
 
-    // Fire off event NOW.  This bypasses the queue entirely and immediately calls all delegate functions registered 
-    // for the event.
+    // Manda l'evento SUBITO: salta la coda e chiama tutte le funzioni registrate.
     virtual bool VTriggerEvent(const IEventDataPtr& pEvent) const = 0;
 
-    // Fire off event.  This uses the queue and will call the delegate function on the next call to VTick(), assuming
-    // there's enough time.
+    // Mette l'evento in coda: le funzioni saranno chiamate al prossimo aggiornamento,
+    // se c'e' abbastanza tempo.
     virtual bool VQueueEvent(const IEventDataPtr& pEvent) = 0;
     virtual bool VThreadSafeQueueEvent(const IEventDataPtr& pEvent) = 0;
 
-    // Find the next-available instance of the named event type and remove it from the processing queue.  This 
-    // may be done up to the point that it is actively being processed ...  e.g.: is safe to happen during event
-    // processing itself.
+    // Toglie dalla coda il prossimo evento di quel tipo. Si puo' fare fino a quando non viene
+    // elaborato, anche mentre si elaborano gli altri.
     //
-    // if allOfType is true, then all events of that type are cleared from the input queue.
+    // Se allOfType e' vero toglie tutti quelli dello stesso tipo.
     //
-    // returns true if the event was found and removed, false otherwise
+    // Vero se l'evento c'era ed e' stato tolto
     virtual bool VAbortEvent(const EventType& type, bool allOfType = false) = 0;
 
-    // Abort all events in queue
+    // Toglie tutti gli eventi in coda
     virtual void VAbortAllEvents() = 0;
 
-    // Returns true is the EventMgr is currently processing events
+    // Vero se in questo momento sta elaborando eventi
     virtual bool VIsUpdating() = 0;
 
-    // Allow for processing of any queued messages, optionally specify a processing time limit so that the event 
-    // processing does not take too long. Note the danger of using this artificial limiter is that all messages 
-    // may not in fact get processed.
+    // Elabora gli eventi in coda, volendo con un tempo massimo per non tenere fermo il gioco.
+    // Con un tempo massimo, pero', qualche evento puo' restare per la volta dopo.
     //
-    // returns true if all messages ready for processing were completed, false otherwise (e.g. timeout )
+    // Vero se li ha elaborati tutti, falso altrimenti (per esempio se il tempo e' finito)
     virtual bool VUpdate(unsigned long maxMillis = kINFINITE) = 0;
 
-    // Getter for the main global event manager.  This is the event manager that is used by the majority of the 
-    // engine, though you are free to define your own as long as you instantiate it with setAsGlobal set to false.
-    // It is not valid to have more than one global event manager.
+    // Il gestore degli eventi principale, quello usato quasi dappertutto. Se ne possono creare
+    // altri con setAsGlobal falso: quello principale deve essere uno solo.
     static IEventMgr* Get(void);
 
 };

@@ -7,9 +7,8 @@
 #include "ControllerComponents/HealthComponent.h"
 #include "../../Util/PrimeSearch.h"
 
-// Goal is to not hard bind claw to be the only controllable character
-// It is solved by accessing this partially interface class
-// and let concrete classes implement all the details
+// Serve a non legare i comandi al solo Claw:
+// chi comanda passa da questa classe e ogni personaggio decide come fare
 class ControllableComponent : public ActorComponent
 {
 public:
@@ -26,7 +25,7 @@ public:
     bool IsActive() const { return m_Active; }
     void SetActive(bool active) { m_Active = active; }
 
-    // Interface for subclasses
+    // Funzioni per le classi derivate
     virtual void VOnStartFalling() = 0;
     virtual void VOnLandOnGround(float fromHeight) = 0;
     virtual void VOnStartJumping() = 0;
@@ -138,7 +137,7 @@ public:
     virtual void VPostPostInit() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    // Interface for subclasses
+    // Funzioni per le classi derivate
     virtual void VOnStartFalling() override;
     virtual void VOnLandOnGround(float fromHeight) override;
     virtual void VOnStartJumping() override;
@@ -173,7 +172,7 @@ public:
     virtual bool InPhysicsCapableState() override { return (m_State != ClawState_Dying && m_State != ClawState_TakingDamage); }
     virtual double GetKnockbackSpeed() override;
 
-    // Feels abit hacky
+    // Un po' arrangiato
     virtual bool IsClimbing() override;
 
     // Quello che i nemici guardano per decidere cosa fare
@@ -200,7 +199,7 @@ public:
     bool IsCarryingObject() { return m_CarriedActorId != INVALID_ACTOR_ID; }
     virtual bool IsCarrying() override { return IsCarryingObject(); }
     virtual bool IsCarryStepPaused() override;
-    // Lift / throw button: lifts powder keg / enemy in reach or throws the carried one
+    // Tasto per alzare e lanciare: prende il barile o il nemico vicino, o lancia quello che ha
     void OnLift();
     void SetThrowButtonDown(bool bDown) { m_bThrowButtonDown = bDown; }
 
@@ -209,11 +208,11 @@ public:
     bool Say(int chance, const std::string& sound);
     bool OnClawKilledEnemy(DamageType killDamageType, Actor* pKilledEnemyActor);
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
-    // HealthObserver API
+    // Funzioni di HealthObserver
     virtual void VOnHealthBelowZero(DamageType damageType, int sourceActorId) override;
     virtual void VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId) override;
 
@@ -225,7 +224,7 @@ private:
     bool IsAttackingOrShooting();
     bool IsTeetering();
 
-    // Lift / carry / throw of powder kegs and enemies
+    // Alzare, portare e lanciare barili e nemici
     bool TryLiftObject();
     // Il nemico, la cassa o il barile piu' vicino nella direzione in cui guarda. Distanza fra i due corpi
     Actor* FindTarget(int& distance, bool& bPerson, int& feet);
@@ -236,7 +235,7 @@ private:
     void DropCarriedObject(double speedX = 0.0);
     LiftableComponent* GetCarriedObject();
     void UpdateCarriedObjectPosition();
-    // Plays given animation, or its carrying variant when Claw carries something
+    // Fa partire l'animazione, o quella con le braccia occupate se Claw porta qualcosa
     void SetMovementAnimation(const std::string& animName);
 
     bool m_bIsInBossFight;

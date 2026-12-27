@@ -2,7 +2,7 @@
     <StartingPage>MenuPage_Main</StartingPage>
     <BackgroundImage>/STATES/MENU/SCREENS/MENU.PCX</BackgroundImage>
     
-    <!-- MAIN (DEFAULT) PAGE -->
+    <!-- PAGINA PRINCIPALE -->
     <MenuPage>
         <PageName>MenuPage_Main</PageName>
         <KeyboardEvent>
@@ -113,7 +113,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- SINGLE PLAYER PAGE -->
+    <!-- PAGINA UN GIOCATORE -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer</PageName>
         <KeyboardEvent>
@@ -205,7 +205,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- NEW GAME PAGE -->
+    <!-- PAGINA NUOVA PARTITA -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_NewGame</PageName>
         <Columns>2</Columns>
@@ -526,7 +526,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME PAGE -->
+    <!-- PAGINA CARICA PARTITA -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame</PageName>
         <Columns>2</Columns>
@@ -825,7 +825,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 1 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 1 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level1</PageName>
         <KeyboardEvent>
@@ -912,7 +912,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 2 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 2 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level2</PageName>
         <KeyboardEvent>
@@ -999,7 +999,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 3 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 3 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level3</PageName>
         <KeyboardEvent>
@@ -1086,7 +1086,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 4 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 4 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level4</PageName>
         <KeyboardEvent>
@@ -1173,7 +1173,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 5 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 5 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level5</PageName>
         <KeyboardEvent>
@@ -1260,7 +1260,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 6 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 6 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level6</PageName>
         <KeyboardEvent>
@@ -1347,7 +1347,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 7 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 7 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level7</PageName>
         <KeyboardEvent>
@@ -1434,7 +1434,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 8 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 8 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level8</PageName>
         <KeyboardEvent>
@@ -1521,7 +1521,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 9 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 9 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level9</PageName>
         <KeyboardEvent>
@@ -1608,7 +1608,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 10 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 10 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level10</PageName>
         <KeyboardEvent>
@@ -1695,7 +1695,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 11 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 11 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level11</PageName>
         <KeyboardEvent>
@@ -1782,7 +1782,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 12 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 12 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level12</PageName>
         <KeyboardEvent>
@@ -1869,7 +1869,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 13 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 13 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level13</PageName>
         <KeyboardEvent>
@@ -1956,7 +1956,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- LOAD GAME LEVEL 14 PAGE -->
+    <!-- PAGINA CARICA LIVELLO 14 -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_LoadGame_Level14</PageName>
         <KeyboardEvent>
@@ -2043,7 +2043,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- SAVE GAME PAGE -->
+    <!-- PAGINA SALVA PARTITA -->
     <MenuPage>
         <PageName>MenuPage_SinglePlayer_SaveGame</PageName>
         <KeyboardEvent>
@@ -2074,7 +2074,7 @@
         </MenuItem>
     </MenuPage>
     
-    <!-- CREDITS PAGE -->
+    <!-- PAGINA CREDITI -->
     <MenuPage>
         <PageName>MenuPage_Credits</PageName>
         <KeyboardEvent>
@@ -2112,7 +2112,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- QUIT GAME PAGE -->
+    <!-- PAGINA ESCI -->
     <MenuPage>
         <PageName>MenuPage_QuitGame</PageName>
         <KeyboardEvent>
@@ -2154,7 +2154,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- OPTIONS PAGE -->
+    <!-- PAGINA OPZIONI -->
     <MenuPage>
         <PageName>MenuPage_Options</PageName>
         <KeyboardEvent>
@@ -2247,7 +2247,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- AUDIO PAGE -->
+    <!-- PAGINA AUDIO -->
     <MenuPage>
         <PageName>MenuPage_Options_Audio</PageName>
         <KeyboardEvent>

@@ -15,7 +15,7 @@ public:
 
     virtual ~SDL2ActorSceneNode();
 
-    // Interface overrides
+    // Funzioni riscritte
     virtual void VRender(Scene* pScene);
 
 protected:

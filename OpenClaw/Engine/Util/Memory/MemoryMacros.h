@@ -21,22 +21,21 @@
 //========================================================================
 
 //---------------------------------------------------------------------------------------------------------------------
-// These macros are designed to allow classes to easily take advantage of memory pools.  To use, follow this steps:
-// 1) Call MEMORYPOOL_DECLARATION() in the class declaration
-// 2) Call MEMORYPOOL_DEFINITION() in the cpp file
-// 3) Call MEMORYPOOL_AUTOINIT() or MEMORYPOOL_AUTOINIT_DEBUGNAME() in the cpp file
-// 
-// That's it!  Objects of your class will now be allocated through the memory pool!  You can see an example of its 
-// usage in Pathing.h and Pathing.cpp.  Check out the PathingNode class.
+// Queste macro fanno usare facilmente a una classe la memoria preparata in anticipo:
+// 1) MEMORYPOOL_DECLARATION() nella dichiarazione della classe
+// 2) MEMORYPOOL_DEFINITION() nel file cpp
+// 3) MEMORYPOOL_AUTOINIT() o MEMORYPOOL_AUTOINIT_DEBUGNAME() nel file cpp
+//
+// Da quel momento gli oggetti della classe prendono la memoria da li'.
 //---------------------------------------------------------------------------------------------------------------------
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// This macro is placed inside the body of the class that you want to use a memory pool with.  It declares the 
-// overloaded new and delete operators as well as the static MemoryPool object.
-// 
-// IMPORTANT: InitMemoryPool() and DestroyMemoryPool() must be called manually unless you use the GCC_MEMORYPOOL_AUTOINIT()
-// macro below.
+// Va dentro la classe che deve usare la memoria preparata. Dichiara gli operatori new e delete
+// e l'oggetto MemoryPool.
+//
+// IMPORTANTE: InitMemoryPool() e DestroyMemoryPool() vanno chiamate a mano, a meno di usare
+// la macro GCC_MEMORYPOOL_AUTOINIT() piu' sotto.
 //---------------------------------------------------------------------------------------------------------------------
 #define MEMORYPOOL_DECLARATION(__defaultNumChunks__) \
     public: \
@@ -51,10 +50,9 @@
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// This macro defines the definition for the overloaded new & delete operators on a class meant to be pooled with a
-// memory pool.  It is meant to work specifically with the MemoryPool class.  To use it, call this macro from the cpp
-// file where your class function definitions are.
-//    - _className_:        The name of this class.
+// Scrive gli operatori new e delete della classe, che prendono la memoria da MemoryPool.
+// Va nel file cpp dove stanno le funzioni della classe.
+//    - _className_:        nome della classe.
 //---------------------------------------------------------------------------------------------------------------------
 #define MEMORYPOOL_DEFINITION(_className_) \
     MemoryPool* _className_::s_pMemoryPool = NULL;\
@@ -102,9 +100,8 @@
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// This macro defines a static class that automatically initializes a memory pool at global startup and destroys it at
-// global destruction time.  Using this gets around the requirement of manually initializing and destroying the memory
-// pool yourself.
+// Crea un oggetto che prepara la memoria all'avvio del programma e la libera alla fine,
+// cosi' non bisogna farlo a mano.
 //---------------------------------------------------------------------------------------------------------------------
 #define MEMORYPOOL_AUTOINIT_DEBUGNAME(_className_, _numChunks_, _debugName_) \
 class _className_ ## _AutoInitializedMemoryPool \

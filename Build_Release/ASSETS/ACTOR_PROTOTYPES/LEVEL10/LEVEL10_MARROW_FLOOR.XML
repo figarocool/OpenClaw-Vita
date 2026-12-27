@@ -1,6 +1,6 @@
 <Actor Type="Level10_MarrowFloor" ActorPrototypeName="ActorPrototype_Level10_MarrowFloor">
 	<PositionComponent>
-		<!-- DEFINED IN CODE -->
+		<!-- LO DECIDE IL CODICE -->
 		<Position x="-1" y="-1" /> 
 	</PositionComponent>
 	<ActorRenderComponent>
@@ -22,7 +22,7 @@
         <FixtureType>Ground</FixtureType>
         <PositionOffset x="0" y="0" />
         <CollisionShape>Rectangle</CollisionShape>
-        <CollisionSize width="0" height="0" /> <!-- SET ACCORDING TO IMAGE IN PHYSICS COMPONENT -->
+        <CollisionSize width="0" height="0" /> <!-- DIPENDE DALL'IMMAGINE (PhysicsComponent) -->
         <GravityScale>1.000000</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>
         <HasInitialImpulse>false</HasInitialImpulse>

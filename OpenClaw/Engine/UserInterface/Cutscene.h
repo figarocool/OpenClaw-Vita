@@ -7,42 +7,42 @@
 #include "../Events/EventMgr.h"
 #include "../Video/SmackerDecoder.h"
 
-// Movies in original game's CLAW.FEC, in order of appearance
+// I filmati in CLAW.FEC, nell'ordine in cui si vedono
 enum Movie
 {
     Movie_Logo = 0,
     Movie_Intro,
-    Movie_Escape,           // After level 2
-    Movie_OutOfTheWoods,    // After level 4
-    Movie_Tavern,           // After level 6
-    Movie_Chase,            // After level 8
-    Movie_Reunited,         // After level 10
-    Movie_TigerIsland,      // After level 12
-    Movie_WeMeetAgain,      // After level 13
-    Movie_Ceremony          // After level 14 (ending)
+    Movie_Escape,           // Dopo il livello 2
+    Movie_OutOfTheWoods,    // Dopo il livello 4
+    Movie_Tavern,           // Dopo il livello 6
+    Movie_Chase,            // Dopo il livello 8
+    Movie_Reunited,         // Dopo il livello 10
+    Movie_TigerIsland,      // Dopo il livello 12
+    Movie_WeMeetAgain,      // Dopo il livello 13
+    Movie_Ceremony          // Dopo il livello 14 (finale)
 };
 
 namespace Cutscenes
 {
-    // Movies are enabled in config and the movies file was found
+    // I filmati sono accesi e il loro file c'e'
     bool AreAvailable();
-    // Logo and intro which are played when the game starts
+    // Logo e introduzione, all'avvio del gioco
     std::vector<int> GetStartupMovies();
-    // Movie which is played after finishing given level, -1 if there is none
+    // Il filmato dopo quel livello, -1 se non c'e'
     int GetMovieAfterLevel(int levelNumber);
     // Introduzione e filmati sbloccati, uno dopo l'altro: si ferma al primo ancora da vedere
     std::vector<int> GetUnlockedMovies();
 }
 
-// Plays list of movies fullscreen. Any key / click skips current movie, Escape skips all of them.
-// When the movies are finished, the finished event is queued.
+// Mostra i filmati a tutto schermo. Un tasto o un clic salta quello in corso, Esc li salta tutti.
+// Alla fine manda l'evento di chiusura.
 class ScreenElementCutscene : public IScreenElement
 {
 public:
     ScreenElementCutscene(SDL_Renderer* pRenderer, const std::vector<int>& movies, IEventDataPtr pFinishedEvent);
     virtual ~ScreenElementCutscene();
 
-    // IScreenElement implementation
+    // Funzioni di IScreenElement
     virtual void VOnLostDevice() override { }
     virtual void VOnUpdate(uint32 msDiff) override;
     virtual void VOnRender(uint32 msDiff) override;
@@ -55,15 +55,15 @@ public:
     virtual bool VOnEvent(SDL_Event& evt) override;
 
 private:
-    // Starts next playable movie from the list, returns false when there are none left
+    // Passa al prossimo filmato, falso se sono finiti
     bool StartNextMovie();
     bool StartMovie(int movieIdx);
     void StopMovie();
     void StartAudio();
     void StopAudio();
-    // Keeps converted audio of upcoming frames queued for the audio callback
+    // Tiene pronto l'audio delle prossime immagini
     void FeedAudio();
-    // Called from audio thread
+    // Chiamata dal thread dell'audio
     static void AudioCallback(void* pUserData, Uint8* pStream, int length);
     void UpdateTexture();
     void Finish();
@@ -80,7 +80,7 @@ private:
     SDL_Texture* m_pTexture;
     uint32 m_MovieStartTime;
 
-    // Audio is streamed through SDL_mixer's music hook (no music is played during cutscenes)
+    // L'audio passa dal posto della musica di SDL_mixer (durante i filmati non c'e' altra musica)
     bool m_bAudioHooked;
     SDL_mutex* m_pAudioMutex;
     SDL_AudioCVT m_AudioCvt;
@@ -89,7 +89,7 @@ private:
     int m_NextAudioFrame;
     std::vector<uint8_t> m_DecodedAudio;
     std::vector<uint8_t> m_ConvertedAudio;
-    // Shared with audio thread
+    // In comune con il thread dell'audio
     std::vector<uint8_t> m_AudioQueue;
     size_t m_AudioQueueReadPos;
     int m_AudioVolume;

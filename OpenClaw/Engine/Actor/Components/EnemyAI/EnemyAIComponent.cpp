@@ -143,7 +143,7 @@ void EnemyAIComponent::VUpdate(uint32 msDiff)
             m_pPositionComponent->GetX() + m_DeathSpeed.x * seconds,
             m_pPositionComponent->GetY() + m_DeathSpeed.y * seconds);
 
-        // This feels like a hack
+        // Soluzione un po' arrangiata
         if (HumanView* pHumanView = g_pApp->GetHumanView())
         {
             shared_ptr<CameraNode> pCamera = pHumanView->GetCamera();
@@ -269,7 +269,7 @@ void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, Damage
         }
     }
     else
-    // If he died we do not care
+    // Se e' morto non importa
     if (newHealth >= 0)
     {
         if (HasState("TakeDamageState"))
@@ -349,7 +349,7 @@ void EnemyAIComponent::VOnResistDamage(DamageType damageType, Point impactPoint)
 
 bool EnemyAIComponent::VCanResistDamage(DamageType damageType, Point impactPoint)
 {
-    // Lifted / thrown enemy has no active state and cannot parry
+    // Chi e' sollevato o lanciato non ha uno stato attivo e non para
     if (m_bLifted)
     {
         return false;
@@ -479,10 +479,8 @@ bool EnemyAIComponent::EnterBestState(bool canForceEnter)
 
     BaseEnemyAIStateComponent* pCurrentState = GetCurrentState();
 
-    // If some other state has state lock we will not force him to exit.
-    // If no state is set at the moment, then force it aswell
-    // Maybe this can revisited in future
-    //LOG("m_bHasStateLock: " + ToStr(m_bHasStateLock) + ", canForceEnter: " + ToStr(canForceEnter));
+    // Se un altro stato e' bloccato non lo si fa uscire per forza.
+    // Se non c'e' nessuno stato, si entra comunque.
     if ((!m_bHasStateLock && !canForceEnter && (pCurrentState != NULL)) /*&&
         pCurrentState->VCanEnter()*/)
     {
@@ -516,7 +514,7 @@ bool EnemyAIComponent::EnterBestState(bool canForceEnter)
         (pCurrentState->VGetPriority() < bestStatePrio))
     {
         AcquireStateLock(pBestState);
-        // If best prio has some positive values, then we can only force switch it
+        // Se lo stato migliore ha una precedenza positiva, si puo' solo forzare il cambio
         if (bestStatePrio > 0)
         {
             m_bHasStateLock = false;
@@ -604,7 +602,7 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
         const int volume = soundVolume > 0 ? (100 * (std::min)(100, soundVolume + 10) + soundVolume - 1) / soundVolume : 100;
         std::string playedSound = Util::PlayRandomSoundFromList(speechSounds, volume);
 
-        // Exclamation mark
+        // Punto esclamativo
         shared_ptr<FollowableComponent> pExclamationMark = 
             MakeStrongPtr(m_pOwner->GetComponent<FollowableComponent>());
         assert(pExclamationMark != nullptr);

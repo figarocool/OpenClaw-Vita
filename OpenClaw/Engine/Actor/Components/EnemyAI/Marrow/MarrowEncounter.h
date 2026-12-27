@@ -29,26 +29,26 @@ public:
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainMarrow; }
 
     virtual void VUpdate(uint32 msDiff) override;
 
-    // Can enemy enter this state ?
+    // Il nemico puo' entrare in questo stato?
     virtual bool VCanEnter() override;
 
     //virtual int VGetPriority() override;
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
-    // HealthObserver API
+    // Funzioni di HealthObserver
     virtual void VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId) override;
 
-    // Marrow will be the bossfight director
+    // E' Marrow a dirigere lo scontro
     void OnCanActivateFloor();
 
 protected:
@@ -97,7 +97,7 @@ public:
     virtual void VPostInit() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override { m_IsActive = true; }
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override { m_IsActive = false; }
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainMarrowParrot; }

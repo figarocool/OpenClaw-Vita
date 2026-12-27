@@ -3,9 +3,8 @@
 
 #include "../../SharedDefines.h"
 
-// Not all resources from Monolith are perfect - some have screwed up offsets
-// and stuff like that
-// This is meant to be a hook in which certain resources can be corrected
+// Alcune risorse di Monolith non sono perfette: per esempio hanno
+// posizioni sbagliate. Qui si possono correggere
 
 void OnPidLoaded(const char* resource, WapPid* pPid);
 void OnAniLoaded(const char* resource, WapAni* pAni);

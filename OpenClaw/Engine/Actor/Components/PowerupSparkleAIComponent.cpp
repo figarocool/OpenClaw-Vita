@@ -8,8 +8,8 @@
 
 const char* PowerupSparkleAIComponent::g_Name = "PowerupSparkleAIComponent";
 
-// This whole thing feels like a HACK
-// This component (e.g. actor) is created in PowerupComponent component
+// Soluzione un po' arrangiata:
+// questo componente viene creato da PowerupComponent
 
 PowerupSparkleAIComponent::PowerupSparkleAIComponent()
     :

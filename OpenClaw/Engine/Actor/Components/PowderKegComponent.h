@@ -33,10 +33,10 @@ public:
     virtual TiXmlElement* VGenerateXml() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    // HealthObserver API
+    // Funzioni di HealthObserver
     virtual void VOnHealthBelowZero(DamageType damageType, int sourceActorId) override;
 
-    // LiftableComponent API
+    // Funzioni di LiftableComponent
     virtual bool VCanBeLifted() override;
     virtual void VOnLifted(int carrierActorId) override;
     virtual Point VGetCarryOffset() const override { return Point(-10, -65); }
@@ -54,14 +54,14 @@ private:
     void SetFlightBody();
     void StartFlight(const Point& speed);
 
-    // XML Data
+    // Dati letti dall'XML
     Point m_ThrowSpeed;
     int m_ThrowPower;
     int m_ThrowDamage;
     float m_ThrowGravityScale;
     int m_MaxFlyTime;
 
-    // Internal state
+    // Stato interno
     PowderKegState m_State;
     int m_CarrierActorId;
     Point m_CarryPosition;

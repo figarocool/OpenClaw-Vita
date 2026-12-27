@@ -7,13 +7,13 @@
 
 #include "EventMgr.h"
 
-// Auxiliary data decls ...
+// Dati aggiuntivi
 //
-// data that is passed per-event in the userData parameter
-// 
-// ( for some, but not all, events )
+// passati insieme all'evento nel parametro userData
+//
+// (solo per alcuni eventi)
 
-//-- new object notification
+// -- e' nato un oggetto
 
 
 //void RegisterEngineScriptEvents(void);
@@ -60,7 +60,7 @@ private: \
 //MAKE_EVENT_1_PARAM(Stop_Jump, bool, Now)
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_NewActor - This event is sent out when an actor is *actually* created.
+// EventData_NewActor - un attore e' stato creato *davvero*
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_New_Actor : public BaseEventData
 {
@@ -123,7 +123,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Destroy_Actor - sent when actors are destroyed    
+// EventData_Destroy_Actor - un attore viene distrutto
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Destroy_Actor : public BaseEventData
 {
@@ -169,7 +169,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Move_Actor - sent when actors are moved
+// EventData_Move_Actor - un attore si e' spostato
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Move_Actor : public BaseEventData
 {
@@ -233,7 +233,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_New_Render_Component - This event is sent out when an actor is *actually* created.
+// EventData_New_Render_Component - e' nato un componente da disegnare
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_New_Render_Component : public BaseEventData
 {
@@ -293,7 +293,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Modified_Render_Component - This event is sent out when a render component is changed
+// EventData_Modified_Render_Component - e' cambiato un componente da disegnare
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Modified_Render_Component : public BaseEventData
 {
@@ -347,7 +347,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Environment_Loaded - this event is sent when a new game is started
+// EventData_Environment_Loaded - comincia una partita nuova
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Environment_Loaded : public BaseEventData
 {
@@ -365,14 +365,9 @@ public:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Environment_Loaded - this event is sent when a client has loaded its environment
-//   This is special because we only want this event to go from client to server, and stop there. The
-//   EventData_Environment_Loaded is received by server and proxy logics alike. Thy to do this with just the above 
-//   event and you'll get into an endless loop of the EventData_Environment_Loaded event making infinite round trips
-//   from client to server.
-//
-// FUTURE_WORK: It would be an interesting idea to add a "Private" type of event that is addressed only to a specific 
-//              listener. Of course, that might be a really dumb idea too - someone will have to try it!
+// EventData_Remote_Environment_Loaded - un giocatore in rete ha finito di caricare
+//   Deve andare solo dal giocatore al server e fermarsi li': usando l'evento qui sopra
+//   i due continuerebbero a rimandarselo all'infinito.
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Remote_Environment_Loaded : public BaseEventData
 {
@@ -390,7 +385,7 @@ public:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Request_Start_Game - this is sent by the authoritative game logic to all views so they will load a game level.
+// EventData_Request_Start_Game - la partita chiede a tutte le viste di caricare un livello
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Request_Start_Game : public BaseEventData
 {
@@ -417,9 +412,9 @@ public:
 };
 
 
-/**** HOLY CRAP THIS ISN"T USED ANYMORE????
+/**** Non viene piu' usato
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Game_State - sent whenever the game state is changed (look for "BGS_" to see the different states)
+// EventData_Game_State - e' cambiato lo stato del gioco (gli stati cominciano con "BGS_")
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Game_State : public BaseEventData
 {
@@ -483,9 +478,9 @@ return m_parameter;
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Remote_Client                        - Chapter 19, page 687
-// 
-//   Sent whenever a new client attaches to a game logic acting as a server                
+// EventData_Remote_Client
+//
+//   Un nuovo giocatore si e' collegato alla partita che fa da server
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Remote_Client : public BaseEventData
 {
@@ -547,7 +542,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Update_Tick - sent by the game logic each game tick
+// EventData_Update_Tick - mandato a ogni giro del gioco
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Update_Tick : public BaseEventData
 {
@@ -585,7 +580,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Network_Player_Actor_Assignment - sent by the server to the clients when a network view is assigned a player number
+// EventData_Network_Player_Actor_Assignment - il server dice a un giocatore in rete che numero ha
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Network_Player_Actor_Assignment : public BaseEventData
 {
@@ -649,7 +644,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Decompress_Request - sent to a multithreaded game event listener to decompress something in the resource file
+// EventData_Decompress_Request - chiede a un altro thread di scompattare un file delle risorse
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Decompress_Request : public BaseEventData
 {
@@ -698,7 +693,7 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Decompression_Progress - sent by the decompression thread to report progress
+// EventData_Decompression_Progress - il thread dice a che punto e'
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Decompression_Progress : public BaseEventData
 {
@@ -742,10 +737,9 @@ private:
 
 
 //---------------------------------------------------------------------------------------------------------------------
-// class EventData_Request_New_Actor                
-// This event is sent by a server asking Client proxy logics to create new actors from their local resources.
-// It can be sent from script or via code.
-// This event is also sent from the server game logic to client logics AFTER it has created a new actor. The logics will allow follow suit to stay in sync.
+// EventData_Request_New_Actor
+// Chiede di creare un attore nuovo, dal gioco, da uno script o dal server verso i giocatori.
+// Il server lo manda DOPO averlo creato, cosi' tutti restano allineati.
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Request_New_Actor : public BaseEventData
 {
@@ -829,8 +823,8 @@ private:
 
 /*
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Request_Destroy_Actor - sent by any system requesting that the game logic destroy an actor    
-//    FUTURE WORK - This event shouldn't really exist - subsystems should never ask the game logic to destroy something through an event, should they?
+// EventData_Request_Destroy_Actor - chiede al gioco di distruggere un attore    
+//    TODO: forse non dovrebbe esistere: le altre parti non dovrebbero chiedere questo con un evento
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Request_Destroy_Actor : public ScriptEvent
 {
@@ -892,7 +886,7 @@ public:
 */
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_PlaySound - sent by any system wishing for a HumanView to play a sound
+// EventData_PlaySound - chiede di far sentire un suono
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_PlaySound : public BaseEventData
 {
@@ -942,11 +936,11 @@ private:
 };
 
 //=====================================================================================================================
-// My events begin here
+// Da qui gli eventi aggiunti per Claw
 //=====================================================================================================================
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Attach_Actor - sent when controllable actor is loaded
+// EventData_Attach_Actor - e' pronto il personaggio da comandare
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Attach_Actor : public BaseEventData
 {
@@ -1000,7 +994,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Collideable_Tile_Created - sent when collidable tile has been created
+// EventData_Collideable_Tile_Created - e' nata una casella su cui si sbatte
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Collideable_Tile_Created : public BaseEventData
 {
@@ -1082,7 +1076,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Start_Climb - sent when climb up or down is requested (down or up arrow is pressed)
+// EventData_Start_Climb - si vuole salire o scendere (freccia su o giu')
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Start_Climb : public BaseEventData
 {
@@ -1144,7 +1138,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Actor_Fire - Sent when Fire button is pressed. Fires projectile like pellet / magic
+// EventData_Actor_Fire - premuto il tasto per sparare: parte un colpo o una magia
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Actor_Fire : public BaseEventData
 {
@@ -1196,7 +1190,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Actor_Fire_Ended - When fire button is released
+// EventData_Actor_Fire_Ended - lasciato il tasto per sparare
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Actor_Fire_Ended : public BaseEventData
 {
@@ -1222,7 +1216,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Actor_Attack - Sent when attack button is pressed.
+// EventData_Actor_Attack - premuto il tasto di attacco
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Actor_Attack : public BaseEventData
 {
@@ -1274,7 +1268,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Actor_Lift - Sent when lift / throw button is pressed.
+// EventData_Actor_Lift - premuto il tasto per alzare e lanciare
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Actor_Lift : public BaseEventData
 {
@@ -2585,7 +2579,7 @@ public:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Show_Message - shows a short localized message on top of the menu / game, e.g. "NotImplemented"
+// EventData_Show_Message - mostra una breve scritta tradotta sopra il menu o il gioco, per esempio "NotImplemented"
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Show_Message : public BaseEventData
 {
@@ -2612,7 +2606,7 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Restore_Default_Key_Bindings - resets keyboard controls to the defaults and saves them
+// EventData_Restore_Default_Key_Bindings - rimette i tasti di partenza e li salva
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Restore_Default_Key_Bindings : public BaseEventData
 {
@@ -2633,7 +2627,7 @@ public:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
-// EventData_Play_Cutscene - plays given movies one after another, then queues finished event (if any)
+// EventData_Play_Cutscene - mostra i filmati uno dopo l'altro, poi mette in coda l'evento finale (se c'e')
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Play_Cutscene : public BaseEventData
 {
@@ -2735,7 +2729,7 @@ public:
 
     uint32 GetControllerId() { return m_ControllerId; }
 
-    // Unimplemented
+    // Da scrivere
     uint32 GetBossId() { assert(false && "Unimplemented"); return m_BossId; }
 
 private:
@@ -2768,7 +2762,7 @@ public:
 
     uint32 GetControllerId() { return m_ControllerId; }
 
-    // Unimplemented
+    // Da scrivere
     uint32 GetBossId() { assert(false && "Unimplemented"); return m_BossId; }
 
 private:

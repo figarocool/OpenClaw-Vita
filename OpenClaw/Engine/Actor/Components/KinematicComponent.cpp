@@ -146,8 +146,8 @@ void KinematicComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    // This is to get aroung Box2D's imperfections
-    // When elevator is going down and Claw stands on it, he gets continuously removed and added
+    // Per aggirare un'imprecisione di Box2D: quando l'ascensore scende,
+    // Claw risulta salito e sceso di continuo
     if (m_bCheckCarriedBodies)
     {
         m_TimeSinceLastCarriedBodiesCheck += msDiff;
@@ -253,7 +253,7 @@ void KinematicComponent::RemoveCarriedBody(b2Body* pBody)
             if (m_Properties.hasStartBehaviour)
             {
                 //LOG("REMOVING");
-                // TODO: Fix bug with start elevator when it moves in the same direction
+                // TODO: correggere l'ascensore di partenza quando si muove nella stessa direzione
                 //m_Speed = m_CurrentSpeed;
                 //m_CurrentSpeed = Point(0, 0);
                 m_bCheckCarriedBodies = true;
@@ -290,7 +290,7 @@ void KinematicComponent::OnMoved(Point newPosition)
         return;
     }*/
 
-    // Only necessary if it is moving horizontally and if it carries some bodies with it
+    // Serve solo se si muove in orizzontale e porta qualcuno
     if (/*fabs(m_CurrentSpeed.x) < DBL_EPSILON ||*/ m_CarriedBodiesList.empty())
     {
         m_LastPosition = newPosition;
@@ -317,7 +317,7 @@ void KinematicComponent::OnMoved(Point newPosition)
             
             shared_ptr<PhysicsComponent> pPhysicsComponent = pActor->GetPhysicsComponent();
 
-            // Provide sanity check
+            // Controllo di sicurezza
             if (pPhysicsComponent && pPhysicsComponent->GetNumFootContacts() == 0 && !pPhysicsComponent->IsSupportedBy(m_pOwner->GetGUID()))
             {
                 RemoveCarriedBody(pCarriedBody);
@@ -350,7 +350,7 @@ void KinematicComponent::OnMoved(Point newPosition)
     m_LastPosition = newPosition;
 }
 
-// After claw dies, set elevators to default position
+// Quando Claw muore gli ascensori tornano al punto di partenza
 void KinematicComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
     if (m_bFollowsClock)

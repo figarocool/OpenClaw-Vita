@@ -39,10 +39,10 @@ public:
     virtual TiXmlElement* VGenerateXml() override;
     virtual void VUpdate(uint32 msDiff) override;
 
-    // HealthObserver API
+    // Funzioni di HealthObserver
     virtual void VOnHealthBelowZero(DamageType damageType, int sourceActorId) override;
 
-    // LiftableComponent API
+    // Funzioni di LiftableComponent
     virtual bool VCanBeLifted() override;
     virtual void VOnLifted(int carrierActorId) override;
     virtual Point VGetCarryOffset() const override { return m_CarryOffset; }
@@ -56,7 +56,7 @@ public:
 private:
     void Recover();
 
-    // XML Data
+    // Dati letti dall'XML
     Point m_ThrowSpeed;
     int m_ThrowPower;
     Point m_CarryOffset;
@@ -69,7 +69,7 @@ private:
     int m_PauseTime;
     int m_RecoveryTime;
 
-    // Internal state
+    // Stato interno
     LiftableEnemyState m_State;
     std::string m_LiftedAnimation;
     std::string m_CarriedAnimation;

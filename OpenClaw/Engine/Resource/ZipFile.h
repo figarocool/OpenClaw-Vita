@@ -1,7 +1,7 @@
 #ifndef __ZIPFILE_H__
 #define __ZIPFILE_H__
 //========================================================================
-// ZipFile.h : API to use Zip files
+// ZipFile.h : lettura dei file ZIP
 //
 // (c) Copyright 2012 Michael L. McShaffry and David Graham
 //
@@ -22,7 +22,7 @@
 
 #include "../SharedDefines.h"
 
-typedef std::map<std::string, int> ZipContentsMap;        // maps path to a zip content id
+typedef std::map<std::string, int> ZipContentsMap;        // dal percorso al numero del file
 typedef std::vector<std::string> FileList;
 typedef std::map<std::string, FileList> DirToFileListMap;
 
@@ -41,7 +41,7 @@ public:
     bool ReadFile(int i, void *pBuf);
     std::vector<std::string> GetAllFilesInDirectory(const std::string& dirPath);
 
-    // Added to show multi-threaded decompression
+    // Per scompattare da un altro thread
     bool ReadLargeFile(int i, void *pBuf, void(*progressCallback)(int, bool &));
 
     int Find(const std::string &path) const;
@@ -54,15 +54,15 @@ private:
     struct TZipDirFileHeader;
     struct TZipLocalHeader;
 
-    FILE *m_pFile;        // Zip file
-    char *m_pDirData;    // Raw data buffer.
-    char *m_pFileBuffer;  // Custom file stream buffer
+    FILE *m_pFile;        // File ZIP
+    char *m_pDirData;    // Dati grezzi.
+    char *m_pFileBuffer;  // Lettura da un file in memoria
     std::vector<char> m_FileBytes;   // Tutto l'archivio, se e' piccolo
 
     bool ReadBytes(size_t offset, void* pDest, size_t size);
-    int  m_nEntries;    // Number of entries.
+    int  m_nEntries;    // Quanti file ci sono.
 
-    // Pointers to the dir entries in pDirData.
+    // Dove comincia ogni voce dentro pDirData.
     const TZipDirFileHeader **m_papDir;
 };
 

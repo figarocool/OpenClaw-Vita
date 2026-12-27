@@ -1,6 +1,6 @@
 <Actor Type="Base_BossStager" ActorPrototypeName="ActorPrototype_BaseBossStager">
 	<PositionComponent>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
 		<Position x="-1" y="-1" /> 
 	</PositionComponent>
 	<ActorRenderComponent>
@@ -12,13 +12,13 @@
 		<Palette>/LEVEL1/PALETTES/MAIN.PAL</Palette>
 	</ActorRenderComponent>
     <BossStagerTriggerComponent>
-        <!-- DEFINED IN CHILD XML -->
+        <!-- LO DECIDE L'XML DERIVATO -->
         <ClawDialogSound>__NONE__</ClawDialogSound>
-        <!-- DEFINED IN CHILD XML -->
+        <!-- LO DECIDE L'XML DERIVATO -->
         <BossDialogSound>__NONE__</BossDialogSound>
-        <!-- DEFINED IN CHILD XML -->
+        <!-- LO DECIDE L'XML DERIVATO -->
         <PopupTitleImageSet>__NONE__</PopupTitleImageSet>
-        <!-- DEFINED IN CHILD XML -->
+        <!-- LO DECIDE L'XML DERIVATO -->
         <PopupTitleSound>__NONE__</PopupTitleSound>
     </BossStagerTriggerComponent>
 	<TriggerComponent>

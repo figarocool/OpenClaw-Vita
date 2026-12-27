@@ -39,8 +39,8 @@ struct GameOptions
         soundChannels = 2;
         mixingChannels = 24;
         chunkSize = 2048;
-        soundVolume = 50; // In percents
-        musicVolume = 50; // In percents
+        soundVolume = 50; // In percentuale
+        musicVolume = 50; // In percentuale
         soundOn = true;
         musicOn = true;
         voiceOn = true;
@@ -76,7 +76,7 @@ struct GameOptions
 
     void SetSavesFilePath(std::string savesPath) { savesFile = savesPath; }
 
-    // Display options
+    // Schermo
     int windowWidth;
     int windowHeight;
     double scale;
@@ -106,34 +106,34 @@ struct GameOptions
 
     std::string midiRpcServerPath;
 
-    // Font
+    // Carattere
     std::vector<const char*> fontNames;
     std::string consoleFontName;
     unsigned consoleFontSize;
 
-    // Assets
+    // Dati del gioco
     std::string assetsFolder;
     std::string rezArchive;
     std::string customArchive;
     unsigned resourceCacheSize;
     std::string tempDir;
     std::string savesFile;
-    // For LINUX ONLY - this is generally ~/.config/openclaw/
+    // Solo per LINUX: di solito e' ~/.config/openclaw/
     std::string userDirectory;
 
-    // Console config
+    // Console
     ConsoleConfig consoleConfig;
 
-    // File with prewritten commands which are executed upon startup of the game
+    // File con i comandi da eseguire all'avvio del gioco
     std::string startupCommandsFile;
 
-    // Movies (cutscenes)
+    // Filmati
     std::string moviesFile;
     bool playMovies;
     bool skipLogoMovies;
 };
 
-// Cheats and stuff
+// Trucchi
 struct GameCheats
 {
     GameCheats()
@@ -165,7 +165,7 @@ struct GameCheats
         clawShadow = -1;
     }
 
-    // Environment
+    // Ambiente
     bool showPhysicsDebug;
 
     // Claw
@@ -195,8 +195,8 @@ struct GameCheats
     int clawShadow;     // -1 spento, altrimenti quanto e' scura l'ombra (0-255)
 };
 
-// Put everything you want to be configurable here without
-// worrying about parsing from XML first. Used mainly by console for fast iteration
+// Qui va tutto quello che si vuole poter cambiare senza passare
+// dall'XML. Lo usa soprattutto la console, per fare prove veloci
 struct GlobalOptions
 {
     GlobalOptions()
@@ -207,8 +207,8 @@ struct GlobalOptions
         platformSpeedModifier = 0.015;
         // Claw prima cammina, e dopo runningSpeedTime senza fermarsi comincia a correre.
         // Valori in metri al secondo, cioe' punti divisi per METERS_TO_PIXELS (75)
-        runSpeed = 3.57f;           // walk
-        runningSpeed = 4.41f;       // after runningSpeedTime
+        runSpeed = 3.57f;           // passo
+        runningSpeed = 4.41f;       // dopo runningSpeedTime
         runningSpeedTime = 1500;
         // Lasciando presto il tasto del salto, Claw tiene questa parte della velocita' che ha in quel
         // momento. E' una frazione e non una velocita' fissa perche' il salto accelera: con un valore
@@ -216,8 +216,8 @@ struct GlobalOptions
         earlyJumpReleaseFactor = 0.70f;
         // Tenendo premuto il salto accelera: Claw parte con jumpStartSpeed e aumenta
         // di jumpHoldAcceleration, fino a maxJumpSpeed.
-        jumpStartSpeed = 5.07f;         // 380 px/s
-        jumpHoldAcceleration = 8.19f;   // 614 px/s^2
+        jumpStartSpeed = 5.07f;         // 380 punti al secondo
+        jumpHoldAcceleration = 8.19f;   // 614 punti al secondo quadrato
         // Altezza del salto piu' corto, in punti: con un tocco veloce si arriva sempre qui.
         // Da circa 65 ms in su conta quanto si tiene premuto (vedi PhysicsComponent).
         minJumpHeight = 45.0f;
@@ -227,10 +227,9 @@ struct GlobalOptions
         // La cima a cui punta la frenata, in punti dello schermo da dove e' partito il salto.
         // Non e' m_MaxJumpHeight, che e' nella misura interna della fisica: 145 li' sono 136 punti qui.
         jumpBrakeApex = 136.0f;
-        // Claw's Box2D body: gravity multiplier and body height in pixels.
-        // Both DERIVED by calibration, both interact with maxJumpSpeed (the
-        // rise is velocity-clamped, so changing gravity also changes the
-        // rise). Re-measure airtime after changing either.
+        // Corpo di Claw in Box2D: quanto pesa e quanto e' alto in punti.
+        // Trovati provando e legati a maxJumpSpeed: cambiare il peso cambia
+        // anche l'altezza del salto, quindi dopo va riprovato.
         clawGravityScale = 3.3;
         clawBodyHeight = 101;
         powerupRunSpeed = 5.5f;
@@ -295,7 +294,7 @@ struct ControlOptions
         touchScreen.timeThreshold = 100;
     }
     bool useAlternateControls;
-    // Defaults depend on useAlternateControls, keys from config.xml override them
+    // Quelli di partenza dipendono da useAlternateControls, poi valgono i tasti in config.xml
     KeyBindings keyBindings;
     struct {
         bool enable;
@@ -361,7 +360,7 @@ typedef std::map<int, shared_ptr<LevelMetadata>> LevelMetadataMap;
 
 class BaseGameApp
 {
-    // Command handler should have unlimited access
+    // Chi esegue i comandi puo' toccare tutto
     friend class CommandHandler;
     friend class CheatCodes;
     friend class BaseGameLogic;
@@ -370,18 +369,18 @@ class BaseGameApp
 public:
     BaseGameApp();
 
-    // Must be defined in inherited class
+    // Va scritta nella classe derivata
     virtual const char* VGetGameTitle() = 0;
     virtual const char* VGetGameAppDirectory() = 0;
     virtual BaseGameLogic* VCreateGameAndView() = 0;
 
-    // Icon ?
+    // Icona?
 
     virtual bool Initialize(int argc, char** argv);
     virtual void VPostInitialize() { }
     virtual void Terminate();
 
-    // HW Events
+    // Eventi di tastiera, mouse e joypad
     void OnEvent(SDL_Event& event);
     // Per le prove: un tasto premuto o lasciato, subito
     void PressKey(SDL_Keycode key, bool bDown);
@@ -393,26 +392,26 @@ public:
     void VOnRestore();
     void VOnMinimized();
 
-    // Main loop
+    // Ciclo principale
     int32 Run();
     void ReportObjects();
     bool WaitForStep();
     void StepLoop();
 
-    // This is provided to be used the engine
+    // A disposizione del motore
     bool LoadStrings(std::string language);
     std::string GetString(std::string stringId);
-    // Language of the original game data (CLAW.REZ), e.g. "en" or "pl" for "Kapitan Pazur"
+    // Lingua dei dati del gioco (CLAW.REZ), per esempio "en", o "pl" per "Kapitan Pazur"
     const std::string& GetGameDataLanguage() const { return m_GameDataLanguage; }
     Point GetScale() { return m_Scale; }
     void SetScale(Point scale);
     uint32 GetWindowFlags();
 
     inline SDL_Renderer* GetRenderer() const { return m_pRenderer; }
-    // TODO: Memory leak most likely
+    // TODO: probabilmente perde memoria
     inline WapPal* GetCurrentPalette() const { return m_pPalette; }
     void SetCurrentPalette(WapPal* palette) { m_pPalette = palette; }
-    // Deprecated. Use GetResourceMgr()
+    // Superata: usare GetResourceMgr()
     std::shared_ptr<ResourceCache> GetResourceCache() const;
     inline IResourceMgr* GetResourceMgr() const { return m_pResourceMgr; }
 
@@ -494,7 +493,7 @@ private:
 
     void RegisterEngineEvents();
 
-    // Event delegates
+    // Risposte agli eventi
     void RegisterAllDelegates();
     void RemoveAllDelegates();
 

@@ -5,7 +5,7 @@
     <BackgroundMusic></BackgroundMusic>
     <MenuEnterSound>/GAME/SOUNDS/NULL.WAV</MenuEnterSound>
     
-    <!-- MAIN (DEFAULT) PAGE -->
+    <!-- PAGINA PRINCIPALE -->
     <MenuPage>
         <PageName>MenuPage_Main</PageName>
         <KeyboardEvent>

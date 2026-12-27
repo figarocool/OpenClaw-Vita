@@ -23,7 +23,7 @@ public:
     virtual void VUpdate(uint32 msDiff) override;
 
 private:
-    // XML Data
+    // Dati letti dall'XML
     std::string m_UpAnimName;
     std::string m_DownAnimName;
     std::string m_SpinAnimName;
@@ -31,7 +31,7 @@ private:
 
     enum State { State_Down, State_Rising, State_Up, State_Lowering };
 
-    // State
+    // Stato
     AnimationComponent* m_pAnimationComponent;
     int m_Left, m_Top, m_Right, m_Bottom;
     State m_State;

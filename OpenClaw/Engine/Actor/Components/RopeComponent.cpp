@@ -242,7 +242,7 @@ void RopeComponent::ShowFrame(int idx)
             MakeStrongPtr(m_pAttachedActor->GetComponent<ClawControllableComponent>());
         assert(pClawComponent != nullptr);
 
-        // Check he actor detached himself
+        // Guarda se l'attore si e' staccato
         if (!pClawComponent->VIsAttachedToRope())
         {
             DetachActor();
@@ -301,7 +301,7 @@ void RopeComponent::VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType 
 
 void RopeComponent::VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType)
 {
-    // Claw has to detach himself on his own so it is very probably that this will be NULL
+    // Claw si stacca da solo, quindi quasi sempre qui e' NULL
     if (m_pAttachedActor == NULL)
     {
         return;
@@ -331,7 +331,7 @@ void RopeComponent::UpdateAttachedActorPosition(const Point& newPosition)
 
 void RopeComponent::DetachActor()
 {
-    // Sanity check
+    // Controllo di sicurezza
     assert(m_pAttachedActor != NULL);
 
     m_pAttachedActor = NULL;

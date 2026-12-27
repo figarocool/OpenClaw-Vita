@@ -19,7 +19,7 @@ public:
     virtual bool VInit(TiXmlElement* data) override;
     virtual TiXmlElement* VGenerateXml() override;
 
-    // Health observer
+    // Segue la salute
     virtual void VOnHealthBelowZero(DamageType damageType, int sourceActorId) override;
 
 private:

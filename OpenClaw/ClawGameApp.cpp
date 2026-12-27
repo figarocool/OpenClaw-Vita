@@ -14,7 +14,7 @@ BaseGameLogic* ClawGameApp::VCreateGameAndView()
     shared_ptr<HumanView> clawHumanView(new ClawHumanView(GetRenderer()));
     m_pGame->VAddView(clawHumanView);
 
-    // Register command handler
+    // Registra chi esegue i comandi
     clawHumanView->RegisterConsoleCommandHandler(CommandHandler::HandleCommand, NULL);
 
     return m_pGame;

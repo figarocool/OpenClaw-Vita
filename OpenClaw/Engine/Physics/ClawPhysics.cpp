@@ -22,7 +22,7 @@
 #include "../UserInterface/HumanView.h"
 
 //=====================================================================================================================
-// ClawPhysics implementation
+// ClawPhysics
 //=====================================================================================================================
 
 
@@ -78,7 +78,7 @@ shared_ptr<TriggerComponent> GetTriggerComponentFromB2Body(const b2Body* pBody)
 {
     assert(pBody);
 
-    // Actor might have been destroyed
+    // L'attore puo' essere gia' sparito
     Actor* pActor = static_cast<Actor*>(pBody->GetUserData());
     if (!pActor)
     {
@@ -105,7 +105,7 @@ shared_ptr<ProjectileAIComponent> GetProjectileAIComponentFromB2Body(const b2Bod
         return nullptr;
     }
 
-    // May no longer be valid, calling methods have to check it
+    // Puo' non essere piu' valido: chi chiama deve controllare
     shared_ptr<ProjectileAIComponent> pComponent =
         MakeStrongPtr(pActor->GetComponent<ProjectileAIComponent>(ProjectileAIComponent::g_Name));
 
@@ -177,7 +177,7 @@ b2Fixture* GetLowermostFixture(b2Body* pBody, bool discardSensors)
 //-----------------------------------------------------------------------------
 // ClawPhysics::ClawPhysics
 //
-//    Constructor. This only sets default values.
+//    Costruttore: mette solo i valori di partenza.
 //
 ClawPhysics::ClawPhysics()
     :
@@ -189,7 +189,7 @@ ClawPhysics::ClawPhysics()
 //-----------------------------------------------------------------------------
 // ClawPhysics::~ClawPhysics
 //
-//    Destructor. Releases all allocated resources
+//    Distruttore: libera tutto.
 //
 ClawPhysics::~ClawPhysics()
 {
@@ -199,7 +199,7 @@ ClawPhysics::~ClawPhysics()
 //-----------------------------------------------------------------------------
 // ClawPhysics::VInitialize
 //
-//    Initializes ClawPhysics subsystem with respect to loaded config options.
+//    Avvia la fisica secondo le opzioni lette.
 //
 bool ClawPhysics::VInitialize()
 {
@@ -207,7 +207,7 @@ bool ClawPhysics::VInitialize()
     m_pWorld.reset(new b2World(gravity));
     m_pDebugDrawer.reset(new PhysicsDebugDrawer());
 
-    // Create debug drawer
+    // Per disegnare i corpi durante le prove
     m_pWorld->SetDebugDraw(m_pDebugDrawer.get());
 
     m_pPhysicsContactListener.reset(new PhysicsContactListener);
@@ -223,7 +223,7 @@ bool ClawPhysics::VInitialize()
 //-----------------------------------------------------------------------------
 // ClawPhysics::VSyncVisibleScene
 //
-//    Keeps graphics and physics in sync
+//    Tiene allineate grafica e fisica
 //
 void ClawPhysics::VSyncVisibleScene()
 {
@@ -236,10 +236,10 @@ void ClawPhysics::VSyncVisibleScene()
         }
     }
 
-    // check all the existing actor's bodies for changes. 
-    //  If there is a change, send the appropriate event for the game system.
+    // Guarda quali corpi sono cambiati
+    // e per ognuno avvisa il resto del gioco.
 
-    // Iterating vector or list has lower overhead
+    // Scorrere un vettore o una lista costa meno
     /*for (ActorIDToBox2DBodyMap::const_iterator it = m_ActorToBodyMap.begin();
         it != m_ActorToBodyMap.end();
         ++it)*/
@@ -276,16 +276,16 @@ void ClawPhysics::VSyncVisibleScene()
                 bodyPixelPosition = Point(floor(bodyPixelPosition.x + 0.5), floor(bodyPixelPosition.y + 0.5));
             }
 
-            // TODO: Now only Claw cares about falling / jumping states, maybe refactor in future
+            // TODO: per ora caduta e salto interessano solo a Claw
             //if (pGameActor->GetName() == "Claw")
 
-            // This causes slight CPU (1.5%) overhead
+            // Costa un po' di processore (1,5%)
             if (pActorBody->GetType() == b2_dynamicBody)
             {
                 shared_ptr<PhysicsComponent> pPhysicsComponent = GetPhysicsComponentFromB2Body(pActorBody);
                 bool wasFalling = pPhysicsComponent->IsFalling();
                 bool wasJumping = pPhysicsComponent->IsJumping();
-                // Set jumping / falling properties
+                // Segna se salta o cade
                 //if ((uint32)bodyPixelPosition.y != (uint32)actorPixelPosition.y)
                 if (pPhysicsComponent->IsMovedInAir())
                 {
@@ -294,7 +294,7 @@ void ClawPhysics::VSyncVisibleScene()
                 }
                 else if (fabs(bodyPixelPosition.y - actorPixelPosition.y) > DBL_EPSILON)
                 {
-                    // He might be on platform
+                    // Puo' essere su una pedana
                     if (pPhysicsComponent->IsOnGround())
                     {
                         pPhysicsComponent->SetFallHeight(0);
@@ -305,10 +305,10 @@ void ClawPhysics::VSyncVisibleScene()
                             pPhysicsComponent->AddJumpHeight(fabs(bodyPixelPosition.y - actorPixelPosition.y));
                         }
                     }
-                    // Falling
+                    // In caduta
                     else if ((bodyPixelPosition.y - actorPixelPosition.y) > DBL_EPSILON)
                     {
-                        // TODO: Some unknown stuff is making claw cancel jump
+                        // TODO: qualcosa di non chiaro interrompe il salto
                         /*if (pGameActor->GetName() == "Claw")
                         {
                         if ((bodyPixelPosition.y - actorPixelPosition.y) > 2 || true)
@@ -327,7 +327,7 @@ void ClawPhysics::VSyncVisibleScene()
                         pPhysicsComponent->SetFalling(true);
                         pPhysicsComponent->SetJumping(false);
                     }
-                    else // Jumping
+                    else // Nel salto
                     {
                         if (pPhysicsComponent->CanJump() && !pPhysicsComponent->GetIgnoreJump())
                         {
@@ -343,10 +343,10 @@ void ClawPhysics::VSyncVisibleScene()
                                 //LOG("LEFT: " + ToStr(jumpPixelsLeft));
                             //}
 
-                            // Jumped past limit
+                            // Salto oltre il limite
                             if ((!g_pApp->GetGameCheats()->clawInfiniteJump || pPhysicsComponent->GetIsForcedUp()) && jumpPixelsLeft < 0.0f)
                             {
-                                // Set b2Body to its max height
+                                // Rimette il corpo all'altezza massima
                                 bodyPixelPosition = Point(bodyPixelPosition.x, bodyPixelPosition.y + fabs(jumpPixelsLeft));
                                 VSetPosition(actorId, bodyPixelPosition);
                                 pPhysicsComponent->SetForceFall();
@@ -356,8 +356,8 @@ void ClawPhysics::VSyncVisibleScene()
                 }
                 else if (fabs(bodyPixelPosition.y - actorPixelPosition.y) < DBL_EPSILON)
                 {
-                    // TODO: Check this. This causes animation glitches on connected ground platforms
-                    // Should be fixed when all consecutive tiles are joined, but anyway, keep this in mind
+                    // TODO: da controllare, disturba l'animazione sulle pedane attaccate.
+                    // Non dovrebbe piu' succedere se le caselle vicine sono unite
                     if (!pPhysicsComponent->IsOnGround() && (bodyPixelPosition.y - actorPixelPosition.y) > DBL_EPSILON)
                     {
                         //LOG("!pPhysicsComponent->IsOnGround()");
@@ -370,7 +370,7 @@ void ClawPhysics::VSyncVisibleScene()
                     pPhysicsComponent->SetJumping(false);
                 }
 
-                // Notify change of states
+                // Avvisa del cambio di stato
                 if (!wasFalling && pPhysicsComponent->IsFalling())
                 {
                     /*if (pGameActor->GetName() == "Claw")
@@ -391,20 +391,20 @@ void ClawPhysics::VSyncVisibleScene()
                 }
             }
 
-            // Body moved by some portion
+            // Il corpo si e' spostato
             if ((fabs(bodyPixelPosition.x - actorPixelPosition.x)) > DBL_EPSILON ||
                 (fabs(bodyPixelPosition.y - actorPixelPosition.y)) > DBL_EPSILON)
             {
-                // Box2D has moved the physics object. Update actor's position and notify subsystems which care
+                // Box2D ha mosso il corpo: aggiorna la posizione dell'attore e avvisa chi deve saperlo
                 pPositionComponent->SetPosition(bodyPixelPosition);
 
                 shared_ptr<EventData_Move_Actor> pEvent(new EventData_Move_Actor(actorId, bodyPixelPosition));
                 IEventMgr::Get()->VTriggerEvent(pEvent);
 
-                // If it is kinematic body (moving platform, elevator), notify it
+                // Se e' una pedana o un ascensore, lo avvisa
                 if (pActorBody->GetType() == b2_kinematicBody)
                 {
-                    // TODO: Refactor
+                    // TODO: da riordinare
                     if (shared_ptr<KinematicComponent> pKinematicComponent = GetKinematicComponentFromB2Body(pActorBody))
                     {
                         pKinematicComponent->OnMoved(bodyPixelPosition);
@@ -422,7 +422,7 @@ void ClawPhysics::VSyncVisibleScene()
 //-----------------------------------------------------------------------------
 // ClawPhysics::VOnUpdate
 //
-//    Updates physics.
+//    Fa andare avanti la fisica.
 //
 void ClawPhysics::VOnUpdate(const uint32 msDiff)
 {
@@ -455,7 +455,7 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
         log.AddDetail(SpeedLog::Detail_Impacts, profile.events);
     }
 
-    // Remove actors form physics simulation which are scheduled to be destroyed
+    // Toglie dalla fisica gli attori da distruggere
     for (uint32 actorId : m_ActorsToBeDestroyed)
     {
         if (b2Body* pBody = FindBox2DBody(actorId))
@@ -479,21 +479,21 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
     }
     m_ActorsToBeDestroyed.clear();
 
-    // Create any pending actors
+    // Crea gli attori in attesa
     for (const ActorBodyDef* pActorBodyDef : m_ActorBodiesToBeCreated)
     {
         VAddActorBody(pActorBodyDef);
     }
     m_ActorBodiesToBeCreated.clear();
 
-    // Create any pending fixtures
+    // Crea le parti di corpo in attesa
     for (const auto& fixturePair : m_FixturesToBeCreated)
     {
         VAddActorFixtureToBody(fixturePair.first, fixturePair.second);
     }
     m_FixturesToBeCreated.clear();
 
-    // Create any pending fixtures
+    // Crea le parti di corpo in attesa
     for (const auto& forcePair : m_DeferredAppliedForce)
     {
         VApplyForce(forcePair.first, forcePair.second);
@@ -504,7 +504,7 @@ void ClawPhysics::VOnUpdate(const uint32 msDiff)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VAddCircle
 //
-//    NOT IMPLEMENTED
+//    NON SCRITTA
 //
 void ClawPhysics::VAddCircle(float radius, uint32_t thickness, WeakActorPtr pTargetActor)
 {
@@ -514,7 +514,7 @@ void ClawPhysics::VAddCircle(float radius, uint32_t thickness, WeakActorPtr pTar
 //-----------------------------------------------------------------------------
 // ClawPhysics::VAddRect
 //
-//    NOT IMPLEMENTED
+//    NON SCRITTA
 //
 void ClawPhysics::VAddRect(uint32_t thickness, WeakActorPtr pTargetActor)
 {
@@ -524,7 +524,7 @@ void ClawPhysics::VAddRect(uint32_t thickness, WeakActorPtr pTargetActor)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VAddLine
 //
-//    NOT IMPLEMENTED
+//    NON SCRITTA
 //
 void ClawPhysics::VAddLine(Point from, Point to, uint32_t thickness)
 {
@@ -534,7 +534,7 @@ void ClawPhysics::VAddLine(Point from, Point to, uint32_t thickness)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VAddStaticGeometry
 //
-//    Adds static geometry to physics world, like ladder or solid wall.
+//    Aggiunge le parti ferme del livello, come scale e muri.
 //
 void ClawPhysics::VAddStaticGeometry(const Point& position, const Point& size, CollisionType collisionType, FixtureType fixtureType)
 {
@@ -543,7 +543,7 @@ void ClawPhysics::VAddStaticGeometry(const Point& position, const Point& size, C
         return;
     }
 
-    // Convert pixel position and size to Box2D meters
+    // Da punti ai metri di Box2D
     b2Vec2 b2Position = PixelsToMeters(PointToB2Vec2(position));
     b2Vec2 b2Size = PixelsToMeters(PointToB2Vec2(size));
 
@@ -556,7 +556,7 @@ void ClawPhysics::VAddStaticGeometry(const Point& position, const Point& size, C
     fixtureDef.friction = 0.0f;
     fixtureDef.userData = (void*)fixtureType;
 
-    // Assign static geometry type (= tile type)
+    // Segna di che tipo e' (lo stesso della casella)
     if (collisionType == CollisionType_Solid) 
     { 
         fixtureDef.filter.categoryBits = CollisionFlag_Solid;
@@ -584,8 +584,8 @@ void ClawPhysics::VAddStaticGeometry(const Point& position, const Point& size, C
         fixtureDef.isSensor = true; 
     }*/
 
-    // Have to treat ground as independent body
-    // TODO: This is really ugly, redo to something better
+    // Il pavimento deve essere un corpo a parte.
+    // TODO: brutto, da rifare meglio
     if (collisionType == CollisionType_Ground)
     {
         b2BodyDef bodyDef;
@@ -611,7 +611,7 @@ void ClawPhysics::VAddStaticGeometry(const Point& position, const Point& size, C
     }
 }
 
-// TODO: This is only applicable to Claw... make him use ActorBodyDef
+// TODO: vale solo per Claw... fargli usare ActorBodyDef
 void ClawPhysics::VAddDynamicActor(WeakActorPtr pActor)
 {
     //LOG("Creating dynamic actor");
@@ -638,12 +638,12 @@ void ClawPhysics::VAddDynamicActor(WeakActorPtr pActor)
     }
     Point bodySize = pPhysicsComponent->GetBodySize();
 
-    // Convert pixel position and size to Box2D meters
+    // Da punti ai metri di Box2D
     b2Vec2 b2Position = PixelsToMeters(PointToB2Vec2(position));
     b2Vec2 b2BodySize = PixelsToMeters(PointToB2Vec2(bodySize));
 
     b2BodyDef bodyDef;
-    bodyDef.allowSleep = false; // TODO: Move this into ActoBodyDef aswell
+    bodyDef.allowSleep = false; // TODO: spostare anche questo in ActorBodyDef
     bodyDef.type = b2_dynamicBody;
     bodyDef.position.Set(b2Position.x, b2Position.y);
     bodyDef.fixedRotation = true;
@@ -672,18 +672,13 @@ void ClawPhysics::VAddDynamicActor(WeakActorPtr pActor)
     fixtureDef.shape = &polygonShape;
     pBody->CreateFixture(&fixtureDef);
 
-    // Add foot sensor, centred on Claw's actual contact point: the lower body
-    // circle reaches 10 px past the nominal body bottom, so that is where the
-    // ground is, not at b2BodySize.y / 2.
+    // Sensore ai piedi, messo dove Claw tocca davvero: il cerchio in basso arriva
+    // 10 punti sotto il fondo del corpo, quindi il terreno e' li' e non a b2BodySize.y / 2.
     //
-    // It used to be as wide as the body (+-18 px) and 24 px tall. Both made
-    // Claw slow to leave a ledge: walking off, the sensor went on overlapping
-    // the SIDE of the block he had just left until he had cleared it sideways,
-    // ~18 px or 0.07 s at walk speed, while he was already falling; and landing
-    // reported ground some 9 px before he reached it.
-    //
-    // Keep the reach small. Everything keyed off ground state reads it -- the
-    // sprint timer, the jump reset, the run/stand animation.
+    // Deve restare piccolo. Se fosse largo come il corpo toccherebbe il fianco del
+    // blocco appena lasciato, e Claw risulterebbe a terra mentre gia' cade; se fosse
+    // alto, risulterebbe atterrato prima di arrivare. Lo usano la corsa, il salto
+    // e le animazioni.
     float sensorHeight = PixelsToMeters(12);
     polygonShape.SetAsBox(PixelsToMeters(6), sensorHeight / 2, b2Vec2(0, (b2BodySize.y / 2) + PixelsToMeters(10)), 0);
     fixtureDef.shape = &polygonShape;
@@ -691,7 +686,7 @@ void ClawPhysics::VAddDynamicActor(WeakActorPtr pActor)
     fixtureDef.userData = (void*)FixtureType_FootSensor;
     pBody->CreateFixture(&fixtureDef);
 
-    // Add head / ceiling sensor
+    // Sensore per la testa e il soffitto
     float headSensorHeight = PixelsToMeters(20);
     polygonShape.SetAsBox(b2BodySize.x / 2 - PixelsToMeters(4), headSensorHeight / 2, b2Vec2(0, -(b2BodySize.y / 2) + headSensorHeight / 2), 0);
     fixtureDef.shape = &polygonShape;
@@ -707,7 +702,7 @@ void ClawPhysics::VAddDynamicActor(WeakActorPtr pActor)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VAddKinematicBody
 //
-//    Adds kinematic body to world.
+//    Aggiunge un corpo che si muove da solo, come una pedana.
 //
 void ClawPhysics::VAddKinematicBody(WeakActorPtr pActor)
 {
@@ -732,7 +727,7 @@ void ClawPhysics::VAddStaticBody(WeakActorPtr pActor, const Point& bodySize, Col
     }
     Point position = pPositionComponent->GetPosition();
 
-    // Convert pixel position and size to Box2D meters
+    // Da punti ai metri di Box2D
     b2Vec2 b2Position = PixelsToMeters(PointToB2Vec2(position));
     b2Vec2 b2BodySize = PixelsToMeters(PointToB2Vec2(bodySize));
 
@@ -777,14 +772,14 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
         return;
     }
 
-    // Cannot add bodies while the world is stepping, we need to schedule it
+    // Mentre la fisica lavora non si possono aggiungere corpi: si fara' dopo
     if (m_pWorld->IsLocked())
     {
         m_ActorBodiesToBeCreated.push_back(actorBodyDef);
         return;
     }
 
-    // Convert pixel position and size to Box2D meters
+    // Da punti ai metri di Box2D
     b2Vec2 b2Position = PixelsToMeters(PointToB2Vec2(actorBodyDef->position));
     b2Vec2 b2BodySize = PixelsToMeters(PointToB2Vec2(actorBodyDef->size));
 
@@ -864,7 +859,7 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
 
     if (actorBodyDef->addFootSensor)
     {
-        // Add foot sensor
+        // Sensore ai piedi
         b2PolygonShape polygonShape;
         b2FixtureDef fixtureDef;
 
@@ -876,10 +871,10 @@ void ClawPhysics::VAddActorBody(const ActorBodyDef* actorBodyDef)
         pBody->CreateFixture(&fixtureDef);
     }
 
-    // TODO: Remove reduntant code up there... 
+    // TODO: togliere il codice ripetuto qui sopra...
     for (ActorFixtureDef actorFixtureDef : actorBodyDef->fixtureList)
     {
-        // If it has 0 size, set it to body size
+        // Se non ha dimensioni, prende quelle del corpo
         if (actorFixtureDef.size.IsZeroXY())
         {
             actorFixtureDef.size = actorBodyDef->size;
@@ -963,11 +958,11 @@ void ClawPhysics::VAddActorFixtureToBody(uint32_t actorId, const ActorFixtureDef
 //-----------------------------------------------------------------------------
 // ClawPhysics::VRemoveActor
 //
-//    Removes actor from physics world.
+//    Toglie un attore dalla fisica.
 //
 void ClawPhysics::VRemoveActor(uint32_t actorId)
 {
-    // Clear any user data
+    // Toglie i dati collegati
     if (b2Body* pBody = FindBox2DBody(actorId))
     {
         pBody->SetUserData(NULL);
@@ -979,8 +974,7 @@ void ClawPhysics::VRemoveActor(uint32_t actorId)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VRenderDiagnostics
 //
-//    Renders contact points, lines etc. for debugging purposes.
-//        This (should be) configurable.
+//    Disegna contatti e contorni, per le prove.
 //
 void ClawPhysics::VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraNode> pCamera)
 {
@@ -992,12 +986,12 @@ void ClawPhysics::VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraN
     //PROFILE_CPU("Render diagnostics");
     m_pDebugDrawer->PrepareForDraw(pRenderer, pCamera);
 
-    // Set camera bounds, dont render everything, only relevant stuff on visible scene by camera
-    // 15ms -> 0.3ms performance boost per frame on level 1
+    // Limiti dell'inquadratura: si disegna solo quello che si vede
+    // Nel livello 1 si passa da 15 a 0,3 millesimi per fotogramma
     b2AABB aabb;
     Point cameraPos = pCamera->GetPosition();
 
-    // Convert pixel coordinates to meters
+    // Da punti a metri
     b2Vec2 b2LowerBound = PixelsToMeters(PointToB2Vec2(cameraPos));
     b2Vec2 b2UpperBound = PixelsToMeters(PointToB2Vec2(Point(cameraPos.x + pCamera->GetWidth(), cameraPos.y + pCamera->GetHeight())));
 
@@ -1009,7 +1003,7 @@ void ClawPhysics::VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraN
 //-----------------------------------------------------------------------------
 // ClawPhysics::VCreateTrigger
 //
-//    Creates a trigger from given actor.
+//    Crea un sensore da un attore.
 //
 void ClawPhysics::VCreateTrigger(WeakActorPtr pActor, const Point& pos, Point& size, bool isStatic)
 {
@@ -1019,7 +1013,7 @@ void ClawPhysics::VCreateTrigger(WeakActorPtr pActor, const Point& pos, Point& s
         return;
     }
 
-    // Convert pixel position and size to Box2D meters
+    // Da punti ai metri di Box2D
     b2Vec2 b2Position = PixelsToMeters(PointToB2Vec2(pos));
     b2Vec2 b2BodySize = PixelsToMeters(PointToB2Vec2(size));
 
@@ -1054,7 +1048,7 @@ void ClawPhysics::VCreateTrigger(WeakActorPtr pActor, const Point& pos, Point& s
 //-----------------------------------------------------------------------------
 // ClawPhysics::VApplyForce
 //
-//    Applies force to given actor.
+//    Applica una forza a un attore.
 //
 void ClawPhysics::VApplyForce(uint32_t actorId, const Point& force)
 {
@@ -1077,7 +1071,7 @@ void ClawPhysics::VApplyForce(uint32_t actorId, const Point& force)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VApplyLinearImpulse
 //
-//    Applies linear impulse to given actor.
+//    Da' una spinta a un attore.
 //
 void ClawPhysics::VApplyLinearImpulse(uint32_t actorId, const Point& impulse)
 {
@@ -1090,7 +1084,7 @@ void ClawPhysics::VApplyLinearImpulse(uint32_t actorId, const Point& impulse)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VKinematicMove
 //
-//    Forces position change to given actor.
+//    Sposta un attore per forza.
 //
 bool ClawPhysics::VKinematicMove(const Point& pos, uint32_t actorId)
 {
@@ -1101,7 +1095,7 @@ bool ClawPhysics::VKinematicMove(const Point& pos, uint32_t actorId)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VStopActor
 //
-//    Stops given actor's movement.
+//    Ferma un attore.
 //
 void ClawPhysics::VStopActor(uint32_t actorId)
 {
@@ -1111,7 +1105,7 @@ void ClawPhysics::VStopActor(uint32_t actorId)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VGetVelocity
 //
-//    Gets velocity of given actor.
+//    Velocita' di un attore.
 //
 Point ClawPhysics::VGetVelocity(uint32_t actorId)
 {
@@ -1127,7 +1121,7 @@ Point ClawPhysics::VGetVelocity(uint32_t actorId)
 //-----------------------------------------------------------------------------
 // ClawPhysics::SetVelocity
 //
-//    Sets velocity to given actor
+//    Cambia la velocita' di un attore
 //
 void ClawPhysics::SetVelocity(uint32_t actorId, const Point& velocity)
 {
@@ -1137,7 +1131,7 @@ void ClawPhysics::SetVelocity(uint32_t actorId, const Point& velocity)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VTranslate
 //
-//    Attempts to move actor in given direction.
+//    Prova a spostare un attore in quella direzione.
 //
 void ClawPhysics::VTranslate(uint32_t actorId, const Point& dir)
 {
@@ -1147,7 +1141,7 @@ void ClawPhysics::VTranslate(uint32_t actorId, const Point& dir)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VSetLinearSpeed
 //
-//    Assigns linear speed to actor
+//    Assegna la velocita' a un attore
 //
 void ClawPhysics::VSetLinearSpeed(uint32_t actorId, const Point& speed)
 {
@@ -1211,7 +1205,7 @@ void ClawPhysics::VAddLinearSpeed(uint32_t actorId, const Point& speedIncrement)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VSetPosition
 //
-//    Sets position to given actor.
+//    Mette un attore in quel punto.
 //
 void ClawPhysics::VSetPosition(uint32_t actorId, const Point& position)
 {
@@ -1225,7 +1219,7 @@ void ClawPhysics::VSetPosition(uint32_t actorId, const Point& position)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VGetPosition
 //
-//    Gets position of given actor.
+//    Dove si trova un attore.
 //
 Point ClawPhysics::VGetPosition(uint32_t actorId)
 {
@@ -1239,7 +1233,7 @@ Point ClawPhysics::VGetPosition(uint32_t actorId)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VActivate
 //
-//    Activates processing of the body in Box2D world.
+//    Rimette il corpo nella fisica.
 //
 void ClawPhysics::VActivate(uint32_t actorId)
 {
@@ -1252,7 +1246,7 @@ void ClawPhysics::VActivate(uint32_t actorId)
 //-----------------------------------------------------------------------------
 // ClawPhysics::VDeactivate
 //
-//    Deactivates processing of the body in Box2D world.
+//    Esclude il corpo dalla fisica.
 //
 void ClawPhysics::VDeactivate(uint32_t actorId)
 {
@@ -1370,16 +1364,16 @@ SDL_Rect ClawPhysics::VGetAABB(uint32_t actorId, bool discardSensors)
     return aabbRect;
 }
 
-/// Callback to check for overlap of given body.
+// Cerca che cosa si sovrappone a un corpo.
 struct CheckOverlapCallback : b2QueryCallback
 {
     CheckOverlapCallback(const b2Body* body, FixtureType overlapType) :
     m_body(body), m_isOverlap(false), m_TestOverlapType(overlapType) {}
 
-    // override
+    // riscritta da b2QueryCallback
     bool ReportFixture(b2Fixture* fixture)
     {
-        // Skip self.
+        // Salta se stesso.
         if (fixture->GetBody() == m_body)
             return true;
 
@@ -1546,8 +1540,8 @@ bool ClawPhysics::VFindFloor(double x, double fromY, double toY, double& floorY)
     return callback.m_Fraction >= 0.0f;
 }
 
-// HACK: THIS WHOLE METHOD IS A HACK AND IT DOES NOT DO WHAT IT SHOULD DO
-// THIS IS TIGHTLY COUPLED TO CLAW'S CROUCHING
+// TODO: tutta questa funzione e' arrangiata e non fa quello che dice il nome:
+// serve solo a Claw quando si abbassa
 void ClawPhysics::VScaleActor(uint32_t actorId, double scale)
 {
     if (b2Body* pBody = FindBox2DBody(actorId))
@@ -1627,7 +1621,7 @@ void ClawPhysics::VScaleActor(uint32_t actorId, double scale)
 }
 
 //=====================================================================================================================
-// Private implementations
+// Funzioni interne
 //=====================================================================================================================
 
 b2Body* ClawPhysics::FindBox2DBody(uint32 actorId)

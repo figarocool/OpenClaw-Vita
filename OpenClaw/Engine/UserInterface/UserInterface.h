@@ -9,15 +9,15 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
 
-// Doesnt really do anything, just implementation of empty methods to conform to
-// IScreenElement interface
+// Non fa niente: ha solo le funzioni vuote
+// richieste da IScreenElement
 class ScreenElementScene : public IScreenElement, public Scene
 {
 public:
     ScreenElementScene(SDL_Renderer* pRenderer) : Scene(pRenderer) { }
     virtual ~ScreenElementScene() { }
 
-    // IScreenElement implementation
+    // Funzioni di IScreenElement
     virtual void VOnLostDevice() { }
     virtual void VOnUpdate(uint32 msDiff) { OnUpdate(msDiff); }
     virtual void VOnRender(uint32 msDiff) { OnRender(); }
@@ -30,32 +30,32 @@ public:
     virtual bool VOnEvent(SDL_Event& evt) { return false; }
 };
 
-// These are PAGES - they define what buttons are present in given page
+// PAGINE: ognuna ha le sue voci
 enum MenuPage
 {
     MenuPage_None,
 
-    // First page you see when you launch the game
+    // La prima pagina, all'avvio del gioco
     MenuPage_Main,
 
-    // Pages accessible from MenuPage_Main
+    // Pagine che si aprono da MenuPage_Main
     MenuPage_SinglePlayer,
-    MenuPage_Multiplayer,                  // Unused
-    MenuPage_ReplayMovies,                 // Unused
+    MenuPage_Multiplayer,                  // Non usati
+    MenuPage_ReplayMovies,                 // Non usati
     MenuPage_Options, 
     MenuPage_Credits,                      
     MenuPage_Help,                         
     MenuPage_QuitGame,
 
-    // Pages accessible from MenuPage_Help
+    // Pagine che si aprono da MenuPage_Help
     MenuPage_Help_TouchScreen,
     
-    // Pages accessible from MenuPage_SinglePlayer
+    // Pagine che si aprono da MenuPage_SinglePlayer
     MenuPage_SinglePlayer_NewGame,
     MenuPage_SinglePlayer_LoadGame,
-    MenuPage_SinglePlayer_LoadCustomLevel, // Unused
-    MenuPage_SinglePlayer_SaveGame,        // Unused
-    MenuPage_SinglePlayer_UploadScores,     // Unused
+    MenuPage_SinglePlayer_LoadCustomLevel, // Non usati
+    MenuPage_SinglePlayer_SaveGame,        // Non usati
+    MenuPage_SinglePlayer_UploadScores,     // Non usati
 
     MenuPage_SinglePlayer_LoadGame_Level1,
     MenuPage_SinglePlayer_LoadGame_Level2,
@@ -81,15 +81,15 @@ enum MenuPage
     MenuPage_Multiplayer_LevelRacing,
     MenuPage_Multiplayer_EditMacros,
 
-    // Ingame menu
+    // Menu durante il gioco
     MenuPage_EndLife,
     MenuPage_EndGame
 };
 
-// These are MENU ITEMS - Buttons, sliders and such
+// VOCI: pulsanti, cursori e cosi' via
 enum MenuItem
 {
-    // Items in main menu (MenuPage_Main)
+    // Voci del menu principale (MenuPage_Main)
     MenuItem_MainMenu_Text,
     MenuItem_MainMenu_SinglePlayer_Button,
     MenuItem_MainMenu_Multiplayer_Button,
@@ -99,7 +99,7 @@ enum MenuItem
     MenuItem_MainMenu_Help_Button,
     MenuItem_MainMenu_Quit_Button,
 
-    // Items in single player menu (MenuPage_SinglePlayer)
+    // Voci del menu per un giocatore (MenuPage_SinglePlayer)
     MenuItem_SinglePlayer_Text,
     MenuItem_SinglePlayer_NewGame_Button,
     MenuItem_SinglePlayer_LoadGame_Button,
@@ -123,7 +123,7 @@ class ScreenElementMenuPage;
 
 typedef std::map<MenuPage, shared_ptr<ScreenElementMenuPage>> MenuPageMap;
 
-// This encapsulates menu background and its children (buttons)
+// Lo sfondo del menu e tutto quello che ci sta sopra (pulsanti)
 class MenuEffects;
 class Credits;
 
@@ -133,7 +133,7 @@ public:
     ScreenElementMenu(SDL_Renderer* pRenderer);
     virtual ~ScreenElementMenu();
 
-    // IScreenElement implementation
+    // Funzioni di IScreenElement
     virtual void VOnLostDevice() { }
     virtual void VOnUpdate(uint32 msDiff);
     virtual void VOnRender(uint32 msDiff);
@@ -188,14 +188,14 @@ class ScreenElementMenuItem;
 typedef std::vector<shared_ptr<ScreenElementMenuItem>> MenuItemList;
 typedef std::map<SDL_Keycode, IEventDataPtr> KeyToEventMap;
 
-// This is menupage like MenuPage_Main, MenuPage_SinglePlayer, etc.
+// Una pagina del menu, come MenuPage_Main o MenuPage_SinglePlayer
 class ScreenElementMenuPage : public IScreenElement
 {
 public:
     ScreenElementMenuPage(SDL_Renderer* pRenderer);
     virtual ~ScreenElementMenuPage();
 
-    // IScreenElement implementation
+    // Funzioni di IScreenElement
     virtual void VOnLostDevice() { }
     virtual void VOnUpdate(uint32 msDiff);
     virtual void VOnRender(uint32 msDiff);
@@ -245,9 +245,9 @@ enum MenuItemType
     MenuItemType_Button,
     MenuItemType_Slider,
     MenuItemType_Image,
-    // Text rendered with the console font instead of images
+    // Testo scritto con il carattere della console invece che con le immagini
     MenuItemType_TextButton,
-    // Action caption and its key, pressing it waits for a new key
+    // Azione e suo tasto: premendola aspetta un tasto nuovo
     MenuItemType_KeyBinding
 };
 
@@ -260,7 +260,7 @@ enum MenuItemState
 };
 
 /*
-// This is a single image with given state
+// Una sola immagine con il suo stato
 struct MenuItemImage
 {
     MenuItemImage()
@@ -273,7 +273,7 @@ struct MenuItemImage
     MenuItemState imageState;
 };
 
-// This is a defined menu item with its images, e.g. menu item with active image and inactive image
+// Una voce del menu con le sue immagini, per esempio accesa e spenta
 struct MenuItemImageContainer
 {
     std::string name;
@@ -281,7 +281,7 @@ struct MenuItemImageContainer
 };
 */
 
-// This is menu item like button, slider, text, etc.
+// Una voce del menu: pulsante, cursore, testo e cosi' via
 class ScreenElementMenuItem : public IScreenElement
 {
     typedef std::map<MenuItemState, shared_ptr<Image>> MenuItemImageMap;
@@ -294,7 +294,7 @@ public:
     ScreenElementMenuItem(SDL_Renderer* pRenderer);
     virtual ~ScreenElementMenuItem();
 
-    // IScreenElement implementation
+    // Funzioni di IScreenElement
     virtual void VOnLostDevice() { }
     virtual void VOnUpdate(uint32 msDiff);
     virtual void VOnRender(uint32 msDiff);
@@ -320,7 +320,7 @@ public:
     bool Press();
     SDL_Rect GetMenuItemRect();
 
-    // Key binding item is waiting for a key to be pressed, it gets all input until then
+    // Sta aspettando un tasto: fino ad allora riceve tutto lei
     bool IsCapturingKey() const { return m_bCapturingKey; }
     void StopCapturingKey() { m_bCapturingKey = false; }
     // Pulsante del joypad premuto: vero se lo stava aspettando una voce dei comandi
@@ -341,7 +341,7 @@ private:
     void RenderText(SDL_Texture* pTexture, int x, int y, SDL_Color color);
     int GetTextX() const;
 
-    // Text items
+    // Voci di testo
     std::string m_Text;
     KeyBindingAction m_KeyBindingAction;
     int m_KeyColumnX;
@@ -362,7 +362,7 @@ private:
     SDL_Texture* m_pTextTexture;
     SDL_Texture* m_pValueTexture;
     std::string m_ValueTextureText;
-    // Font the textures were rendered with, they are rendered again when it changes
+    // Carattere usato per le immagini: se cambia, si rifanno
     TTF_Font* m_pTexturesFont;
 
     std::string m_Name;

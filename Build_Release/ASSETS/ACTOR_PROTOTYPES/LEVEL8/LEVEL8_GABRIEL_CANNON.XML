@@ -1,6 +1,6 @@
 <Actor Type="Level8_GabrielCannon" ActorPrototypeName="ActorPrototype_Level8_GabrielCannon">
     <PositionComponent>
-        <Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+        <Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
     </PositionComponent>
     <ActorRenderComponent>
         <Visible>true</Visible>

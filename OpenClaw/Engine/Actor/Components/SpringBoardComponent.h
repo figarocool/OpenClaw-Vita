@@ -26,14 +26,14 @@ public:
     virtual void VOnActorEnteredTrigger(Actor* pActorWhoEntered, FixtureType triggerType) override;
     virtual void VOnActorLeftTrigger(Actor* pActorWhoLeft, FixtureType triggerType) override;
 
-    // Internal
+    // Dati interni
     void OnActorBeginContact(Actor* pActor);
     void OnActorEndContact(Actor* pActor);
 
 private:
     void Launch();
 
-    // XML Data
+    // Dati letti dall'XML
     SpringBoardDef m_Properties;
 
     bool m_bHasIdleAnimation;

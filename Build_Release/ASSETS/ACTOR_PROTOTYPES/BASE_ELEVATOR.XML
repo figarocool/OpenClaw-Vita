@@ -1,6 +1,6 @@
 <Actor Type="Base_Elevator" ActorPrototypeName="ActorPrototype_BaseElevator">
 	<PositionComponent>
-		<Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+		<Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
 	</PositionComponent>
 	<ActorRenderComponent>
 		<imgpath>NONE</imgpath>
@@ -12,13 +12,13 @@
 		<Palette>NONE</Palette>
 	</ActorRenderComponent>
 	<KinematicComponent>
-		<Speed x="0.000000" y="0.000000" /> <!-- DEFINED IN CODE -->
-		<MinPosition x="0" y="0" /> <!-- DEFINED IN CODE -->
-		<MaxPosition x="0" y="0" /> <!-- DEFINED IN CODE -->
-		<HasTriggerBehaviour>false</HasTriggerBehaviour> <!-- DEFINED IN CODE -->
-		<HasStartBehaviour>false</HasStartBehaviour> <!-- DEFINED IN CODE -->
-		<HasStopBehaviour>false</HasStopBehaviour> <!-- DEFINED IN CODE -->
-		<HasOneWayBehaviour>false</HasOneWayBehaviour> <!-- DEFINED IN CODE -->
+		<Speed x="0.000000" y="0.000000" /> <!-- LO DECIDE IL CODICE -->
+		<MinPosition x="0" y="0" /> <!-- LO DECIDE IL CODICE -->
+		<MaxPosition x="0" y="0" /> <!-- LO DECIDE IL CODICE -->
+		<HasTriggerBehaviour>false</HasTriggerBehaviour> <!-- LO DECIDE IL CODICE -->
+		<HasStartBehaviour>false</HasStartBehaviour> <!-- LO DECIDE IL CODICE -->
+		<HasStopBehaviour>false</HasStopBehaviour> <!-- LO DECIDE IL CODICE -->
+		<HasOneWayBehaviour>false</HasOneWayBehaviour> <!-- LO DECIDE IL CODICE -->
 	</KinematicComponent>
 	<PhysicsComponent>
         <BodyType>Kinematic</BodyType>
@@ -29,7 +29,7 @@
         <FixtureType>Ground</FixtureType>
         <PositionOffset x="0" y="0" />
         <CollisionShape>Rectangle</CollisionShape>
-        <CollisionSize width="0" height="0" /> <!-- SET ACCORDING TO IMAGE IN PHYSICS COMPONENT -->
+        <CollisionSize width="0" height="0" /> <!-- DIPENDE DALL'IMMAGINE (PhysicsComponent) -->
         <GravityScale>1.000000</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>
         <HasInitialImpulse>false</HasInitialImpulse>

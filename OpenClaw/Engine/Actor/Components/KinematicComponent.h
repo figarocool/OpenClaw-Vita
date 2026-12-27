@@ -36,10 +36,10 @@ public:
     void ClawDiedDelegate(IEventDataPtr pEventData);
 
 private:
-    // XML Data
+    // Dati letti dall'XML
     ElevatorDef m_Properties;
 
-    // Internal state
+    // Stato interno
     Point m_Speed;
 
     // Ascensori semplici: vanno e vengono seguendo l'orologio del livello
@@ -66,7 +66,7 @@ private:
 
     Point m_CurrentSpeed;
 
-    // This is to get aroung Box2D's imperfections
+    // Per aggirare un'imprecisione di Box2D
     bool m_bCheckCarriedBodies;
     int m_TimeSinceLastCarriedBodiesCheck;
 

@@ -1,6 +1,6 @@
 <Actor Type="Base_BaseRope" ActorPrototypeName="ActorPrototype_BaseRope">
 	<PositionComponent>
-		<!-- DEFINED IN CODE -->
+		<!-- LO DECIDE IL CODICE -->
 		<Position x="-1" y="-1" /> 
 	</PositionComponent>
 	<ActorRenderComponent>
@@ -18,7 +18,7 @@
 		</SpecialAnimation>
 	</AnimationComponent>
 	<RopeComponent>
-		<SwingTime>1500</SwingTime> <!-- DEFINED IN CODE -->
-		<StartOffset>0</StartOffset> <!-- DEFINED IN CODE -->
+		<SwingTime>1500</SwingTime> <!-- LO DECIDE IL CODICE -->
+		<StartOffset>0</StartOffset> <!-- LO DECIDE IL CODICE -->
 	</RopeComponent>
 </Actor>

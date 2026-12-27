@@ -78,7 +78,7 @@ void CrumblingPegAIComponent::VOnAnimationFrameChanged(Animation* pAnimation, An
         SetTileHidden(true);
         m_GivingWay = 2;
     }
-    // TODO: VOnAnimationLooped not working prop
+    // TODO: VOnAnimationLooped non funziona bene
     if (pAnimation->IsAtLastAnimFrame())
     {
         pAnimation->Pause();
@@ -200,7 +200,7 @@ void CrumblingPegAIComponent::Crumble()
         new EventData_Request_Play_Sound(soundInfo)));
 }
 
-// After claw dies, "recreate" crumbling pegs
+// Quando Claw muore i pioli che crollano tornano al loro posto
 void CrumblingPegAIComponent::ClawDiedDelegate(IEventDataPtr pEventData)
 {
     m_bCrumbling = false;

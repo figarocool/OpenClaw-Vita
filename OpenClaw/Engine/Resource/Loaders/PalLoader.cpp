@@ -3,9 +3,9 @@
 #include "../../GameApp/BaseGameApp.h"
 
 //=================================================================================================
-// class PalResourceExtraData
+// PalResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Colori letti da un file PAL
 //
 
 PalResourceExtraData::~PalResourceExtraData()
@@ -22,9 +22,9 @@ void PalResourceExtraData::LoadPal(char* rawBuffer, uint32 size)
 }
 
 //=================================================================================================
-// class PalResourceLoader
+// PalResourceLoader
 //
-//     This class implements the IResourceLoader interface with PAL (256bit palette) file loading
+//     Carica i 256 colori di un file PAL
 //
 
 bool PalResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shared_ptr<ResourceHandle> handle)

@@ -22,10 +22,10 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
     
     SECTION("Loading valid REZ file returns valid REZ archive file structure")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
-        // Simple checks
+        // Controlli semplici
         REQUIRE(rezArchive != NULL);
         REQUIRE(rezArchive->rootDirectory != NULL);
         REQUIRE(rezArchive->rootDirectory->offset == 119321494);
@@ -34,7 +34,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
         REQUIRE(rezArchive->rootDirectory->directoryContents->rezDirectoriesCount == 17);
         REQUIRE(rezArchive->rootDirectory->directoryContents->rezFilesCount == 0);
 
-        // File specific checks
+        // Controlli su questo file
         RezDirectory* currRezDirectory = rezArchive->rootDirectory;
         currRezDirectory = WAP_GetRezDirectoryFromRezDirectory(currRezDirectory, "LEVEL7");
         REQUIRE(currRezDirectory != NULL);
@@ -57,7 +57,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting invalid directory from valid REZ archive returns NULL")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -80,7 +80,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting valid directory from valid REZ archive returns valid directory structure")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -106,7 +106,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
         REQUIRE(rezDirectory->directoryContents->rezDirectoriesCount == 0);
         REQUIRE(rezDirectory->directoryContents->rezFilesCount == 21);
 
-        // Check special case - getting root directory
+        // Caso particolare: la cartella principale
         rezDirectory = WAP_GetRezDirectoryFromRezArchive(rezArchive, "");
         REQUIRE(rezDirectory != NULL);
 
@@ -118,12 +118,12 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting valid directory from valid REZ directory returns valid directory structure")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
 
-        // Get root directory
+        // Prende la cartella principale
         RezDirectory* rezDirectory = WAP_GetRezDirectoryFromRezArchive(rezArchive, NULL);
         REQUIRE(rezDirectory != NULL);
 
@@ -156,7 +156,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting invalid file from valid REZ archive returns NULL")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -167,7 +167,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting valid file from valid REZ archive returns valid file structure")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -188,7 +188,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting valid RezFile from valid RezDirectory returns valid file structure")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -214,7 +214,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting file data from invalid REZ file returns NULL")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -228,7 +228,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting file data from valid REZ file returns valid data")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -255,12 +255,12 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting valid directory from valid REZ directory with non-compliant directory separator set returns NULL")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
 
-        // Get root directory
+        // Prende la cartella principale
         RezDirectory* rezDirectory = WAP_GetRezDirectoryFromRezArchive(rezArchive, NULL);
         REQUIRE(rezDirectory != NULL);
 
@@ -278,7 +278,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting valid directory from valid REZ directory with compliant directory separator set returns valid directory")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -306,7 +306,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
         REQUIRE(rezDirectory->directoryContents->rezDirectoriesCount == 0);
         REQUIRE(rezDirectory->directoryContents->rezFilesCount == 21);
 
-        // Check special case - getting root directory
+        // Caso particolare: la cartella principale
         rezDirectory = WAP_GetRezDirectoryFromRezArchive(rezArchive, "");
         REQUIRE(rezDirectory != NULL);
 
@@ -319,7 +319,7 @@ TEST_CASE("----- REZ ARCHIVE FILE -----")
 
     SECTION("Getting count of rez files from rez archive is correct")
     {
-        // Official CLAW.REZ file
+        // L'archivio CLAW.REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
 
         REQUIRE(rezArchive != NULL);
@@ -337,7 +337,7 @@ TEST_CASE("----- WWD FILE -----")
         wwdFile = WAP_WwdLoadFromFile("NonexistandFilePath");
         REQUIRE(wwdFile == NULL);
 
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("NONEXISTANT.REZ");
         REQUIRE(rezArchive == NULL);
 
@@ -386,7 +386,7 @@ TEST_CASE("----- WWD FILE -----")
 
     SECTION("[WAP_WwdLoadFromRezFile]: Loading valid WWD file from within REZ returns valid WWD structure")
     {
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -410,7 +410,7 @@ TEST_CASE("----- WWD FILE -----")
 
     SECTION("[WAP_WwdLoadFromRezArchive]: Loading valid WWD file from within REZ archive returns valid WWD structure")
     {
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -468,7 +468,7 @@ TEST_CASE("----- ANI FILE -----")
 
     SECTION("[WAP_AniLoadFromRezFile]: Loading valid ANI file returns valid ANI structure")
     {
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -492,7 +492,7 @@ TEST_CASE("----- ANI FILE -----")
 
     SECTION("[WAP_AniLoadFromRezArchive]: Loading valid ANI file returns valid ANI structure")
     {
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -545,7 +545,7 @@ TEST_CASE("----- XMI FILE -----")
     {
         MidiFile* midiFile = NULL;
 
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -563,7 +563,7 @@ TEST_CASE("----- XMI FILE -----")
     {
         MidiFile* midiFile = NULL;
 
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -621,7 +621,7 @@ TEST_CASE("----- PAL FILE -----")
     {
         WapPal* wapPal = NULL;
 
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 
@@ -638,7 +638,7 @@ TEST_CASE("----- PAL FILE -----")
     {
         WapPal* wapPal = NULL;
 
-        // Offical Claw REZ archive
+        // L'archivio REZ del gioco
         RezArchive* rezArchive = WAP_LoadRezArchive("CLAW.REZ");
         REQUIRE(rezArchive != NULL);
 

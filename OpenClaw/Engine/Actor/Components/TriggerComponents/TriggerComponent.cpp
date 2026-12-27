@@ -94,7 +94,7 @@ void TriggerComponent::VPostInit()
         int offsetX = 0;
         int offsetY = 0;
 
-        // Set size from current image if necessary
+        // Prende la grandezza dall'immagine, se serve
         if (fabs(m_Size.x) < DBL_EPSILON || fabs(m_Size.y) < DBL_EPSILON)
         {
             shared_ptr<ActorRenderComponent> pRenderComponent =
@@ -139,7 +139,7 @@ void TriggerComponent::OnActorEntered(Actor* pActor, FixtureType triggerType)
         return;
     }
 
-    // Part of the actor may already be inside the trigger. If it is, ignore it
+    // Se una parte dell'attore era gia' dentro, non conta
     if (HasOverlappingActor(pActor))
     {
         AddOverlappingActor(pActor);
@@ -241,7 +241,7 @@ bool TriggerComponent::HasOverlappingActor(Actor* pActor)
 }
 
 //=====================================================================================================================
-// TriggerSubject implementation
+// TriggerSubject
 //=====================================================================================================================
 
 void TriggerSubject::NotifyEnterTrigger(Actor* pActorWhoEntered, FixtureType triggerType)

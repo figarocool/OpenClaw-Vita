@@ -70,8 +70,8 @@ void ActorController::OnUpdate(uint32 msDiff)
 
     float climbY = 0.0f;
 
-    // We need two conditions because I want behaviour such as when both right and left
-    // buttons are pressed, I dont want actor to move, e.g. to have the move effect nullyfied
+    // Due condizioni, perche' con destra e sinistra premute insieme
+    // il personaggio deve restare fermo
 
     if (m_ActionPressed[KeyBindingAction_MoveRight])
     {
@@ -82,7 +82,7 @@ void ActorController::OnUpdate(uint32 msDiff)
         moveX -= m_Speed * (float)msDiff;
     }
 
-    // CLimbing
+    // In salita
     if (m_ActionPressed[KeyBindingAction_Down])
     {
         climbY += 5.0;
@@ -92,7 +92,7 @@ void ActorController::OnUpdate(uint32 msDiff)
         climbY -= 5.0;
     }
 
-    // Jumping, with alternate (WASD) controls up jumps aswell
+    // Salto: con i comandi alternativi (WASD) si salta anche con il tasto su
     if (m_ActionPressed[KeyBindingAction_Jump] ||
         (g_pApp->GetControlOptions()->useAlternateControls && m_ActionPressed[KeyBindingAction_Up]))
     {
@@ -262,35 +262,35 @@ std::vector<std::shared_ptr<AbstractRecognizer>> ActorController::VRegisterRecog
     const float thresholdDistance = g_pApp->GetControlOptions()->touchScreen.distanceThreshold;
     const unsigned int thresholdMs = g_pApp->GetControlOptions()->touchScreen.timeThreshold;
 
-    // TODO: Try to describe it in config?
+    // TODO: descriverlo nella configurazione?
     std::vector<std::shared_ptr<AbstractRecognizer>> recognizers{};
     recognizers.reserve(6);
 
-    // Pause button. Left up screen corner. Maximum priority
+    // Pausa: angolo in alto a sinistra. Precedenza massima
     auto pauseRecognizer = std::make_shared<TapRecognizer>(PAUSE_TAP_RECOGNIZER, 100);
     pauseRecognizer->SetFrame(Rect{0.0f, 0.0f, 0.1f, 0.1f});
     recognizers.push_back(pauseRecognizer);
 
-    // Change weapon button. Right up screen corner. Maximum priority
+    // Cambio dell'arma: angolo in alto a destra. Precedenza massima
     auto weaponRecognizer = std::make_shared<TapRecognizer>(WEAPON_TAP_RECOGNIZER, 99);
     weaponRecognizer->SetFrame(Rect{0.9f, 0.0f, 0.1f, 0.2f});
     recognizers.push_back(weaponRecognizer);
 
-    // Attack button. All screen area. Minimum priority
+    // Attacco: tutto lo schermo. Precedenza minima
     auto attackRecognizer = std::make_shared<TapRecognizer>(ATTACK_TAP_RECOGNIZER, 1);
     recognizers.push_back(attackRecognizer);
 
-    // Movement controller. Left part of screen. Medium priority
+    // Movimento: parte sinistra dello schermo. Precedenza media
     auto joystick = std::make_shared<JoystickRecognizer>(MOVEMENT_JOYSTICK_RECOGNIZER, 50, thresholdDistance, thresholdMs + 100);
     joystick->SetFrame(Rect{0.0f, 0.0f, 0.5f, 1.0f});
     recognizers.push_back(joystick);
 
-    // Jump button. Right part of screen. Minimum priority but greater that attack button
+    // Salto: parte destra dello schermo. Precedenza bassa, ma piu' alta dell'attacco
     auto jumpButton = std::make_shared<PressRecognizer>(JUMP_PRESS_RECOGNIZER, 20, thresholdDistance, thresholdMs);
     jumpButton->SetFrame(Rect{0.5f, 0.0f, 0.5f, 1.0f});
     recognizers.push_back(jumpButton);
 
-    // Swipe to attack. Right part of screen. Medium priority (greater than jump button)
+    // Attacco strisciando il dito: parte destra dello schermo. Precedenza media, piu' alta del salto
     auto swipe = std::make_shared<SwipeRecognizer>(PROJECTILE_SWIPE_RECOGNIZER, 51, thresholdDistance, thresholdMs);
     swipe->SetFrame(Rect{0.5f, 0.0f, 0.5f, 1.0f});
     recognizers.push_back(swipe);
@@ -321,7 +321,7 @@ bool ActorController::OnTap(int id, const Touch_TapEvent &evt) {
     switch (id) {
         case PAUSE_TAP_RECOGNIZER:
         {
-            // Little hack to open/close ingame menu
+            // Piccolo trucco per aprire e chiudere il menu durante il gioco
             SDL_Keycode key = SDLK_ESCAPE;
 
             SDL_Event event{0};
@@ -364,18 +364,18 @@ bool ActorController::OnJoystick(int id, const Touch_JoystickEvent &evt) {
         if (dx * dx + dy * dy > deadzone) {
 
             if (dx * 2 < dy && dx * 2 > -dy) {
-                // 247 - 292 deg
+                // 247 - 292 gradi
                 verticalAction = KeyBindingAction_Down;
             } else if (dx * 2 < -dy && dx * 2 > dy) {
-                // 67 deg - 112 deg
+                // 67 - 112 gradi
                 verticalAction = KeyBindingAction_Up;
             }
 
             if (dy < dx * 2 && dy > -dx * 2) {
-                // 292 - 67 deg
+                // 292 - 67 gradi
                 horizontalAction = KeyBindingAction_MoveRight;
             } else if (dy < -dx * 2 && dy > dx * 2) {
-                // 112 - 247 deg
+                // 112 - 247 gradi
                 horizontalAction = KeyBindingAction_MoveLeft;
             }
         }

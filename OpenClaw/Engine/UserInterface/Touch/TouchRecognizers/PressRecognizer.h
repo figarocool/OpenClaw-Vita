@@ -38,7 +38,7 @@ private:
 
     std::map<SDL_FingerID, std::pair<Touch_PressEvent, EventState>> m_Events;
 
-    // Collect new fingers and expect thresholdDistance won't be reached during thresholdMs
+    // Prende le dita nuove: entro thresholdMs non devono spostarsi di thresholdDistance
     std::map<SDL_FingerID, SDL_TouchFingerEvent> m_Candidates;
     float m_ThresholdDistance;
     int m_ThresholdTime;

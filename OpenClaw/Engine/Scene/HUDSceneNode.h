@@ -15,7 +15,7 @@ public:
 
     virtual ~SDL2HUDSceneNode();
 
-    // Interface overrides
+    // Funzioni riscritte
     virtual void VRender(Scene* pScene);
     virtual bool IsVisible(Scene* pScene) const { return m_IsActive; }
     virtual void SetVisible(bool visible) { m_IsActive = visible; }

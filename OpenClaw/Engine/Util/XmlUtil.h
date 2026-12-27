@@ -67,7 +67,7 @@ inline bool SetTiXmlElementText(const std::string& text, TiXmlElement* pElem)
     return false;
 }
 
-// pathToNode in format: elem1.elem2.elem3
+// pathToNode e' scritto cosi': elem1.elem2.elem3
 TiXmlElement* GetTiXmlElementFromPath(TiXmlElement* pRootElem, const std::string& pathToNode);
 
 template <typename T>
@@ -121,7 +121,7 @@ inline bool SetTiXmlNode2Attribute(TiXmlElement* pRootElem,
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// Convinience functions for getting values from XMl elements
+// Funzioni comode per leggere i valori dall'XML
 //---------------------------------------------------------------------------------------------------------------------
 
 inline void SetBoolIfDefined(bool *dest, TiXmlElement* elem)
@@ -180,7 +180,7 @@ inline void SetFloatIfDefined(float* dest, TiXmlElement* elem)
     }
 }
 
-// Rather overload it than 10 different functions ?
+// Meglio tante versioni della stessa funzione che dieci nomi diversi?
 
 template <typename T>
 inline bool ParseValueFromXmlElem(T* val, TiXmlElement* pRootElem, const std::string& pathToNode)

@@ -22,7 +22,7 @@ public:
     virtual TiXmlElement* VGenerateXml() override;
 
 private:
-    // XML data
+    // Dati letti dall'XML
     TogglePegDef m_Properties;
 
     enum State { State_Out, State_Hiding, State_Hidden, State_Showing };

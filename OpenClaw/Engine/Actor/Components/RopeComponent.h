@@ -30,7 +30,7 @@ private:
     void UpdateAttachedActorPosition(const Point& newPosition);
     void DetachActor();
 
-    // Internal state
+    // Stato interno
     int m_SwingTime;    // Durata di un'oscillazione in un verso, in millisecondi
     int m_StartOffset;  // Punto di partenza, in millisecondi
     int m_FrameIdx;

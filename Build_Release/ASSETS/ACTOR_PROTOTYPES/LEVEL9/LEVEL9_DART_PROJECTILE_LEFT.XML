@@ -6,7 +6,7 @@
 	<ProjectileAIComponent>
 		<Damage>5</Damage>
 		<ProjectileType>DamageType_Bullet</ProjectileType>
-		<!-- CAN BE MODIFIED IN CODE -->
+		<!-- IL CODICE PUO' CAMBIARLO -->
 		<ProjectileSpeed x="-6.50000" y="0.000000" /> 
 	</ProjectileAIComponent>
 	<PhysicsComponent>

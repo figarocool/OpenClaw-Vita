@@ -97,7 +97,7 @@ bool PhysicsComponent::VInit(TiXmlElement* data)
     {
         m_ActorBodyDef.gravityScale = std::stof(pElem->GetText());
 
-        // Backwards compatibility, can be removed in future
+        // Per i file vecchi, un giorno si potra' togliere
         m_GravityScale = std::stof(pElem->GetText());
     }
     
@@ -108,14 +108,14 @@ bool PhysicsComponent::VInit(TiXmlElement* data)
         pBodySizeElem->Attribute("width", &m_ActorBodyDef.size.x);
         pBodySizeElem->Attribute("height", &m_ActorBodyDef.size.y);
 
-        // Backwards compatibility, can be removed in future
+        // Per i file vecchi, un giorno si potra' togliere
         pBodySizeElem->Attribute("width", &m_BodySize.x);
         pBodySizeElem->Attribute("height", &m_BodySize.y);
     }
 
-    // ActorBodyDef addition
+    // Aggiunta a ActorBodyDef
 
-    // Allowed types are: "Static", "Kinematic" and "Dynamic"
+    // Tipi possibili: "Static", "Kinematic" e "Dynamic"
     if (TiXmlElement* pElem = data->FirstChildElement("BodyType"))
     {
         m_ActorBodyDef.bodyType = BodyTypeStringToEnum(pElem->GetText());
@@ -136,7 +136,7 @@ bool PhysicsComponent::VInit(TiXmlElement* data)
     {
         m_ActorBodyDef.makeSensor = std::string(pElem->GetText()) == "true";
     }
-    // Allowed types are: "Solid", "Ground", "Climb", "Death", "Trigger", "Projectile"
+    // Tipi possibili: "Solid", "Ground", "Climb", "Death", "Trigger", "Projectile"
     if (TiXmlElement* pElem = data->FirstChildElement("FixtureType"))
     {
         m_ActorBodyDef.fixtureType = FixtureTypeStringToEnum(pElem->GetText());
@@ -220,7 +220,7 @@ void PhysicsComponent::VPostInit()
             shared_ptr<Image> pImage = MakeStrongPtr(pRenderComponent->GetCurrentImage());
             assert(pImage != nullptr);
 
-            // Also offset position
+            // Sposta anche la posizione
             m_ActorBodyDef.position = Point(m_ActorBodyDef.position.x + pImage->GetOffsetX(), m_ActorBodyDef.position.y + pImage->GetOffsetY());
 
             m_ActorBodyDef.size.x = pImage->GetWidth();
@@ -236,7 +236,7 @@ void PhysicsComponent::VPostInit()
                 }
             }
 
-            // HACK:
+            // TODO: arrangiato
 //            if (m_pOwner->GetName() == "/LEVEL1/IMAGES/RATBOMB/*")
 //            {
 //                pImage->SetOffset(0, 0);
@@ -259,7 +259,7 @@ void PhysicsComponent::VPostPostInit()
     if (m_bClampToGround)
     {
         auto pPositionComponent = m_pOwner->GetPositionComponent();
-        // Position enemy to the floor
+        // Appoggia il nemico al pavimento
         Point fromPoint = pPositionComponent->GetPosition();
         Point toPoint = pPositionComponent->GetPosition() + Point(0, 100);
         RaycastResult raycastDown = m_pPhysics->VRayCast(fromPoint, toPoint, (CollisionFlag_Solid | CollisionFlag_Ground | CollisionFlag_All));
@@ -946,7 +946,7 @@ void PhysicsComponent::UpdateEdgeSupport()
 
 void PhysicsComponent::VUpdate(uint32 msDiff)
 {
-    // Just move this to ClawControllerComponent update......................
+    // TODO: andrebbe spostato nell'aggiornamento di ClawControllerComponent
     if (!m_pControllableComponent)
     {
         return;
@@ -1081,7 +1081,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         m_CurrentSpeed = Point(0, 0);
         m_ClimbingSpeed = Point(0, 0);
         m_IsClimbing = false;
-        // When Claw takes damage while ducking he stands up.. TODO: Think of better solution
+        // Se viene ferito mentre e' abbassato, Claw si rialza. TODO: trovare un modo migliore
         m_pPhysics->VScaleActor(m_pOwner->GetGUID(), 2.0);
 
         m_pControllableComponent->SetDuckingTime(0);
@@ -1101,7 +1101,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         && IsOnGround())
     {
         m_pControllableComponent->OnStand();
-        // TODO: HACK: one of the biggest hacks so far
+        // TODO: qui il codice e' molto arrangiato
         m_pPhysics->VScaleActor(m_pOwner->GetGUID(), 2.0);
     }
 
@@ -1158,13 +1158,13 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         return;
     }
 
-    // I will give 100$ to someone who will refactor this method so that it is extendable
-    // and does not contain uncomprehandable state machine
+    // Chi riesce a riscrivere questa funzione in modo chiaro, senza questo groviglio di stati,
+    // si merita 100 dollari (parola dell'autore di OpenClaw)
 
     //LOG("Climbing: " + ToStr(m_IsClimbing));
     if (m_IsClimbing)
     {
-        // TODO: Climbing up when on top of the ladder should be disabled
+        // TODO: dalla cima della scala non si dovrebbe poter salire ancora
         /*if (m_ClimbingSpeed.y < (-1.0 * DBL_EPSILON) && m_pTopLadderContact && m_OverlappingLaddersList.size() > 0)
         {
             LOG(".");
@@ -1234,7 +1234,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
             }
             else
             {
-                // If on top of the ladder climb through the artificial ground patch
+                // In cima alla scala si passa attraverso il pezzetto di pavimento finto
                 if (m_pTopLadderContact != NULL)
                 {
                     m_pTopLadderContact->SetEnabled(false);
@@ -1259,7 +1259,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
             (GetVelocity().y < 0.1 || IsOnGround()))
         {
             m_pControllableComponent->OnDuck();
-            // TODO: HACK: one of the biggest hacks so far
+            // TODO: qui il codice e' molto arrangiato
             m_pPhysics->VScaleActor(m_pOwner->GetGUID(), 0.5);
 
             if (fabs(m_CurrentSpeed.x) > DBL_EPSILON)
@@ -1282,7 +1282,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
 
         if (!m_pControllableComponent->IsDucking())
         {
-            // TODO: HACK: one of the biggest hacks so far
+            // TODO: qui il codice e' molto arrangiato
             m_pPhysics->VScaleActor(m_pOwner->GetGUID(), 2.0);
         }
     }
@@ -1294,18 +1294,18 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
 
     /*if (m_OverlappingLaddersList.size() > 1)
         LOG(ToStr(m_OverlappingLaddersList.size()));*/
-    // This should be available only to controlled actors
+    // Solo per chi e' comandato dal giocatore
     if (m_CanJump)
     {
         //LOG("Pre CurrentSpeed: " + m_CurrentSpeed.ToString());
 
         //LOG(ToStr(GetVelocity().y));
-        // This is to ensure one jump per one space press
+        // Un solo salto per ogni volta che si preme spazio
         if (m_IsClimbing)
         {
         
         }
-        // "20" lets us skip uneven ground and therefore skip spamming transition between falling/jumping
+        // "20" ignora il terreno irregolare, senza saltellare di continuo tra caduta e salto
         else if (m_HeightInAir > 20 && fabs(GetVelocity().y) < FLT_EPSILON && !m_pControllableComponent->VIsAttachedToRope())
         {
             m_IgnoreJump = true;
@@ -1342,7 +1342,7 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
 set_velocity:
 
         //=====================================================================
-        // Set velocity here
+        // Qui si decide la velocita'
         //=====================================================================
         MoveClaw(msDiff);
         Point velocity = GetVelocity();
@@ -1414,7 +1414,7 @@ set_velocity:
             {
                 SetDirection(currDirection);
             }
-            if (m_IsRunning && IsOnGround()) // TODO: Dont poll here. State changing didnt work.
+            if (m_IsRunning && IsOnGround()) // TODO: non controllarlo ogni volta. Con il cambio di stato pero' non funzionava
             {
                 m_pControllableComponent->VOnRun();
             }
@@ -1466,7 +1466,7 @@ set_velocity:
     m_ClimbingSpeed = Point(0, 0);
 }
 
-// Events
+// Eventi
 void PhysicsComponent::OnBeginFootContact()
 {
     if (m_AirState != AirState_None)
@@ -1561,9 +1561,8 @@ void PhysicsComponent::OnStartJumping()
     }
 }
 
-// HACK: TODO:
-// Forcing falling / jumping events to fire only when it is really happening
-// Also ignoring invisible bumps on tiles (2 pixel tolerancy, probably too much)
+// TODO: gli eventi di caduta e salto partono solo quando succede davvero.
+// Ignora anche i dislivelli invisibili tra le caselle (2 punti, forse troppi)
 void PhysicsComponent::SetFalling(bool falling)
 {
     if (m_DoNothingTimeout > 0 || (m_pControllableComponent && m_pControllableComponent->VIsAttachedToRope()))
@@ -1627,8 +1626,8 @@ bool PhysicsComponent::AttachToLadder()
         return false;
     }
 
-    // Unit can attach to ladder but check if it is standing on ground and that the ground
-    // is not the top-side ladder ground patch
+    // Puo' attaccarsi alla scala, ma bisogna vedere se e' a terra e se quel terreno
+    // non e' il pezzetto finto in cima alla scala
     if (m_ClimbingSpeed.y > DBL_EPSILON)
     {
         if (m_pTopLadderContact == NULL && m_NumFootContacts > 0)
@@ -1643,7 +1642,7 @@ bool PhysicsComponent::AttachToLadder()
     Point actorPosition = pPositionComponent->GetPosition();
     for (const b2Fixture* pLadderFixture : m_OverlappingLaddersList)
     {
-        // Assume ladder is rectangular which means I can aswell use its aabb for exact position
+        // La scala e' un rettangolo, quindi basta il suo riquadro per la posizione esatta
         b2AABB aabb = pLadderFixture->GetAABB(0);
 
         b2Vec2 b2bottomRight = MetersToPixels(aabb.upperBound);
@@ -1802,7 +1801,7 @@ void PhysicsComponent::SetIsForcedUp(bool isForcedUp, int forcedUpHeight)
 void PhysicsComponent::SetMaxJumpHeight(int32 maxJumpHeight)
 {
     //m_MaxJumpHeight = maxJumpHeight; 
-    // HACK:
+    // TODO: arrangiato
     if (m_pControllableComponent)
     {
         m_pControllableComponent->SetMaxJumpHeight(maxJumpHeight);
@@ -1812,7 +1811,7 @@ void PhysicsComponent::SetMaxJumpHeight(int32 maxJumpHeight)
 void PhysicsComponent::SetControllableComponent(ControllableComponent* pComp)
 {
     m_pControllableComponent = pComp;
-    // HACK:
+    // TODO: arrangiato
     if (m_pControllableComponent)
     {
         m_pControllableComponent->SetMaxJumpHeight(m_MaxJumpHeight);

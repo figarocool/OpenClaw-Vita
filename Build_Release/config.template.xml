@@ -68,10 +68,8 @@
     <MinJumpHeight>45.0</MinJumpHeight>
     <!-- Quanto frena vicino alla cima, in multipli della gravita'. 0 = non frena -->
     <JumpBrakeScale>2.0</JumpBrakeScale>
-    <!-- The apex the brake aims at, in real screen pixels from where the jump
-         started. Deliberately NOT MaxJumpHeight, which is in ClawPhysics' own
-         accumulated units: 145 there is a 136 px apex here, and a brake placed
-         against that pair is either inert or 40 px early at every setting. -->
+    <!-- Altezza a cui il salto deve finire, in punti dello schermo da dove e' partito.
+         Non e' MaxJumpHeight, che usa la misura interna della fisica -->
     <JumpBrakeApex>136.0</JumpBrakeApex>
     <!-- Gravita' e altezza del corpo di Claw. La gravita' cambia anche la durata dei salti -->
     <ClawGravityScale>3.55</ClawGravityScale>
@@ -102,10 +100,10 @@
     <UseAlternateControls>false</UseAlternateControls>
     <TouchScreen>
       <Enable>true</Enable>
-      <!-- Distance to make a decision (separate tap/press and move events) -->
-      <!-- Range value 0..1 where 1 is screen width/height -->
+      <!-- Spostamento oltre il quale non e' piu' un tocco ma un movimento -->
+      <!-- Da 0 a 1, dove 1 e' tutto lo schermo -->
       <DistanceThreshold>0.05</DistanceThreshold>
-      <!-- How long make a decision in ms (separate short tap and long press) -->
+      <!-- Millesimi che separano il tocco breve da quello lungo -->
       <TimeThreshold>100</TimeThreshold>
     </TouchScreen>
   </ControlOptions>

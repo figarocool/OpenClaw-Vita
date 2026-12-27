@@ -20,8 +20,8 @@
 #include <emscripten.h>
 #endif
 
-// Default files shipped with the game. config.xml and SAVES.XML are created
-// from them on the first run, so the user's own copies are never versioned.
+// File di partenza del gioco. Al primo avvio da questi nascono config.xml e SAVES.XML,
+// cosi' quelli di chi gioca non finiscono nel repository.
 static const char* CONFIG_TEMPLATE_FILE = "config.template.xml";
 static const char* SAVES_TEMPLATE_FILE = "SAVES.template.XML";
 
@@ -50,8 +50,8 @@ static bool CopyFileFromTemplate(const std::string& templatePath, const std::str
 }
 
 #ifdef __APPLE__
-// Files shipped inside OpenClaw.app. The game opens them relative to the working directory,
-// so they are copied next to the user's game data.
+// File dentro OpenClaw.app. Il gioco li cerca nella cartella di lavoro,
+// quindi si copiano accanto ai dati di chi gioca.
 static const char* BUNDLED_FILES[] = {
     "ASSETS.ZIP", "clacon.ttf", "console02.tga", CONFIG_TEMPLATE_FILE, SAVES_TEMPLATE_FILE
 };
@@ -61,10 +61,10 @@ static bool IsSameFile(const struct stat& a, const struct stat& b)
     return a.st_size == b.st_size && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec;
 }
 
-// When the game runs from OpenClaw.app, the app bundle is read-only and the game data from the
-// original disc can't be shipped with it. The game runs in ~/Library/Application Support/OpenClaw,
-// where the user copies the disc files and where config.xml and SAVES.XML are created.
-// Returns false when the game can't start.
+// Dentro OpenClaw.app non si puo' scrivere, e i dati del disco originale non si possono
+// distribuire. Il gioco lavora quindi in ~/Library/Application Support/OpenClaw: li' si copiano
+// i file del disco e li' nascono config.xml e SAVES.XML.
+// Falso se il gioco non puo' partire.
 static bool PrepareAppBundleDirectory()
 {
     char* basePath = SDL_GetBasePath();
@@ -79,7 +79,7 @@ static bool PrepareAppBundleDirectory()
     if (resourceDirectory.size() < bundleSuffix.size() ||
         resourceDirectory.compare(resourceDirectory.size() - bundleSuffix.size(), bundleSuffix.size(), bundleSuffix) != 0)
     {
-        // Not started from an app bundle, e.g. ./openclaw in Build_Release
+        // Non parte da un'app, per esempio ./openclaw in Build_Release
         return true;
     }
 
@@ -114,7 +114,7 @@ static bool PrepareAppBundleDirectory()
 
         if (CopyFileFromTemplate(sourcePath, fileName))
         {
-            // Keep the modification time of the bundled file, so the copy is only refreshed by a new release
+            // Tiene la data del file, cosi' la copia si rifa' solo con una versione nuova
             struct timespec times[2] = { source.st_atimespec, source.st_mtimespec };
             utimensat(AT_FDCWD, fileName, times, 0);
         }
@@ -192,23 +192,23 @@ int RunGameEngine(int argc, char** argv)
 
     LOG("Looking for: " + userDirectory + "config.xml");
 
-    // Temporary hack - always prefer config in the same folder as binary to default config
+    // Per ora la configurazione accanto al programma vince sempre su quella di partenza
     if (TryToFindFile("config.xml"))
     {
-        // File was found in a working directory
+        // Trovato nella cartella di lavoro
         userDirectory = "";
     }
     else if (!FileExists(userDirectory + "config.xml") &&
              CopyFileFromTemplate(CONFIG_TEMPLATE_FILE, "config.xml"))
     {
-        // First run - create config in a working directory from the template
+        // Primo avvio: crea la configurazione dal modello
         LOG("Created config.xml from " + std::string(CONFIG_TEMPLATE_FILE));
         userDirectory = "";
     }
 
     LOG("Expecting config.xml in path: " + userDirectory + "config.xml");
 
-    // Load options
+    // Legge le opzioni
     if (!g_pApp->LoadGameOptions(std::string(userDirectory + "config.xml").c_str()))
     {
         LOG_ERROR("Could not load game options. Exiting.");
@@ -232,14 +232,14 @@ int RunGameEngine(int argc, char** argv)
 
     LOG("Loaded with:\n\tConfig File: " + userDirectory + "config.xml" + "\n\tSaves File: " + savesFilePath);
 
-    // Initialize game instance
+    // Prepara il gioco
     if (!g_pApp->Initialize(argc, argv))
     {
         LOG_ERROR("Failed to initialize. Exiting.");
         return -1;
     }
 
-    // Run the game
+    // Fa partire il gioco
     return g_pApp->Run();
 }
 
@@ -251,10 +251,10 @@ bool TryToFindFile(const char *path) {
         }
     }
 #ifdef __EMSCRIPTEN__
-    // File does not exist. Try to download
+    // Il file non c'e': prova a scaricarlo
     emscripten_wget(path, path);
     {
-        // Check is file downloaded
+        // Controlla che sia arrivato
         std::ifstream f(path);
         if (f.good()) {
             return true;

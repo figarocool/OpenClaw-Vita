@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.2)
 
-# Build options
+# Opzioni di compilazione
 option(Android "Android" OFF)
 
 option(Emscripten "Build as WASM" OFF)
@@ -18,7 +18,7 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -g")
 
-# CMake compiled directories with dependencies
+# Librerie compilate insieme al gioco
 add_subdirectory(Box2D)
 add_subdirectory(libwap)
 add_subdirectory(./ThirdParty/Tinyxml)
@@ -33,7 +33,7 @@ endif (MSVC)
 #    add_subdirectory(./ThirdParty/SDL2_gfx-1.0.1)
 #endif(Android)
 
-# Directories with headers
+# Cartelle con i file .h
 if (VITA OR MINGW)
     # Le librerie SDL installate prima di quelle vecchie in ThirdParty
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -idirafter ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty")
@@ -50,7 +50,7 @@ if (Emscripten)
     include_directories("${EMSCRIPTEN_PATH}/upstream/emscripten/system/include/emscripten/")
 endif (Emscripten)
 
-# Directories with libs
+# Cartelle con le librerie
 link_directories(./libwap)
 link_directories(./Box2D)
 if (MSVC)
@@ -61,7 +61,7 @@ endif (MSVC)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ../Build_Release)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ../android/libs/armeabi-v7a)
 
-# Cmake target definitions
+# Programma da creare
 if(Android)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DANDROID")
     add_library(openclaw SHARED "")
@@ -71,25 +71,9 @@ endif(Android)
 
 add_subdirectory(OpenClaw)
 
-# ASSETS.ZIP is built from Build_Release/ASSETS, not committed
-#
-# The archive is a pure derived artifact -- a zip of Build_Release/ASSETS,
-# which is itself tracked -- so committing it stored the same content twice.
-# It was also tracked while listed in .gitignore, which does nothing for a file
-# already in the index, and being a compressed blob it could not be delta'd:
-# 116 revisions of it cost 26.1 MB of history for content the repository
-# already had. Worse, regenerating it changed every byte while changing no
-# content, because each of the 216 entries carries its own timestamp.
-#
-# Nothing used to build it. CMake only ever referenced it, and then only for
-# the Emscripten target's --preload-file; the sole thing that created it was
-# build_and_run.sh, which does not work (it calls bare `cmake ..` without
-# -DCMAKE_POLICY_VERSION_MINIMUM=3.5). So it had to be committed for a clone to
-# run at all. This target is what makes untracking it safe.
-#
-# -X drops uid/gid and extra timestamp fields and -FS syncs against the
-# directory rather than rewriting from scratch, so an unchanged ASSETS gives a
-# byte-identical archive instead of a fresh 477 KB of churn.
+# ASSETS.ZIP si crea qui dalla cartella Build_Release/ASSETS, quindi e' sempre aggiornato.
+# -X toglie le date in piu' e -FS aggiorna solo quello che e' cambiato:
+# se ASSETS non cambia, anche il file resta identico.
 set(ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Build_Release/ASSETS")
 set(ASSETS_ZIP "${CMAKE_CURRENT_SOURCE_DIR}/Build_Release/ASSETS.ZIP")
 
@@ -107,9 +91,8 @@ if (NOT ZIP_EXECUTABLE)
             "Install zip (Gentoo: app-arch/zip) and re-run cmake.")
     endif()
 else()
-    # CONFIGURE_DEPENDS re-globs at build time, so a newly added asset is picked
-    # up without re-running cmake. It needs 3.12; this project declares 3.2, so
-    # fall back to a configure-time glob on older CMake.
+    # CONFIGURE_DEPENDS si accorge da solo dei file aggiunti, ma vuole CMake 3.12:
+    # con uno piu' vecchio l'elenco si fa solo quando si configura.
     if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.12)
         file(GLOB_RECURSE ASSETS_FILES CONFIGURE_DEPENDS "${ASSETS_DIR}/*")
     else()
@@ -125,12 +108,11 @@ else()
         VERBATIM)
 
     add_custom_target(assets_zip DEPENDS "${ASSETS_ZIP}")
-    # The Emscripten link line preloads the archive, so it has to exist before
-    # openclaw is linked, not merely before it is run.
+    # La versione per browser contiene l'archivio, quindi deve esserci prima di openclaw.
     add_dependencies(openclaw assets_zip)
 endif()
 
-# Linker settings
+# Opzioni per unire i pezzi
 list(APPEND TARGET_LIBS
     libwap
     tinyxml
@@ -161,7 +143,7 @@ else (Emscripten)
                 Rpcrt4
                 )
     elseif (NOT MINGW)
-        # TODO: Is it really important???
+        # TODO: serve davvero?
         list(APPEND TARGET_LIBS
                 stdc++
                 m

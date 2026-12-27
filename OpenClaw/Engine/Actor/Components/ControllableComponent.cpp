@@ -146,13 +146,13 @@ void ClawControllableComponent::VPostInit()
 
     m_pPhysicsComponent = m_pOwner->GetPhysicsComponent().get();
 
-    // Sounds that play when claw takes some damage
+    // Suoni di Claw quando viene ferito
     m_TakeDamageSoundList.push_back(SOUND_CLAW_TAKE_DAMAGE1);
     m_TakeDamageSoundList.push_back(SOUND_CLAW_TAKE_DAMAGE2);
     m_TakeDamageSoundList.push_back(SOUND_CLAW_TAKE_DAMAGE3);
     m_TakeDamageSoundList.push_back(SOUND_CLAW_TAKE_DAMAGE4);
 
-    // Sounds that play when claw is idle for some time
+    // Suoni di Claw quando sta fermo da un po'
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE1);
     //m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE2);
     m_IdleQuoteSoundList.push_back(SOUND_CLAW_IDLE3);
@@ -169,7 +169,7 @@ void ClawControllableComponent::VPostInit()
 
     m_pIdleQuotesSequence.reset(new PrimeSearch(m_IdleQuoteSoundList.size()));
 
-    // No existing animation for the top-ladder climb...
+    // Manca l'animazione per la cima della scala
     {
         std::vector<AnimationFrame> climbAnimFrames;
         climbAnimFrames.reserve(389 - 383 + 1);
@@ -249,7 +249,7 @@ void ClawControllableComponent::VPostInit()
 
 void ClawControllableComponent::VPostPostInit()
 {
-    // So that Claw can attach to rope
+    // Cosi' Claw puo' attaccarsi alla corda
     ActorFixtureDef fixtureDef;
     fixtureDef.collisionShape = "Rectangle";
     fixtureDef.fixtureType = FixtureType_RopeSensor;
@@ -324,7 +324,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         }
         else if (m_IdleTime > g_pApp->GetGlobalOptions()->idleSoundQuoteIntervalMs)
         {
-            // This is to prevent the same sound to play multiple times in a row
+            // Per non ripetere lo stesso suono piu' volte di fila
             int idleQuoteSoundIdx = m_pIdleQuotesSequence->GetNext();
             if (idleQuoteSoundIdx == -1)
             {
@@ -348,7 +348,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         m_IdleTime = 0;
     }
 
-    // Check if invulnerability caused by previously taking damage is gone
+    // Guarda se e' finita l'invulnerabilita' data dall'ultima ferita
     if (m_TakeDamageTimeLeftMs > 0)
     {
         m_TakeDamageTimeLeftMs -= msDiff;
@@ -401,7 +401,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
             double cameraOffsetSpeed = ((double)g_pApp->GetGlobalOptions()->lookUpOrDownSpeed * 2.0) / 1000.0;
             if (pCamera->GetCameraOffsetY() > DBL_EPSILON)
             {
-                // Camera should move back up
+                // L'inquadratura torna su
                 double cameraMovePx = -1.0 * cameraOffsetSpeed * msDiff;
                 pCamera->AddCameraOffsetY(cameraMovePx);
                 if (pCamera->GetCameraOffsetY() < DBL_EPSILON)
@@ -411,7 +411,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
             }
             else if (pCamera->GetCameraOffsetY() < (-1.0 * DBL_EPSILON))
             {
-                // Camera should move back down
+                // L'inquadratura torna giu'
                 double cameraMovePx = cameraOffsetSpeed * msDiff;
                 pCamera->AddCameraOffsetY(cameraMovePx);
                 if (pCamera->GetCameraOffsetY() > DBL_EPSILON)
@@ -501,7 +501,7 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
     m_LastState = m_State;
 }
 
-// Interface for subclasses
+// Funzioni per le classi derivate
 void ClawControllableComponent::VOnStartFalling()
 {
     if (IsDying())
@@ -712,10 +712,10 @@ void ClawControllableComponent::VOnRun()
 
 void ClawControllableComponent::VOnClimb(bool bIsClimbingUp, bool bIsOnTopEdge)
 {
-    // Claw needs both hands to climb
+    // Per arrampicarsi servono tutte e due le mani
     DropCarriedObject();
 
-    // TODO: Decide whether to keep it
+    // TODO: decidere se tenerlo
     static bool useAlternativeClimbAnim = true;
     if (bIsOnTopEdge && useAlternativeClimbAnim)
     {
@@ -867,7 +867,7 @@ void ClawControllableComponent::ChooseAttack()
 
 void ClawControllableComponent::OnAttack()
 {
-    // Claw cannot attack while carrying something, attack button throws it instead
+    // Con qualcosa in braccio Claw non attacca: il tasto lo lancia
     if (IsCarryingObject())
     {
         ThrowCarriedObject();
@@ -904,7 +904,7 @@ void ClawControllableComponent::OnAttack()
     }
     else
     {
-        // Fire/Ice/Lightning sword powerups have always swipe anim
+        // Con le spade di fuoco, ghiaccio e fulmine fa sempre il fendente
         if (m_pPowerupComponent->HasPowerup(PowerupType_FireSword) ||
             m_pPowerupComponent->HasPowerup(PowerupType_FrostSword) ||
             m_pPowerupComponent->HasPowerup(PowerupType_LightningSword))
@@ -921,7 +921,7 @@ void ClawControllableComponent::OnAttack()
 
     m_FramesSinceAttack = -1;
 
-    // If its one of the magic swords, play its corresponding sound
+    // Le spade magiche hanno il loro suono
 
     if (m_pPowerupComponent->HasPowerup(PowerupType_FireSword))
     {
@@ -1283,7 +1283,7 @@ void ClawControllableComponent::Shoot(const std::string& animName)
 
         if (!g_pApp->GetGameCheats()->clawInfiniteAmmo)
         {
-            // TODO: Better name of this method ? 
+            // TODO: trovare un nome migliore
             m_pAmmoComponent->OnFired();
         }
     }
@@ -1440,7 +1440,7 @@ void ClawControllableComponent::VOnAnimationLooped(Animation* pAnimation)
              animName == "ducklift" ||
              animName == "throw")
     {
-        // Carried object is above Claw's head / already thrown, continue with (carrying) movement
+        // L'oggetto e' gia' in alto o gia' partito: si puo' riprendere a camminare
         m_State = ClawState_Standing;
         SetCurrentPhysicsState();
     }
@@ -1520,7 +1520,7 @@ void ClawControllableComponent::ThrowCarriedObject()
 
     UpdateCarriedObjectPosition();
     m_pClawAnimationComponent->SetAnimation("throw");
-    // Throwing from the air does not stop Claw's jump / fall
+    // Lanciare in aria non ferma il salto o la caduta
     if (m_State == ClawState_Jumping || m_State == ClawState_Falling)
     {
         ReleaseCarriedObject(0);
@@ -1594,7 +1594,7 @@ LiftableComponent* ClawControllableComponent::GetCarriedObject()
         return NULL;
     }
 
-    // Liftables unregister themselves when destroyed
+    // Gli oggetti sollevabili si tolgono da soli quando spariscono
     LiftableComponent* pLiftable = LiftableComponent::GetLiftable(m_CarriedActorId);
     if (pLiftable == NULL)
     {
@@ -1612,12 +1612,12 @@ void ClawControllableComponent::UpdateCarriedObjectPosition()
         return;
     }
 
-    // During the first frame of lifting animation Claw only grabs the object on the ground
+    // Nella prima immagine Claw afferra soltanto l'oggetto a terra
     const std::string animName = m_pClawAnimationComponent->GetCurrentAnimationName();
     bool bAboveHead = !((animName == "lift" || animName == "ducklift") &&
         m_pClawAnimationComponent->GetCurrentAnimation()->IsAtFirstAnimFrame());
 
-    // Above Claw's head, in his hands
+    // In alto, nelle mani di Claw
     Point carryOffset = bAboveHead ? pLiftable->VGetCarryOffset() : pLiftable->VGetGrabOffset();
     if (m_bChargingThrow)
     {
@@ -1650,7 +1650,7 @@ void ClawControllableComponent::SetMovementAnimation(const std::string& animName
         return;
     }
 
-    // There are no carrying variants of jump / fall animations, Claw just holds the carried object
+    // Non ci sono salto e caduta con qualcosa in braccio: Claw lo tiene e basta
     m_pClawAnimationComponent->SetAnimation(animName == "walk" ? "liftwalk" : "lift2");
 }
 
@@ -1690,11 +1690,11 @@ void ClawControllableComponent::VOnHealthBelowZero(DamageType damageType, int so
         {
             int currentLevel = g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber();
 
-            // Sound should be always like this
+            // Il suono e' sempre questo
             deathSound = "/LEVEL" + ToStr(currentLevel) + "/SOUNDS/DEATHTILE.WAV";
 
-            // Check if we fell into some stuff (tar, water) - if yes, hide Claw's body since he is underwater 
-            // or something similar
+            // Se e' caduto in catrame, acqua o simili il corpo si nasconde,
+            // perche' e' finito sotto
             if (ClawLevelUtil::CreateSpecialDeathEffect(m_pPositionComponent->GetPosition(), currentLevel) != nullptr)
             {
                 m_pRenderComponent->SetVisible(false);
@@ -1714,7 +1714,7 @@ void ClawControllableComponent::VOnHealthBelowZero(DamageType damageType, int so
 
 void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId)
 {
-    // If claw still has health
+    // Se a Claw resta ancora salute
     if (newHealth <= 0) {
         return;
     } 
@@ -1723,7 +1723,7 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         m_pClawAnimationComponent->SetAnimation("freeze");
         AddFrozenTime(1);
         m_State = ClawState_Frozen;
-        // Since this is abit hacky, return as soon as possible into the method
+        // E' un caso particolare: conviene uscire subito
         return;
     }
 
@@ -1733,15 +1733,15 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         return;
     }
 
-    // When claw takes damage but does not actually die
+    // Claw e' ferito ma non muore
     if (oldHealth > newHealth)
     {
         SetHugged(false);
 
-        // Getting hit makes Claw drop carried object
+        // Se viene colpito gli cade quello che porta
         DropCarriedObject();
 
-        // Play random "take damage" sound
+        // Un lamento a caso
         int takeDamageSoundIdx = Util::GetRandomNumber(0, m_TakeDamageSoundList.size() - 1);
         SoundInfo soundInfo(m_TakeDamageSoundList[takeDamageSoundIdx]);
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
@@ -1785,7 +1785,7 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         m_State = ClawState_TakingDamage;
         m_pClawAnimationComponent->SetAnimation(Util::GetRandomNumber(0, 1) == 0 ? "damage1" : "damage2");
 
-        // Spawn graphics in the hit point
+        // Mostra il colpo nel punto giusto
         ActorTemplates::CreateHitBurst(m_pOwner.get(), burstPlace, true);
         Util::PlayRandomHitSound();
     }

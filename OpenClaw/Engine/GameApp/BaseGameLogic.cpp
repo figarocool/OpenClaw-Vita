@@ -46,7 +46,7 @@
 
 //=================================================================================================
 //
-// BaseGameLogic implementation
+// BaseGameLogic
 //
 //=================================================================================================
 
@@ -82,7 +82,7 @@ BaseGameLogic::~BaseGameLogic()
     SAFE_DELETE(m_pProcessMgr);
     SAFE_DELETE(m_pActorFactory);
 
-    // Destroy all actors
+    // Distrugge tutti gli attori
     for (auto &actorIter : m_ActorMap)
     {
         actorIter.second->Destroy();
@@ -141,7 +141,7 @@ bool BaseGameLogic::VEnterMenu(const char* xmlMenuResource)
 
 void RenderLoadingScreen(shared_ptr<Image> pBackground, SDL_Rect& renderRect, Point& scale, float progress)
 {
-    // While we are at it, eat incoming events
+    // Intanto svuota gli eventi in arrivo
     SDL_Event evt;
     while (SDL_PollEvent(&evt))
     {
@@ -151,14 +151,14 @@ void RenderLoadingScreen(shared_ptr<Image> pBackground, SDL_Rect& renderRect, Po
     SDL_Renderer* pRenderer = g_pApp->GetRenderer();
     SDL_RenderClear(pRenderer);
 
-    // Explicit destination rect - a NULL one is not reliably in logical (scaled) coordinates
-    // with SDL3/sdl2-compat and would draw the background zoomed in by the render scale
+    // Il rettangolo va scritto: con SDL3 e sdl2-compat, se manca, lo sfondo
+    // uscirebbe ingrandito
     SDL_RenderCopy(pRenderer, pBackground->GetTexture(), NULL, &renderRect);
 
-    // Progress bar
+    // Barra di avanzamento
     int progressFullLength = renderRect.w / 2;
     int progressCurrLength = (int)((progressFullLength * progress) / 100.0f);
-    // renderRect is in logical (already scaled) coordinates
+    // renderRect e' gia' nelle misure ingrandite
     int progressHeight = renderRect.h / 32;
     SDL_Rect totalProgressBarRect = { renderRect.w / 4, (int)(renderRect.h * 0.75), progressFullLength, progressHeight };
     SDL_Rect remainingProgressBarRect = { renderRect.w / 4, (int)(renderRect.h * 0.75), progressCurrLength, progressHeight };
@@ -185,12 +185,12 @@ void RenderLoadingScreen(shared_ptr<Image> pBackground, SDL_Rect& renderRect, Po
 // l'attore ha un EnemyAIComponent.
 static bool IsEnemyOrHazardActorElem(TiXmlElement* pActorElem)
 {
-    // Matched against the "Parent" attribute (ActorPrototype name).
+    // Confrontato con l'attributo "Parent" (il modello dell'attore).
     static const char* const s_ParentFragments[] =
     {
         "BaseEnemy", "Boss", "Projectile"
     };
-    // Matched against the "Type" attribute (imageSet name).
+    // Confrontato con l'attributo "Type" (il gruppo di immagini).
     static const char* const s_TypeFragments[] =
     {
         "Enemy", "Guard", "Officer", "Soldier", "Rat", "Seagull", "Robber",
@@ -274,7 +274,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     float lastProgress = 0.0f;
     uint32 lastDrawTime = 0;
 
-    // Preload level resources
+    // Prepara le risorse del livello
     std::string levelPath = "/LEVEL" + ToStr(m_pCurrentLevel->GetLevelNumber()) + "/*";
     g_pApp->GetResourceCache()->Preload(levelPath, NULL);
     // La prima volta si leggono anche le cose di Claw e del gioco, poi restano in memoria
@@ -282,15 +282,15 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     g_pApp->GetResourceCache()->Preload("/GAME/*", NULL);
     LOG("File in memoria: " + ToStr((int)(g_pApp->GetResourceCache()->GetAllocatedSize() >> 20)) + " MB");
 
-    // ============== LOADING SCREEN RENDERING ==============
+    // ============== SCHERMATA DI CARICAMENTO ==============
 
-    // Start rendering the loading screen
+    // Comincia a mostrare la schermata di caricamento
     Point windowSize = g_pApp->GetWindowSize();
     Point scale = g_pApp->GetScale();
     int targetWidth = (int)(windowSize.x / scale.x);
     int targetHeight = (int)(windowSize.y / scale.y);
     SDL_Rect backgroundRect = { 0, 0, targetWidth, targetHeight };
-    // Background loading image
+    // Sfondo del caricamento
     std::string backgroundPath = "/LEVEL" + ToStr(m_pCurrentLevel->m_LeveNumber) + "/SCREENS/LOADING.PCX";
     shared_ptr<Image> pBackgroundImage = PcxResourceLoader::LoadAndReturnImage(backgroundPath.c_str());
     assert(pBackgroundImage != nullptr);
@@ -298,7 +298,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
     RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
 
-    // ============== LEVEL LOADING ==============
+    // ============== CARICAMENTO DEL LIVELLO ==============
 
     WapWwd* pWwd = m_pCurrentLevel->IsCustom() ?
         CustomLevels::Load(m_pCurrentLevel->GetCustomLevel()) :
@@ -318,7 +318,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         return false;
     }
 
-    // Get level palette
+    // Prende i colori del livello
     TiXmlElement* pLevelProperties = pXmlLevelRoot->FirstChildElement("LevelProperties");
     if (!pLevelProperties)
     {
@@ -340,18 +340,17 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         m_pCurrentLevel->m_LevelCreatedDate = pLevelCreatedDateElem->GetText();
     }
 
-    // Tile descriptions
+    // Tipi di caselle
     if (TiXmlElement* pTileDescRootElem = pLevelProperties->FirstChildElement("TileDescriptions"))
     {
         for (TiXmlElement* pTileDescElem = pTileDescRootElem->FirstChildElement("TileDescription");
             pTileDescElem; pTileDescElem = pTileDescElem->NextSiblingElement("TileDescription"))
         {
 
-            // Maybe code more deffensively here, revisit in future probably.. right now I dont want to
-            // add 10000 conditions to assert correct xml format
+            // Qui si potrebbero fare piu' controlli, ma per ora ci si fida della forma dell'XML
 
-            // TileDescription will maybe be used by editor, it is not used directly by game
-            //    but only to parse TileCollisionPrototype from it which is used by physics subsystem
+            // TileDescription forse servira' a un editor. Il gioco lo usa solo per ricavarne
+            //    TileCollisionPrototype, che serve alla fisica
             TileDescription tileDesc;
             tileDesc.tileId = std::stoi(pTileDescElem->FirstChildElement("TileId")->GetText());
             tileDesc.bUnderPlank = pTileDescElem->Attribute("UnderPlank") != NULL;
@@ -379,8 +378,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
             m_pCurrentLevel->m_TileDescriptionMap.insert(std::make_pair(tileDesc.tileId, tileDesc));
 
-            // This structure is actually used in game in order to prevent recalculating the collision rects
-            //    over and over again
+            // Usata durante il gioco, per non rifare ogni volta il conto dei rettangoli
             TileCollisionPrototype tileProto;
             tileProto.id = tileDesc.tileId;
             tileProto.width = tileDesc.width;
@@ -398,13 +396,13 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     loadingProgress = 10.0f;
     RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
 
-    // Get number of actors to estimate loading progress
+    // Conta gli attori, per la barra di avanzamento
     int numActors = 0;
     for (TiXmlElement* pActorElem = pXmlLevelRoot->FirstChildElement("Actor");
         pActorElem != NULL;
         pActorElem = pActorElem->NextSiblingElement("Actor"), numActors++);
 
-    // Leave 90% for actor's processing
+    // Il 90% della barra e' per gli attori
     float actorToPercent = (100.0f - loadingProgress - 5.0f) / (float)numActors;
 
     std::string palettePath = pLevelProperties->FirstChildElement("Palette")->GetText();
@@ -438,7 +436,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             shared_ptr<EventData_New_Actor> pNewActorEvent(new EventData_New_Actor(pActor->GetGUID()));
             IEventMgr::Get()->VQueueEvent(pNewActorEvent);
 
-            // Get Claw's GUID
+            // Prende il numero di Claw
             if (pActor->GetName() == "Claw")
             {
                 assert(clawId == -1 && "Multiple Captain Claws in this level - not supported at this time !");
@@ -451,14 +449,12 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             return false;
         }
 
-        /* Free this actor's DOM nodes the moment they are consumed. Holding
-         * the full DOM (~13MB of small allocations on level 1) until spawn
-         * ends interleaves it with the actors' large texture allocations;
-         * on the handheld heap the freed small blocks then sit as holes
-         * that sbrk can never give back (~19MB retained at steady state).
-         * Consuming nodes as we go lets later small allocations recycle
-         * them. RemoveChild deletes the node; nothing past VCreateActor
-         * references it (components copy their values at init). */
+        /* Libera i nodi di questo attore appena usati. Tenendo tutto il documento
+         * (circa 13 MB di pezzetti nel livello 1) fino alla fine, i pezzetti si
+         * mescolerebbero con le immagini grandi e lasciando buchi nella memoria
+         * della console non verrebbero piu' restituiti (circa 19 MB persi).
+         * Dopo VCreateActor nessuno usa piu' il nodo: i componenti hanno gia'
+         * copiato i loro valori. */
         pXmlLevelRoot->RemoveChild(pActorElem);
 
         pActorElem = pNextActorElem;
@@ -531,20 +527,17 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
     if (g_pApp->GetDebugOptions()->noEnemies)
     {
-        // Report the count so the flag cannot silently do nothing -- it is a
-        // name heuristic, and a level whose actors are named unexpectedly
-        // would otherwise look filtered when it was not.
+        // Scrive quanti ne ha tolti: si va a nomi, e in un livello con nomi diversi
+        // l'opzione potrebbe non fare niente senza che nessuno se ne accorga.
         LOG("--no-enemies filtered " + ToStr(numFilteredActors) + " of "
             + ToStr(numActors) + " actors");
     }
 
-    /* The DOM tile elements alias the parsed WapWwd's tile arrays through
-     * tinyxml userData (see WwdToXml), so the parsed level must outlive actor
-     * spawning; by now every plane component has copied its tile ids into its
-     * own containers. Release the parsed WapWwd (thousands of object/string
-     * structs duplicating the DOM) before the save/physics phase - the next
-     * load (respawn, continue) re-parses it from the raw bytes the cache
-     * handle still carries. */
+    /* Le caselle del documento usano gli stessi dati del livello letto (vedi
+     * WwdToXml), quindi questo deve durare finche' gli attori non sono nati.
+     * Ormai ogni piano ha la sua copia: si libera il livello prima di salvataggi
+     * e fisica. Al prossimo caricamento verra' riletto dai dati grezzi
+     * rimasti in memoria. */
     if (m_pCurrentLevel->IsCustom())
     {
         WAP_WwdDestroy(pWwd);
@@ -554,8 +547,8 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         WwdResourceLoader::ReleaseCachedWwd(xmlLevelResource);
     }
 
-    // Load game save data. A new game starts with fresh stats on any level, only loading
-    // a game continues with the stats Claw had when he reached the level / checkpoint.
+    // Carica i dati salvati. Una partita nuova comincia da zero in qualunque livello; solo una
+    // partita caricata riprende i dati che Claw aveva arrivando al livello o al salvataggio.
     const CheckpointSave* pCheckpointSave = NULL;
     if (!m_pCurrentLevel->m_bIsNewGame)
     {
@@ -563,7 +556,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
             m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
         if (pCheckpointSave == NULL)
         {
-            // Can happen e.g. when skipping menu to a level which was not reached yet
+            // Succede, per esempio, saltando il menu verso un livello mai raggiunto
             LOG_WARNING("No save for level " + ToStr(m_pCurrentLevel->m_LeveNumber) + ", checkpoint " +
                 ToStr(m_pCurrentLevel->m_LoadedCheckpoint) + " - using new game stats");
         }
@@ -593,7 +586,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     loadingProgress = 95.0f;
     RenderLoadingScreen(pBackgroundImage, backgroundRect, scale, loadingProgress);
 
-    // Load claw stats: Score, Health, Lives, Ammo: Bullets, Magic, Dynamite
+    // Dati di Claw: punti, salute, vite, colpi, magie e dinamite
     IEventMgr* pEventMgr = IEventMgr::Get();
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Score, score, false)));
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Health, health, false)));
@@ -602,12 +595,12 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Magic, magic, false)));
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Dynamite, dynamite, false)));
 
-    // Set claw to spawn location
+    // Mette Claw al punto di partenza
     m_CurrentSpawnPosition = m_pCurrentLevel->IsCustom() ? customStart :
         GetSpawnPosition(m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
     pEventMgr->VTriggerEvent(IEventDataPtr(new EventData_Teleport_Actor(clawId, m_CurrentSpawnPosition)));
 
-    // Save possible pickup items
+    // Segna gli oggetti che si possono raccogliere
     for (auto &actorIter : m_ActorMap)
     {
         shared_ptr<TreasurePickupComponent> pTreasurePickupComponent =
@@ -634,7 +627,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         }
     }
 
-    // Notify all human views
+    // Avvisa tutte le viste dei giocatori
     for (auto pGameView : m_GameViews)
     {
         if (pGameView->VGetType() == GameView_Human)
@@ -652,7 +645,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     LOG("Level author: " + m_pCurrentLevel->m_LevelAuthor);
     LOG("Level created date: " + m_pCurrentLevel->m_LevelCreatedDate);
 
-    // TODO: This is a bit hacky but it helps with development (prevents entering cheats over and over again). It can be data driven.
+    // TODO: arrangiato, ma comodo per le prove: evita di riscrivere ogni volta i trucchi. Si potrebbe leggere da un file.
     LOG("Loading startup ingame commands...");
     ExecuteStartupCommands(g_pApp->GetGameConfig()->startupCommandsFile);
 
@@ -700,10 +693,10 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
         return false;
     }
 
-    // Save game progress
-    // When Claw finishes level, the saved checkpoint is (CurrentLevel + 1) level start
+    // Salva la partita.
+    // Finito un livello, si salva l'inizio del livello dopo
 
-    // For convinience
+    // Per comodita'
     StrongActorPtr pClaw = GetClawActor();
     assert(pClaw != nullptr);
 
@@ -748,10 +741,10 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
         Players::SaveProgress();
     }
 
-    // Unload the finished level
+    // Toglie il livello finito
     UnloadLevel();
 
-    // Gather information about collected treasure items
+    // Raccoglie i dati dei tesori presi
     for (TiXmlElement* pScoreRowElem = pScoreScreenRootElem->FirstChildElement("ScoreRow");
         pScoreRowElem != NULL;
         pScoreRowElem = pScoreRowElem->NextSiblingElement("ScoreRow"))
@@ -761,7 +754,7 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
 
         int pickedUpCount = 0;
         int totalCount = 0;
-        // Better solution ?
+        // C'e' un modo migliore?
         if (treasureTypeStr == "Skull")
         {
             pickedUpCount += m_pCurrentLevel->m_LootedPickupsMap[PickupType_Treasure_Skull_Red];
@@ -901,7 +894,7 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
         }
     }
 
-    // Load the ScoreScreen
+    // Carica la schermata dei punti
     g_pApp->GetHumanView()->LoadScoreScreen(pScoreScreenRootElem);
 
     return true;
@@ -924,7 +917,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(const std::string& xmlActorResource, 
         AddToUpdateList(pActor);
         if (m_GameState == GameState_IngameRunning)
         {
-            // Create event that actor was created
+            // Avvisa che l'attore e' stato creato
         }
         return pActor;
     }
@@ -946,7 +939,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(TiXmlElement* pActorRoot, TiXmlElemen
         AddToUpdateList(pActor);
         if (m_GameState == GameState_IngameRunning)
         {
-            // Create event that actor was created
+            // Avvisa che l'attore e' stato creato
         }
         return pActor;
     }
@@ -958,7 +951,7 @@ StrongActorPtr BaseGameLogic::VCreateActor(TiXmlElement* pActorRoot, TiXmlElemen
 
 void BaseGameLogic::VDestroyActor(const uint32 actorId)
 {
-    // Trigger actor destroyed event prior removing it here
+    // Avvisa che l'attore sparisce, prima di toglierlo
 
     auto findIter = m_ActorMap.find(actorId);
     if (findIter != m_ActorMap.end())
@@ -1197,11 +1190,10 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
 
     m_Lifetime += msDiff;
 
-    /* Deferred level (re)load: delegates only flag the request because they
-     * run inside event processing, where UnloadLevel is not allowed. Doing
-     * it here drops the previous level before the new one is loaded - two
-     * full levels do not fit the 52MB handheld heap at once, which is what
-     * the game-over / respawn reloads died on in sbrk. */
+    /* Il livello si carica qui e non quando viene chiesto: la richiesta arriva
+     * mentre si elaborano gli eventi e li' UnloadLevel non si puo' usare.
+     * Cosi' quello vecchio sparisce prima che arrivi il nuovo: due livelli interi
+     * insieme non stanno nella memoria della console. */
     if (m_bLevelLoadPending)
     {
         m_bLevelLoadPending = false;
@@ -1209,7 +1201,7 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
         VChangeState(GameState_LoadingLevel);
     }
 
-    // TODO: This is code duplication, should think of better way
+    // TODO: codice ripetuto, da fare meglio
     // Prima del via si aspettano gli altri giocatori
     if (!m_bRunning || (m_GameState == GameState_IngameRunning && Race::Get().IsHolding()))
     {
@@ -1234,7 +1226,7 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
             }
             else
             {
-                // Play logo and intro movies, then enter menu
+                // Logo e filmato iniziale, poi il menu
                 std::vector<int> startupMovies = Cutscenes::GetStartupMovies();
                 if (!startupMovies.empty())
                 {
@@ -1337,7 +1329,7 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
         UpdateActors(msDiff);
     }
 
-    // Update all game views
+    // Aggiorna tutte le viste
     for (auto &pGameView : m_GameViews)
     {
         pGameView->VOnUpdate(msDiff);
@@ -1348,7 +1340,7 @@ void BaseGameLogic::VChangeState(GameState newState)
 {
     if (newState == GameState_Menu)
     {
-        // Unload level if applicable
+        // Toglie il livello, se c'e'
         UnloadLevel();
         if (!VEnterMenu("MENU.XML"))
         {
@@ -1359,7 +1351,7 @@ void BaseGameLogic::VChangeState(GameState newState)
     }
     else if (newState == GameState_LoadingLevel)
     {
-        // In case of debugging
+        // Per le prove
         if (m_pCurrentLevel == nullptr)
         {
             m_pCurrentLevel = ClawLevelUtil::GetDebugLoadLevelData();
@@ -1372,7 +1364,7 @@ void BaseGameLogic::VChangeState(GameState newState)
         std::string levelName = "LEVEL" + ToStr(levelNumber);
         std::string wwdLevelPath = "/" + levelName + "/WORLDS/WORLD.WWD";
 
-        // Load saved level file, e.g. LEVEL1.xml
+        // Carica un livello salvato, per esempio LEVEL1.xml
         if (!VLoadGame(wwdLevelPath.c_str()))
         {
             LOG_ERROR("Could not load level");
@@ -1388,7 +1380,7 @@ void BaseGameLogic::VChangeState(GameState newState)
     }
     else if (newState == GameState_ScoreScreen)
     {
-        // Dummy for testing
+        // Finto, solo per le prove
         if (m_pCurrentLevel == nullptr)
         {
             m_pCurrentLevel.reset(new LevelData(1, false, 2));
@@ -1478,7 +1470,7 @@ static FixtureType CollisonToFixtureType(CollisionType collisionType)
     return findIt->second;
 }
 
-// Helper function
+// Funzione di aiuto
 void BaseGameLogic::CreateSinglePhysicsTile(int x, int y, const TileCollisionPrototype& proto)
 {
     for (const auto &tileCollisionRect : proto.collisionRectangles)
@@ -1509,7 +1501,7 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
     shared_ptr<EventData_Collideable_Tile_Created> pCastEventData = static_pointer_cast<EventData_Collideable_Tile_Created>(pEventData);
 
     //-------------------------------------------------------------------------
-    // (1) First get all info about the tile, its position etc we want to create
+    // (1) Prima raccoglie tutti i dati della casella da creare: posizione e cosi' via
     //-------------------------------------------------------------------------
 
     int tileId = pCastEventData->GetTileId();
@@ -1546,10 +1538,10 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
     }
 
     //-------------------------------------------------------------------------
-    // (2) Create the tile in the physics world appropriately
-    //    - If its single tile, create it simply from prototype
-    //    - If its multiple same tiles, check if we can merge them, if yes, 
-    //      merge and create, if not, create them separately
+    // (2) Crea la casella nella fisica
+    //    - una casella sola si crea dal suo modello
+    //    - tante caselle uguali in fila si uniscono, se si puo',
+    //      altrimenti si creano una per una
     //-------------------------------------------------------------------------
 
     if (numTiles == 1)
@@ -1558,7 +1550,7 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
     }
     else
     {
-        // Multiple tiles in a row, check if we can marge them
+        // Tante caselle in fila: guarda se si possono unire
         bool bCanBeMerged = true;
 
         int countAttrTiles = 0;
@@ -1582,7 +1574,7 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
             bCanBeMerged = false;
         }
 
-        // If they can be merged, merge them
+        // Se si puo', le unisce
         if (bCanBeMerged)
         {
             assert(mergedRect.collisionRect.x == 0);
@@ -1600,7 +1592,7 @@ void BaseGameLogic::CollideableTileCreatedDelegate(IEventDataPtr pEventData)
         }
         else
         {
-            // If not, create them one by one
+            // Altrimenti le crea una per una
             for (int tileNumIdx = 0; tileNumIdx < numTiles; tileNumIdx++)
             {
                 CreateSinglePhysicsTile(tileX + tileNumIdx * tileProto.width, tileY, tileProto);
@@ -1742,14 +1734,13 @@ ActorList BaseGameLogic::FindActorByName(const std::string& name)
 
 void BaseGameLogic::UnloadLevel()
 {
-    // We cannot do this inside event update loop
+    // Non si puo' fare mentre si elaborano gli eventi
     assert(IEventMgr::Get()->VIsUpdating() == false);
 
-    // Handle all pending events before reset
+    // Prima di ricominciare elabora tutti gli eventi rimasti
     IEventMgr::Get()->VUpdate(IEventMgr::kINFINITE);
 
-    // We need to create a copy here because the m_ActorMap will be modified by future events will
-    // will arise
+    // Serve una copia, perche' gli eventi che seguono cambiano m_ActorMap
     ActorMap actorMapCopy = m_ActorMap;
 
     for (const auto &actor : actorMapCopy)
@@ -1760,10 +1751,10 @@ void BaseGameLogic::UnloadLevel()
 
     m_LevelSize = Point(0, 0);
 
-    // These events have to ensure that the map will be in fact empty
+    // Questi eventi devono lasciare l'elenco davvero vuoto
     assert(m_ActorMap.empty());
 
-    // Process any pending events which could have arose from deleting all actors
+    // Elabora gli eventi nati dalla distruzione degli attori
     IEventMgr::Get()->VUpdate(IEventMgr::kINFINITE);
 
     //m_pCurrentLevel.reset();
@@ -1773,10 +1764,10 @@ void BaseGameLogic::UnloadLevel()
 
 void BaseGameLogic::VResetLevel()
 {
-    // Handle all pending events before reset
+    // Prima di ricominciare elabora tutti gli eventi rimasti
     IEventMgr::Get()->VUpdate(IEventMgr::kINFINITE);
 
-    // Destroying an actor erases it from m_ActorMap, so the map cannot be iterated meanwhile
+    // Distruggere un attore lo toglie da m_ActorMap, che quindi non si puo' scorrere nel frattempo
     std::vector<uint32> actorIds;
     actorIds.reserve(m_ActorMap.size());
     for (auto &actorIter : m_ActorMap)
@@ -1793,18 +1784,18 @@ void BaseGameLogic::VResetLevel()
     assert(m_ActorMap.empty());
     assert(m_pClawActor.expired());
 
-    // Process any pending events which could have arose from deleting all actors
+    // Elabora gli eventi nati dalla distruzione degli attori
     IEventMgr::Get()->VUpdate(IEventMgr::kINFINITE);
 
-    // Reset physics. TODO: is replacing pointer which is shared between multiple classes OK like this ?
+    // Ricomincia la fisica. TODO: va bene cambiare un puntatore usato da piu' classi?
     m_pPhysics.reset(CreateClawPhysics());
 
-    // Load new level
+    // Carica il livello nuovo
     VChangeState(GameState_LoadingLevel);
 }
 
 //=====================================================================================================================
-// Private
+// Funzioni interne
 //=====================================================================================================================
 
 void BaseGameLogic::RegisterAllDelegates()

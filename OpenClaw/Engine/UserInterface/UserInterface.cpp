@@ -58,7 +58,7 @@ std::map<std::string, MenuPage> g_StringToMenuPageEnumMap =
     { "MenuPage_Multiplayer_LevelRacing",       MenuPage_Multiplayer_LevelRacing },
     { "MenuPage_Multiplayer_EditMacros",        MenuPage_Multiplayer_EditMacros },
 
-    // Ingame menu
+    // Menu durante il gioco
     { "MenuPage_EndGame",                       MenuPage_EndGame },
     { "MenuPage_EndLife",                       MenuPage_EndLife }
 };
@@ -152,7 +152,7 @@ static shared_ptr<Image> TryLoadPcxImageFromXmlElement(TiXmlElement* pElem)
     }
 
     std::string imagePath = pElem->GetText();
-    // This should not happen
+    // Non dovrebbe succedere
     assert(!imagePath.empty());
 
     return PcxResourceLoader::LoadAndReturnImage(imagePath.c_str(), true, { 0, 0, 0, 0 });
@@ -166,7 +166,7 @@ static shared_ptr<Image> LoadImageFromXmlElement(TiXmlElement* pElem)
     }
 
     std::string imagePath = pElem->GetText();
-    // Length has to be atleast 5: A.BCD - one char for name, dot and 3 chars extension
+    // Almeno 5 lettere, A.BCD: una per il nome, il punto e tre per il tipo
     if (imagePath.length() <= 5)
     {
         return nullptr;
@@ -177,11 +177,11 @@ static shared_ptr<Image> LoadImageFromXmlElement(TiXmlElement* pElem)
         return pCaption;
     }
 
-    // Transform to lowercase to support all naming conventions
+    // In minuscolo, cosi' va bene qualunque nome
     std::transform(imagePath.begin(), imagePath.end(), imagePath.begin(), (int(*)(int)) std::tolower);
 
-    // We are ASSUMING here that all PCXs are from original CLAW.REZ archive
-    // For our own purpose we will use PNGs or JPEGs
+    // I PCX vengono tutti da CLAW.REZ.
+    // Per le immagini nostre si usano PNG o JPEG
     std::string extension = imagePath.substr(imagePath.length() - 4);
     shared_ptr<Image> pImage;
     if (extension == ".pcx")
@@ -450,18 +450,18 @@ static IEventDataPtr XmlElemToGeneratedEvent(TiXmlElement* pElem)
 
 Point g_MenuScale = Point(1.0, 1.0);
 
-// Menu items are laid out in the original 640x480 menu space
+// Le voci sono disposte sul menu da 640x480
 static const int MENU_WIDTH = 640;
 static const double MENU_CENTERING_TOLERANCE = 100.0;
 
-// Height of text menu items in the 640x480 menu space
+// Altezza delle voci di testo nel menu da 640x480
 static const int MENU_TEXT_FONT_SIZE = 15;
 static const SDL_Color MENU_TEXT_COLOR_INACTIVE = { 210, 200, 180, 255 };
 static const SDL_Color MENU_TEXT_COLOR_ACTIVE = { 255, 210, 40, 255 };
 static const SDL_Color MENU_TEXT_COLOR_CAPTURING = { 255, 90, 60, 255 };
 
-// Console font opened at the size of text menu items on the screen, so the text is not
-// blurry from scaling. Reopened when the menu scale changes.
+// Carattere della console aperto nella grandezza che si vede davvero, cosi' il testo
+// non e' sfocato. Si riapre quando cambia l'ingrandimento del menu.
 static TTF_Font* GetMenuTextFont()
 {
     static TTF_Font* s_pFont = NULL;
@@ -473,21 +473,21 @@ static TTF_Font* GetMenuTextFont()
         return s_pFont;
     }
 
-    // Previous font is not closed - menu items compare font pointers to find out that their
-    // textures are outdated and a reopened font could get the same address. Scale rarely changes.
+    // Quello vecchio non si chiude: le voci confrontano i puntatori per sapere se devono
+    // rifare il testo, e uno nuovo potrebbe avere lo stesso indirizzo. Succede di rado.
     s_pFont = TTF_OpenFont(g_pApp->GetGameConfig()->consoleFontName.c_str(), fontSize);
     s_FontSize = fontSize;
     if (s_pFont == NULL)
     {
         LOG_ERROR("Failed to open menu font: " + std::string(TTF_GetError()));
-        // Fallback, scaled up
+        // Riserva, ingrandita
         return g_pApp->GetConsoleFont();
     }
 
     return s_pFont;
 }
 
-// Renders white text which is colored by texture color modulation
+// Scrive in bianco: il colore si da' dopo, all'immagine
 static SDL_Texture* CreateMenuTextTexture(SDL_Renderer* pRenderer, const std::string& text)
 {
     TTF_Font* pFont = GetMenuTextFont();
@@ -509,7 +509,7 @@ static SDL_Texture* CreateMenuTextTexture(SDL_Renderer* pRenderer, const std::st
     return pTexture;
 }
 
-// Size of the texture in the 640x480 menu space
+// Grandezza dell'immagine nel menu da 640x480
 static Point GetMenuTextSize(SDL_Texture* pTexture)
 {
     if (pTexture == NULL)
@@ -525,7 +525,7 @@ static Point GetMenuTextSize(SDL_Texture* pTexture)
 
 //-----------------------------------------------------------------------------
 //
-// ScreenElementMenu implementation
+// ScreenElementMenu
 //
 //-----------------------------------------------------------------------------
 
@@ -635,7 +635,7 @@ shared_ptr<ScreenElementMenu> ScreenElementMenu::Recreate(TiXmlElement* pMenuDat
 
 void ScreenElementMenu::VOnRender(uint32 msDiff)
 {
-    // Menu DOES NOT use renderer scaling
+    // Il menu NON usa l'ingrandimento di SDL
     SDL_RenderSetScale(m_pRenderer, 1.0f, 1.0f);
 
     assert(m_pBackground != nullptr);
@@ -692,7 +692,7 @@ void ScreenElementMenu::VOnRender(uint32 msDiff)
         m_pEffects->RenderCursor(g_MenuScale);
     }
 
-    // Restore scale
+    // Rimette l'ingrandimento
     Point scale = Point(g_pApp->GetGameConfig()->scale, g_pApp->GetGameConfig()->scale);
     SDL_RenderSetScale(m_pRenderer, (float)scale.x, (float)scale.y);
 }
@@ -739,13 +739,13 @@ void ScreenElementMenu::VSetVisible(bool visible)
 
         if (!m_MenuEnterSound.empty())
         {
-            // Play some music
+            // Fa partire la musica
             SoundInfo soundInfo(m_MenuEnterSound);
             IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
                 new EventData_Request_Play_Sound(soundInfo)));
         }
 
-        // Use SwitchPage event ?
+        // Usare l'evento SwitchPage?
         m_pActiveMenuPage = m_MenuPageMap[m_DefaultMenuPage];
         m_OpenedPages.assign(1, m_DefaultMenuPage);
         m_pActiveMenuPage->OnPageLoaded();
@@ -793,12 +793,12 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem, bool bStartMusic)
     m_DefaultMenuPage = StringToMenuPageEnum(defaultMenuPageName);
 
     //
-    // ---------- Background Image ----------
+    // ---------- Immagine di sfondo ----------
     //
     std::string backgroundImagePath;
     ParseValueFromXmlElem(&backgroundImagePath, pElem->FirstChildElement("BackgroundImage"));
 
-    // This is hack for now
+    // Per ora e' arrangiato
     if (backgroundImagePath == "IngameMenuBackground")
     {
 #ifdef VITA
@@ -820,14 +820,14 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem, bool bStartMusic)
     assert(m_pBackground != nullptr);
 
     //
-    // ---------- Background Music ----------
+    // ---------- Musica di sottofondo ----------
     //
     std::string backgroundMusicPath;
     ParseValueFromXmlElem(&backgroundMusicPath, pElem->FirstChildElement("BackgroundMusic"));
 
     if (!backgroundMusicPath.empty() && bStartMusic)
     {
-        // Play some music
+        // Fa partire la musica
         SoundInfo soundInfo(backgroundMusicPath);
         soundInfo.loops = -1;
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
@@ -835,11 +835,11 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem, bool bStartMusic)
     }
 
     //
-    // ---------- Enter Menu Sound ----------
+    // ---------- Suono all'apertura del menu ----------
     //
     ParseValueFromXmlElem(&m_MenuEnterSound, pElem->FirstChildElement("MenuEnterSound"));
 
-    // Load all menu pages
+    // Carica tutte le pagine
     for (TiXmlElement* pMenuPageElem = pElem->FirstChildElement("MenuPage");
         pMenuPageElem != NULL;
         pMenuPageElem = pMenuPageElem->NextSiblingElement("MenuPage"))
@@ -863,8 +863,8 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem, bool bStartMusic)
     m_OpenedPages.assign(1, m_DefaultMenuPage);
     assert(m_pActiveMenuPage != nullptr);
 
-    // Lets just assume that the background will take the whole screen
-    // From that we can calculate current scale (can't use predefined scale here)
+    // Lo sfondo occupa tutto lo schermo:
+    // da li' si ricava l'ingrandimento (quello solito qui non va bene)
     Point windowSize = g_pApp->GetWindowSize();
     g_MenuScale.Set(windowSize.x / MENU_WIDTH, windowSize.y / 480.0);
 
@@ -997,7 +997,7 @@ void ScreenElementMenu::IngameMenuEndGameDelegate(IEventDataPtr pEventData)
 
 //-----------------------------------------------------------------------------
 //
-// ScreenElementMenuPage implementation
+// ScreenElementMenuPage
 //
 //-----------------------------------------------------------------------------
 
@@ -1043,8 +1043,8 @@ void ScreenElementMenuPage::VOnRender(uint32 msDiff)
 
 bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
 {
-    // Key binding item waiting for a new key gets everything, so that e.g. arrows or hotkeys
-    // can be bound instead of moving in the menu
+    // Se una voce aspetta un tasto nuovo lo riceve lei, cosi' si possono assegnare
+    // anche le frecce e le lettere che nel menu servono ad altro
     shared_ptr<ScreenElementMenuItem> pCapturingItem = GetActiveMenuItem();
     if (pCapturingItem && pCapturingItem->IsCapturingKey())
     {
@@ -1057,7 +1057,7 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
         assert(activeMenuItemIdx >= 0);
     }
 
-    // Cannot be switch-case since I have to check the "repeat" aswell
+    // Non puo' essere uno switch, perche' va controllata anche la ripetizione
     if (evt.type == SDL_KEYDOWN)
     {
         if (evt.key.repeat != 0)
@@ -1089,7 +1089,7 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
         }
         else if (m_KeyToEventMap.find(keyCode) != m_KeyToEventMap.end())
         {
-            // HACK:
+            // TODO: arrangiato
             if (keyCode == SDL_SCANCODE_ESCAPE ||
                 keyCode == SDL_SCANCODE_SPACE || 
                 keyCode == SDL_SCANCODE_RETURN)
@@ -1195,10 +1195,10 @@ bool ScreenElementMenuPage::Initialize(TiXmlElement* pElem)
     ParseValueFromXmlElem(&pageName, pElem->FirstChildElement("PageName"));
     m_PageType = StringToMenuPageEnum(pageName);
 
-    // This can be nullptr
+    // Puo' essere nullptr
     m_pBackground = LoadImageFromXmlElement(pElem->FirstChildElement("BackgroundImage"));
 
-    // Load all menu items
+    // Carica tutte le voci
     for (TiXmlElement* pMenuItemElem = pElem->FirstChildElement("MenuItem");
         pMenuItemElem != NULL;
         pMenuItemElem = pMenuItemElem->NextSiblingElement("MenuItem"))
@@ -1213,7 +1213,7 @@ bool ScreenElementMenuPage::Initialize(TiXmlElement* pElem)
         m_MenuItems.push_back(pItem);
     }
 
-    // Load all key events
+    // Carica i tasti
     for (TiXmlElement* pKeyboardEvent = pElem->FirstChildElement("KeyboardEvent");
         pKeyboardEvent != NULL;
         pKeyboardEvent = pKeyboardEvent->NextSiblingElement("KeyboardEvent"))
@@ -1292,7 +1292,7 @@ bool ScreenElementMenuPage::MoveToMenuItemIdx(int oldIdx, int idxIncrement, bool
 
     DeactivateAllMenuItems();
 
-    // Moving up
+    // Verso l'alto
     int buttonIdx = oldIdx + idxIncrement;
     int tryCount = 0;
 
@@ -1300,12 +1300,12 @@ bool ScreenElementMenuPage::MoveToMenuItemIdx(int oldIdx, int idxIncrement, bool
     {
         assert(tryCount <= (int)m_MenuItems.size() && "Could not find any button to switch focus to");
 
-        // At first button and we pressed "up" -> move to last button
+        // Dalla prima voce, andando su, si passa all'ultima
         if (buttonIdx < 0 && idxIncrement < 0)
         {
             buttonIdx = m_MenuItems.size() - 1;
         }
-        // At last button
+        // E' l'ultima voce
         if (buttonIdx >= (int)m_MenuItems.size() && idxIncrement > 0)
         {
             buttonIdx = 0;
@@ -1322,7 +1322,7 @@ bool ScreenElementMenuPage::MoveToMenuItemIdx(int oldIdx, int idxIncrement, bool
 
     if (playSound)
     {
-        // Play sound
+        // Fa partire il suono
         SoundInfo soundInfo(SOUND_MENU_CHANGE_MENU_ITEM);
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));
@@ -1360,7 +1360,7 @@ void ScreenElementMenuPage::OnPageLoaded()
         pMenuItem->UpdateState();
     }
 
-    // Focus on first active button
+    // Sceglie la prima voce attiva
     MoveToMenuItemIdx(m_MenuItems.size() - 1, 1, false);
 }
 
@@ -1426,7 +1426,7 @@ shared_ptr<ScreenElementMenuItem> ScreenElementMenuPage::FindMenuItemByName(std:
 
 //-----------------------------------------------------------------------------
 //
-// ScreenElementMenuItem implementation
+// ScreenElementMenuItem
 //
 //-----------------------------------------------------------------------------
 
@@ -1487,7 +1487,7 @@ void ScreenElementMenuItem::VOnUpdate(uint32 msDiff)
         m_CaptureTimeMs += msDiff;
     }
 
-    // This is a bit hacky but implementing this via XML would be pain in the ass right now...
+    // Un po' arrangiato, ma farlo con l'XML sarebbe molto piu' complicato
     if (m_Name == "SOUND_KNOB")
     {
         int soundVolume = g_pApp->GetAudio()->GetSoundVolume();
@@ -1521,7 +1521,7 @@ std::string ScreenElementMenuItem::GetValueText() const
 
 int ScreenElementMenuItem::GetTextX() const
 {
-    // Text buttons are centered in the menu
+    // Le voci di testo stanno al centro
     if (m_Type == MenuItemType_TextButton)
     {
         return (int)((MENU_WIDTH - GetMenuTextSize(m_pTextTexture).x) / 2);
@@ -1544,7 +1544,7 @@ void ScreenElementMenuItem::RenderText(SDL_Texture* pTexture, int x, int y, SDL_
     renderRect.w = (int)(size.x * g_MenuScale.x);
     renderRect.h = (int)(size.y * g_MenuScale.y);
 
-    // Shadow for readability on the menu backgrounds
+    // Ombra, per leggere bene sopra lo sfondo
     SDL_Rect shadowRect = renderRect;
     shadowRect.x += (int)g_MenuScale.x;
     shadowRect.y += (int)g_MenuScale.y;
@@ -1559,7 +1559,7 @@ void ScreenElementMenuItem::VOnRender(uint32 msDiff)
 {
     if (IsTextItem())
     {
-        // Textures are recreated when the text or the menu scale (font size) changes
+        // Le immagini si rifanno quando cambia il testo o l'ingrandimento
         TTF_Font* pFont = GetMenuTextFont();
         const bool hasFontChanged = pFont != m_pTexturesFont;
         if (m_pTextTexture == NULL || hasFontChanged)
@@ -1601,7 +1601,7 @@ void ScreenElementMenuItem::VOnRender(uint32 msDiff)
 
         if (m_Type == MenuItemType_KeyBinding)
         {
-            // Blinking while waiting for a key
+            // Lampeggia mentre aspetta un tasto
             bool isBlinkVisible = !m_bCapturingKey || (m_CaptureTimeMs / 400) % 2 == 0;
             if (isBlinkVisible)
             {
@@ -1641,7 +1641,7 @@ bool ScreenElementMenuItem::OnCapturedKeyEvent(SDL_Event& evt)
         return true;
     }
 
-    // Key releases are not eaten, held game keys would get stuck otherwise
+    // I tasti lasciati passano agli altri, altrimenti nel gioco resterebbero premuti
     if (evt.type != SDL_KEYDOWN)
     {
         return false;
@@ -1652,18 +1652,18 @@ bool ScreenElementMenuItem::OnCapturedKeyEvent(SDL_Event& evt)
         return true;
     }
 
-    // Same conversion as the game controller uses
+    // Stessa conversione usata dai comandi del gioco
     SDL_Scancode key = SDL_GetScancodeFromKey(evt.key.keysym.sym);
     if (key == SDL_SCANCODE_ESCAPE)
     {
-        // Cancel, keep the previous key
+        // Annulla e tiene il tasto di prima
         m_bCapturingKey = false;
         return true;
     }
 
     if (!KeyBindings::IsKeyBindable(key))
     {
-        // Wait for some other key
+        // Aspetta un altro tasto
         return true;
     }
 
@@ -1692,7 +1692,7 @@ bool ScreenElementMenuItem::VOnEvent(SDL_Event& evt)
         return Press();
     }
 
-    // Does not make sense to try to process event on inactive menu item
+    // Una voce spenta non riceve eventi
     if (m_State != MenuItemState_Active)
     {
         return false;
@@ -1747,8 +1747,8 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
         std::string conditionTypeStr;
         ParseValueFromXmlElem(&conditionTypeStr, pVisibilityConditionElem->FirstChildElement("ConditionType"));
         
-        // This element is visible only when certain condition is met
-        // so it is safe to assume it is not visible by default
+        // Si vede solo in certi casi,
+        // quindi di partenza e' nascosta
         m_bVisible = false;
 
         if (conditionTypeStr == "SoundOn")
@@ -1838,7 +1838,7 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
     }
     else if (m_Type == MenuItemType_TextButton)
     {
-        // <Text> is English, <Text lang="pl"> for localized release
+        // <Text> e' in inglese, <Text lang="pl"> per l'edizione polacca
         const std::string& textLanguage = g_pApp->GetGameDataLanguage();
         for (TiXmlElement* pTextElem = pElem->FirstChildElement("Text");
             pTextElem != NULL;
@@ -1866,9 +1866,9 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
         m_Images.insert(std::make_pair(MenuItemState_Active, pImage));
     }
 
-    // XML positions were laid out for the English images. Localized releases have captions
-    // of different widths, so captions meant to sit in the middle of the menu are centered
-    // by their actual width. Off-center items (e.g. level select columns) and slider knobs keep XML position.
+    // Le posizioni nell'XML valgono per le immagini inglesi. Nelle edizioni tradotte le scritte
+    // sono larghe in modo diverso: quelle in mezzo si centrano secondo la loro larghezza,
+    // quelle in colonna e i cursori restano dove dice l'XML.
     if ((m_Type == MenuItemType_Button || m_Type == MenuItemType_Text) && m_Images.count(m_State) != 0)
     {
         const double menuCenterX = MENU_WIDTH / 2.0;
@@ -1904,9 +1904,9 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
         m_MenuItemImageList.push_back(pMenuItemImage);
     }*/
 
-    // <Hotkey> is the underlined letter of the English caption, <Hotkey lang="pl"> of the
-    // caption in a localized release. A localized hotkey takes precedence, a localized release
-    // without one gets no hotkey since its caption does not underline the English letter.
+    // <Hotkey> e' la lettera sottolineata della scritta inglese, <Hotkey lang="pl"> quella
+    // dell'edizione tradotta. Se per la traduzione non c'e', la voce resta senza tasto,
+    // perche' la lettera inglese non sarebbe sottolineata.
     const std::string& language = g_pApp->GetGameDataLanguage();
     for (TiXmlElement* pHotkeyElem = pElem->FirstChildElement("Hotkey");
         pHotkeyElem != NULL;
@@ -2161,7 +2161,7 @@ bool ScreenElementMenuItem::CanBeFocused()
         return m_State != MenuItemState_Disabled;
     }
 
-    // Only buttons at this time can be focued
+    // Per ora si possono scegliere solo i pulsanti
     if (m_Type != MenuItemType_Button)
     {
         return false;
@@ -2224,7 +2224,7 @@ SDL_Rect ScreenElementMenuItem::GetMenuItemRect()
         itemRect.w = (int)textSize.x;
         itemRect.h = (int)textSize.y;
 
-        // Whole row including the key is clickable
+        // Si puo' cliccare su tutta la riga, tasto compreso
         if (m_Type == MenuItemType_KeyBinding)
         {
             itemRect.w = max(itemRect.w, m_KeyColumnX + (int)GetMenuTextSize(m_pValueTexture).x - itemRect.x);

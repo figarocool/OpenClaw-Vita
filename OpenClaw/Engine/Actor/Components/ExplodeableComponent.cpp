@@ -61,7 +61,7 @@ void ExplodeableComponent::VPostInit()
 {
     shared_ptr<HealthComponent> pHealthComponent =
         MakeStrongPtr(m_pOwner->GetComponent<HealthComponent>(HealthComponent::g_Name));
-    // If there is no health component then the object cannot explode
+    // Senza salute l'oggetto non puo' scoppiare
     assert(pHealthComponent);
     if (pHealthComponent)
     {

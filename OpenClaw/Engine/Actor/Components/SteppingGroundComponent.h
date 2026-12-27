@@ -24,7 +24,7 @@ public:
     virtual void VUpdate(uint32 msDiff) override;
 
 private:
-    // XML Data
+    // Dati letti dall'XML
     SteppingGroundDef m_Properties;
 
     enum State { State_Up, State_Waiting, State_Sinking, State_Down, State_Rising };

@@ -23,10 +23,10 @@
 //
 // Win32/SDL_mixer MIDI RPC Server
 //
-// Uses RPC to communicate with Eternity. This allows this separate process to
-// have its own independent volume control even under Windows Vista and up's 
-// broken, stupid, completely useless mixer model that can't assign separate
-// volumes to different devices for the same process.
+// Riceve i comandi dal gioco tramite RPC. Essendo un programma a parte ha un volume
+// tutto suo anche da Windows Vista in poi, dove lo stesso programma non puo' 
+// dare volumi diversi
+// ai suoi vari suoni.
 //
 // Seriously, how did they screw up something so fundamental?
 //
@@ -38,7 +38,7 @@
 #include <SDL2/SDL_mixer.h>
 #include "midiproc.h"
 
-// Currently playing music track
+// Musica che sta suonando adesso
 static Mix_Music *music = NULL;
 static SDL_RWops *rw    = NULL;
 
@@ -46,7 +46,7 @@ static void UnregisterSong();
 
 //=============================================================================
 //
-// RPC Memory Management
+// Gestione della memoria per le chiamate RPC
 //
 
 void __RPC_FAR * __RPC_USER midl_user_allocate(size_t size)
@@ -61,13 +61,13 @@ void __RPC_USER midl_user_free(void __RPC_FAR *p)
 
 //=============================================================================
 //
-// SDL_mixer Interface
+// Parte che usa SDL_mixer
 //
 
 //
 // InitSDL
 //
-// Start up SDL and SDL_mixer.
+// Avvia SDL e SDL_mixer.
 //
 static bool InitSDL()
 {
@@ -163,10 +163,10 @@ static void ShutdownSDL()
 
 //=============================================================================
 //
-// Song Buffer
+// Memoria della canzone
 //
-// The MIDI program will be transmitted by the client across RPC in fixed-size
-// chunks until all data has been transmitted.
+// Il gioco manda la musica MIDI a pezzi di grandezza fissa,
+// finche' non e' arrivata tutta.
 //
 
 typedef unsigned char midibyte;
@@ -174,15 +174,15 @@ typedef unsigned char midibyte;
 class SongBuffer
 {
 protected:
-   midibyte *buffer;    // accumulated input
-   size_t    size;      // size of input
-   size_t    allocated; // amount of memory allocated (>= size)
+   midibyte *buffer;    // dati arrivati finora
+   size_t    size;      // quanti sono
+   size_t    allocated; // memoria presa (almeno size)
 
    static const int defaultSize = 128*1024; // 128 KB
 
 public:
-   // Constructor
-   // Start out with an empty 128 KB buffer.
+   // Costruttore
+   // Parte con 128 KB vuoti.
    SongBuffer()
    {
       buffer = static_cast<midibyte *>(calloc(1, defaultSize));
@@ -190,8 +190,8 @@ public:
       allocated = defaultSize;
    }
 
-   // Destructor.
-   // Release the buffer.
+   // Distruttore.
+   // Libera la memoria.
    ~SongBuffer()
    {
       if(buffer)
@@ -205,7 +205,7 @@ public:
    //
    // addChunk
    //
-   // Add a chunk of MIDI data to the buffer.
+   // Aggiunge un pezzo di musica MIDI.
    //
    void addChunk(midibyte *data, size_t newsize)
    {
@@ -219,7 +219,7 @@ public:
       size += newsize;
    }
 
-   // Accessors
+   // Lettura dei dati
 
    midibyte *getBuffer() const { return buffer; }
    size_t    getSize()   const { return size;   }
@@ -229,30 +229,30 @@ static SongBuffer *song;
 
 //=============================================================================
 //
-// RPC Server Interface
+// Funzioni chiamate dal gioco
 //
 
 //
 // MidiRPC_PrepareNewSong
 //
-// Prepare the engine to receive new song data from the RPC client.
+// Si prepara a ricevere una canzone nuova.
 //
 void MidiRPC_PrepareNewSong()
 {
-   // Stop anything currently playing and free it.
+   // Ferma e libera quello che sta suonando
    UnregisterSong();
 
-   // free any previous song buffer
+   // libera la canzone di prima
    delete song;
 
-   // prep new song buffer
+   // prepara lo spazio per quella nuova
    song = new SongBuffer();
 }
 
 //
 // MidiRPC_AddChunk
 //
-// Add a chunk of data to the song.
+// Aggiunge un pezzo alla canzone.
 //
 void MidiRPC_AddChunk(unsigned int count, byte *pBuf)
 {
@@ -262,7 +262,7 @@ void MidiRPC_AddChunk(unsigned int count, byte *pBuf)
 //
 // MidiRPC_PlaySong
 //
-// Start playing the song.
+// Comincia a suonare.
 //
 void MidiRPC_PlaySong(boolean looping)
 {
@@ -273,7 +273,7 @@ void MidiRPC_PlaySong(boolean looping)
 //
 // MidiRPC_StopSong
 //
-// Stop the song.
+// Ferma la canzone.
 //
 void MidiRPC_StopSong()
 {
@@ -283,7 +283,7 @@ void MidiRPC_StopSong()
 //
 // MidiRPC_ChangeVolume
 //
-// Set playback volume level.
+// Cambia il volume.
 //
 void MidiRPC_ChangeVolume(int volume)
 {
@@ -293,7 +293,7 @@ void MidiRPC_ChangeVolume(int volume)
 //
 // MidiRPC_PauseSong
 //
-// Pause the song.
+// Mette in pausa.
 //
 void MidiRPC_PauseSong()
 {
@@ -303,7 +303,7 @@ void MidiRPC_PauseSong()
 //
 // MidiRPC_ResumeSong
 //
-// Resume after pausing.
+// Riprende dopo la pausa.
 //
 void MidiRPC_ResumeSong()
 {
@@ -313,27 +313,27 @@ void MidiRPC_ResumeSong()
 //
 // MidiRPC_StopServer
 //
-// Stops the RPC server so the program can shutdown.
+// Ferma il server RPC, cosi' il programma si puo' chiudere.
 //
 void MidiRPC_StopServer()
 {
-   // Local shutdown tasks
+   // Chiude le cose di questo programma
    ShutdownSDL();
    delete song;
    song = NULL;
 
-   // Stop RPC server
+   // Ferma il server RPC
    RpcMgmtStopServerListening(NULL);
 }
 
 //
-// RPC Server Init
+// Avvio del server RPC
 //
 static bool MidiRPC_InitServer()
 {
    RPC_STATUS status;
 
-   // Initialize RPC protocol
+   // Prepara il protocollo RPC
    status = 
       RpcServerUseProtseqEp
       (
@@ -346,13 +346,13 @@ static bool MidiRPC_InitServer()
    if(status)
       return false;
 
-   // Register server
+   // Registra il server
    status = RpcServerRegisterIf(MidiRPC_v1_0_s_ifspec, NULL, NULL);
 
    if(status)
       return false;
 
-   // Start listening
+   // Si mette in ascolto
    status = RpcServerListen(1, RPC_C_LISTEN_MAX_CALLS_DEFAULT, FALSE);
 
    return !status;
@@ -360,27 +360,27 @@ static bool MidiRPC_InitServer()
 
 //=============================================================================
 //
-// Main Program
+// Programma principale
 //
 
 //
 // WinMain
 //
-// Application entry point.
+// Il programma parte da qui.
 //
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, 
                      LPSTR lpCmdLine, int nCmdShow)
 {
-   // Initialize SDL
+   // Avvia SDL
    if(!InitSDL())
       return -1;
 
-   // Initialize RPC Server
+   // Avvia il server RPC
    if(!MidiRPC_InitServer())
       return -1;
 
    return 0;
 }
 
-// EOF
+// Fine
 

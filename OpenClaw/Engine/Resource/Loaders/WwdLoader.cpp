@@ -5,9 +5,9 @@
 #include "../../Interfaces.h"
 
 //=================================================================================================
-// class WwdResourceExtraData
+// WwdResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Livello letto da un file WWD
 //
 //=================================================================================================
 
@@ -34,9 +34,9 @@ void WwdResourceExtraData::ReleaseWwd()
 }
 
 //=================================================================================================
-// class WwdResourceLoader
+// WwdResourceLoader
 //
-//     This class implements the IResourceLoader interface with WWD (Wap World level) file loading
+//     Carica i livelli in formato WWD
 //
 //=================================================================================================
 
@@ -69,8 +69,8 @@ WapWwd* WwdResourceLoader::LoadAndReturnWwd(const char* resourceString)
         return NULL;
     }
 
-    // The parsed structs may have been released after a previous load (see
-    // ReleaseCachedWwd); the handle still carries the raw bytes, so re-parse.
+    // Il livello puo' essere stato liberato dopo un caricamento (vedi ReleaseCachedWwd):
+    // i dati grezzi ci sono ancora, quindi si rilegge.
     if (extraData->GetWwd() == NULL)
     {
         extraData->LoadWwd(wwdHandle->GetDataBuffer(), wwdHandle->GetSize());

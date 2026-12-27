@@ -20,7 +20,7 @@ public:
 
 private:
     WapPid* _pid;
-    // Use shared_ptr here so that objects that are using it can dictate its lifetime
+    // shared_ptr, cosi' dura finche' qualcuno la usa
     shared_ptr<Image> _image;
 };
 

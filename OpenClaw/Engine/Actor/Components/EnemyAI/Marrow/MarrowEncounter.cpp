@@ -110,7 +110,7 @@ void MarrowAIStateComponent::VOnBossFightStarted()
 {
     BaseBossAIStateComponennt::VOnBossFightStarted();
 
-    // To refresh contact list after Claw's death
+    // Per aggiornare i contatti dopo la morte di Claw
     g_pApp->GetGameLogic()->VGetGamePhysics()->VActivate(m_pOwner->GetGUID());
 
     m_pOwner->GetRawComponent<EnemyAIComponent>(true)->EnterBestState(true);
@@ -135,7 +135,7 @@ void MarrowAIStateComponent::VOnBossFightEnded(bool isBossDead)
     }
     else
     {
-        // To refresh contact list after Claw's death
+        // Per aggiornare i contatti dopo la morte di Claw
         g_pApp->GetGameLogic()->VGetGamePhysics()->VDeactivate(m_pOwner->GetGUID());
     }
 }

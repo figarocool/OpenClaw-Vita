@@ -11,7 +11,7 @@ const char* DamageAuraComponent::g_Name = "DamageAuraComponent";
 
 //=====================================================================================================================
 //
-// BaseAuraComponent Implementation
+// BaseAuraComponent
 //
 //=====================================================================================================================
 
@@ -60,7 +60,7 @@ void BaseAuraComponent::VPostPostInit()
 
 TiXmlElement* BaseAuraComponent::VGenerateXml()
 {
-    // TODO: Implement
+    // TODO: da scrivere
     return NULL;
 }
 
@@ -123,7 +123,7 @@ void BaseAuraComponent::OnActorEntered(Actor* pActor)
         }
     }
 
-    // Actor who entered was not actually in this aura, add him
+    // Chi e' entrato non era ancora nella zona: lo aggiunge
 
     PulseInfo newActorPulse;
     newActorPulse.pActor = pActor;
@@ -168,7 +168,7 @@ void BaseAuraComponent::SetEnabled(bool enabled)
 
 //=====================================================================================================================
 //
-// DamageAuraComponent Implementation
+// DamageAuraComponent
 //
 //=====================================================================================================================
 
@@ -204,7 +204,7 @@ void DamageAuraComponent::VOnAuraApply(Actor* pActorInAura)
         MakeStrongPtr(pActorInAura->GetComponent<HealthComponent>(HealthComponent::g_Name));
     if (pHealthComponent)
     {
-        // If owner of this aura is some Enemy and he is not in combat, do not apply this aura
+        // Se la zona e' di un nemico che non sta combattendo, non fa niente
         if (m_bIsEnemyUnit)
         {
             EnemyAIComponent* pEnemyAIComponent = MakeStrongPtr(m_pOwner->GetComponent<EnemyAIComponent>()).get();

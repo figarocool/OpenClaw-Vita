@@ -13,7 +13,7 @@ public:
     void SetControlledObject(shared_ptr<SceneNode> controlledObject) { m_pControlledObject = controlledObject; }
     void OnUpdate(uint32 msDiff);
 
-    // Interface
+    // Funzioni pubbliche
     bool VOnKeyDown(SDL_Keycode key);
     bool VOnKeyUp(SDL_Keycode key);
 
@@ -28,7 +28,7 @@ private:
     shared_ptr<SceneNode> m_pControlledObject;
     float m_Speed;
 
-    // SDL_Scancode array
+    // Stato di ogni tasto, secondo il suo SDL_Scancode
     const uint8* m_pKeyStates;
 
     bool m_MouseLeftButtonDown;

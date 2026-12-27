@@ -55,7 +55,7 @@ void SDL2HUDSceneNode::VRender(Scene* pScene)
         y += HumanView::GetGameAreaBorder();
     }
 
-    // HACK: Pistol and magic first frame has incorrect offset...
+    // TODO: la prima immagine di pistola e magia e' spostata
     if (hrc->IsAnchoredRight() && actorImage->GetWidth() == 52 && actorImage->GetHeight() == 14 && actorImage->GetOffsetY() == 1)
     {
         y += 2;

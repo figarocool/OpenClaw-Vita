@@ -16,7 +16,7 @@ enum RenderPass
     RenderPass_Last
 };
 
-// Forward declarations
+// Dichiarazioni
 class SceneNode;
 class Scene;
 class MovementController;
@@ -180,7 +180,7 @@ public:
         SceneNode::VSetPosition(position);
         CalcCameraRect();
     }
-    // Overridden but non-virtual. Be careful with it
+    // Riscritta ma non virtuale: attenzione
     Point GetPosition() { return m_ViewPosition; }
     // Dove starebbe senza i bordi del livello
     Point GetWantedPosition() { return m_Properties.GetPosition() + m_CameraOffset; }
@@ -198,8 +198,8 @@ public:
     uint32 GetWidth() { return m_Width; }
     uint32 GetHeight() { return m_Height; }
 
-    // Calc this only when changes are performed, and do not recalc it every single time
-    // since this function is called A LOT
+    // Ricalcolato solo quando cambia qualcosa,
+    // perche' questa funzione viene chiamata di continuo
     inline SDL_Rect GetCameraRect() const
     {
         return m_CachedCameraRect;

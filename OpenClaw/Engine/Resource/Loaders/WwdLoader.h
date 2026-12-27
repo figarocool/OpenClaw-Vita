@@ -14,9 +14,8 @@ public:
     void LoadWwd(char* rawBuffer, uint32 size);
     WapWwd* GetWwd() { return _wapWorldLevel; }
 
-    /* Free the parsed level structs while keeping the cache handle (and its
-     * raw bytes) alive; LoadAndReturnWwd re-parses on next use. Lets the
-     * handheld drop the parsed duplicate during actor spawning. */
+    /* Libera il livello letto ma tiene i dati grezzi: LoadAndReturnWwd lo rilegge
+     * quando serve. Sulla console fa risparmiare memoria mentre nascono gli attori. */
     void ReleaseWwd();
 
 private:

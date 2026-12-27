@@ -101,12 +101,12 @@ void HumanView::VOnRender(uint32 msDiff)
     {
         //PROFILE_CPU(".");
 
-        // If we render out of bounds, render it as black color
+        // Fuori dal livello si riempie di nero
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 
         SDL_RenderClear(renderer);
 
-        // Sort screen elements
+        // Mette in ordine gli elementi
         m_ScreenElements.sort(SortBy_SharedPtr_Content<IScreenElement>());
 
         for (shared_ptr<IScreenElement>& screenElement : m_ScreenElements)
@@ -177,14 +177,14 @@ bool HumanView::VOnEvent(SDL_Event& evt)
         return true;
     }
 
-    // First let console try to eat this event
+    // Prima prova la console
     if (m_pConsole->OnEvent(evt))
     {
         //LOG("command eaten !");
         return true;
     }
 
-    // Then screen layers in reverse order
+    // Poi gli altri elementi, da quello piu' davanti
     for (ScreenElementList::reverse_iterator i = m_ScreenElements.rbegin(); i != m_ScreenElements.rend(); ++i)
     {
         if ((*i)->VIsVisible())
@@ -464,7 +464,7 @@ void HumanView::RemoveAllDelegates()
 }
 
 //=====================================================================================================================
-// Delegates
+// Risposte agli eventi
 //=====================================================================================================================
 
 void HumanView::NewHUDElementDelegate(IEventDataPtr pEventData)
@@ -493,7 +493,7 @@ void HumanView::ScoreUpdatedDelegate(IEventDataPtr pEventData)
                 shared_ptr<EventData_New_Life> pEvent(new EventData_New_Life(pCastEventData->GetActorId(), 1));
                 IEventMgr::Get()->VQueueEvent(pEvent);
 
-                // Play new life sound
+                // Suono della vita in piu'
                 SoundInfo soundInfo(SOUND_GAME_EXTRA_LIFE);
                 IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
                     new EventData_Request_Play_Sound(soundInfo)));
@@ -538,7 +538,7 @@ void HumanView::AmmoUpdatedDelegate(IEventDataPtr pEventData)
     {
         shared_ptr<EventData_Updated_Ammo> pCastEventData = static_pointer_cast<EventData_Updated_Ammo>(pEventData);
 
-        // TODO: This should be more generic
+        // TODO: renderlo piu' generale
         if ((pCastEventData->GetAmmoType() == AmmoType_Pistol && m_pHUD->IsElementVisible("pistol")) ||
             (pCastEventData->GetAmmoType() == AmmoType_Magic && m_pHUD->IsElementVisible("magic")) ||
             (pCastEventData->GetAmmoType() == AmmoType_Dynamite && m_pHUD->IsElementVisible("dynamite")))
@@ -566,7 +566,7 @@ void HumanView::AmmoTypeUpdatedDelegate(IEventDataPtr pEventData)
 
     if (m_pHUD)
     {
-        // TODO: Redo this to be more general
+        // TODO: renderlo piu' generale
         m_pHUD->SetElementVisible("pistol", false);
         m_pHUD->SetElementVisible("magic", false);
         m_pHUD->SetElementVisible("dynamite", false);
@@ -613,7 +613,7 @@ void HumanView::PowerupUpdatedStatusDelegate(IEventDataPtr pEventData)
 
         if (!hadPowerup && m_pHUD->IsElementVisible("stopwatch"))
         {
-            // Acquired powerup
+            // Potere preso
             SoundInfo soundInfo("/GAME/MUSIC/POWERUP.XMI");
             soundInfo.isMusic = true;
             soundInfo.loops = -1;
@@ -627,7 +627,7 @@ void HumanView::PowerupUpdatedStatusDelegate(IEventDataPtr pEventData)
         }
         else if (hadPowerup && !m_pHUD->IsElementVisible("stopwatch"))
         {
-            // Lost powerup
+            // Potere finito
             assert(!m_CurrentLevelMusic.empty());
             SoundInfo soundInfo(m_CurrentLevelMusic);
             soundInfo.isMusic = true;
@@ -643,9 +643,9 @@ void HumanView::PowerupUpdatedStatusDelegate(IEventDataPtr pEventData)
 }
 
 #include <cmath>
-// TODO: Handle somehow volume of specific track
-// Mix_VolumeChunk for sound
-// Music has only 1 channel as far as I know so setting volume for music globally should be fine
+// TODO: gestire il volume di ogni traccia.
+// Mix_VolumeChunk vale per un suono; la musica ha un canale solo,
+// quindi va bene un volume unico
 void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
 {
     shared_ptr<EventData_Request_Play_Sound> pCastEventData = static_pointer_cast<EventData_Request_Play_Sound>(pEventData);
@@ -658,11 +658,11 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
             return;
         }
 
-        if (pSoundInfo->isMusic) // Background music - instrumental
+        if (pSoundInfo->isMusic) // Musica di sottofondo
         {
 #ifdef __EMSCRIPTEN__
-            // TODO: [EMSCRIPTEN] Disable midi sounds for now.
-            // All midi must be converted to MP3 or another web browser compatible formats
+            // TODO: [EMSCRIPTEN] per ora niente musiche MIDI:
+            // andrebbero convertite in MP3 o in un altro formato letto dai browser
             return;
 #endif
             shared_ptr<MidiFile> pMidiFile = MidiResourceLoader::LoadAndReturnMidiFile(pSoundInfo->soundToPlay.c_str());
@@ -670,7 +670,7 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
 
             g_pApp->GetAudio()->PlayMusic(pMidiFile->data, pMidiFile->size, pSoundInfo->loops != 0);
         }
-        else // Effect / Speech etc. - WAV
+        else // Effetti, voci e cosi' via - WAV
         {
             SoundProperties soundProperties;
             soundProperties.volume = pSoundInfo->soundVolume;
@@ -712,11 +712,11 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
 
 void HumanView::RequestResetLevelDelegate(IEventDataPtr pEventData)
 {
-    // This event actually has nothing but the information that someone requested level reset
+    // Questo evento dice solo che qualcuno ha chiesto di ricominciare il livello
     shared_ptr<EventData_Request_Reset_Level> pCastEventData = 
         static_pointer_cast<EventData_Request_Reset_Level>(pEventData);
 
-    // Reset Graphical representation of level
+    // Ricomincia la parte grafica del livello
     m_ScreenElements.clear();
 
     m_pScene.reset(new ScreenElementScene(g_pApp->GetRenderer()));
@@ -740,7 +740,7 @@ void HumanView::LoadGameDelegate(IEventDataPtr pEventData)
         int levelNumber = pCastEventData->GetLevelNumber();
         int checkpointNumber = pCastEventData->GetCheckpointNumber();
 
-        // Reset Graphical representation of level
+        // Ricomincia la parte grafica del livello
         m_ScreenElements.clear();
         m_pMenu.reset();
         m_pScene.reset(new ScreenElementScene(g_pApp->GetRenderer()));
@@ -748,7 +748,7 @@ void HumanView::LoadGameDelegate(IEventDataPtr pEventData)
         m_pScene->AddChild(INVALID_ACTOR_ID, m_pCamera);
         m_pScene->SetCamera(m_pCamera);
 
-        // Go to menu after finishing last implemented level
+        // Finito l'ultimo livello si torna al menu
         if (levelNumber > g_pApp->GetDebugOptions()->lastImplementedLevel)
         {
             IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
@@ -763,9 +763,8 @@ void HumanView::LoadGameDelegate(IEventDataPtr pEventData)
             shared_ptr<LevelData> pLevelData(new LevelData(levelNumber, isNewGame, checkpointNumber, pCastEventData->GetCustomLevel()));
             g_pApp->GetGameLogic()->SetLevelData(pLevelData);
 
-            /* Deferred to VOnUpdate: this delegate runs inside event
-             * processing, where the previous level cannot be unloaded
-             * safely, and loading on top of it exhausts the handheld heap. */
+            /* Rimandato a VOnUpdate: qui si stanno elaborando gli eventi, il livello
+             * vecchio non si puo' togliere e due insieme riempiono la memoria. */
             g_pApp->GetGameLogic()->RequestLevelLoad();
         }
     }
@@ -776,8 +775,8 @@ void HumanView::ShowMessageDelegate(IEventDataPtr pEventData)
     shared_ptr<EventData_Show_Message> pCastEventData =
         static_pointer_cast<EventData_Show_Message>(pEventData);
 
-    // Messages in the language of the game data. Polish ones are written without diacritics,
-    // which the console font does not have.
+    // Messaggi nella lingua dei dati del gioco. Quelli polacchi sono senza accenti,
+    // che mancano nel carattere della console.
     static const std::map<std::string, std::pair<std::string, std::string>> s_Messages =
     {
         { "NotImplemented", { "This feature is not implemented yet", "Ta funkcja nie jest jeszcze zaimplementowana" } },
@@ -822,13 +821,13 @@ void HumanView::RenderMessage(SDL_Renderer* pRenderer)
         return;
     }
 
-    // Drawn unscaled into the frame, text is scaled like the rest of the game
+    // Il quadro non e' ingrandito, quindi il testo si ingrandisce come il resto del gioco
     float oldScaleX, oldScaleY;
     SDL_RenderGetScale(pRenderer, &oldScaleX, &oldScaleY);
     SDL_RenderSetScale(pRenderer, 1.0f, 1.0f);
 
     const GameOptions* pOptions = g_pApp->GetGameConfig();
-    // A bit smaller than the game scale, so the message fits below the lowest menu item
+    // Un po' piu' piccolo del resto, per starci sotto l'ultima voce del menu
     const double scale = (pOptions->scale > 0 ? pOptions->scale : 1.0) * 0.75;
 
     int textWidth, textHeight;
@@ -840,7 +839,7 @@ void HumanView::RenderMessage(SDL_Renderer* pRenderer)
     textRect.x = (pOptions->windowWidth - textRect.w) / 2;
     const int padding = (int)(8 * scale);
 
-    // At the very bottom, below the menu items
+    // In fondo, sotto le voci del menu
     textRect.y = pOptions->windowHeight - textRect.h - 2 * padding;
     SDL_Rect boxRect = { textRect.x - padding, textRect.y - padding, textRect.w + 2 * padding, textRect.h + 2 * padding };
 
@@ -945,7 +944,7 @@ void HumanView::BossFightEndedDelegate(IEventDataPtr pEventData)
 
     m_pHUD->SetElementVisible("bossbar", false);
 
-    // Does music go back to original level one once the boss is defeated ?
+    // Battuto il boss, torna la musica del livello?
     /*SoundInfo soundInfo(m_CurrentLevelMusic);
     soundInfo.isMusic = true;
     soundInfo.loops = -1;
@@ -1122,7 +1121,7 @@ void HumanView::ClawDiedDelegate(IEventDataPtr pEventData)
         StrongProcessPtr pDeathProcess(
             new DeathFadeInOutProcess(pCastEventData->GetDeathPosition(), 1450, 1450, 0, 0));
         m_pProcessMgr->AttachProcess(pDeathProcess);
-        // Needs to be called here
+        // Va chiamata qui
         pDeathProcess->VOnInit();
     }
 }
@@ -1137,7 +1136,7 @@ void HumanView::TeleportActorDelegate(IEventDataPtr pEventData)
         StrongProcessPtr pTeleportSfxProcess(
             new TeleportFadeInOutProcess(1150, 1150));
         m_pProcessMgr->AttachProcess(pTeleportSfxProcess);
-        // Needs to be called here
+        // Va chiamata qui
         pTeleportSfxProcess->VOnInit();
     }
 }
@@ -1149,8 +1148,8 @@ void HumanView::IngameMenuEndGameDelegate(IEventDataPtr pEventData)
 }
 
 //=================================================================================================
-// 
-// class SpecialEffectProcess
+//
+// SpecialEffectProcess
 //
 //=================================================================================================
 
@@ -1168,8 +1167,8 @@ void SpecialEffectProcess::VRestoreStates()
 }
 
 //=================================================================================================
-// 
-// class LevelUnrollProcess
+//
+// LevelUnrollProcess
 //
 //=================================================================================================
 
@@ -1345,8 +1344,8 @@ void LevelUnrollProcess::VRender(uint32 msDiff)
 }
 
 //=================================================================================================
-// 
-// class DeathFadeInOutProcess
+//
+// DeathFadeInOutProcess
 //
 //=================================================================================================
 
@@ -1378,25 +1377,25 @@ void DeathFadeInOutProcess::VOnInit()
     assert(g_pApp->GetHumanView());
     assert(g_pApp->GetHumanView()->GetCamera());
 
-    // Recalc epicenter to screen-local coordinates
+    // Porta il centro in coordinate dello schermo
     Point windowSize = g_pApp->GetWindowSizeScaled();
     shared_ptr<CameraNode> pCamera = g_pApp->GetHumanView()->GetCamera();
     Point cameraPos = pCamera->GetPosition();
 
     m_Epicenter.Set(m_Epicenter.x - cameraPos.x, m_Epicenter.y - cameraPos.y);
 
-    // Apply scale
+    // Applica l'ingrandimento
     Point scale = g_pApp->GetScale();
     m_Epicenter.Set(m_Epicenter.x / scale.x, m_Epicenter.y / scale.y);
 
-    // Stop game logic update during fade in/out
+    // Durante la dissolvenza il gioco si ferma
     g_pApp->GetGameLogic()->SetRunning(false);
 
-    // Also we will render as we want to
+    // E a disegnare ci pensiamo noi
     g_pApp->GetHumanView()->SetRendering(false);
     g_pApp->GetHumanView()->SetPostponeRenderPresent(true);
 
-    // Calculate graphics fade speed
+    // Velocita' della dissolvenza
     m_FadeInSpeed.x = (windowSize.x / (double)m_FadeInDuration) / 2.0;
     m_FadeInSpeed.y = (windowSize.y / (double)m_FadeInDuration) / 2.0;
 
@@ -1455,7 +1454,7 @@ void DeathFadeInOutProcess::VOnUpdate(uint32 msDiff)
             {
                 Succeed();
 
-                // This should not be here, since it does not know that Claw died here...
+                // Non dovrebbe stare qui: non sa che Claw e' morto...
                 StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
                 assert(pClaw != nullptr);
 
@@ -1486,7 +1485,7 @@ void DeathFadeInOutProcess::VRender(uint32 msDiff)
     g_pApp->GetHumanView()->VOnRender(msDiff);
     g_pApp->GetHumanView()->SetRendering(false);*/
 
-    // Render fade in/outs according to current state
+    // Disegna la dissolvenza secondo il punto in cui e'
     int referenceTime = 0;
     Point *fadeSpeed = &m_FadeInSpeed;
     if (m_DeathFadeState == DeathFadeState_FadingIn)
@@ -1503,22 +1502,22 @@ void DeathFadeInOutProcess::VRender(uint32 msDiff)
     SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_NONE);
     SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
 
-    // Left -> right rect
+    // Da sinistra a destra
     int currentWidth = (int)((double)referenceTime * fadeSpeed->x);
     //LOG("Current width: " + ToStr(currentWidth));
     SDL_Rect leftRect = { 0, 0, currentWidth, (int)windowSize.y };
     SDL_RenderFillRect(pRenderer, &leftRect);
 
-    // Right -> left rect
+    // Da destra a sinistra
     SDL_Rect rightRect = { (int)windowSize.x - currentWidth , 0, currentWidth, (int)windowSize.y };
     SDL_RenderFillRect(pRenderer, &rightRect);
 
     int currentHeight = (int)((double)referenceTime * fadeSpeed->y);
-    // Top -> Down
+    // Dall'alto in basso
     SDL_Rect topRect = { 0, 0, (int)windowSize.x, currentHeight };
     SDL_RenderFillRect(pRenderer, &topRect);
 
-    // Down -> Top
+    // Dal basso in alto
     SDL_Rect bottomRect = { 0, (int)windowSize.y - currentHeight, (int)windowSize.x, currentHeight };
     SDL_RenderFillRect(pRenderer, &bottomRect);
 
@@ -1526,8 +1525,8 @@ void DeathFadeInOutProcess::VRender(uint32 msDiff)
 }
 
 //=================================================================================================
-// 
-// class FadingLine - helper that represents line on the screen that is fading in or out
+//
+// FadingLine - una riga dello schermo che appare o sparisce
 //
 //=================================================================================================
 
@@ -1588,7 +1587,7 @@ void FadingLine::Update(uint32 msDiff)
 
     if (m_CurrentTime >= m_SingleFragmentFadeTime)
     {
-        // TODO: Handle possible overflow
+        // TODO: gestire il tempo che avanza
         //m_CurrentTime -= m_SingleFragmentFadeTime;
         m_CurrentTime = 0;
         int fadedElemIdx = m_pPrimeSearch->GetNext();
@@ -1658,8 +1657,8 @@ void FadingLine::Render(SDL_Renderer* pRenderer, SDL_Texture* pFragmentTexture, 
 }
 
 //=================================================================================================
-// 
-// class TeleportFadeInOutProcess
+//
+// TeleportFadeInOutProcess
 //
 //=================================================================================================
 
@@ -1687,14 +1686,14 @@ void TeleportFadeInOutProcess::VOnInit()
     assert(g_pApp->GetHumanView());
     assert(g_pApp->GetHumanView()->GetCamera());
 
-    // Stop game logic update during fade in/out
+    // Durante la dissolvenza il gioco si ferma
     g_pApp->GetGameLogic()->SetRunning(false);
     g_pApp->GetHumanView()->SetPostponeRenderPresent(true);
     g_pApp->GetHumanView()->SetRendering(false);
 
     Point windowSize = g_pApp->GetWindowSizeScaled();
 
-    // Calculate graphics fade speed
+    // Velocita' della dissolvenza
     m_FadeInSpeed.x = (windowSize.x / (double)m_FadeInDuration) / 2.0;
     m_FadeInSpeed.y = (windowSize.y / (double)m_FadeInDuration) / 2.0;
 
@@ -1772,7 +1771,7 @@ void TeleportFadeInOutProcess::VRender(uint32 msDiff)
 
     Point windowSize = g_pApp->GetWindowSizeScaled();
 
-    // Render fade in/outs according to current state
+    // Disegna la dissolvenza secondo il punto in cui e'
     int referenceTime = 0;
     Point *fadeSpeed = &m_FadeInSpeed;
     if (m_TeleportState == TeleportState_FadingIn)
@@ -1791,13 +1790,13 @@ void TeleportFadeInOutProcess::VRender(uint32 msDiff)
     SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_NONE);
     SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
 
-    // Left -> right rect
+    // Da sinistra a destra
     int currentWidth = (int)((double)referenceTime * fadeSpeed->x);
     //LOG("Current width: " + ToStr(currentWidth));
     SDL_Rect leftRect = { 0, 0, currentWidth, (int)windowSize.y };
     SDL_RenderFillRect(pRenderer, &leftRect);
 
-    // Right -> left rect
+    // Da destra a sinistra
     SDL_Rect rightRect = { (int)windowSize.x - currentWidth, 0, currentWidth, (int)windowSize.y };
     SDL_RenderFillRect(pRenderer, &rightRect);
 

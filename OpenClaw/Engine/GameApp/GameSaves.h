@@ -10,12 +10,11 @@
 #define IS_SAVE_SUPPORTED true
 #endif
 
-// This can be refactored into classes, but this is not a pressing concern for me right now
-// as it works as intended
+// Si potrebbe dividere in classi, ma funziona e non c'e' fretta
 
 const uint32 LEVELS_COUNT = 14;
 
-// TODO: Should be data driven
+// TODO: andrebbe letto da un file
 Point GetSpawnPosition(uint32 levelNumber, uint32 checkpointNumber);
 
 struct CheckpointSave
@@ -81,9 +80,9 @@ struct CheckpointSave
         assert(checkpointIdx <= 2);
     }
 
-    // 0 - start / new game, 
-    // 1 - first checkpoint
-    // 2 - second checkpoint
+    // 0 - inizio o partita nuova,
+    // 1 - primo salvataggio
+    // 2 - secondo salvataggio
     uint32 checkpointIdx; 
 
     uint32 score;
@@ -98,7 +97,7 @@ struct LevelSave
 {
     LevelSave()
     {
-        levelNumber = -1; // Undefined
+        levelNumber = -1; // Non definito
         bFinished = false;
     }
 
@@ -172,7 +171,7 @@ struct LevelSave
     {
         assert(!checkpointMap.empty());
 
-        // Little bit unlucky when using map
+        // Con la mappa e' un po' scomodo
         uint32 lastCheckpoint = 0;
 
         for (auto checkpointIter : checkpointMap)
@@ -186,7 +185,7 @@ struct LevelSave
         return &checkpointMap[lastCheckpoint];
     }
 
-    // Can return NULL
+    // Puo' restituire NULL
     CheckpointSave* GetCheckpointSave(uint32 checkpointNumber)
     {
         auto findIt = checkpointMap.find(checkpointNumber);
@@ -225,8 +224,8 @@ public:
             pLevel; pLevel = pLevel->NextSiblingElement("Level"))
         {
             LevelSave levelSave(pLevel);
-            /* A corrupted or hand-edited saves file must not abort the core:
-             * skip entries outside the level range instead of asserting. */
+            /* Un file dei salvataggi rovinato o modificato a mano non deve chiudere
+             * il gioco: i livelli fuori elenco si saltano. */
             if (levelSave.levelNumber > LEVELS_COUNT)
             {
                 LOG_ERROR("Skipping save for out-of-range level: "
@@ -249,8 +248,8 @@ public:
 
         if (m_LevelSaveMap.empty())
         {
-            /* Parseable file without usable level entries: same recovery as
-             * a missing or truncated one, the game starts from level 1. */
+            /* Il file si legge ma non ha livelli validi: come se mancasse,
+             * si comincia dal livello 1. */
             LOG_ERROR("No saves were found. There should always be atleast first level.");
             InitializeWithAllLevels();
         }
@@ -389,7 +388,7 @@ public:
         m_LevelSaveMap[levelNumber].checkpointMap[save.checkpointIdx] = save;
     }
 
-    // Can return NULL
+    // Puo' restituire NULL
     LevelSave* GetLevelSave(uint32 levelNumber)
     {
         assert(levelNumber <= LEVELS_COUNT);
@@ -408,7 +407,7 @@ public:
         return (GetLevelSave(levelNumber) != NULL);
     }
 
-    // Can return NULL
+    // Puo' restituire NULL
     const CheckpointSave* GetCheckpointSave(uint32 levelNumber, uint32 checkpointNumber)
     {
         LevelSave* pLevelSave = GetLevelSave(levelNumber);

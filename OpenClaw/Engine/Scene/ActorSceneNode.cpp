@@ -24,8 +24,8 @@ SDL2ActorSceneNode::~SDL2ActorSceneNode()
 
 void SDL2ActorSceneNode::VRender(Scene* pScene)
 {
-    // In Claw every actor is a rectangle which simplifies stuff A LOT. Keep this is mind
-    // in case of engine transition to another project.
+    // In Claw ogni attore e' un rettangolo e questo semplifica molto le cose.
+    // Da ricordare se si usa il motore per un altro gioco.
     ActorRenderComponent* arc = static_cast<ActorRenderComponent*>(m_pRenderComponent);
     
     shared_ptr<Image> actorImage = MakeStrongPtr(arc->GetCurrentImage());
@@ -60,11 +60,9 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
 
     //LOG("Rendering actorId: " + ToStr(m_Properties.GetActorId()));
 
-    // Actor rect: Top-Left coordinates of actors rectangle and its width-height. It is up to
-    // render component to provide us correct data. This just renders stuff without assuming anything.
-    // Also image offset is taken into account when calculating position rect.
-    // For more info go to VGetPositionRect()'s definition.
-    // const SDL_Rect actorWorldRect = arc->VGetPositionRect();
+    // Rettangolo dell'attore: angolo in alto a sinistra, larghezza e altezza.
+    // Lo prepara il componente che disegna, contando anche lo spostamento dell'immagine:
+    // qui si disegna e basta. Vedi VGetPositionRect().
     const SDL_Rect cameraRect = pCamera->GetCameraRect();
     int32 offsetX = arc->IsMirrored() ? -actorImage->GetOffsetX() : actorImage->GetOffsetX();
     int32 offsetY = arc->IsInverted() ? -actorImage->GetOffsetY() : actorImage->GetOffsetY();
@@ -76,7 +74,7 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
         actorImage->GetHeight()
     };
 
-    // Do not render anything which is not seen
+    // Quello che non si vede non si disegna
     if (renderRect.x > cameraRect.w ||
         renderRect.y > cameraRect.h ||
         renderRect.x + renderRect.w < 0 ||

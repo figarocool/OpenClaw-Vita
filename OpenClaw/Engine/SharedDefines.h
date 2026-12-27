@@ -77,8 +77,8 @@ typedef int8_t int8;
 #define max(a, b) ((a) < (b) ? (b) : (a))
 #endif
 
-// Resource caches
-// Hardcoding this saves A LOT of headaches
+// Archivi delle risorse
+// Scriverli fissi qui evita molti problemi
 #define ORIGINAL_RESOURCE "CLAW_REZ"
 #define CUSTOM_RESOURCE   "ASSETS_ZIP"
 

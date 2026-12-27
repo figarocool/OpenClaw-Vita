@@ -32,8 +32,8 @@ SOFTWARE.
 #include "libwap.h"
 
 /*!
-Utility class for reading or writing to memory as if it were a file.
-*/
+ * Legge e scrive in memoria come se fosse un file.
+ */
 class MemoryBuffer
 {
 public:
@@ -433,7 +433,7 @@ MidiFile* WAP_XmiToMidiFromFile(const char* xmiFilePath)
         return NULL;
     }
 
-    // Read whole file
+    // Legge tutto il file
     std::vector<char> xmiFileContents((std::istreambuf_iterator<char>(xmiFileStream)), std::istreambuf_iterator<char>());
     if (!xmiFileStream.good())
     {
@@ -445,7 +445,7 @@ MidiFile* WAP_XmiToMidiFromFile(const char* xmiFilePath)
 
 MidiFile* WAP_XmiToMidiFromRezFile(RezFile* rezFile)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if (rezFile == NULL)
     {
         return NULL;
@@ -462,7 +462,7 @@ MidiFile* WAP_XmiToMidiFromRezFile(RezFile* rezFile)
 
 MidiFile* WAP_XmiToMidiFromRezArchive(RezArchive* rezArchive, char* xmiFilePath)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if ((rezArchive == NULL) || (xmiFilePath == NULL))
     {
         return NULL;

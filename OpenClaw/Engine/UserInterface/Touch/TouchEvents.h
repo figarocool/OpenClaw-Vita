@@ -17,8 +17,8 @@ enum Touch_EventType : Sint32 {
 
 struct Touch_TapEvent {
     SDL_FingerID fingerId;
-    float x;            /**< Normalized in the range 0...1 */
-    float y;            /**< Normalized in the range 0...1 */
+    float x;            /**< Da 0 a 1 */
+    float y;            /**< Da 0 a 1 */
 
     Touch_TapEvent() = default;
 
@@ -29,10 +29,10 @@ struct Touch_TapEvent {
 
 struct Touch_JoystickEvent {
     SDL_FingerID fingerId;
-    float x;            /**< Normalized in the range 0...1 */
-    float y;            /**< Normalized in the range 0...1 */
-    float dx;           /**< Normalized in the range -1...1 */
-    float dy;           /**< Normalized in the range -1...1 */
+    float x;            /**< Da 0 a 1 */
+    float y;            /**< Da 0 a 1 */
+    float dx;           /**< Da -1 a 1 */
+    float dy;           /**< Da -1 a 1 */
 
     Touch_JoystickEvent() = default;
 
@@ -52,8 +52,8 @@ struct Touch_JoystickEvent {
 
 struct Touch_PressEvent {
     SDL_FingerID fingerId;
-    float x;            /**< Normalized in the range 0...1 */
-    float y;            /**< Normalized in the range 0...1 */
+    float x;            /**< Da 0 a 1 */
+    float y;            /**< Da 0 a 1 */
 
     Touch_PressEvent() = default;
 
@@ -64,12 +64,12 @@ struct Touch_PressEvent {
 
 struct Touch_SwipeEvent {
     SDL_FingerID fingerId;
-    float x;            /**< Normalized in the range 0...1 */
-    float y;            /**< Normalized in the range 0...1 */
-    // dx > 0 -> right
-    double dx;          /**< Normalized in the range -1...1 */
-    // dy > 0 -> down
-    double dy;          /**< Normalized in the range -1...1 */
+    float x;            /**< Da 0 a 1 */
+    float y;            /**< Da 0 a 1 */
+    // dx > 0 -> destra
+    double dx;          /**< Da -1 a 1 */
+    // dy > 0 -> giu'
+    double dy;          /**< Da -1 a 1 */
 
     Touch_SwipeEvent() = default;
 
@@ -82,7 +82,7 @@ struct Touch_SwipeEvent {
 };
 
 struct Touch_Event {
-    // sdlEvent.user.data1 is a pointer to Touch_Event.
+    // sdlEvent.user.data1 punta a un Touch_Event.
     SDL_Event sdlEvent;
     int recognizerId;
     union {

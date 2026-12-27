@@ -4,11 +4,11 @@
 #include "../../SharedDefines.h"
 #include "../ActorComponent.h"
 
-// Base for everything Claw can lift, carry above his head and throw (powder kegs, enemies).
-// Concrete liftables register themselves so that they can be found by position or actor id
-// without knowing their concrete component type.
-// Physics changes must be deferred to VUpdate since lift / throw / drop / impact
-// requests can come from Box2D callbacks where the physics world is locked.
+// Base di tutto quello che Claw puo' alzare, portare sopra la testa e lanciare (barili, nemici).
+// Ognuno si registra da solo, cosi' lo si trova dalla posizione o dal numero dell'attore
+// senza sapere che tipo di oggetto e'.
+// Le modifiche alla fisica vanno fatte in VUpdate: alzare, lanciare, lasciare e urtare
+// possono arrivare mentre Box2D sta lavorando e il suo mondo e' bloccato.
 class LiftableComponent : public ActorComponent
 {
 public:
@@ -17,9 +17,9 @@ public:
 
     virtual void VPostInit() override;
 
-    // Returns closest liftable in front of given position or NULL
+    // L'oggetto sollevabile piu' vicino davanti a quel punto, o NULL
     static LiftableComponent* FindLiftable(const Point& position, Direction facingDirection, const Point& maxDistance);
-    // Returns liftable component of given actor or NULL
+    // Il componente sollevabile di quell'attore, o NULL
     static LiftableComponent* GetLiftable(uint32 actorId);
 
     // Velocita' del lancio secondo la forza
@@ -29,7 +29,7 @@ public:
 
     virtual bool VCanBeLifted() = 0;
     virtual void VOnLifted(int carrierActorId) = 0;
-    // Offset from Claw's position (when he faces right) where the carried object is held above his head
+    // Dove sta l'oggetto sopra la testa, rispetto a Claw girato a destra
     virtual Point VGetCarryOffset() const = 0;
     // Dove sta nel primo momento, quando Claw l'ha appena afferrato
     virtual Point VGetGrabOffset() const { return VGetCarryOffset(); }
@@ -40,11 +40,11 @@ public:
     virtual void VOnDropped(double speedX) = 0;
 
     virtual bool VIsThrown() const = 0;
-    // Whether given own fixture hitting something counts as thrown object's impact
+    // Se l'urto di quella parte del corpo conta come urto dell'oggetto lanciato
     virtual bool VIsImpactFixture(FixtureType fixtureType) const = 0;
-    // Called from physics contact listener. pOtherActor is NULL when it hit level geometry, then
-    // bLanded tells whether it fell onto ground (as opposed to hitting a wall / ceiling).
-    // impactVelocity is the thrown object's velocity right before the impact
+    // Chiamata dalla fisica. pOtherActor e' NULL quando ha colpito il livello: allora bLanded
+    // dice se e' caduto a terra oppure contro un muro o un soffitto.
+    // impactVelocity e' la velocita' subito prima dell'urto
     virtual void VOnThrownImpact(Actor* pOtherActor, bool bLanded, const Point& impactVelocity) = 0;
 
 private:

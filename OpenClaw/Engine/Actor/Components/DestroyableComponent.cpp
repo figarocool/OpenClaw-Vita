@@ -143,11 +143,11 @@ void DestroyableComponent::VOnHealthBelowZero(DamageType damageType, int sourceA
 
     if (!m_PossibleDestructionSounds.empty())
     {
-        // Pick random death sound
+        // Sceglie a caso il suono della morte
         srand((long)(intptr_t)this + (long)(intptr_t)&m_PossibleDestructionSounds);
         int soundToPlayIdx = rand() % m_PossibleDestructionSounds.size();
 
-        // And play it
+        // E lo fa partire
         SoundInfo soundInfo(m_PossibleDestructionSounds[soundToPlayIdx]);
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));

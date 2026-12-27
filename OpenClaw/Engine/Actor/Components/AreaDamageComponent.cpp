@@ -76,7 +76,7 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
     if (pHealthComponent)
     {
         
-        // This is a hacky part
+        // Questa parte e' un po' arrangiata
         SDL_Rect areaDamageAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(m_pOwner->GetGUID(), false);
         SDL_Rect actorAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pActorWhoPickedThis->GetGUID(), true);
 

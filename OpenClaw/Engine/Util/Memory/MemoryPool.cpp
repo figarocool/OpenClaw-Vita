@@ -38,15 +38,15 @@ MemoryPool::~MemoryPool(void)
 
 bool MemoryPool::Init(unsigned int chunkSize, unsigned int numChunks)
 {
-    // it's safe to call Init() without calling Destroy()
+    // si puo' chiamare Init() anche senza Destroy()
     if (m_ppRawMemoryArray)
         Destroy();
 
-    // fill out our size & number members
+    // segna grandezza e quantita'
     m_chunkSize = chunkSize;
     m_numChunks = numChunks;
 
-    // attempt to grow the memory array
+    // prova ad allargare l'elenco
     if (GrowMemoryArray())
         return true;
     return false;
@@ -54,7 +54,7 @@ bool MemoryPool::Init(unsigned int chunkSize, unsigned int numChunks)
 
 void MemoryPool::Destroy(void)
 {
-    // dump the state of the memory pool
+    // scrive lo stato della memoria
 #ifdef _DEBUG
     std::string str;
     if (m_numAllocs != 0)
@@ -62,60 +62,60 @@ void MemoryPool::Destroy(void)
     unsigned long totalNumChunks = m_numChunks * m_memArraySize;
     unsigned long wastedMem = (totalNumChunks - m_allocPeak) * m_chunkSize;
     str += "Destroying memory pool: [" + GetDebugName() + ":" + ToStr((unsigned long)m_chunkSize) + "] = " + ToStr(m_allocPeak) + "/" + ToStr((unsigned long)totalNumChunks) + " (" + ToStr(wastedMem) + " bytes wasted)\n";
-    ::OutputDebugStringA(str.c_str());  // the logger is not initialized during many of the initial memory pool growths, so let's just use the OS version
+    ::OutputDebugStringA(str.c_str());  // all'inizio il registro dei messaggi non c'e' ancora, quindi si usa la funzione del sistema
 #endif
 
-    // free all memory
+    // libera tutto
     for (unsigned int i = 0; i < m_memArraySize; ++i)
     {
         free(m_ppRawMemoryArray[i]);
     }
     free(m_ppRawMemoryArray);
 
-    // update member variables
+    // aggiorna i dati
     Reset();
 }
 
 void* MemoryPool::Alloc(void)
 {
-    // If we're out of memory chunks, grow the pool.  This is very expensive.
+    // I pezzi sono finiti: ne prende altri. E' un'operazione lenta.
     if (!m_pHead)
     {
-        // if we don't allow resizes, return NULL
+        // se non puo' crescere restituisce NULL
         if (!m_toAllowResize)
             return NULL;
 
-        // attempt to grow the pool
+        // prova a prenderne altri
         if (!GrowMemoryArray())
-            return NULL;  // couldn't allocate anymore memory
+            return NULL;  // non c'e' piu' memoria
     }
 
 #ifdef _DEBUG
-    // update allocation reports
+    // aggiorna i conti
     ++m_numAllocs;
     if (m_numAllocs > m_allocPeak)
         m_allocPeak = m_numAllocs;
 #endif
 
-    // grab the first chunk from the list and move to the next chunks
+    // prende il primo pezzo e passa al seguente
     unsigned char* pRet = m_pHead;
     m_pHead = GetNext(m_pHead);
-    return (pRet + CHUNK_HEADER_SIZE);  // make sure we return a pointer to the data section only
+    return (pRet + CHUNK_HEADER_SIZE);  // restituisce solo la parte dei dati
 }
 
 void MemoryPool::Free(void* pMem)
 {
-    if (pMem != NULL)      // calling Free() on a NULL pointer is perfectly valid
+    if (pMem != NULL)      // si puo' chiamare Free() anche con NULL
     {
-        // The pointer we get back is just to the data section of the chunk.  This gets us the full chunk.
+        // Il puntatore indica solo i dati: da qui si risale al pezzo intero.
         unsigned char* pBlock = ((unsigned char*)pMem) - CHUNK_HEADER_SIZE;
 
-        // push the chunk to the front of the list
+        // rimette il pezzo in testa all'elenco
         SetNext(pBlock, m_pHead);
         m_pHead = pBlock;
 
 #ifdef _DEBUG
-        // update allocation reports
+        // aggiorna i conti
         --m_numAllocs;
         assert(m_numAllocs >= 0);
 #endif
@@ -140,27 +140,27 @@ bool MemoryPool::GrowMemoryArray(void)
 {
 #ifdef _DEBUG
     std::string str("Growing memory pool: [" + GetDebugName() + ":" + ToStr((unsigned long)m_chunkSize) + "] = " + ToStr((unsigned long)m_memArraySize + 1) + "\n");
-    LOG(str.c_str());  // the logger is not initialized during many of the initial memory pool growths, so let's just use the OS version
+    LOG(str.c_str());  // all'inizio il registro dei messaggi non c'e' ancora, quindi si usa la funzione del sistema
 #endif
 
-    // allocate a new array
+    // crea un elenco nuovo
     size_t allocationSize = sizeof(unsigned char*) * (m_memArraySize + 1);
     unsigned char** ppNewMemArray = (unsigned char**)malloc(allocationSize);
 
-    // make sure the allocation succeeded
+    // controlla che ci sia riuscito
     if (!ppNewMemArray)
         return false;
 
-    // copy any existing memory pointers over
+    // copia i puntatori che c'erano
     for (unsigned int i = 0; i < m_memArraySize; ++i)
     {
         ppNewMemArray[i] = m_ppRawMemoryArray[i];
     }
 
-    // allocate a new block of memory
-    ppNewMemArray[m_memArraySize] = AllocateNewMemoryBlock();  // indexing m_memArraySize here is safe because we haven't incremented it yet to reflect the new size    
+    // prende un nuovo blocco di memoria
+    ppNewMemArray[m_memArraySize] = AllocateNewMemoryBlock();  // m_memArraySize qui va bene: non e' ancora stato aumentato
 
-    // attach the block to the end of the current memory list
+    // attacca il blocco in fondo all'elenco
     if (m_pHead)
     {
         unsigned char* pCurr = m_pHead;
@@ -177,11 +177,11 @@ bool MemoryPool::GrowMemoryArray(void)
         m_pHead = ppNewMemArray[m_memArraySize];
     }
 
-    // destroy the old memory array
+    // distrugge l'elenco vecchio
     if (m_ppRawMemoryArray)
         free(m_ppRawMemoryArray);
 
-    // assign the new memory array and increment the size count
+    // passa a quello nuovo e aumenta il conto
     m_ppRawMemoryArray = ppNewMemArray;
     ++m_memArraySize;
 
@@ -190,28 +190,28 @@ bool MemoryPool::GrowMemoryArray(void)
 
 unsigned char* MemoryPool::AllocateNewMemoryBlock(void)
 {
-    // calculate the size of each block and the size of the actual memory allocation
-    size_t blockSize = m_chunkSize + CHUNK_HEADER_SIZE;  // chunk + linked list overhead
+    // calcola la grandezza di ogni pezzo e di tutto il blocco
+    size_t blockSize = m_chunkSize + CHUNK_HEADER_SIZE;  // il pezzo piu' lo spazio per il collegamento
     size_t trueSize = blockSize * m_numChunks;
 
-    // allocate the memory
+    // prende la memoria
     unsigned char* pNewMem = (unsigned char*)malloc(trueSize);
     if (!pNewMem)
         return NULL;
 
-    // turn the memory into a linked list of chunks
+    // divide la memoria in pezzi collegati
     unsigned char* pEnd = pNewMem + trueSize;
     unsigned char* pCurr = pNewMem;
     while (pCurr < pEnd)
     {
-        // calculate the next pointer position
+        // calcola dove comincia il prossimo
         unsigned char* pNext = pCurr + blockSize;
 
-        // set the next & prev pointers
+        // collega questo pezzo al prossimo
         unsigned char** ppChunkHeader = (unsigned char**)pCurr;
         ppChunkHeader[0] = (pNext < pEnd ? pNext : NULL);
 
-        // move to the next block
+        // passa al prossimo
         pCurr += blockSize;
     }
 

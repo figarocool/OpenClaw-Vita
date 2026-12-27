@@ -88,7 +88,7 @@ void ClawGameLogic::RemoveAllDelegates()
 }
 
 //=====================================================================================================================
-// Claw game specific delegates
+// Risposte agli eventi propri di Claw
 //=====================================================================================================================
 
 void ClawGameLogic::PlayerActorAssignmentDelegate(IEventDataPtr pEventData)
@@ -451,7 +451,7 @@ void ClawGameLogic::ClawDiedDelegate(IEventDataPtr pEventData)
 
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(pCastEventData->GetActorId(), PlayerStat_Health, 1000, true)));
 
-    // Clamp Claw to the floor when spawning him
+    // Quando nasce, Claw va appoggiato al pavimento
     Point spawnPoint = m_CurrentSpawnPosition;
     Point toPoint = spawnPoint + Point(0, 300);
     RaycastResult raycastDown = m_pPhysics->VRayCast(spawnPoint, toPoint, (CollisionFlag_Solid | CollisionFlag_Ground | CollisionFlag_All));
@@ -478,7 +478,7 @@ void ClawGameLogic::UpdatedPowerupStatusDelegate(IEventDataPtr pEventData)
         return;
     }
 
-    // Clear all existing effects
+    // Toglie gli effetti che ci sono gia'
     shared_ptr<PhysicsComponent> pPhysicsComponent = pActor->GetPhysicsComponent();
     shared_ptr<ActorRenderComponent> pARC =
         MakeStrongPtr(pActor->GetComponent<ActorRenderComponent>());
@@ -487,12 +487,12 @@ void ClawGameLogic::UpdatedPowerupStatusDelegate(IEventDataPtr pEventData)
     
     if (pPhysicsComponent)
     {
-        // Clear Catnip
+        // Toglie l'erba gatta
         pPhysicsComponent->SetMaxJumpHeight((int)g_pApp->GetGlobalOptions()->maxJumpHeight);
     }
     if (pARC)
     {
-        // Clear invisibility
+        // Toglie l'invisibilita'
         pARC->SetAlpha(255);
         m_pPhysics->VChangeCollisionFlag(
             pCastEventData->GetActorId(),
@@ -501,12 +501,12 @@ void ClawGameLogic::UpdatedPowerupStatusDelegate(IEventDataPtr pEventData)
     }
     if (pHealthComponent)
     {
-        // Clear invulnerability
+        // Toglie l'invulnerabilita'
         pHealthComponent->SetInvulnerable(false);
         pARC->SetColorMod(COLOR_WHITE);
     }
 
-    // Apply new effect if applicable
+    // Mette l'effetto nuovo, se serve
     if (pCastEventData->GetPowerupType() == PowerupType_Catnip)
     {
         assert(pPhysicsComponent);

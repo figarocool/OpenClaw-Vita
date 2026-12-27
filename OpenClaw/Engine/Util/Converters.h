@@ -11,7 +11,7 @@
 
 //
 //
-// TODO TODO TODO: Somehow refactor this, delete unneeded ones and use everything from Actor/ActorTemplates.cpp
+// TODO: da riordinare: togliere le funzioni che non servono e usare quelle di Actor/ActorTemplates.cpp
 //
 //
 
@@ -125,8 +125,8 @@ inline TiXmlElement* EyeCandyToXml(WwdObject* pWwdObject)
     return NULL;
 }
 
-// @moveType: Left/Right/LeftTop/... or stop for a certain time only 1-9 are valid
-// @value: pixel distance or milisecond stop
+// @moveType: sinistra, destra, in alto a sinistra... oppure fermo per un po'. Valgono solo da 1 a 9
+// @value: punti da percorrere o millesimi di attesa
 // Quello che nemici e statue lasciano cadere: fino a nove cose, in quest'ordine
 inline std::vector<PickupType> GetLoot(const WwdObject* pWwdObject)
 {
@@ -169,7 +169,7 @@ inline ElevatorStepDef GetElevatorStepDef(int moveType, int value)
 
     ElevatorStepDef def;
 
-    // Stop for given amount of milis
+    // Resta fermo per quei millesimi
     if (dir == Direction_None)
     {
         def.isWaiting = true;
@@ -265,9 +265,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     bool bIsInverted = wwdObject->drawFlags & WAP_OBJECT_DRAW_FLAG_INVERT;
     bool bIsVisible = !(wwdObject->drawFlags & WAP_OBJECT_DRAW_FLAG_NO_DRAW);
 
-    // Common components for all actors
+    // Componenti di tutti gli attori
 
-    // Position component
+    // Posizione
     INSERT_POSITION_COMPONENT(wwdObject->x, wwdObject->y, pActorElem);
 
     // ActorRenderComponent
@@ -275,7 +275,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     TiXmlElement* actorRenderComponent = new TiXmlElement("ActorRenderComponent");
     pActorElem->LinkEndChild(actorRenderComponent);
 
-    // For debug
+    // Per le prove
     XML_ADD_TEXT_ELEMENT("imgpath", wwdObject->imageSet, actorRenderComponent);
 
     XML_ADD_TEXT_ELEMENT("Visible", ToStr(true).c_str(), actorRenderComponent);
@@ -289,14 +289,14 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
     if (tmpImageSet.find("LEVEL_") == 0)
     {
-        // Remove "LEVEL_" from tmpImageSet, e.g. "LEVEL_SOLDIER" -> "SOLDIER"
+        // Toglie "LEVEL_" da tmpImageSet, per esempio "LEVEL_SOLDIER" -> "SOLDIER"
         tmpImageSet.erase(0, strlen("LEVEL_"));
         tmpImagesRootPath = "/LEVEL" + ToStr(levelNumber) + "/IMAGES/";
         imageSetValid = true;
     }
     else if (tmpImageSet.find("GAME_") == 0)
     {
-        // Remove "GAME_" from tmpImageSet, e.g. "GAME_TREASURE_COINS" -> "TREASURE_COINS"
+        // Toglie "GAME_" da tmpImageSet, per esempio "GAME_TREASURE_COINS" -> "TREASURE_COINS"
         tmpImageSet.erase(0, strlen("GAME_"));
         tmpImagesRootPath = std::string("/GAME/IMAGES/");
         std::replace(tmpImageSet.begin(), tmpImageSet.end(), '_', '/');
@@ -316,14 +316,13 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         tmpImageSet = tmpImagesRootPath + tmpImageSet;
     }
 
-    // DoNothing logic only has one single frame which has to be assigned
-    // We cant use general wildcard here
-    // Example: We want "/LEVEL1/IMAGES/ARCHESFRONT/*1.PID"
+    // DoNothing ha una sola immagine, che va indicata con precisione:
+    // qui l'asterisco non basta.
+    // Esempio: serve "/LEVEL1/IMAGES/ARCHESFRONT/*1.PID"
     if (logic == "DoNothing" || logic == "DoNothingNormal")
     {
-        // Unfortunately, this hack IS NOT ENOUGH, index "i" == -1 means "i" should be 1
-        // I really have no clue how could Claw's level parsing code should be sane by any
-        // means. Ok, enough of my crying.
+        // Purtroppo non basta ancora: quando "i" vale -1 bisogna usare 1.
+        // Nei livelli del gioco e' cosi', anche se sembra strano.
         if (wwdObject->i == -1)
         {
             wwdObject->i = 1;
@@ -337,7 +336,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         tmpImageSet += wwdObject->i == 0 ? "JACK.PID" : ToStr(wwdObject->i) + ".PID";
     }
 
-    // Level 9 and 10 SHOOTERS_PUFFDARTLEFT is screwed
+    // Nei livelli 9 e 10 SHOOTERS_PUFFDARTLEFT e' sbagliato
     if ((levelNumber == 9 || levelNumber == 10 || levelNumber == 13 || levelNumber == 14) &&
             tmpImageSet.find("SHOOTERS") != std::string::npos)
     {
@@ -353,7 +352,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     XML_ADD_TEXT_ELEMENT("ImagePath", tmpImageSet.c_str(), actorRenderComponent);
 
     std::string aniPath;
-    // We probably should have valid animation frames in order to create an animation :d
+    // Per fare un'animazione servono immagini valide
     if (imageSetValid)
     {
         aniPath = tmpImageSet;
@@ -361,7 +360,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     }
 
     //=========================================================================
-    // Specific logics to XML
+    // Dagli oggetti del livello all'XML
     //=========================================================================
 
     ActorPrototype actorProto = ClawLevelUtil::ActorLogicToActorPrototype(levelNumber, logic);
@@ -376,7 +375,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
     std::vector<XmlNodeOverride> xmlOverrideList;
 
-    // Defaults
+    // Valori di partenza
     xmlOverrideList.push_back(XmlNodeOverride("Actor.ActorRenderComponent.ImagePath", tmpImageSet));
     xmlOverrideList.push_back(XmlNodeOverride("Actor.ActorRenderComponent.Visible", bIsVisible));
     xmlOverrideList.push_back(XmlNodeOverride("Actor.ActorRenderComponent.Mirrored", bIsMirrored));
@@ -615,7 +614,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             togglePegDef.timeOff = timeOff;
         }
 
-        // 2 different TogglePegs 
+        // 2 tipi di TogglePeg
         if (levelNumber == 8)
         {
             if (imageSet == "LEVEL_PEG")
@@ -785,7 +784,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         //pActorElem->LinkEndChild(RatToXml(wwdObject));
     }
     //=============================================================================================
-    // PICKUPS
+    // OGGETTI DA RACCOGLIERE
     //=============================================================================================
     else if (logic == "AmmoPowerup" ||
              logic == "SpecialPowerup" ||
@@ -1064,7 +1063,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             assert(false && "Unknown floor spike");
         }
 
-        const int defaultFullCycleTime = 3000; // TimeOn + TimeOff from configs
+        const int defaultFullCycleTime = 3000; // Tempo acceso piu' tempo spento, dalla configurazione
         const int defaultDelay = defaultFullCycleTime / 4 * logicNumber;
 
         const int startDelay = (logicNumber == 0 && wwdObject->speed > 0) ? wwdObject->speed : defaultDelay;
@@ -1245,7 +1244,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             def.springHeight = 450;
         }
 
-        // Everything should be in XML here
+        // Da qui e' tutto in XML
         return ActorTemplates::CreateXmlData_SpringBoard(
             actorProto,
             position,
@@ -1272,7 +1271,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         }
     }
 
-    // If we have actor prototype defined and not processed, it is a failure on our side
+    // Se c'e' il modello ma non e' stato usato, abbiamo sbagliato noi
     if (actorProto != ActorPrototype_None)
     {
         SAFE_DELETE(pActorElem);
@@ -1283,7 +1282,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 }
 
 //=====================================================================================================================
-// Claw to Xml
+// Claw in XML
 //=====================================================================================================================
 
 inline TiXmlElement* CreateClawActor(WapWwd* pWapWwd)
@@ -1343,7 +1342,7 @@ inline TiXmlElement* CreateClawActor(WapWwd* pWapWwd)
 }
 
 //=====================================================================================================================
-// HUD to Xml
+// Numeri e simboli sullo schermo in XML
 //=====================================================================================================================
 
 inline TiXmlElement* CreateHUDElement(const std::string &pathToImages, int animFrameDuration, const std::string &animPath,

@@ -4,13 +4,13 @@
 #include "ScoreScreenCommon.h"
 
 //=================================================================================================
-// Processes
+// Processi
 //=================================================================================================
 
 //=================================================================================================
 // DelayedProcess
 //
-//    Purpose: Delay execution of another process by a given amount of time (in miliseconds)
+//    Aspetta un certo tempo (in millesimi) prima di far partire un altro processo
 //=================================================================================================
 
 class DelayedProcess : public Process
@@ -27,7 +27,7 @@ private:
 //=================================================================================================
 // ImageSpawnProcess
 //
-//    Purpose: Spawn a static image in specified position
+//    Mette un'immagine ferma in un punto
 //=================================================================================================
 
 class ImageSpawnProcess : public Process
@@ -46,7 +46,7 @@ private:
 //=================================================================================================
 // PlaySoundProcess
 //
-//    Purpose: Plays a sound
+//    Fa sentire un suono
 //=================================================================================================
 
 class PlaySoundProcess : public Process
@@ -63,7 +63,7 @@ private:
 //=================================================================================================
 // FireEventProcess
 //
-//   Purpose: Triggers or queues specified event
+//   Manda un evento, subito o in coda
 //=================================================================================================
 
 class FireEventProcess : public Process
@@ -79,20 +79,18 @@ private:
 };
 
 //=================================================================================================
-// SpawnScoreRowProcess implementation
+// SpawnScoreRowProcess
 //
-//   Purpose: Spawns a single score row in level finished screen. 
-//            Sequence is as follows:
+//   Crea una riga della schermata dei punti. I passi sono:
 //
-//            1) Spawn specified item defining this row outside the screen (Jewelled skull, Coin, Scepter...)
-//            2) Move initial score item to its destination
-//            3) Spawn whole row with all numbers (How many items of this kind were collected,
-//               maximum collectible number of these items in finished level, score points worth,
-//               score gained from collecting these items) and symbols (=, X, OF)
-//            4) Spawn from the upper left corner number of collected items of this kind and
-//               forward them to the item's default location (defined in step (1) )
-//            5) Add sparkle animation to the item and fire EventData_ScoreScreen_Finished_Loading_ScoreRow event
-//            6) Wait for further request (dissolving or destroying this row)
+//            1) crea il tesoro della riga fuori dallo schermo (teschio, moneta, scettro...)
+//            2) lo porta al suo posto
+//            3) mette numeri (quanti presi, quanti ce n'erano, quanto valgono,
+//               punti ottenuti) e simboli (=, X, OF)
+//            4) dall'angolo in alto a sinistra fa arrivare uno a uno i tesori presi,
+//               fino al posto del primo
+//            5) aggiunge la scintilla e manda EventData_ScoreScreen_Finished_Loading_ScoreRow
+//            6) aspetta che la riga vada tolta
 //=================================================================================================
 
 enum ScoreRowState
@@ -141,26 +139,26 @@ private:
 
     ScoreRowState m_State;
 
-    // Contains all actors spawned by this score row
+    // Tutti gli attori di questa riga
     ActorList m_ChildrenActorList;
 
-    // Contains actor groups belonging to defined category - e.g. actors I need to 
-    // access and modify later for whatever reason, e.g. spawned items, updating score, etc.
+    // Attori divisi per gruppo, per ritrovarli dopo:
+    // tesori arrivati, punti da aggiornare e cosi' via.
     ScoreRowActorListMap m_ActorCategoryToActorListMap;
 
-    // Initial score item
+    // Il primo tesoro
     Actor* m_pInitialScoreItemActor;
 
-    // Initial and spawned score items X speed in pixels / s (y speed is calculated)
+    // Velocita' in orizzontale dei tesori, in punti al secondo (quella in verticale si calcola)
     double m_ScoreItemDefaultSpeed;
 
-    // How long has it been since we spawned one collected item
+    // Da quanto tempo e' uscito l'ultimo tesoro
     int m_TimeSinceLastSpawnedItem;
-    // How many collected items we spawned so far (not all of them had to arrive to its destination yet)
+    // Quanti tesori sono usciti finora (qualcuno puo' non essere ancora arrivato)
     int m_CountOfSpawnedScoreItems;
-    // How many collected items ARRIVED at their destination so far
+    // Quanti tesori sono ARRIVATI finora
     int m_CountOfCollectedSpawnedScoreItems;
-    // Current score of the row calculated from the count of colleted spawned score items and score items score points
+    // Punti della riga finora: tesori usciti per quanto valgono
     int m_CurrentScore;
 };
 

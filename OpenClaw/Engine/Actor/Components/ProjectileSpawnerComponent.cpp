@@ -158,12 +158,12 @@ void ProjectileSpawnerComponent::SpawnProjectile()
 {
     assert(g_pApp->GetHumanView() && g_pApp->GetHumanView()->GetCamera());
 
-    // Check if the spawned projectile is within some bounds of Claw's Human View display
-    // If not, then we can't either hear it nor do we care that there is some projectile
+    // Guarda se il proiettile nasce vicino a quello che si vede.
+    // Se e' lontano non si sente e non interessa
     Point projectilePos = m_pOwner->GetPositionComponent()->GetPosition();
     if (g_pApp->GetHumanView()->GetCamera()->IntersectsWithPoint(projectilePos, 1.25f))
     {
-        // Spawn the projectile
+        // Crea il proiettile
         Point projectilePosition = m_pOwner->GetPositionComponent()->GetPosition() + m_Properties.projectileSpawnOffset;
         StrongActorPtr pProjectile = ActorTemplates::CreateActor_Projectile(
             m_Properties.projectileProto,
@@ -228,7 +228,7 @@ bool ProjectileSpawnerComponent::TryToFire()
         m_pARC->SetVisible(true);
     }*/
 
-    // If it is already firing, dont do anything
+    // Se sta gia' sparando non fa niente
     if (IsFiring())
     {
         return false;
@@ -247,7 +247,7 @@ bool ProjectileSpawnerComponent::TryToFire()
         return true;
     }
 
-    // If we can fire, do just that
+    // Se puo' sparare, spara
     if ((m_Properties.isAlwaysOn || m_ActorsInTriggerArea > 0))
     {
         m_pAnimationComponent->SetAnimation(m_Properties.fireAnim);

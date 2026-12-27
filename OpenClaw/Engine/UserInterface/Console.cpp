@@ -6,11 +6,11 @@
 #include <sstream>
 
 //#####################################################################
-//################### GLOBAL CONSTANTS ################################
+//################### COSTANTI ########################################
 //#####################################################################
 
 //#####################################################################
-//################### HELPER FUNCTIONS ################################
+//################### FUNZIONI DI AIUTO ###############################
 //#####################################################################
 
 static SDL_Texture* GetTextureFromTtfText(TTF_Font* font, SDL_Color textColor, SDL_Renderer* renderer, std::string text)
@@ -41,14 +41,14 @@ void RenderText(SDL_Renderer* renderer, std::string text, TTF_Font* font, SDL_Co
 
 void RenderRectangle(SDL_Renderer* renderer, SDL_Rect rect, SDL_Color color)
 {
-    // Save defaults
+    // Salva i valori di partenza
     Uint8 r, g, b, a;
     SDL_GetRenderDrawColor(renderer, &r, &g, &b, &a);
 
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
     SDL_RenderFillRect(renderer, &rect);
 
-    // Restore defaults
+    // Rimette i valori di partenza
     SDL_SetRenderDrawColor(renderer, r, g, b, a);
 }
 
@@ -88,7 +88,7 @@ void SplitStringIntoVector(std::string str, std::vector<std::string>& vec)
 }
 
 //#####################################################################
-//################## IMPLEMENTATION - ConsoleText #####################
+//################## ConsoleText ######################################
 //#####################################################################
 
 class ConsoleText
@@ -157,7 +157,7 @@ void ConsoleText::Render(SDL_Renderer* renderer, int16_t startX, int16_t startY)
 }
 
 //#####################################################################
-//################## IMPLEMENTATION - ConsoleLine #####################
+//################## ConsoleLine ######################################
 //#####################################################################
 
 class ConsoleLine
@@ -267,7 +267,7 @@ void ConsoleLine::Commit()
 }
 
 //#####################################################################
-//#################### IMPLEMENTATION - Console #######################
+//################## Console ##########################################
 //#####################################################################
 
 Console::Console(uint16_t width, uint16_t height, TTF_Font* font, SDL_Renderer* renderer, const char* backgroundResource)
@@ -372,7 +372,7 @@ Console::~Console()
     }
 }
 
-//################# INTERFACE #####################
+//################# FUNZIONI PUBBLICHE #####################
 
 void Console::OnUpdate(uint32_t msDiff)
 {
@@ -425,7 +425,7 @@ bool Console::OnEvent(SDL_Event& event)
 {
     bool eventEaten = false;
 
-    // If console is inactive then only check tilde for activation
+    // Se la console e' chiusa guarda solo il tasto che la apre
     if (!_isActive)
     {
         if (event.type == SDL_KEYDOWN && event.key.repeat == 0 &&
@@ -444,24 +444,24 @@ bool Console::OnEvent(SDL_Event& event)
 
     if (event.type == SDL_KEYDOWN)
     {
-        // Backspace - delete 1 character if possible
+        // Backspace: cancella un carattere
         if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKSPACE && _currentCommandText.length() > 0)
         {
             _currentCommandText = _currentCommandText.substr(0, _currentCommandText.length() - 1);
         }
-        // Enter - execute current command and save it to history
+        // Invio: esegue il comando e lo mette nella cronologia
         else if (event.type == SDL_KEYDOWN && (event.key.keysym.sym == SDLK_RETURN || event.key.keysym.sym == SDLK_KP_ENTER))
         {
             CommitCurrentCommand();
         }
-        // Toggle console
+        // Apre e chiude la console
         else if (event.type == SDL_KEYDOWN && event.key.repeat == 0 &&
             SDL_GetScancodeFromKey(event.key.keysym.sym) == SDL_SCANCODE_GRAVE)
         {
             _isActive = false;
             return true;
         }
-        // UP - move console up
+        // SU: sposta la console in su
         else if (event.type == SDL_KEYDOWN && (event.key.keysym.sym == SDLK_UP))
         {
             ScrollUp(_lineHeight);
@@ -470,7 +470,7 @@ bool Console::OnEvent(SDL_Event& event)
         {
             ScrollUp(3 * _lineHeight);
         }
-        // DOWN - move console down
+        // GIU': sposta la console in giu'
         else if (event.type == SDL_KEYDOWN && (event.key.keysym.sym == SDLK_DOWN))
         {
             ScrollDown(_lineHeight);
@@ -479,13 +479,13 @@ bool Console::OnEvent(SDL_Event& event)
         {
             ScrollDown(3 * _lineHeight);
         }
-        // TAB - try to autocomplete current command
+        // TAB: prova a completare il comando
         else if (event.type == SDL_KEYDOWN && (event.key.keysym.sym == SDLK_TAB))
         {
             AutocompleteCommand();
             doneAutocomplete = true;
 
-            // In case we cycled through all commands, reset history 
+            // Se ha gia' proposto tutti i comandi, ricomincia
             if (_autocompleteCommands.size() == _autcompletedCommandsIdxs.size())
             {
                 _autcompletedCommandsIdxs.clear();
@@ -509,7 +509,7 @@ bool Console::OnEvent(SDL_Event& event)
         }
     }
 
-    // If string by keyboard input (delete or textinput and so on) clear autocomplete history
+    // Se il testo e' cambiato, dimentica i completamenti gia' proposti
     if (!doneAutocomplete && (originalCommand.compare(_currentCommandText) != 0))
     {
         _autcompletedCommandsIdxs.clear();
@@ -539,7 +539,7 @@ void Console::SetCommandHandler(void(*handler)(const char*, void*), void* userda
     _handlerUserData = userdata;
 }
 
-//################# PRIVATE IMPLEMENTATION #####################
+//################# FUNZIONI INTERNE #####################
 
 void Console::RenderBackground(SDL_Renderer* renderer)
 {
@@ -547,13 +547,13 @@ void Console::RenderBackground(SDL_Renderer* renderer)
     int consoleWidth = _width;
     int consoleHeight = _height + m_CommandPromptOffsetY;
 
-    // No background texture is set - render default as black color
+    // Senza sfondo si riempie di nero
     if (_backgroundTexture == NULL)
     {
         SDL_Rect backgroundRect = { 0, 0, consoleWidth, consoleHeight - (int16_t)_animationOffsetY };
         RenderRectangle(renderer, backgroundRect, COLOR_BLACK_LIGHTER);
     }
-    // Render background with given texture
+    // Disegna lo sfondo
     else
     {
         SDL_QueryTexture(_backgroundTexture, NULL, NULL, &imgWidth, &imgHeight);
@@ -578,12 +578,12 @@ void Console::RenderBackground(SDL_Renderer* renderer)
                 int h = imgHeight;
                 int coordX = (i - 1) * imgWidth;
                 int coordY = (j - 1) * imgHeight;
-                // Check if last part on X is beyond width dimensions, if so, clip it
+                // L'ultimo pezzo a destra si taglia, se esce dalla larghezza
                 if ((i * imgWidth) > consoleWidth)
                 {
                     w = imgWidth - ((i * imgWidth) - consoleWidth);
                 }
-                // Same with Y
+                // Lo stesso in altezza
                 if ((j * imgHeight) > consoleHeight)
                 {
                     h = imgHeight - ((j * imgHeight) - consoleHeight);
@@ -597,7 +597,7 @@ void Console::RenderBackground(SDL_Renderer* renderer)
         }
     }
 
-    // Render RED line below console
+    // Riga rossa sotto la console
     SDL_Rect lineRect = { 0, _height + m_CommandPromptOffsetY - (int16_t)_animationOffsetY, _width, m_LineSeparatorHeight };
     RenderRectangle(renderer, lineRect, COLOR_RED);
 }
@@ -605,7 +605,7 @@ void Console::RenderBackground(SDL_Renderer* renderer)
 void Console::RenderCommandHistory(SDL_Renderer* renderer)
 {
     SDL_Rect consoleRect = GetRenderRect();
-    // Render all visible console lines
+    // Disegna le righe visibili
     for (auto consoleLine : _consoleTextLines)
     {
 
@@ -649,7 +649,7 @@ void Console::CommitCurrentCommand()
     newConsoleLine.Commit();
     _consoleTextLines.push_back(newConsoleLine);
 
-    // Notify command handler if any
+    // Avvisa chi esegue i comandi, se c'e'
     if (_handler)
     {
         _handler(_currentCommandText.c_str(), _handlerUserData);
@@ -657,7 +657,7 @@ void Console::CommitCurrentCommand()
 
     _currentCommandText.clear();
 
-    // Move command line if necessary
+    // Sposta la riga del comando, se serve
     if ((_consoleTextLines.size() * _lineHeight) > (uint16_t)(_height - m_CommandPromptOffsetY))
     {
         _y += _lineHeight;
@@ -705,7 +705,7 @@ void Console::AddAutocompleteCommand(const char* command)
 {
     _autocompleteCommands.push_back(std::string(command));
 
-    // Sort and remove any duplicates
+    // Mette in ordine e toglie i doppioni
     std::sort(_autocompleteCommands.begin(), _autocompleteCommands.end());
     _autocompleteCommands.erase(std::unique(_autocompleteCommands.begin(), _autocompleteCommands.end()), _autocompleteCommands.end());
 }
@@ -723,7 +723,7 @@ void Console::InvalidateSameCommands(std::string subCommand, int16_t subCommandP
         {
             if (autocompleteCommandVector[subCommandPos].compare(subCommand) == 0)
             {
-                // Add if not exists in vector already
+                // Lo aggiunge se non c'e' gia'
                 if (std::find(_autcompletedCommandsIdxs.begin(), _autcompletedCommandsIdxs.end(), pos) == _autcompletedCommandsIdxs.end())
                 {
                     _autcompletedCommandsIdxs.push_back(pos);
@@ -735,20 +735,20 @@ void Console::InvalidateSameCommands(std::string subCommand, int16_t subCommandP
 
 void Console::AutocompleteCommand()
 {
-    // Makes no sense to check if there are no entries
+    // Senza comandi non c'e' niente da cercare
     if (_autocompleteCommands.empty())
     {
         return;
     }
 
-    // Split current command into vector of strings separated by space
+    // Divide il comando in parole
     std::vector<std::string> currentStringsVector;
     SplitStringIntoVector(_currentCommandText, currentStringsVector);
 
-    // Iterate over all saved autocomplete commands
+    // Scorre i comandi conosciuti
     for (auto autocompleteCommand : _autocompleteCommands)
     {
-        // Check if we already checked tried this command in previous "TAB" click, if we did, skip it
+        // Quelli gia' proposti con il TAB di prima si saltano
         int pos = std::find(_autocompleteCommands.begin(), _autocompleteCommands.end(), autocompleteCommand) - _autocompleteCommands.begin();
 
         if (std::find(_autcompletedCommandsIdxs.begin(), _autcompletedCommandsIdxs.end(), pos) != _autcompletedCommandsIdxs.end())
@@ -758,20 +758,19 @@ void Console::AutocompleteCommand()
 
         _autcompletedCommandsIdxs.push_back(pos);
 
-        // Split current autocomplete command into vector of strings separated by sapce
+        // Divide in parole anche il comando conosciuto
         std::vector <std::string> autocompleteCommandVector;
         SplitStringIntoVector(autocompleteCommand, autocompleteCommandVector);
 
-        // If current command has already more strings, then no match is possible, skip
+        // Se quello scritto ha piu' parole non puo' essere lui
         if (currentStringsVector.size() > autocompleteCommandVector.size())
         {
             continue;
         }
 
-        // Given "n = number of words in current command" compare strings with autocomplete command n - 1 times -
-        // - meaning check that all words up until last one are same
+        // Tutte le parole, tranne l'ultima, devono essere uguali
         int16_t n = currentStringsVector.size() - 1;
-        // If we only have single string in current command, we go check only "last" string
+        // Con una parola sola si guarda soltanto l'ultima
         bool foundMatch = true;
         for (uint16_t i = 0; i < n; i++)
         {
@@ -788,12 +787,12 @@ void Console::AutocompleteCommand()
         InvalidateSameCommands(autocompleteCommandVector[n], n);
         
 
-        // If yes, check if last current command word is substring of last autocomplete word
+        // L'ultima parola scritta deve essere l'inizio di quella del comando
         if (foundMatch)
         {
-            // If it is, autocomplete command and save index of given autocompleted command
+            // Se lo e', completa il comando e ricorda quale ha proposto
             if (autocompleteCommandVector[n].find(currentStringsVector[n]) == 0 ||
-                currentStringsVector[n].empty()) //<<<< !!! problem
+                currentStringsVector[n].empty()) //attenzione: qui c'e' un problema
             {
                 size_t lastWordIdx;
                 if (std::count(_currentCommandText.begin(), _currentCommandText.end(), ' ') == 0)

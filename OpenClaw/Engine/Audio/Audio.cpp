@@ -29,7 +29,7 @@ using namespace std;
 const uint32_t MIDI_RPC_MAX_HANDSHAKE_TRIES = 250;
 
 //############################################
-//################# API ######################
+//############## FUNZIONI ####################
 //############################################
 
 Audio::Audio()
@@ -60,7 +60,7 @@ bool Audio::Initialize(const GameOptions& config)
         return false;
     }
 
-    // Setup audio mode
+    // Prepara il tipo di audio
     if (Mix_OpenAudio(config.frequency, MIX_DEFAULT_FORMAT, config.soundChannels, config.chunkSize) != 0)
     {
         LOG_ERROR(std::string(Mix_GetError()));
@@ -79,13 +79,13 @@ bool Audio::Initialize(const GameOptions& config)
 
     Mix_GroupChannels(0, 15, 1);
 #else
-    // Mix_ReserveChannels returns nothing.
+    // Mix_ReserveChannels non restituisce niente.
     if (reservedChannels != 0)
     {
         LOG_ERROR(std::string(Mix_GetError()));
         return false;
     }
-    // TODO: [EMSCRIPTEN] Try to implement Mix_Group* functions
+    // TODO: [EMSCRIPTEN] provare a rifare le funzioni Mix_Group*
 #endif
 
     m_SoundVolume = config.soundVolume;
@@ -102,8 +102,8 @@ bool Audio::Initialize(const GameOptions& config)
 #elif defined(VITA)
     // La musica parte dopo, in BaseGameApp::Initialize
 #elif !defined(__EMSCRIPTEN__)
-    // SDL_mixer's FluidSynth backend plays nothing without a SoundFont.
-    // Prefer one given via SDL_SOUNDFONTS, otherwise use the game's own from its CD (MUSIC dir).
+    // FluidSynth, dentro SDL_mixer, non suona niente senza un SoundFont.
+    // Usa quello scritto in SDL_SOUNDFONTS, altrimenti quello del CD del gioco (cartella MUSIC).
     if (SDL_getenv("SDL_SOUNDFONTS") == NULL)
     {
         const char* soundFonts[] = { "CLAW4.SF2", "CLAW.SF2" };
@@ -217,7 +217,7 @@ void Audio::PlayMusic(const char* musicData, size_t musicSize, bool looping)
     return;
 #endif
 
-    // Playing music track takes ALOT of time for some reason so play it in another thread
+    // Far partire una musica e' molto lento, quindi lo fa un altro thread
     SDL_Thread* pThread = SDL_CreateThread(SetupPlayMusicThread, "SetupPlayMusicThread", (void*)pMusicInfo);
     SDL_DetachThread(pThread);
 }
@@ -282,7 +282,7 @@ void Audio::StopMusic()
 
 void Audio::SetMusicVolume(int volumePercentage)
 {
-    // Music has ~ 5x more potency than sound, so max is 20 instead of 100
+    // La musica e' circa 5 volte piu' forte dei suoni: il massimo e' 20 invece di 100
     volumePercentage = min(volumePercentage, 20);
     if (volumePercentage < 0)
     {
@@ -335,10 +335,10 @@ bool Audio::PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties)
 
     int loops = soundProperties.loops;
 #else
-    // TODO: [EMSCRIPTEN] Try to implement Mix_VolumeChunk
+    // TODO: [EMSCRIPTEN] provare a rifare Mix_VolumeChunk
 
     int loops = soundProperties.loops;
-    // Emscripten SDL port supports infinite loops only
+    // La versione per browser sa ripetere solo all'infinito
     if (loops != -1) {
         loops = 0;
     }

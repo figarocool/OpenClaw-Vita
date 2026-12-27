@@ -70,7 +70,7 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
         return true;
     }
 
-    // Load animation frame from WapAni
+    // Carica un'immagine dell'animazione dal file ANI
     uint32 numAnimFrames = wapAni->animationFramesCount;
     AniAnimationFrame* aniAnimFrames = wapAni->animationFrames;
     m_pFrames->reserve(numAnimFrames);
@@ -94,13 +94,13 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
 
             std::replace(soundPath.begin(), soundPath.end(), '_', '/');
 
-            // If the sound path from ANI has "LEVEL" in it, then take the level number
-            // from the animation resource path
+            // Se nel percorso del suono c'e' "LEVEL", il numero del livello
+            // si prende dal percorso dell'animazione
             if (soundPath.find("LEVEL/") != std::string::npos)
             {
                 soundPath = soundPath.substr(soundPath.find("/"));
 
-                // Remove "/" at the beginning
+                // Toglie la "/" iniziale
                 resourcePathStr.erase(0, 1);
                 std::string rootDir = resourcePathStr.substr(0, resourcePathStr.find("/"));
 
@@ -108,7 +108,7 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
             }
             else
             {
-                // Else just replace it with /[game|state|claw]/sounds/
+                // Altrimenti diventa /[game|state|claw]/sounds/
                 soundPath.insert(soundPath.find("/"), "/sounds");
                 soundPath.insert(0, "/");
                 soundPath += ".wav";
@@ -277,7 +277,7 @@ void Animation::SetNextFrame()
     uint32 countAnimationFrames = m_pFrames->size();
 
     bool looped = false;
-    // Certain animations play in loop while being reversed - e.g.: 0,1,2,3,4,3,2,1,0,1,....
+    // Alcune animazioni vanno avanti e indietro: 0,1,2,3,4,3,2,1,0,1...
     if (_reversed)
     {
         if (_currentAnimationFrame.idx == (m_pFrames->size() - 1))
@@ -297,7 +297,7 @@ void Animation::SetNextFrame()
         {
             looped = true;
         }
-        // If next frame will be last
+        // Se la prossima immagine e' l'ultima
         else if (_currentAnimationFrame.idx + 2 == m_pFrames->size())
         {
             m_pOwner->OnAnimationAtLastFrame();

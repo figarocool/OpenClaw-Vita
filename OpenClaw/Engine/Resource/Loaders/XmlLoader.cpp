@@ -4,9 +4,9 @@
 #include "../ResourceMgr.h"
 
 //=================================================================================================
-// class XmlResourceExtraData
+// XmlResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Documento XML
 //
 
 void XmlResourceExtraData::ParseXml(char* rawBuffer)
@@ -20,9 +20,9 @@ TiXmlElement* XmlResourceExtraData::GetRoot()
 }
 
 //=================================================================================================
-// class XmlResourceLoader
+// XmlResourceLoader
 //
-//     This class implements the IResourceLoader interface with XML document loading
+//     Carica i documenti XML
 //
 
 bool XmlResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shared_ptr<ResourceHandle> handle)
@@ -45,7 +45,7 @@ TiXmlElement* XmlResourceLoader::LoadAndReturnRootXmlElement(const char* resourc
 {
     if (fromLocalFile)
     {
-        // In this case caller is responsible for freeing the resource
+        // In questo caso deve liberarlo chi ha chiamato
         TiXmlDocument* doc = new TiXmlDocument(resourceString);
         doc->LoadFile();
         if (doc->Error())
@@ -60,7 +60,7 @@ TiXmlElement* XmlResourceLoader::LoadAndReturnRootXmlElement(const char* resourc
     {
         Resource resource(resourceString);
 
-        // XMLs are only located in my own archive
+        // Gli XML stanno solo nel nostro archivio
         shared_ptr<ResourceHandle> pHandle = g_pApp->GetResourceMgr()->VGetHandle(&resource, CUSTOM_RESOURCE);
         shared_ptr<XmlResourceExtraData> extraData = std::static_pointer_cast<XmlResourceExtraData>(pHandle->GetExtraData());
 

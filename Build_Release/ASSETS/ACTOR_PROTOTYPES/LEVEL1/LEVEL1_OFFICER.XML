@@ -1,6 +1,6 @@
 <Actor Type="Officer" ActorPrototypeName="ActorPrototype_Level1_Officer">
     <PositionComponent>
-        <Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+        <Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
     </PositionComponent>
     <ActorRenderComponent>
         <Visible>true</Visible>
@@ -23,7 +23,7 @@
     </HealthComponent>
     <LootComponent>
         <LootSoundChance>100</LootSoundChance>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
     </LootComponent>
     <EnemyAIComponent>
         <DeathAnimation>fall</DeathAnimation>
@@ -42,8 +42,8 @@
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.300000</PatrolSpeed>
-        <LeftPatrolBorder>0</LeftPatrolBorder> <!-- DEFINED IN CODE -->
-        <RightPatrolBorder>0</RightPatrolBorder> <!-- DEFINED IN CODE -->
+        <LeftPatrolBorder>0</LeftPatrolBorder> <!-- LO DECIDE IL CODICE -->
+        <RightPatrolBorder>0</RightPatrolBorder> <!-- LO DECIDE IL CODICE -->
         <RetainDirection>false</RetainDirection>
         <WalkAction>
             <Animation>fastadvance</Animation>

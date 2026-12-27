@@ -67,7 +67,7 @@ bool CheckpointComponent::VOnApply(Actor* pActorWhoPickedThis)
     shared_ptr<EventData_Checkpoint_Reached> pEvent(new EventData_Checkpoint_Reached(pActorWhoPickedThis->GetGUID(), m_SpawnPosition, m_IsSaveCheckpoint, m_SaveCheckpointNumber));
     IEventMgr::Get()->VQueueEvent(pEvent);
 
-    // I Need to specify this here since I return false
+    // Va scritto qui perche' la funzione restituisce falso
     /*SoundInfo soundInfo(SOUND_GAME_FLAG_RISE);
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));*/
 

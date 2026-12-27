@@ -1,7 +1,7 @@
 #include "Events.h"
 
-// To define a new event - you need a 32-bit GUID. 
-// In Visual Studio, go to Tools->Create GUID and grab the first bit.
+// Ogni evento nuovo vuole un numero di 32 bit diverso dagli altri.
+// In Visual Studio: Strumenti -> Crea GUID, e si prende la prima parte.
 
 const EventType EventData_Environment_Loaded::sk_EventType(0xa3814acd);
 const EventType EventData_Remote_Environment_Loaded::sk_EventType(0x8E2AD6E6);

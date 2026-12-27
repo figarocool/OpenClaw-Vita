@@ -14,7 +14,7 @@ public:
     virtual void VChangeState(GameState newState);
     virtual void VAddView(shared_ptr<IGameView> pView, uint32 actorId = INVALID_ACTOR_ID);
 
-    // Delegates
+    // Risposte agli eventi
     void PlayerActorAssignmentDelegate(IEventDataPtr pEventData);
     void ControlledActorStartMoveDelegate(IEventDataPtr pEventData);
     void ControlledActorStartClimbDelegate(IEventDataPtr pEventData);

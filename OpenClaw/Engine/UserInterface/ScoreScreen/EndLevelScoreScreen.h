@@ -20,14 +20,14 @@ enum ScoreScreenState
     ScoreScreenState_Exiting,
 };
 
-// This encapsulates score screen background and its children
+// Lo sfondo della schermata dei punti e tutto quello che ci sta sopra
 class ScreenElementScoreScreen : public IScreenElement, public Scene
 {
 public:
     ScreenElementScoreScreen(SDL_Renderer* pRenderer);
     virtual ~ScreenElementScoreScreen();
 
-    // IScreenElement implementation
+    // Funzioni di IScreenElement
     virtual void VOnLostDevice() { }
     virtual void VOnUpdate(uint32 msDiff);
     virtual void VOnRender(uint32 msDiff);
@@ -42,7 +42,7 @@ public:
     bool Initialize(TiXmlElement* pScoreScreenRootElem);
 
 private:
-    // Delegates
+    // Risposte agli eventi
     void FinishedLoadingRowDelegate(IEventDataPtr pEventData);
     void ScoreScreenFinishedIntroDelegate(IEventDataPtr pEventData);
     void ScoreScreenLevelScoreAddedDelegate(IEventDataPtr pEventData);
@@ -75,7 +75,7 @@ private:
     ProcessMgr* m_pProcessMgr;
     std::vector<StrongProcessPtr> m_SpawnRowProcessList;
 
-    // Internal states
+    // Stato interno
     bool m_bInScoreScreen;
 };
 

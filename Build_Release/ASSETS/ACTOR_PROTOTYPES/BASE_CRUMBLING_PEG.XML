@@ -1,6 +1,6 @@
 <Actor Type="Base_CrumblingPeg" ActorPrototypeName="ActorPrototype_BaseCrumblingPeg">
 	<PositionComponent>
-		<Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+		<Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
 	</PositionComponent>
 	<ActorRenderComponent>
 		<imgpath>NONE</imgpath>
@@ -20,9 +20,9 @@
 		</SpecialAnimation>
 	</AnimationComponent>
 	<CrumblingPegAIComponent>
-		<CrumbleDelay>0</CrumbleDelay> <!-- DEFINED IN CODE -->
-		<CrumbleFrameIdx>0</CrumbleFrameIdx> <!-- DEFINED IN CODE -->
-		<CrumbleSound>NONE</CrumbleSound> <!-- DEFINED IN CODE -->
+		<CrumbleDelay>0</CrumbleDelay> <!-- LO DECIDE IL CODICE -->
+		<CrumbleFrameIdx>0</CrumbleFrameIdx> <!-- LO DECIDE IL CODICE -->
+		<CrumbleSound>NONE</CrumbleSound> <!-- LO DECIDE IL CODICE -->
 	</CrumblingPegAIComponent>
 	<PhysicsComponent>
         <BodyType>Static</BodyType>	
@@ -33,7 +33,7 @@
         <FixtureType>Ground</FixtureType>
         <PositionOffset x="0" y="0" />
         <CollisionShape>Rectangle</CollisionShape>
-        <CollisionSize width="0" height="0" /> <!-- SET ACCORDING TO IMAGE IN PHYSICS COMPONENT -->
+        <CollisionSize width="0" height="0" /> <!-- DIPENDE DALL'IMMAGINE (PhysicsComponent) -->
         <GravityScale>1.000000</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>
         <HasInitialImpulse>false</HasInitialImpulse>

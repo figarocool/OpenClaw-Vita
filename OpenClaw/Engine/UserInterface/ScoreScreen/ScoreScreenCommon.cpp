@@ -7,7 +7,7 @@ const EventType EventData_ScoreScreen_Level_Score_Added::sk_EventType(0xac1eff1b
 const EventType EventData_Finished_Loading_Row::sk_EventType(0xb71eff1b);
 
 //=================================================================================================
-// Common functions for score screen
+// Funzioni in comune per la schermata dei punti
 //=================================================================================================
 
 StrongActorPtr SpawnImageActor(const std::string& imagePath, const Point& position, const AnimationDef& aniDef)
@@ -38,7 +38,7 @@ void SetActorImage(Actor* pActor, const std::string& image)
     pARC->SetImage(image);
 }
 
-// Helper function, reflects new number to actor images
+// Funzione di aiuto: mette il numero nuovo nelle immagini
 void UpdateScoreImageNumbers(int newNumber, ActorList& imageNumberActorList)
 {
     std::string dividerStr(imageNumberActorList.size(), '0');
@@ -48,7 +48,7 @@ void UpdateScoreImageNumbers(int newNumber, ActorList& imageNumberActorList)
     for (Actor* pScoreNumber : imageNumberActorList)
     {
         int num = (newNumber / divider) % 10;
-        // All score images are automatically converted to frame00X format where frame001 is 0, frame002 is 1 etc.
+        // Le immagini si chiamano frame00X: frame001 e' lo 0, frame002 e' l'1 e cosi' via.
         std::string imageNumStr = "frame" + Util::ConvertToThreeDigitsString(num + 1);
         SetActorImage(pScoreNumber, imageNumStr);
 

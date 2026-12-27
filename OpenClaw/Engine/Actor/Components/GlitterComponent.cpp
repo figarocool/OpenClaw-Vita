@@ -10,8 +10,8 @@
 
 const char* GlitterComponent::g_Name = "GlitterComponent";
 
-// This whole thing feels like a HACK
-// This component (e.g. actor) is created in PowerupComponent component
+// Soluzione un po' arrangiata:
+// questo componente viene creato da PowerupComponent
 
 GlitterComponent::GlitterComponent()
     :
@@ -43,7 +43,7 @@ bool GlitterComponent::VInit(TiXmlElement* pData)
     {
         m_FollowOwner = std::string(pElem->GetText()) == "true";
     }
-    // 3 Types: "Glitter_Yellow", "Glitter_Red", "Glitter_Green"
+    // Tre tipi: "Glitter_Yellow", "Glitter_Red", "Glitter_Green"
     if (TiXmlElement* pElem = pData->FirstChildElement("GlitterType"))
     {
         m_GlitterType = pElem->GetText();
@@ -75,19 +75,19 @@ TiXmlElement* GlitterComponent::VGenerateXml()
 
 void GlitterComponent::VUpdate(uint32 msDiff)
 {
-    // Update position if necessary
+    // Aggiorna la posizione, se serve
     if (m_pGlitter && m_FollowOwner)
     {
         shared_ptr<EventData_Move_Actor> pEvent(new EventData_Move_Actor(m_pGlitter->GetGUID(), m_pPositonComponent->GetPosition()));
         IEventMgr::Get()->VTriggerEvent(pEvent);
     }
-    // Spawn glitter
+    // Crea il luccichio
     else if (!m_pGlitter && m_Active && !m_SpawnImmediate && g_pApp->GetGameConfig()->highDetail)
     {
         shared_ptr<PhysicsComponent> pPhysicsComponent = m_pOwner->GetPhysicsComponent();
         assert(pPhysicsComponent && "Sparkle not spawned in post init and sparkle cannot be spawned in update");
 
-        // Spawn sparkle if actor is still
+        // Crea una scintilla se l'attore e' fermo
         if (pPhysicsComponent && !pPhysicsComponent->IsAwake())
         {
             m_pGlitter = ActorTemplates::CreateGlitter(m_GlitterType, m_pPositonComponent->GetPosition(),

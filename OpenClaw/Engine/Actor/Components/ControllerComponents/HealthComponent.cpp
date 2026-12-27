@@ -123,7 +123,7 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
         return;
     }
 
-    // TODO: Is this against subject-observer pattern ? Seems odd.
+    // TODO: va contro lo schema subject-observer? Sembra strano
     m_IncomingDamage = health;
     if (AskCanResistDamage(damageType, impactPoint))
     {
@@ -144,7 +144,7 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
     }
 
     if (oldHealth != m_CurrentHealth || 
-        damageType == DamageType_SirenProjectile) // TODO: hacky solution and needs to be fixed somehow: Siren Projectile has 0 damage
+        damageType == DamageType_SirenProjectile) // TODO: da sistemare meglio: il proiettile della sirena fa danno 0
     {
         BroadcastHealthChanged(oldHealth, m_CurrentHealth, damageType, impactPoint, sourceActorId);
     }
@@ -182,7 +182,7 @@ void HealthComponent::BroadcastHealthChanged(int32 oldHealth, int32 newHealth, D
         NotifyHealthBelowZero(damageType, sourceActorId);
     }
 
-    // Only broadcast controllers health. this is abit hacky
+    // Si avvisa solo per la salute di chi e' comandato dal giocatore
     if (m_IsController)
     {
         shared_ptr<EventData_Updated_Health> pEvent(new EventData_Updated_Health(oldHealth, newHealth, isInitial));
@@ -191,7 +191,7 @@ void HealthComponent::BroadcastHealthChanged(int32 oldHealth, int32 newHealth, D
 }
 
 //=====================================================================================================================
-// HealthSubject implementation
+// HealthSubject
 //=====================================================================================================================
 
 void HealthSubject::NotifyHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId)

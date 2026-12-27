@@ -115,7 +115,7 @@ public:
     void SetExternalSourceSpeed(const Point& externalSpeed) { m_ExternalSourceSpeed = externalSpeed; }
     void SetMovingPlatformContact(b2Contact* pContact) { m_pMovingPlatformContact = pContact; }
 
-    // Communication with IGamePhysics
+    // Per parlare con IGamePhysics
     Point GetVelocity() { return m_pPhysics->VGetVelocity(m_pOwner->GetGUID()); }
     void SetVelocity(Point velocity) { m_pPhysics->VSetLinearSpeed(m_pOwner->GetGUID(), velocity); }
     
@@ -142,7 +142,7 @@ public:
     void SetExternalConveyorBeltSpeed(const Point& extSpeed) { m_ExternalConveyorBeltSpeed = extSpeed; }
 
 private:
-    // Configurable data read from XML
+    // Dati letti dall'XML
     bool m_CanClimb;
     bool m_CanBounce;
     bool m_CanJump;
@@ -185,7 +185,7 @@ private:
 
     Point m_ClimbingSpeed;
 
-    // Hackerino to prevent loop jumping with space pressed
+    // Con spazio tenuto premuto non deve saltare di continuo
     bool m_IgnoreJump;
 
     ControllableComponent* m_pControllableComponent;
@@ -194,11 +194,11 @@ private:
 
     int m_DoNothingTimeout;
 
-    // Actor body definition for physics body creation
+    // Dati per creare il corpo
     ActorBodyDef m_ActorBodyDef;
     bool m_bClampToGround;
 
-    // Spring caused us to go up
+    // E' stata una molla a lanciarlo
     bool m_bIsForcedUp;
     // Movimento di Claw
     enum AirState { AirState_None, AirState_Jump, AirState_Fall };

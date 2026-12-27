@@ -1,6 +1,6 @@
 <Actor Type="StaticAnimatedImage" ActorPrototypeName="ActorPrototype_StaticAnimatedImage">
 	<PositionComponent>
-		<Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+		<Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
 	</PositionComponent>
 	<ActorRenderComponent>
 		<Visible>true</Visible>

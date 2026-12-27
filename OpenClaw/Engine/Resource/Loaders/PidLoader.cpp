@@ -6,9 +6,9 @@
 #include "../../Util/SpeedLog.h"
 
 //=================================================================================================
-// class PidResourceExtraData
+// PidResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Immagine letta da un file PID
 //
 
 PidResourceExtraData::~PidResourceExtraData()
@@ -59,9 +59,9 @@ void PidResourceExtraData::LoadImage(char* rawBuffer, uint32 size, WapPal* palet
 }
 
 //=================================================================================================
-// class PidResourceLoader
+// PidResourceLoader
 //
-//     This class implements the IResourceLoader interface with PID file loading
+//     Carica le immagini PID
 //
 
 WapPid* PidResourceLoader::LoadAndReturnPid(const char* resourceString, WapPal* palette)
@@ -108,7 +108,7 @@ shared_ptr<Image> PidResourceLoader::LoadAndReturnImage(const char* resourceStri
 
         handle->SetExtraData(extraData);
     }
-    // Extra data could be created within LoadAndReturnPid but not the image
+    // LoadAndReturnPid puo' aver creato i dati ma non l'immagine
     else if (!extraData->GetImage())
     {
         extraData->LoadImage(handle->GetDataBuffer(), handle->GetSize(), palette, resourceString);

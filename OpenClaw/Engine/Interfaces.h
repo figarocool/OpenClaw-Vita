@@ -99,13 +99,13 @@ enum FixtureType
 {
     FixtureType_Min = -1,
     FixtureType_None = 0,
-    // Tiles
+    // Caselle
     FixtureType_Solid,
     FixtureType_Ground,
     FixtureType_TopLadderGround,
     FixtureType_Climb,
     FixtureType_Death,
-    // Sensors
+    // Sensori
     FixtureType_FootSensor,
     FixtureType_HeadSensor,
     FixtureType_Controller,
@@ -286,10 +286,10 @@ enum ActorPrototype
     ActorPrototype_Null,
 
     //=======================================
-    // Level specific
+    // Livelli
     //=======================================
 
-    // Enemy actors
+    // Nemici
     ActorPrototype_BaseEnemy,
 
     ActorPrototype_Level1_Soldier,
@@ -317,19 +317,19 @@ enum ActorPrototype
     ActorPrototype_Level6_Rat,
     ActorPrototype_Level6_Seagull,
 
-    // Elevators
+    // Ascensori
     ActorPrototype_BaseElevator,
 
     ActorPrototype_BasePathElevator,
 
-    // Toggle pegs
+    // Pioli che spariscono
     ActorPrototype_BaseTogglePeg,
 
     ActorPrototype_Level1_TogglePeg,
     ActorPrototype_Level2_TogglePeg,
     ActorPrototype_Level5_TogglePeg,
 
-    // Crumbling pegs
+    // Pioli che crollano
     ActorPrototype_BaseCrumblingPeg,
 
     ActorPrototype_Level1_CrumblingPeg,
@@ -338,11 +338,11 @@ enum ActorPrototype
     ActorPrototype_Level5_CrumblingPeg,
     ActorPrototype_Level6_CrumblingPeg,
 
-    // Projectile spawners
+    // Lanciatori di proiettili
     ActorPrototype_Level2_TowerCannonLeft,
     ActorPrototype_Level2_TowerCannonRight,
 
-    // Projectiles
+    // Proiettili
     ActorPrototype_Level1_RatBomb,
     ActorPrototype_Level1_RatBombExplosion,
     ActorPrototype_Level2_CannonBall,
@@ -357,39 +357,39 @@ enum ActorPrototype
     ActorPrototype_Level4_KnifeProjectile,
     ActorPrototype_Level6_WolvingtonMagic,
 
-    // Boss stagers
+    // Entrate dei boss
     ActorPrototype_Level2_BossStager,
     ActorPrototype_Level4_BossStager,
     ActorPrototype_Level6_BossStager,
 
-    // Bosses
+    // Boss
     ActorPrototype_Level2_LaRaux,
     ActorPrototype_Level4_Katherine,
     ActorPrototype_Level6_Wolvington,
 
-    // Floor spike
+    // Spuntoni nel pavimento
     ActorPrototype_Level3_FloorSpike,
     ActorPrototype_Level4_FloorSpike,
     ActorPrototype_Level12_FloorSpike,
     ActorPrototype_Level13_FloorSpike,
 
-    // Stepping stones
+    // Pietre che affondano
     ActorPrototype_Level4_SteppingGround,
     ActorPrototype_Level6_SteppingGround,
 
-    // Spring board
+    // Molle
     ActorPrototype_Level4_SpringBoard,
     ActorPrototype_Level6_GroundBlower,
 
-    // Loot containers
+    // Contenitori del bottino
     ActorPrototype_BaseLootContainer,
     ActorPrototype_Level5_LootStatue,
 
-    // Floor Spikes / Floor goovents etc
+    // Spuntoni, sfiati nel pavimento e simili
     ActorPrototype_Level6_GooVent,
 
     //=======================================
-    // General
+    // Generali
     //=======================================
 
     ActorPrototype_BaseProjectile,
@@ -399,12 +399,12 @@ enum ActorPrototype
 
     ActorPrototype_BaseProjectileSpawner,
 
-    // Sound
+    // Suoni
 
-    // Stepping Stone
+    // Pietra che affonda
     ActorPrototype_BaseSteppingGround,
 
-    // Spring board
+    // Molle
     ActorPrototype_BaseSpringBoard,
 
     // Menu
@@ -592,12 +592,12 @@ class IGamePhysics
 public:
     virtual ~IGamePhysics() { }
 
-    // Initialization and maintanance of the Physics World
+    // Avvio e aggiornamento della fisica
     virtual bool VInitialize() = 0;
     virtual void VSyncVisibleScene() = 0;
     virtual void VOnUpdate(const uint32_t msDiff) = 0;
 
-    // Initialization of Physics Objects
+    // Creazione degli oggetti
     virtual void VAddCircle(float radius, uint32_t thickness, WeakActorPtr pTargetActor) = 0;
     virtual void VAddRect(uint32_t thickness, WeakActorPtr pTargetActor) = 0;
     virtual void VAddLine(Point from, Point to, uint32_t thickness) = 0;
@@ -610,10 +610,10 @@ public:
     virtual void VAddActorBody(const ActorBodyDef* actorBodyDef) = 0;
     virtual void VAddActorFixtureToBody(uint32_t actorId, const ActorFixtureDef* pFixtureDef) = 0;
 
-    // Debugging
+    // Per le prove
     virtual void VRenderDiagnostics(SDL_Renderer* pRenderer, std::shared_ptr<CameraNode> pCamera) = 0;
 
-    // Physics world modifiers
+    // Modifiche al mondo
     virtual void VCreateTrigger(WeakActorPtr pActor, const Point& pos, Point& size, bool isStatic) = 0;
     virtual void VApplyForce(uint32_t actorId, const Point& impulse) = 0;
     virtual void VApplyLinearImpulse(uint32_t actorId, const Point& impulse) = 0;
@@ -621,7 +621,7 @@ public:
 
     virtual Point GetGravity() const = 0;
 
-    // Physics actor states
+    // Stato degli attori
     virtual void VStopActor(uint32_t actorId) = 0;
     virtual Point VGetVelocity(uint32_t actorId) = 0;
     virtual class b2Body* VGetActorBody(uint32_t actorId) = 0;
@@ -635,7 +635,7 @@ public:
 
     virtual void VChangeCollisionFlag(uint32_t actorId, uint32_t fromFlag, uint32_t toFlag) = 0;
     virtual void VSetCollisionMask(uint32_t actorId, uint32_t collisionMask) = 0;
-    // Collision flag (category) and mask of every fixture of the actor, in fixture order
+    // Che cos'e' e con che cosa si scontra ogni parte del corpo, nell'ordine in cui sono state create
     virtual std::vector<std::pair<uint32_t, uint32_t>> VGetCollisionFilters(uint32_t actorId) = 0;
     virtual void VSetCollisionFilters(uint32_t actorId, const std::vector<std::pair<uint32_t, uint32_t>>& filters) = 0;
 
@@ -764,7 +764,7 @@ public:
 };
 
 //-------------------------------------------------------------------------------------------------
-// Abstract generic factory
+// Fabbrica generica
 //-------------------------------------------------------------------------------------------------
 
 template <class BaseType, class SubType>
@@ -827,8 +827,8 @@ protected:
 };
 
 //-------------------------------------------------------------------------------------------------
-// String-To-Enum
-// Enum-To-String
+// Da testo a valore
+// e da valore a testo
 //-------------------------------------------------------------------------------------------------
 
 FixtureType FixtureTypeStringToEnum(const std::string& fixtureTypeStr);

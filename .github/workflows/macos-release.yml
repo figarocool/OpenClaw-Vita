@@ -1,7 +1,7 @@
 name: macOS app
 
-# Every push and pull request builds OpenClaw.app and the disk image (downloadable from the run).
-# Pushing a tag v<version> (e.g. v1.0.0) also publishes a GitHub release with the disk image.
+# A ogni modifica crea OpenClaw.app e l'immagine del disco, che si scaricano dalla pagina della prova.
+# Con un tag v<versione> (per esempio v1.0.0) pubblica anche la versione su GitHub.
 on:
   push:
     branches: [master]
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    # Homebrew bottles of the runner's macOS are bundled, so it sets the oldest supported macOS
+    # Le librerie incluse sono quelle di questo macOS: e' il piu' vecchio su cui il gioco funziona
     runs-on: macos-15
 
     steps:
@@ -43,7 +43,7 @@ jobs:
           Scripts/package_macos.sh "$VERSION"
 
       - name: Smoke test
-        # Without the game data the app must start, create its data folder and exit with an error
+        # Senza i dati del gioco l'app deve partire, creare la sua cartella e chiudersi con un errore
         run: |
           export HOME="$RUNNER_TEMP/home"
           mkdir -p "$HOME"

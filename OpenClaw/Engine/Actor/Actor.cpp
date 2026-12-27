@@ -75,9 +75,8 @@ void Actor::PostPostInit()
 
 void Actor::Destroy()
 {
-    //LOG("Destroying actor: " + _name);
-    // Remove references (Actor has components and Component has an owner)
-    // This actor and component won't be freed without it!
+    // Scioglie i legami: l'attore tiene i componenti e ogni componente tiene il suo attore,
+    // quindi senza questo non verrebbero mai liberati
     s_Platforms.erase(std::remove(s_Platforms.begin(), s_Platforms.end(), this), s_Platforms.end());
     m_pPositionComponent.reset();
     m_pPhysicsComponent.reset();

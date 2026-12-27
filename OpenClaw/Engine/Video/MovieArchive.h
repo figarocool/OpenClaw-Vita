@@ -7,11 +7,11 @@
 
 class SmackerDecoder;
 
-// Original game stores all of its movies in MOVIES/CLAW.FEC. It is a container with encrypted directory
-// and plain Smacker streams, so the movies are found by scanning for Smacker headers.
-// Movies are indexed in order of their appearance in the file:
-//  0 - Monolith logo, 1 - intro, 2..9 - cutscenes between chapters (last one is the ending)
-// A plain .SMK file is treated as an archive with a single movie.
+// I filmati stanno tutti in MOVIES/CLAW.FEC. L'indice del file e' cifrato ma i filmati Smacker no,
+// quindi si trovano cercando dove cominciano.
+// Sono numerati nell'ordine in cui stanno nel file:
+//  0 - logo Monolith, 1 - introduzione, 2..9 - filmati tra i capitoli (l'ultimo e' il finale)
+// Un file .SMK da solo vale come un archivio con un filmato.
 class MovieArchive
 {
 public:

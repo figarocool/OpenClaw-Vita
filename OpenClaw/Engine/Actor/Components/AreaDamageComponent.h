@@ -21,7 +21,7 @@ public:
 
     virtual bool VOnApply(Actor* pActorWhoPickedThis);
 
-    // Damage dealt to Claw when it should differ from the damage dealt to everything else
+    // Danno per Claw, quando e' diverso da quello per tutti gli altri
     void SetClawDamage(int32 clawDamage) { m_ClawDamage = clawDamage; }
 
 protected:

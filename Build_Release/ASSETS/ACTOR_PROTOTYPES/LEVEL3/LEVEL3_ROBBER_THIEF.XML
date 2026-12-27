@@ -24,9 +24,9 @@
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.300000</PatrolSpeed>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
         <LeftPatrolBorder>0</LeftPatrolBorder>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
         <RightPatrolBorder>0</RightPatrolBorder>
         <RetainDirection>false</RetainDirection>
         <IdleAction>

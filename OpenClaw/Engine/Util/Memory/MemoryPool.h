@@ -22,61 +22,51 @@
 //========================================================================
 
 //--------------------------------------------------------------------------------------------------
-// This class represents a single memory pool.  A memory pool is pool of memory that's split into 
-// chunks of equal size, each with a 4-byte header.  The header is treated as a pointer that points
-// to the next chunk, making the pool a singly-linked list of memory chunks.
-// 
-// When the pool is first initialized (via the Init() function), you must pass in a chunk size and
-// the number of chunks you want created.  These two values are immutable unless you destroy and
-// reinitialize the entire pool.  The chunk size is the size of each chunk, minus the header, in 
-// bytes.  The memory pool will allocate the appropriate amount of memory and set up the data
-// structure in the Init() call.  Thus, total memory usage will be N * (S + 4) + O, where N is the
-// number of chunks, S is the size of each chunk, and O is the overhead for the class (currently 
-// 18 + (number of reallocations * 4).
-// 
-// Call the Alloc() function to retrieve a chunk from the memory pool.  The Alloc() function removes
-// the head of the linked list, sets the new head to the next chunk, and returns a pointer to the 
-// data section of the old head.  If there aren't anymore chunks left when Alloc() is called, it 
-// will allocate another block of N chunks, where N is the number of chunks you passed into Init().
-// While Alloc() is typically a very fast function, this reallocation will certainly cost you so 
-// choose your initial sizes carefully.
-// 
-// Call the Free() function to release a chunk of memory back into the memory pool for reuse.  This
-// will cause the chunk to the inserted to the front of the list, ready for the next bit.
+// Memoria presa tutta insieme e divisa in pezzi uguali. Ogni pezzo comincia con 4 byte che
+// indicano il prossimo: cosi' i pezzi liberi formano una catena.
+//
+// A Init() si danno la grandezza dei pezzi, senza quei 4 byte, e quanti prepararne. Per
+// cambiarli bisogna distruggere tutto e ricominciare. La memoria usata e' N * (S + 4), piu' pochi
+// byte per la classe, con N pezzi grandi S.
+//
+// Alloc() prende il primo pezzo della catena. Se sono finiti prepara altri N pezzi: di solito e'
+// velocissima, ma in quel caso costa, quindi conviene scegliere bene il numero di partenza.
+//
+// Free() rimette il pezzo in testa alla catena, pronto per essere riusato.
 //--------------------------------------------------------------------------------------------------
 
 #include "../../SharedDefines.h"
 
 class MemoryPool
 {
-    unsigned char** m_ppRawMemoryArray;  // an array of memory blocks, each split up into chunks and connected
-    unsigned char* m_pHead;  // the front of the memory chunk linked list
-    unsigned int m_chunkSize, m_numChunks;  // the size of each chunk and number of chunks per array, respectively
-    unsigned int m_memArraySize;  // the number elements in the memory array
-    bool m_toAllowResize;  // true if we resize the memory pool when it fills up
+    unsigned char** m_ppRawMemoryArray;  // blocchi di memoria, ognuno diviso in pezzi collegati
+    unsigned char* m_pHead;  // primo pezzo della catena
+    unsigned int m_chunkSize, m_numChunks;  // grandezza di ogni pezzo e quanti ce ne sono in un blocco
+    unsigned int m_memArraySize;  // quanti blocchi ci sono
+    bool m_toAllowResize;  // vero se quando si riempie puo' crescere
 
-    // tracking variables we only care about for debug
+    // conti che servono solo per le prove
 #ifdef _DEBUG
     std::string m_debugName;
     unsigned long m_allocPeak, m_numAllocs;
 #endif
 
 public:
-    // construction
+    // creazione
     MemoryPool(void);
     ~MemoryPool(void);
     bool Init(unsigned int chunkSize, unsigned int numChunks);
     void Destroy(void);
 
-    // allocation functions
+    // prendere e lasciare memoria
     void* Alloc(void);
     void Free(void* pMem);
     unsigned int GetChunkSize(void) const { return m_chunkSize; }
 
-    // settings
+    // impostazioni
     void SetAllowResize(bool toAllowResize) { m_toAllowResize = toAllowResize; }
 
-    // debug functions
+    // funzioni per le prove
 #ifdef _DEBUG
     void SetDebugName(const char* debugName) { m_debugName = debugName; }
     std::string GetDebugName(void) const { return m_debugName; }
@@ -87,18 +77,18 @@ public:
 #endif
 
 private:
-    // resets internal vars
+    // azzera i dati interni
     void Reset(void);
 
-    // internal memory allocation helpers
+    // aiuti per prendere la memoria
     bool GrowMemoryArray(void);
     unsigned char* AllocateNewMemoryBlock(void);
 
-    // internal linked list management
+    // gestione della catena
     unsigned char* GetNext(unsigned char* pBlock);
     void SetNext(unsigned char* pBlockToChange, unsigned char* pNewNext);
 
-    // don't allow copy constructor
+    // non si puo' copiare
     MemoryPool(const MemoryPool& memPool) {}
 };
 

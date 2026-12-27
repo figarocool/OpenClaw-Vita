@@ -4,14 +4,14 @@
 #include "../TouchEvents.h"
 
 enum class RecognizerState {
-    DoNothing,   // Recognizer does not track this finger. Do not call VOnFinger* and VGetState for this finger anymore
-    Recognizing, // Recognizer tracks this finger. Wait other inputs, Touch manager calls another recognizers
+    DoNothing,   // Non segue questo dito: non chiamare piu' VOnFinger* e VGetState per lui
+    Recognizing, // Segue questo dito e aspetta altri movimenti; intanto si chiamano anche gli altri riconoscitori
 
-    EventReady, // Event is ready. Touch manager may call VGetEvent() if there is no another recognizers with high zIndex
-    Hold, // All available events were fired. Wait other inputs. Detach another recognizers
+    EventReady, // L'evento e' pronto: si puo' chiamare VGetEvent() se nessuno ha uno zIndex piu' alto
+    Hold, // Ha mandato tutti gli eventi e aspetta altri movimenti. Gli altri si staccano
 
-    Failed, // Recognizer does not track this finger anymore. Do not call VOnFinger* and VGetState for this finger anymore
-    Done // Event is end. Detach this finger
+    Failed, // Non segue piu' questo dito: non chiamare piu' VOnFinger* e VGetState per lui
+    Done // L'evento e' finito: stacca questo dito
 };
 
 struct Rect {
@@ -30,7 +30,7 @@ private:
 protected:
     Rect frame;
 
-    // This group of methods should collect information about touches and change VGetState result
+    // Queste funzioni raccolgono i dati dei tocchi e cambiano la risposta di VGetState
     virtual RecognizerState VOnFingerDown(const SDL_TouchFingerEvent &evt) = 0;
     virtual RecognizerState VOnFingerMotion(const SDL_TouchFingerEvent &evt) = 0;
     virtual RecognizerState VOnFingerUp(const SDL_TouchFingerEvent &evt) = 0;
@@ -57,16 +57,16 @@ public:
         frame = rect;
     }
 
-    // Call before VGetState method
+    // Da chiamare prima di VGetState
     virtual void VOnUpdate() {}
 
-    // Call only if VGetState returns EventReady.
-    // Recognizer must store events until VGetEvent or VFingerDetached calls.
+    // Da chiamare solo se VGetState risponde EventReady.
+    // Gli eventi vanno tenuti fino a VGetEvent o VFingerDetached.
     virtual Touch_Event VGetEvent(SDL_FingerID finger) = 0;
 
     virtual RecognizerState VGetState(SDL_FingerID finger) = 0;
 
-    // Forget this finger and erase all data/events about it.
+    // Dimentica questo dito e tutti i suoi dati.
     virtual void VFingerDetached(SDL_FingerID finger) = 0;
 
     RecognizerState OnFingerDown(const SDL_TouchFingerEvent &evt);

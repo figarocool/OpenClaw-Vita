@@ -11,7 +11,7 @@
 #include "../Resource/ResourceMgr.h"
 #include "../Graphics2D/Image.h"
 
-// Resource loaders
+// Chi carica i vari tipi di file
 #include "../Resource/Loaders/DefaultLoader.h"
 #include "../Resource/Loaders/XmlLoader.h"
 #include "../Resource/Loaders/WwdLoader.h"
@@ -123,7 +123,7 @@ bool BaseGameApp::Initialize(int argc, char** argv)
     RegisterEngineEvents();
     VRegisterGameEvents();
 
-    // Initialization sequence
+    // Avvio, un passo alla volta
     if (!InitializeEventMgr()) return false;
     if (!InitializeDisplay(m_GameOptions)) return false;
     if (!InitializeAudio(m_GameOptions)) return false;
@@ -201,7 +201,7 @@ void BaseGameApp::Terminate()
 {
     LOG("Terminating...");
 
-    // Has to be done before audio and window are destroyed since current state is taken from them
+    // Va fatto prima di chiudere audio e finestra, perche' legge da li' le scelte
     SaveGameOptions();
 
     RemoveAllDelegates();
@@ -258,30 +258,30 @@ bool BaseGameApp::VPerformStartupTests()
 {
     bool bTestsOk = true;
 
-    // Base SDL video, audio and events
+    // SDL: video, audio ed eventi
     STARTUP_TEST(SDL_WasInit(SDL_INIT_VIDEO), "SDL Video subsystem is unitialized");
     STARTUP_TEST(SDL_WasInit(SDL_INIT_AUDIO), "SDL Audio subsystem is unitialized");
     STARTUP_TEST(SDL_WasInit(SDL_INIT_EVENTS), "SDL Event subsystem is unitialized");
     STARTUP_TEST(m_pWindow != NULL, "SDL Window is NULL");
     STARTUP_TEST(m_pRenderer != NULL, "SDL Renderer is NULL");
     
-    // Game logic
+    // Regole del gioco
     STARTUP_TEST(m_pGame != NULL, "Game Logic is NULL");
 
-    // Game view
+    // Vista del giocatore
     STARTUP_TEST(GetHumanView() != NULL, "Human View is NULL");
 
-    // Event manager
+    // Gestore degli eventi
     STARTUP_TEST(IEventMgr::Get() != NULL, "Event manager is unitialized");
 
-    // Audio manager
+    // Gestore dell'audio
     STARTUP_TEST(m_pAudio != NULL, "Audio manager is unitialized");
 
-    // Resources
+    // Risorse
     STARTUP_TEST(m_pResourceMgr->VHasResourceCache(ORIGINAL_RESOURCE), std::string(ORIGINAL_RESOURCE) + " is not part of ResourceMgr");
     STARTUP_TEST(m_pResourceMgr->VHasResourceCache(CUSTOM_RESOURCE), std::string(CUSTOM_RESOURCE) + " is not part of ResourceMgr");
 
-    // Files located in my custom ASSETS.ZIP
+    // File che stanno nel nostro ASSETS.ZIP
     STARTUP_TEST_FILE_PRESENCE_IN_RESCACHE(
         "/ACTOR_PROTOTYPES/LEVEL1/LEVEL1_SOLDIER.XML", 
         CUSTOM_RESOURCE, 
@@ -314,8 +314,8 @@ void BaseGameApp::StepLoop() {
         }
         lastTime = now;
 
-        // This occurs when recovering program from background or after load
-        // We want to ignore these situations
+        // Succede quando il programma torna in primo piano o dopo un caricamento:
+        // questi casi non contano
         if (elapsedTime > 1000)
         {
             consecutiveLagSpikes++;
@@ -371,7 +371,7 @@ void BaseGameApp::StepLoop() {
             SpeedLog::Get().SetPlace(m_DebugOptions.skipMenuToLevel, position.x, position.y, bInWall);
         }
 
-        // Handle all input events
+        // Tastiera, mouse e joypad
         {
             SpeedLog::Timer timer(SpeedLog::Part_Events);
             while (SDL_PollEvent(&event))
@@ -380,7 +380,7 @@ void BaseGameApp::StepLoop() {
             }
         }
 
-        // Handle all touch events
+        // Tocchi sullo schermo
         if (m_pTouchManager) {
             m_pTouchManager->Update();
             while (m_pTouchManager->PollEvent(&touchEvent)) {
@@ -390,25 +390,21 @@ void BaseGameApp::StepLoop() {
 
         if (m_pGame)
         {
-            // Update game
+            // Aggiorna il gioco
             {
                 //PROFILE_CPU("ONLY GAME UPDATE");
                 SpeedLog::Timer timer(SpeedLog::Part_Logic);
-                IEventMgr::Get()->VUpdate(20); // Allow event queue to process for up to 20 ms
+                IEventMgr::Get()->VUpdate(20); // Al massimo 20 ms per gli eventi in coda
                 m_pGame->VOnUpdate(elapsedTime);
             }
 
-            // --start-pos: move Claw once, on the first frame he exists.
+            // --start-pos: sposta Claw una volta sola, nel primo fotogramma in cui c'e'.
             //
-            // EventData_Teleport_Actor is the existing path and does all three
-            // halves of the job -- ClawGameLogic::TeleportActorDelegate sets
-            // the Box2D transform, sets the PositionComponent, and fires
-            // EventData_Move_Actor so the camera follows. Doing any of those by
-            // hand would leave one of the others behind.
+            // Passa da EventData_Teleport_Actor, che sposta insieme corpo, posizione e inquadratura:
+            // facendolo a mano se ne dimenticherebbe uno.
             //
-            // The flag is cleared rather than tracked separately, so this is a
-            // one-shot: Claw is placed and then behaves normally, including
-            // falling to whatever ground is under the destination.
+            // Poi l'opzione si spegne e Claw si comporta come sempre, anche cadendo
+            // sul terreno che trova sotto.
             if (m_DebugOptions.bHasStartPos)
             {
                 StrongActorPtr pClaw = m_pGame->GetClawActor();
@@ -422,7 +418,7 @@ void BaseGameApp::StepLoop() {
                 }
             }
 
-            // Render game
+            // Disegna il gioco
             for (auto &pGameView : m_pGame->m_GameViews)
             {
                 //PROFILE_CPU("ONLY RENDER");
@@ -442,10 +438,8 @@ void BaseGameApp::StepLoop() {
                     auto pAnim = MakeStrongPtr(pClaw->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
                     if (pPos && pPhys)
                     {
-                        // vx/vy are the body's real velocity. m_CurrentSpeed is the
-                        // controller's movement intent, whose x is only read for its
-                        // sign (PhysicsComponent picks +-runSpeed from it), so it is
-                        // reported separately rather than passed off as a velocity.
+                        // vx e vy sono la velocita' vera del corpo. m_CurrentSpeed dice solo dove si vuole
+                        // andare (di x conta il segno), quindi e' scritta a parte.
                         Point velocity = pPhys->GetVelocity();
                         Point intent = pPhys->GetCurrentSpeed();
 
@@ -477,7 +471,7 @@ void BaseGameApp::StepLoop() {
             }
         }
 
-        // Artificially decrease fps. Configurable from console
+        // Rallenta apposta il gioco. Si regola dalla console
         Util::Sleep(m_DebugOptions.cpuDelayMs);
     }
 }
@@ -633,18 +627,18 @@ void BaseGameApp::ReportObjects()
 }
 
 //=====================================================================================================================
-// BaseGameApp::Run - Main game loop
+// BaseGameApp::Run - Ciclo principale del gioco
 //
-//    Handle events -> update game -> render views
+//    Eventi -> aggiornamento -> disegno
 //=====================================================================================================================
 
 int32 BaseGameApp::Run()
 {
-    // Some systems (like web browsers) does not support infinite loops.
-    // We need to return control after each loop steps.
+    // I browser non accettano un ciclo infinito:
+    // dopo ogni giro bisogna restituire il controllo.
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop_arg(Loop, this, 0, 1);
-    // Loop must call emscripten_cancel_main_loop() to exit
+    // Per uscire il ciclo deve chiamare emscripten_cancel_main_loop()
 #else
     while (m_IsRunning) {
         Loop(this);
@@ -711,8 +705,8 @@ static SDL_Keycode GamepadButtonToKey(int button, bool bPlaying)
     }
 }
 
-// Push a synthetic key so it flows through the normal SDL_KEYDOWN / SDL_KEYUP
-// path below and reaches every view exactly as a real keypress would.
+// Crea un tasto finto, cosi' passa dalla solita strada SDL_KEYDOWN / SDL_KEYUP
+// e arriva dappertutto come se fosse stato premuto davvero.
 static void PushSyntheticKey(SDL_Keycode key, bool pressed)
 {
     if (key == SDLK_UNKNOWN)
@@ -776,8 +770,8 @@ void BaseGameApp::OnPadAxis(Sint16 value, int negButton, int posButton, bool& ne
 
 void BaseGameApp::OnEvent(SDL_Event& event)
 {
-    // Stick state has to persist between events; SDL only reports an axis when
-    // it moves, so the held flags cannot be recomputed from a single event.
+    // Lo stato della levetta va ricordato: SDL avvisa solo quando si muove,
+    // quindi da un solo evento non si sa che cosa e' premuto.
     static bool s_LeftHeld = false;
     static bool s_RightHeld = false;
     static bool s_UpHeld = false;
@@ -824,7 +818,7 @@ void BaseGameApp::OnEvent(SDL_Event& event)
 
         case SDL_CONTROLLERAXISMOTION:
         {
-            // SDL's Y axis is negative upwards, hence UP as the "negative" key.
+            // In SDL la Y verso l'alto e' negativa, percio' SU e' il tasto "negativo".
             if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTX)
             {
                 OnPadAxis(event.caxis.value, SDL_CONTROLLER_BUTTON_DPAD_LEFT, SDL_CONTROLLER_BUTTON_DPAD_RIGHT, s_LeftHeld, s_RightHeld);
@@ -962,7 +956,7 @@ void BaseGameApp::OnDisplayChange(int newWidth, int newHeight)
     LOG("Display changed. New Width-Height: " + ToStr(newWidth) + "-" + ToStr(newHeight));
 }
 
-// Mouse events come in window coordinates, game expects coordinates within the rendered frame
+// Il mouse arriva in coordinate della finestra, il gioco vuole quelle del suo quadro
 void BaseGameApp::MapWindowPointToFrame(Sint32* pX, Sint32* pY)
 {
     if (m_pFrameTexture == NULL)
@@ -1114,7 +1108,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     }
 
     //-------------------------------------------------------------------------
-    // Display
+    // Schermo
     //-------------------------------------------------------------------------
     TiXmlElement* displayElem = configRoot->FirstChildElement("Display");
     if (displayElem)
@@ -1216,7 +1210,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     }
 
     //-------------------------------------------------------------------------
-    // Assets
+    // Dati del gioco
     //-------------------------------------------------------------------------
     TiXmlElement* assetsElem = configRoot->FirstChildElement("Assets");
     if (assetsElem)
@@ -1244,7 +1238,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
 #endif
 
     //-------------------------------------------------------------------------
-    // Movies
+    // Filmati
     //-------------------------------------------------------------------------
     TiXmlElement* moviesElem = configRoot->FirstChildElement("Movies");
     if (moviesElem)
@@ -1258,7 +1252,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     }
 
     //-------------------------------------------------------------------------
-    // Font
+    // Carattere
     //-------------------------------------------------------------------------
     TiXmlElement* fontRootElem = configRoot->FirstChildElement("Font");
     if (fontRootElem)
@@ -1334,7 +1328,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
         return false;
     }
     //-------------------------------------------------------------------------
-    // Global options
+    // Opzioni generali
     //-------------------------------------------------------------------------
     if (TiXmlElement* pGlobalOptionsRootElem = configRoot->FirstChildElement("GlobalOptions"))
     {
@@ -1403,7 +1397,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     }
 
     //-------------------------------------------------------------------------
-    // Control options
+    // Opzioni dei comandi
     //-------------------------------------------------------------------------
     if (TiXmlElement* pControlOptionsRootElem = configRoot->FirstChildElement("ControlOptions"))
     {
@@ -1448,7 +1442,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
     }
 
     //-------------------------------------------------------------------------
-    // Debug options
+    // Opzioni per le prove
     //-------------------------------------------------------------------------
     if (TiXmlElement* pDebugOptionsRootElem = configRoot->FirstChildElement("DebugOptions"))
     {
@@ -1492,8 +1486,8 @@ static TiXmlElement* GetOrCreateXmlChildElement(TiXmlElement* pParentElem, const
     return pElem;
 }
 
-// Only options which can be changed from within the game are written back,
-// the rest of the config file (including comments) is kept as it is
+// Si riscrivono solo le opzioni che si cambiano dal gioco:
+// il resto del file, commenti compresi, rimane com'e'
 void BaseGameApp::SaveGameOptions()
 {
     // Si salva nello stesso file da cui le opzioni sono state lette
@@ -1521,7 +1515,7 @@ void BaseGameApp::SaveGameOptions()
         }
     }
 
-    // Keep whitespace inside values (e.g. console prompt) as it is in the file
+    // Lascia gli spazi dentro ai valori, per esempio nella scritta della console
     TiXmlDocument xmlConfig;
     const bool wasWhiteSpaceCondensed = TiXmlBase::IsWhiteSpaceCondensed();
     TiXmlBase::SetCondenseWhiteSpace(false);
@@ -1575,7 +1569,7 @@ void BaseGameApp::SaveGameOptions()
         }
     }
 
-    // Same indentation as the shipped config file so that only changed values differ
+    // Stessi rientri del file fornito, cosi' cambiano solo i valori
     TiXmlPrinter printer;
     printer.SetIndent("  ");
     xmlConfig.Accept(&printer);
@@ -1598,8 +1592,8 @@ void BaseGameApp::SetFullscreen(bool isFullscreen)
         return;
     }
 
-    // Game is rendered into a fixed size frame which is letterboxed into the window,
-    // so switching between windowed and desktop fullscreen needs no further changes
+    // Il gioco e' disegnato in un quadro fisso messo al centro della finestra,
+    // quindi passare a schermo intero non richiede altro
     if (SDL_SetWindowFullscreen(m_pWindow, isFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) != 0)
     {
         LOG_ERROR("Failed to change fullscreen mode: " + std::string(SDL_GetError()));
@@ -1617,12 +1611,12 @@ bool BaseGameApp::IsFullscreen() const
         return false;
     }
 
-    // SDL_WINDOW_FULLSCREEN_DESKTOP contains SDL_WINDOW_FULLSCREEN bit
+    // SDL_WINDOW_FULLSCREEN_DESKTOP contiene anche SDL_WINDOW_FULLSCREEN
     return (SDL_GetWindowFlags(m_pWindow) & SDL_WINDOW_FULLSCREEN) != 0;
 }
 
 //=====================================================================================================================
-// Private implementations
+// Funzioni interne
 //=====================================================================================================================
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -1655,7 +1649,7 @@ void BaseGameApp::RegisterEngineEvents()
 //---------------------------------------------------------------------------------------------------------------------
 // BaseGameApp::InitializeDisplay
 //
-// Initializes SDL2 main game window and creates SDL2 renderer
+// Crea la finestra del gioco e chi ci disegna dentro
 //---------------------------------------------------------------------------------------------------------------------
 bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 {
@@ -1753,8 +1747,8 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     }
 
 #if !defined(__EMSCRIPTEN__) && !defined(ANDROID)
-    // Game is laid out for configured window size, so it is rendered into a frame of that size
-    // which is then scaled into the (resizable) window - see Util::RenderPresent
+    // Il gioco e' pensato per la grandezza scelta nella configurazione: si disegna in un quadro
+    // di quella misura, poi ingrandito nella finestra - vedi Util::RenderPresent
     if (CreateFrameTextures())
     {
         SDL_SetWindowMinimumSize(m_pWindow, 320, 240);
@@ -1771,7 +1765,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 //---------------------------------------------------------------------------------------------------------------------
 // BaseGameApp::InitializeAudio
 //
-// Initializes SDL Mixer as audio device
+// Avvia SDL Mixer
 //---------------------------------------------------------------------------------------------------------------------
 bool BaseGameApp::InitializeAudio(GameOptions& gameOptions)
 {
@@ -1792,7 +1786,7 @@ bool BaseGameApp::InitializeAudio(GameOptions& gameOptions)
 //---------------------------------------------------------------------------------------------------------------------
 // BaseGameApp::InitializeResources
 //
-// Register CLAW.REZ resource file as resource cache for assets the game is going to use
+// Apre CLAW.REZ, da cui arrivano grafica, suoni e livelli
 //---------------------------------------------------------------------------------------------------------------------
 bool BaseGameApp::InitializeResources(GameOptions& gameOptions)
 {
@@ -1879,8 +1873,8 @@ bool BaseGameApp::InitializeFont(GameOptions& gameOptions)
 //---------------------------------------------------------------------------------------------------------------------
 bool BaseGameApp::InitializeLocalization(GameOptions& gameOptions)
 {
-    // Localized releases replace the menu captions in CLAW.REZ, so e.g. underlined menu hotkeys
-    // differ. The release is recognized by its credits, which name the localized title.
+    // Le edizioni tradotte hanno altre scritte nei menu, quindi cambiano per esempio i tasti
+    // sottolineati. L'edizione si riconosce dai crediti, dove c'e' il titolo tradotto.
     m_GameDataLanguage = "en";
 
     Resource creditsResource("/STATES/CREDITS/CREDITS.TXT");
@@ -1912,7 +1906,7 @@ bool BaseGameApp::CreateFrameTextures()
     const int height = (int)m_WindowSize.y;
     const int otherWidth = GetFrameWidth(height, (int)m_WindowSize.x == GetFrameWidth(height, false));
 
-    // Scale quality hint applies to textures created after it is set
+    // Vale per le immagini create da qui in poi
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
     m_pFrameTexture = SDL_CreateTexture(m_pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
         (int)m_WindowSize.x, height);
@@ -1994,15 +1988,14 @@ bool BaseGameApp::InitializeTouchManager(GameOptions& gameOptions)
 
 //---------------------------------------------------------------------------------------------------------------------
 // BaseGameApp::ReadActorXmlPrototypes
-// 
-//     Reads XML documents containing various actor prototypes which are then used to instantiate
-//     concrete actors
+//
+//     Legge i modelli XML da cui nascono gli attori
 //---------------------------------------------------------------------------------------------------------------------
 bool BaseGameApp::ReadActorXmlPrototypes(GameOptions& gameOptions)
 {
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, ">>>>> Loading actor prototypes...");
 
-    // In case of reload
+    // Se si ricarica
     ClearPrototypeCopies();
     if (!m_ActorXmlPrototypeMap.empty())
     {
@@ -2025,7 +2018,7 @@ bool BaseGameApp::ReadActorXmlPrototypes(GameOptions& gameOptions)
             //LOG(protoFile + ": " + protoName);
             ActorPrototype actorProto = StringToEnum_ActorPrototype(protoName);
 
-            // Create our own pointer
+            // Ne fa una copia propria
             TiXmlNode* pDuplicateNode = pActorProtoElem->Clone();
             assert(pDuplicateNode);
             TiXmlElement* pActorProtoElemDuplicate = pDuplicateNode->ToElement();
@@ -2045,7 +2038,7 @@ bool BaseGameApp::ReadActorXmlPrototypes(GameOptions& gameOptions)
 
     bool loadedAllRequired = true;
 
-    // When I provide specific purpose API, I should be very dilligent
+    // Ricordarsi di essere precisi, visto che la funzione ha uno scopo preciso
     for (int actorPrototypeIdx = ActorPrototype_Start + 1;
         actorPrototypeIdx < ActorPrototype_Max;
         actorPrototypeIdx++)
@@ -2076,7 +2069,7 @@ bool BaseGameApp::ReadLevelMetadata(GameOptions& gameOptions)
 {
     static const std::string LEVEL_METADATA_ARCHIVE_FOLDER = "/LEVEL_METADATA";
 
-    // In case of reload
+    // Se si ricarica
     if (!m_LevelMetadataMap.empty())
     {
         LOG_TRACE("Detected reload of level metadata !");
@@ -2305,24 +2298,24 @@ public:
 
         if (TiXmlElement* pParentElemToBeModified = GetTiXmlElementFromPath(m_pParentRootElem, elemPath))
         {
-            // Check for attributes and text to be changed
+            // Cerca attributi e testi da cambiare
             UpdateTiXmlElementAttributes(pParentElemToBeModified, &elem);
             UpdateTiXmlElementText(pParentElemToBeModified, &elem);
         }
         else
         {
-            // Parent does not contain this element, so add it with all its descendants
+            // Il genitore non ha questo elemento: lo aggiunge con tutto il contenuto
 
-            // First get parented node to which we will add the new one
+            // Prima trova il nodo a cui attaccare quello nuovo
             elemPath = elemPath.substr(0, elemPath.find_last_of("."));
             TiXmlElement* pParentElemToWhichAdd = GetTiXmlElementFromPath(m_pParentRootElem, elemPath);
             assert(pParentElemToWhichAdd != NULL);
 
-            // Clone and add
+            // Lo copia e lo aggiunge
             TiXmlElement* pChildElemCopy = elem.Clone()->ToElement();
             pParentElemToWhichAdd->LinkEndChild(pChildElemCopy);
 
-            // We just added the whole subtree
+            // Appena aggiunto tutto il ramo
             return false;
         }
 
@@ -2383,7 +2376,7 @@ private:
     TiXmlElement* m_pParentRootElem;
 };
 
-// Remark: Caller is getting a NEW copy of the prototype -> caller is responsible for freeing this copy !
+// Attenzione: restituisce una copia NUOVA del modello, che va liberata da chi l'ha chiesta
 // Unire un nemico alla scheda di base durava 1.6 millesimi sulla Vita, e tre granchi escono insieme dalla tana:
 // l'unione da' sempre lo stesso risultato, si fa una volta e poi si copia
 TiXmlElement* BaseGameApp::GetActorPrototypeElem(ActorPrototype proto)
@@ -2446,19 +2439,18 @@ TiXmlElement* BaseGameApp::MergeActorPrototype(ActorPrototype proto)
     TiXmlElement* pRootElem = pCopy;
     assert(pRootElem != NULL);
 
-    // If this is derived XML, load its parent and apply its changes
+    // Se l'XML deriva da un altro, carica quello e ci mette le proprie modifiche
     if (pRootElem->Attribute("Parent") != NULL)
     {
         ActorPrototype parentProto = StringToEnum_ActorPrototype(pRootElem->Attribute("Parent"));
         TiXmlElement* pParentRootElem = GetActorPrototypeElem(parentProto);
         assert(pParentRootElem != NULL);
 
-        // Merge changes from child to parent (child contains only delta changes)
-        // IE. Child applies changes to Parent
-        // * New attributes are added
-        // * Existing attributes are overwritten
-        // * New nodes are added
-        // * Existing node text is overwritten
+        // Unisce le modifiche del figlio al genitore (il figlio ha solo le differenze)
+        // * gli attributi nuovi si aggiungono
+        // * quelli che ci sono gia' si sostituiscono
+        // * i nodi nuovi si aggiungono
+        // * i testi che ci sono gia' si sostituiscono
         TiXmlMergeVisitor mergeVisitor(pParentRootElem);
         pRootElem->Accept(&mergeVisitor);
 
@@ -2473,7 +2465,7 @@ TiXmlElement* BaseGameApp::MergeActorPrototype(ActorPrototype proto)
 }
 
 //=====================================================================================================================
-// Events
+// Eventi
 //=====================================================================================================================
 
 
@@ -2496,7 +2488,7 @@ void BaseGameApp::QuitGameDelegate(IEventDataPtr pEventData)
 }
 
 //=====================================================================================================================
-// XML config management
+// Lettura e scrittura della configurazione
 //=====================================================================================================================
 
 TiXmlElement* CreateDefaultDisplayConfig()
@@ -2553,7 +2545,7 @@ TiXmlElement* CreateDefaultConsoleConfig()
 {
 TiXmlElement* pConsoleConfig = new TiXmlElement("Console");
 
-    // Assume that the default constructor has default values set
+    // I valori di partenza li mette il costruttore
     ConsoleConfig defaultConfig;
 
     XML_ADD_TEXT_ELEMENT("BackgroundImagePath",
@@ -2593,7 +2585,7 @@ TiXmlDocument BaseGameApp::CreateAndReturnDefaultConfig(const char* inConfigFile
 {
     TiXmlDocument xmlConfig;
 
-    //----- [Configuration]
+    //----- [Configurazione]
     TiXmlElement* root = new TiXmlElement("Configuration");
     xmlConfig.LinkEndChild(root);
 

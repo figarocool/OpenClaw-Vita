@@ -18,14 +18,14 @@ WapPal* WAP_PalLoadFromData(char* data, size_t size)
 
     InputStream palFileStream(data, size);
 
-    // Read whole palette, there is no header
+    // Legge tutti i colori: non c'e' intestazione
     for (i = 0; i < WAP_PALETTE_SIZE_BYTES / 3; i++)
     {
         palFileStream.read(wapPal->colors[i].r,
             wapPal->colors[i].g,
             wapPal->colors[i].b);
 
-        // First pixel in palette is transparent
+        // Il primo colore e' trasparente
         if (i == 0)
         {
             wapPal->colors[i].a = 1;
@@ -47,7 +47,7 @@ WapPal* WAP_PalLoadFromFile(const char* palFilePath)
         return NULL;
     }
 
-    // Read whole file
+    // Legge tutto il file
     std::vector<char> palFileContents((std::istreambuf_iterator<char>(palFileStream)), std::istreambuf_iterator<char>());
     if (!palFileStream.good())
     {
@@ -59,7 +59,7 @@ WapPal* WAP_PalLoadFromFile(const char* palFilePath)
 
 WapPal* WAP_PalLoadFromRezFile(RezFile* rezFile)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if (rezFile == NULL)
     {
         return NULL;
@@ -76,7 +76,7 @@ WapPal* WAP_PalLoadFromRezFile(RezFile* rezFile)
 
 WapPal* WAP_PalLoadFromRezArchive(RezArchive* rezArchive, const char* palRezPath)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if ((rezArchive == NULL) || (palRezPath == NULL))
     {
         return NULL;

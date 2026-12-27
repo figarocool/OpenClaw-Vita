@@ -12,20 +12,17 @@
 #include <SDL2/SDL_ttf.h>
 
 //=============================================================================
-// List of exposed HUD elements from scene:
+// Numeri e simboli sullo schermo:
 //
-// INGAME: 
+// DURANTE IL GIOCO:
 //
-// "score"     - treasure chest in upper left corner
-// "stopwatch" - stopwatch under treasure chest in upper left corner - not visible by default
-// "health"    - pumping heart in upper right corner
-// "pistol"    - ammo  
-// "magic"     - ammo
-// "dynamite"  - ammo
-// "lives"     - claw's head under ammo in upper right corner
-//
-// IN MAIN MENU:
-// ??
+// "score"     - forziere in alto a sinistra
+// "stopwatch" - cronometro sotto il forziere, di solito nascosto
+// "health"    - cuore che batte in alto a destra
+// "pistol"    - munizioni
+// "magic"     - munizioni
+// "dynamite"  - munizioni
+// "lives"     - testa di Claw sotto le munizioni, in alto a destra
 //=============================================================================
 
 ScreenElementHUD::ScreenElementHUD()
@@ -105,7 +102,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
     if (IsElementVisible("score"))
     {
-        // Render score numbers
+        // Punti
         for (int i = 0; i < SCORE_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 30 + i * 11, top + 2, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
@@ -115,7 +112,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
     if (IsElementVisible("health"))
     {
-        // Render health numbers
+        // Salute
         for (int i = 0; i < HEALTH_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 
@@ -129,7 +126,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
     if (IsElementVisible("pistol") || IsElementVisible("dynamite") || IsElementVisible("magic"))
     {
-        // Render ammo numbers
+        // Munizioni
         for (int i = 0; i < AMMO_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 
@@ -143,7 +140,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
     if (IsElementVisible("lives"))
     {
-        // Render lives numbers
+        // Vite
         for (int i = 0; i < LIVES_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 
@@ -157,7 +154,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
     if (IsElementVisible("stopwatch"))
     {
-        // Render stopwatch numbers
+        // Cronometro
         for (int i = 0; i < STOPWATCH_NUMBERS_COUNT; i++)
         {
             SDL_Rect renderRect = { 30 + i * 11, top + 36, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };

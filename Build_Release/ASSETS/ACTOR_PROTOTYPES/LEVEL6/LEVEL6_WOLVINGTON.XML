@@ -33,8 +33,8 @@
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.700000</PatrolSpeed>
-        <LeftPatrolBorder>0</LeftPatrolBorder> <!-- DEFINED IN CODE -->
-        <RightPatrolBorder>0</RightPatrolBorder> <!-- DEFINED IN CODE -->
+        <LeftPatrolBorder>0</LeftPatrolBorder> <!-- LO DECIDE IL CODICE -->
+        <RightPatrolBorder>0</RightPatrolBorder> <!-- LO DECIDE IL CODICE -->
         <RetainDirection>false</RetainDirection>
         <WalkAction>
             <Animation>fastadvance</Animation>

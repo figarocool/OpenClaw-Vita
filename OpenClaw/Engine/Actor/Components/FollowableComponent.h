@@ -34,12 +34,12 @@ public:
     void Deactivate();
 
 private:
-    // XML Data members
+    // Dati letti dall'XML
     Point m_Offset;
     std::string m_ImageSet;
     std::string m_AnimationPath;
 
-    // Internal members
+    // Dati interni
     PositionComponent* m_pPositionComponent;
 
     PositionComponent* m_pTargetPositionComponent;

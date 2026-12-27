@@ -67,7 +67,7 @@ void CommandHandler::HandleCommand(const char* command, void* userdata)
     std::transform(commandStr.begin(), commandStr.end(), commandStr.begin(), ::tolower);
     bool wasCommandExecuted = false;
 
-    // Ignore comments
+    // Salta i commenti
     if (commandStr.length() > 0 && commandStr[0] == '#')
     {
         return;

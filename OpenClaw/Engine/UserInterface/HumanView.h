@@ -24,7 +24,7 @@ public:
     HumanView(SDL_Renderer* renderer);
     virtual ~HumanView();
 
-    // Interface
+    // Funzioni pubbliche
     virtual void VOnRender(uint32 msDiff);
     virtual void VOnLostDevice();
     virtual GameViewType VGetType() { return GameView_Human; }
@@ -34,7 +34,7 @@ public:
     virtual bool VOnEvent(SDL_Event& evt);
     virtual void VOnUpdate(uint32 msDiff);
 
-    // Virtual methods to control layering of interface elements
+    // Ordine degli elementi sullo schermo
     virtual void VPushElement(shared_ptr<IScreenElement> element);
     virtual void VRemoveElement(shared_ptr<IScreenElement> element);
 
@@ -63,7 +63,7 @@ public:
 protected:
     virtual bool VLoadGameDelegate(TiXmlElement* pLevelXmlElem, LevelData* pLevelData) { VPushElement(m_pScene); return true; }
 
-    // Delegates
+    // Risposte agli eventi
     void NewHUDElementDelegate(IEventDataPtr pEventData);
     void ScoreUpdatedDelegate(IEventDataPtr pEventData);
     void LivesUpdatedDelegate(IEventDataPtr pEventData);
@@ -122,7 +122,7 @@ protected:
 
     std::string m_CurrentLevelMusic;
 
-    // Short message shown on top of everything, see ShowMessageDelegate
+    // Breve messaggio sopra a tutto, vedi ShowMessageDelegate
     CheatCodes m_CheatCodes;
     SDL_Texture* m_pMessageTexture;
     int m_MessageTimeLeftMs;
@@ -132,14 +132,11 @@ private:
     void RemoveAllDelegates();
 };
 
-// TODO: Make generic way of making new special effects
-// Should be constructed from 1 parameter - struct SpecialEffectDef
-// This should contain all informations about transitions (could be like 20 transitions) -
-// - struct SpecialEffectTransitionDef or struct SfxTransitionDef - duration, what to do in this
-// transition etc.
+// TODO: rendere generale la creazione degli effetti.
+// Basterebbe una struttura SpecialEffectDef con l'elenco dei passaggi,
+// e per ognuno la durata e che cosa succede.
 //
-// Right now I am only interested in death and teleport special effects so this is fine albeit
-// unflexible
+// Per ora servono solo la morte e il teletrasporto, quindi va bene cosi'
 
 class SpecialEffectProcess : public Process
 {

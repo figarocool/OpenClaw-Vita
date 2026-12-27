@@ -94,7 +94,7 @@ private:
     bool m_PauseOnStart;
     bool m_PauseOnEnd;
 
-    // Animation events
+    // Eventi dell'animazione
     void OnAnimationFrameFinished(AnimationFrame* frame);
     void OnAnimationFrameStarted(AnimationFrame* frame);
     void OnAnimationFinished();
@@ -106,7 +106,7 @@ private:
     AnimationMap _animationMap;
     std::shared_ptr<Animation> _currentAnimation;
 
-    // TODO: Get rid of this..
+    // TODO: da togliere
     std::vector<std::string> m_SpecialAnimationRequestList;
 
     std::vector<SpecialAnimation> m_SpecialAnimationList;

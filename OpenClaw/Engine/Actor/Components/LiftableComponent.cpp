@@ -46,7 +46,7 @@ LiftableComponent* LiftableComponent::FindLiftable(const Point& position, Direct
             continue;
         }
 
-        // Claw has to face the object, only a small overlap behind him is tolerated
+        // Claw deve guardare l'oggetto: dietro di lui conta solo per poco
         double distanceInFront = liftablePosition.x - position.x;
         if (facingDirection == Direction_Left)
         {

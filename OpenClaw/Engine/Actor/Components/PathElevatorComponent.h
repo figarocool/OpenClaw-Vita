@@ -27,10 +27,10 @@ private:
     // Dove deve stare adesso, contando dall'inizio del livello
     Point GetPathPosition(Point& speedNow);
 
-    // XML data
+    // Dati letti dall'XML
     PathElevatorDef m_Properties;
 
-    // Internal properties
+    // Dati interni
     Point m_LastPosition;
     Point m_CurrentSpeed;
     Point m_InitialPosition;

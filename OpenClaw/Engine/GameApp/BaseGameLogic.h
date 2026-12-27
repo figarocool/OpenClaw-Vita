@@ -14,10 +14,10 @@ class ActorFactory;
 class BaseGameApp;
 class BaseGameLogic : public IGameLogic
 {
-    // This is just to give game app access to game views
+    // Solo per far arrivare il gioco alle sue viste
     friend class BaseGameApp;
 
-    // Command handler should have unlimited access
+    // Chi esegue i comandi puo' toccare tutto
     friend class CommandHandler;
 
 public:
@@ -39,11 +39,11 @@ public:
 
     // BaseGameLogic*/
 
-    // View management
+    // Gestione delle viste
     virtual void VAddView(shared_ptr<IGameView> pView, uint32 actorId = INVALID_ACTOR_ID);
     virtual void VRemoveView(shared_ptr<IGameView> pView);
 
-    // Actor management
+    // Gestione degli attori
     virtual StrongActorPtr VCreateActor(const std::string& xmlActorResource, TiXmlElement* overrides);
     virtual StrongActorPtr VCreateActor(TiXmlElement* pActorRoot, TiXmlElement* overrides);
     virtual void VDestroyActor(const uint32 actorId);
@@ -54,25 +54,25 @@ public:
 
     std::string GetActorXml(uint32 actorId);
 
-    // Level management
+    // Gestione dei livelli
 
-    // Subclasses can't override this function, they have to use VLoadGameDelegate() instead
+    // Le classi derivate non riscrivono questa: devono usare VLoadGameDelegate()
     virtual bool VLoadGame(const char* xmlLevelResource);
     virtual bool VLoadScoreScreen(const char* xmlScoreScreenResource);
     virtual bool VEnterMenu(const char* xmlMenuResource);
     virtual void VSetProxy();
 
-    // Logic update
+    // Aggiornamento del gioco
     virtual void VOnUpdate(uint32 msDiff);
 
-    // Changing game logic state
+    // Cambio di stato del gioco
     virtual void VChangeState(GameState newState);
     const GameState GetGameState() const { return m_GameState; }
 
     // ???
     virtual void VResetLevel();
 
-    // Render diagnostics
+    // Disegni per le prove
     void ToggleRenderDiagnostics() { m_RenderDiagnostics = !m_RenderDiagnostics; }
     virtual void VRenderDiagnostics(SDL_Renderer* pRenderer, shared_ptr<CameraNode> pCamera);
     virtual shared_ptr<IGamePhysics> VGetGamePhysics() { return m_pPhysics; }
@@ -87,9 +87,9 @@ public:
     void UnloadLevel();
     void SetLevelData(shared_ptr<LevelData> pLevelData) { m_pCurrentLevel = pLevelData; }
 
-    /* Level (re)loads requested from event delegates are deferred to the next
-     * VOnUpdate, which runs outside event processing: UnloadLevel may then
-     * drop the previous level safely before the new one is loaded. */
+    /* I caricamenti chiesti da un evento aspettano il prossimo VOnUpdate:
+     * li' UnloadLevel puo' togliere il livello vecchio senza problemi
+     * prima di caricare quello nuovo. */
     void RequestLevelLoad() { m_bLevelLoadPending = true; }
 
     void SetRunning(bool running) { m_bRunning = running; }
@@ -194,7 +194,7 @@ private:
 };
 
 //=====================================================================================================================
-// class LeveData
+// LevelData
 //=====================================================================================================================
 
 struct TileCollisionRectangle
@@ -235,7 +235,7 @@ typedef std::map<int32, TileDescription> TileDescriptionMap;
 typedef std::map<int32, TileCollisionPrototype> TileCollisionPrototypeMap;
 typedef std::map<PickupType, int> PickupMap;
 
-// Class containing level (meta)data
+// Dati del livello
 class LevelData
 {
     friend class BaseGameLogic;
@@ -285,7 +285,7 @@ private:
     TileDescriptionMap m_TileDescriptionMap;
     TileCollisionPrototypeMap m_TileCollisionPrototypeMap;
 
-    // How many times were certain pickups picked up
+    // Quante volte e' stato raccolto ogni oggetto
     PickupMap m_LootedPickupsMap;
     PickupMap m_TotalPickupsMap;
 };

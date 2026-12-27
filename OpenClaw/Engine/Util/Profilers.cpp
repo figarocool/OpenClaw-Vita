@@ -1,7 +1,7 @@
 #include "Profilers.h"
 #include "../SharedDefines.h"
 
-// For memory profiler
+// Per controllare la memoria
 #ifdef _WIN32
 #include <windows.h>
 #include <psapi.h>

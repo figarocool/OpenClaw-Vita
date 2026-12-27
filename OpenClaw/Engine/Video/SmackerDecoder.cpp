@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-// Smacker format description: https://wiki.multimedia.cx/index.php/Smacker
+// Descrizione del formato Smacker: https://wiki.multimedia.cx/index.php/Smacker
 
 static const uint32_t HUFF_NODE = 0x80000000;
 static const int MAX_TREE_DEPTH = 32;
@@ -25,7 +25,7 @@ static const int g_BlockRuns[64] =
     49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 128, 256, 512, 1024, 2048
 };
 
-// 6-bit palette component -> 8-bit
+// Colore da 6 a 8 bit
 static const uint8_t g_PaletteMap[64] =
 {
     0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C,
@@ -49,7 +49,7 @@ static bool SeekFile(FILE* pFile, uint64_t position)
 }
 
 //=====================================================================================================================
-// BitReader - Smacker bitstreams are read from least significant bit of each byte
+// BitReader - legge un bit alla volta, dal piu' piccolo di ogni byte
 //=====================================================================================================================
 
 class SmackerDecoder::BitReader
@@ -233,7 +233,7 @@ bool SmackerDecoder::Open(const std::string& filePath, uint64_t offset)
         return false;
     }
 
-    // Positive frame rate is in milliseconds per frame, negative in 10s of microseconds
+    // Se e' positivo sono millesimi per immagine, se e' negativo centesimi di millesimo
     if (frameRate > 0)
     {
         m_Fps = 1000.0 / frameRate;
@@ -247,10 +247,10 @@ bool SmackerDecoder::Open(const std::string& filePath, uint64_t offset)
         m_Fps = 10.0;
     }
 
-    // Audio track 0: bit 30 - has data, bit 29 - 16 bit, bit 28 - stereo, bits 0-23 - rate
+    // Traccia audio 0: bit 30 - ha dati, bit 29 - 16 bit, bit 28 - stereo, bit 0-23 - frequenza
     if ((m_AudioFlags & (1u << 30)) && (m_AudioFlags & 0xFFFFFF))
     {
-        // Bits 26-27 specify Bink audio compression which is not supported
+        // I bit 26-27 indicano la compressione Bink, che qui non c'e'
         if ((m_AudioFlags >> 26) & 3)
         {
             m_AudioRate = 0;
@@ -263,7 +263,7 @@ bool SmackerDecoder::Open(const std::string& filePath, uint64_t offset)
         }
     }
 
-    // Ring frame is stored as additional frame at the end
+    // In fondo c'e' un'immagine in piu', per ricominciare senza stacchi
     int storedFrameCount = m_FrameCount + ((m_Flags & 1) ? 1 : 0);
 
     std::vector<uint8_t> frameSizes(storedFrameCount * 4);
@@ -282,7 +282,7 @@ bool SmackerDecoder::Open(const std::string& filePath, uint64_t offset)
     m_FrameOffsets.resize(storedFrameCount);
     for (int i = 0; i < storedFrameCount; i++)
     {
-        // Lowest 2 bits are flags (keyframe)
+        // I 2 bit piu' bassi sono segni (immagine completa)
         m_FrameSizes[i] = ReadLE32(&frameSizes[i * 4]) & ~3u;
         m_FrameOffsets[i] = frameOffset;
         frameOffset += m_FrameSizes[i];
@@ -302,7 +302,7 @@ bool SmackerDecoder::Open(const std::string& filePath, uint64_t offset)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// Huffman trees
+// Alberi di Huffman
 //---------------------------------------------------------------------------------------------------------------------
 
 bool SmackerDecoder::ReadByteTreeRecursive(BitReader& reader, HuffTree& tree, int depth)
@@ -333,7 +333,7 @@ bool SmackerDecoder::ReadByteTree(BitReader& reader, HuffTree& tree)
 {
     tree.clear();
 
-    // Tree is not present - every decoded value is 0
+    // L'albero non c'e': tutti i valori sono 0
     if (!reader.ReadBit())
     {
         tree.push_back(0);
@@ -345,7 +345,7 @@ bool SmackerDecoder::ReadByteTree(BitReader& reader, HuffTree& tree)
         return false;
     }
 
-    // Tree is terminated by a 0 bit
+    // L'albero finisce con un bit 0
     reader.ReadBit();
     return true;
 }
@@ -364,7 +364,7 @@ bool SmackerDecoder::ReadBigTreeRecursive(BitReader& reader, BigTree& bigTree, c
         uint32_t value = DecodeValue(reader, lowTree);
         value |= DecodeValue(reader, highTree) << 8;
 
-        // Leaves with escape values become cache slots for recently decoded values
+        // Le foglie speciali diventano i posti per gli ultimi valori letti
         int leafIdx = (int)tree.size();
         for (int i = 0; i < 3; i++)
         {
@@ -395,7 +395,7 @@ bool SmackerDecoder::ReadBigTree(BitReader& reader, BigTree& bigTree)
 {
     bigTree.tree.clear();
 
-    // Tree is not present
+    // L'albero non c'e'
     if (!reader.ReadBit())
     {
         bigTree.tree.push_back(0);
@@ -421,10 +421,10 @@ bool SmackerDecoder::ReadBigTree(BitReader& reader, BigTree& bigTree)
         return false;
     }
 
-    // Tree is terminated by a 0 bit
+    // L'albero finisce con un bit 0
     reader.ReadBit();
 
-    // Escape values which did not occur in the tree still need their cache slots
+    // Anche i valori speciali che mancano nell'albero vogliono il loro posto
     for (int i = 0; i < 3; i++)
     {
         if (bigTree.last[i] == -1)
@@ -454,7 +454,7 @@ uint32_t SmackerDecoder::DecodeValue(BitReader& reader, const HuffTree& tree)
     {
         if (reader.ReadBit())
         {
-            // Skip left subtree
+            // Salta il ramo sinistro
             idx += tree[idx] & ~HUFF_NODE;
         }
         idx++;
@@ -468,7 +468,7 @@ uint32_t SmackerDecoder::DecodeBigValue(BitReader& reader, BigTree& bigTree)
     HuffTree& tree = bigTree.tree;
     uint32_t value = DecodeValue(reader, tree);
 
-    // Maintain cache of 3 recently decoded values
+    // Ricorda gli ultimi 3 valori letti
     if (value != tree[bigTree.last[0]])
     {
         tree[bigTree.last[2]] = tree[bigTree.last[1]];
@@ -488,7 +488,7 @@ void SmackerDecoder::ResetBigTreeCache(BigTree& bigTree)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// Frame decoding
+// Lettura delle immagini
 //---------------------------------------------------------------------------------------------------------------------
 
 bool SmackerDecoder::DecodeNextFrame()
@@ -525,7 +525,7 @@ bool SmackerDecoder::DecodeNextFrame()
         remaining -= paletteSize;
     }
 
-    // Audio is decoded separately, skip it
+    // L'audio si legge a parte: qui si salta
     for (int track = 0; track < SMK_MAX_AUDIO_TRACKS; track++)
     {
         if (frameType & (2 << track))
@@ -563,12 +563,12 @@ void SmackerDecoder::DecodePalette(const uint8_t* pData, size_t size)
         uint8_t cmd = *pData++;
         if (cmd & 0x80)
         {
-            // Skip (keep) colors
+            // Lascia i colori come sono
             colorIdx += (cmd & 0x7F) + 1;
         }
         else if (cmd & 0x40)
         {
-            // Copy colors from old palette
+            // Copia i colori da quelli di prima
             if (pData >= pEnd)
             {
                 break;
@@ -590,7 +590,7 @@ void SmackerDecoder::DecodePalette(const uint8_t* pData, size_t size)
         }
         else
         {
-            // New color
+            // Colore nuovo
             if (pData + 2 > pEnd)
             {
                 break;
@@ -682,7 +682,7 @@ void SmackerDecoder::DecodeVideo(const uint8_t* pData, size_t size)
                     }
                     else if (mode == 1)
                     {
-                        // Double width and height
+                        // Raddoppia larghezza e altezza
                         for (int half = 0; half < 2; half++)
                         {
                             uint32_t pixels = DecodeBigValue(reader, m_FullTree);
@@ -696,7 +696,7 @@ void SmackerDecoder::DecodeVideo(const uint8_t* pData, size_t size)
                     }
                     else
                     {
-                        // Double height
+                        // Raddoppia l'altezza
                         for (int half = 0; half < 2; half++)
                         {
                             uint32_t pixels2 = DecodeBigValue(reader, m_FullTree);
@@ -740,7 +740,7 @@ void SmackerDecoder::DecodeVideo(const uint8_t* pData, size_t size)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// Audio decoding
+// Lettura dell'audio
 //---------------------------------------------------------------------------------------------------------------------
 
 bool SmackerDecoder::DecodeFrameAudio(int frameIdx, std::vector<uint8_t>& outPcm)
@@ -793,7 +793,7 @@ bool SmackerDecoder::DecodeFrameAudio(int frameIdx, std::vector<uint8_t>& outPcm
 
 bool SmackerDecoder::DecodeAudioChunk(const uint8_t* pData, size_t size, std::vector<uint8_t>& outPcm)
 {
-    // Uncompressed audio
+    // Audio non compresso
     if (!(m_AudioFlags & (1u << 31)))
     {
         outPcm.insert(outPcm.end(), pData, pData + size);
@@ -808,7 +808,7 @@ bool SmackerDecoder::DecodeAudioChunk(const uint8_t* pData, size_t size, std::ve
     uint32_t unpackedSize = ReadLE32(pData);
     BitReader reader(pData + 4, size - 4);
 
-    // No data in this chunk
+    // Qui non ci sono dati
     if (!reader.ReadBit())
     {
         return true;
@@ -860,7 +860,7 @@ bool SmackerDecoder::DecodeAudioChunk(const uint8_t* pData, size_t size, std::ve
             uint16_t delta = (uint16_t)DecodeValue(reader, trees[ch * 2]);
             delta |= (uint16_t)(DecodeValue(reader, trees[ch * 2 + 1]) << 8);
 
-            // Wraparound is intended
+            // Il giro oltre il massimo e' voluto
             predictors[ch] = (uint16_t)(predictors[ch] + delta);
             pOut[sampleIdx * 2] = (uint8_t)(predictors[ch] & 0xFF);
             pOut[sampleIdx * 2 + 1] = (uint8_t)(predictors[ch] >> 8);

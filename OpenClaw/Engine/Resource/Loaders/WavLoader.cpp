@@ -4,12 +4,12 @@
 #include "../../GameApp/BaseGameApp.h"
 
 //=================================================================================================
-// class WavResourceExtraData
+// WavResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Suono letto da un file WAV
 //
 
-// Custom deallocator for SDL stuff
+// Per i dati creati da SDL
 void DeleteMixChunk(Mix_Chunk* sound)
 {
     Mix_FreeChunk(sound);
@@ -17,7 +17,7 @@ void DeleteMixChunk(Mix_Chunk* sound)
 
 WavResourceExtraData::~WavResourceExtraData()
 {
-    // Sound takes care of its own destruction
+    // Il suono si libera da solo
 }
 
 void WavResourceExtraData::LoadWavSound(char* rawBuffer, uint32 size)
@@ -36,9 +36,9 @@ void WavResourceExtraData::LoadWavSound(char* rawBuffer, uint32 size)
 }
 
 //=================================================================================================
-// class WavResourceLoader
+// WavResourceLoader
 //
-//     This class implements the IResourceLoader interface with WAV sound format
+//     Carica i suoni WAV
 //
 
 bool WavResourceLoader::VLoadResource(char* rawBuffer, uint32 rawSize, std::shared_ptr<ResourceHandle> handle)

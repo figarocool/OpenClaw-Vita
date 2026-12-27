@@ -46,7 +46,7 @@ public:
     int GetMusicVolume();
 
 private:
-    //##### Methods #####//
+    //##### Funzioni #####//
     bool InitializeMidiRPC(const std::string& midiRpcServerPath);
     bool InitializeMidiRPCServer(const std::string& midiRpcServerPath);
     bool InitializeMidiRPCClient();
@@ -54,7 +54,7 @@ private:
 
     void TerminateMidiRPC();
 
-    //##### Members #####//
+    //##### Dati #####//
     bool m_bIsServerInitialized;
     bool m_bIsClientInitialized;
     bool m_bIsMidiRpcInitialized;

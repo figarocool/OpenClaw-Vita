@@ -66,7 +66,7 @@ void TryCallActorEnteredOrLeftAgroRange(
     }
 }
 
-// lol
+// Come TryCallActorEnteredOrLeftAgroRange, con il verso gia' deciso
 template<typename T>
 void TryCallActorEnteredAgroRange(
     b2Fixture* pFixtureA,
@@ -80,7 +80,7 @@ void TryCallActorEnteredAgroRange(
         true);
 }
 
-// lol
+// Come TryCallActorEnteredOrLeftAgroRange, con il verso gia' deciso
 template<typename T>
 void TryCallActorLeftAgroRange(
     b2Fixture* pFixtureA,
@@ -131,7 +131,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
     b2Fixture* pFixtureA = pContact->GetFixtureA();
     b2Fixture* pFixtureB = pContact->GetFixtureB();
 
-    // Thrown object (powder keg, enemy) contact. Has to be first, one-way ground handling below can return early
+    // Urto di un oggetto lanciato (barile, nemico). Va per primo: il pavimento a senso unico, piu' sotto, puo' uscire prima
     {
         b2Fixture* pThrownFixture = pFixtureA;
         b2Fixture* pOtherFixture = pFixtureB;
@@ -155,7 +155,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             Point impactVelocity(thrownVelocity.x, thrownVelocity.y);
             if (pOtherFixture->GetBody()->GetUserData() != NULL)
             {
-                // Hits enemies' hitboxes, crates and kegs but not their agro sensors
+                // Colpisce il corpo dei nemici, casse e barili, ma non i sensori dei nemici
                 Actor* pOtherActor = static_cast<Actor*>(pOtherFixture->GetBody()->GetUserData());
                 if (pOtherActor != pThrownActor &&
                     (otherFixtureType == FixtureType_EnemyAI ||
@@ -167,7 +167,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
             else if (pOtherFixture->GetBody()->GetType() == b2_staticBody)
             {
-                // One-way ground can be passed through from below
+                // Il pavimento a senso unico si attraversa dal basso
                 if (otherFixtureType == FixtureType_Ground && thrownVelocity.y > 0)
                 {
                     pLiftable->VOnThrownImpact(NULL, true, impactVelocity);
@@ -175,7 +175,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                 else if (otherFixtureType == FixtureType_Solid ||
                          otherFixtureType == FixtureType_Death)
                 {
-                    // Landed when the tile is below - contact normal points from the thrown object downwards
+                    // E' atterrato se la casella sta sotto: la direzione dell'urto va dall'oggetto in giu'
                     b2WorldManifold worldManifold;
                     pContact->GetWorldManifold(&worldManifold);
                     b2Vec2 normal = worldManifold.normal;
@@ -189,9 +189,9 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Foot contact
+    // Contatto dei piedi
     {
-        // Make it in predictable order
+        // Li mette sempre nello stesso ordine
         if (pFixtureB->GetUserData() == (void*)FixtureType_FootSensor)
         {
             std::swap(pFixtureA, pFixtureB);
@@ -209,7 +209,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Head / Ceiling contact with solid geometry
+    // La testa tocca il soffitto
     {
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_HeadSensor);
         if (pFixtureA->GetUserData() == (void*)FixtureType_HeadSensor)
@@ -225,7 +225,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Ladder contact
+    // Contatto con una scala
     {
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Climb);
         if (pFixtureA->GetUserData() == (void*)FixtureType_Climb)
@@ -239,7 +239,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Collision with "One-Way Ground" tile - mostly platforms, elevators and such
+    // Contatto con il pavimento a senso unico: soprattutto pedane e ascensori
     {
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Ground);
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_TopLadderGround);
@@ -296,7 +296,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                         b2Vec2 relativePointA = pFixtureA->GetBody()->GetLocalPoint(worldManifold.points[pointIdx]);
                         b2Vec2 relativePointB = pFixtureB->GetBody()->GetLocalPoint(worldManifold.points[pointIdx]);
                         //LOG("Relative point Y: " + ToStr(relativePoint.y));
-                        float platformFaceY = 0.5f;//front of platform, from fixture definition :(
+                        float platformFaceY = 0.5f;// davanti alla pedana, purtroppo ricavato dalla sua forma
 
                         /*if (pActor->GetName() == "Claw" && pGroundActor && pGroundActor->GetName() == "Level7_SpringBoard")
                         {
@@ -310,7 +310,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                         float height = aabb.upperBound.y - aabb.lowerBound.y;
                         float ratio = width / height;
 
-                        // Extra wide and thin stuff.. First appearance on level 7 - Aircart elevators
+                        // Corpi molto larghi e sottili: i primi sono i carrelli del livello 7
                         if (ratio > 3.0)
                         {
                             //relativePointA.y /= 2 * ratio;
@@ -321,7 +321,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
 
                         LOG("BodyPos: " + bodyPos.ToString() + ", FixturePos: " + fixturePos.ToString());*/
 
-                        // In case the origin of the fixture is not in the body's center
+                        // Se la parte non e' al centro del corpo
                         relativePointA += pFixtureA->GetBody()->GetPosition() - groundAABB.GetCenter();
 
                         if (relativePointA.y < (platformFaceY - 0.05))
@@ -334,8 +334,8 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                                 LOG("PointVelocity.y: " + ToStr(pointVelocity.y));
                             }*/
                             
-                            // Only allow to actually land from ABOVE not from the side when still below
-                            // Still hacked though... Causes some items to fall through when level load maybe ? (crates level 2)
+                            // Si atterra solo da SOPRA, non di fianco mentre si e' ancora sotto.
+                            // Ancora arrangiato: forse qualche oggetto cade giu' all'inizio (casse del livello 2)
                             if (fabs(relativePointA.y) < 0.1f && fabs(relativePointA.x) > 0.1f && fabs(relativePointB.x) > 0.01)
                             {
                                 /*if (pActor->GetName() == "Claw")
@@ -359,7 +359,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                                 }
                             }*/
 
-                            // If bellow the platform the contact should be disabled
+                            // Da sotto la pedana il contatto non vale
                             if (relativePointA.y > 0.1f)
                             {
                                 /*if (pActor->GetName() == "Claw" && pGroundActor && pGroundActor->GetName() == "Level7_SpringBoard")
@@ -374,7 +374,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                                 LOG("Yep: RelativePointA.y: " + ToStr(relativePointA.y));
                             }*/
 
-                            // TODO: Think about better solution and rename this to something better
+                            // TODO: trovare una soluzione e un nome migliori
                             if (pFixtureA->GetUserData() == (void*)FixtureType_TopLadderGround)
                             {
                                 pPhysicsComponent->SetTopLadderContact(pContact);
@@ -422,7 +422,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                     pContact->SetEnabled(false);
                 }
 #endif
-                // Moving platform (elevator)
+                // Pedana che si muove (ascensore)
                 if (pContact->IsEnabled() /*!pFixtureA->IsSensor()*/ && pFixtureA->GetBody()->GetType() == b2_kinematicBody && !pFixtureB->IsSensor())
                 {
                     if (shared_ptr<KinematicComponent> pKinematicComponent = GetKinematicComponentFromB2Body(pFixtureA->GetBody()))
@@ -440,7 +440,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                     pPhysicsComponent->SetMovingPlatformContact(pContact);
                 }
 
-                // TODO: HACK: Crumbling peg, hackerino but who cares
+                // TODO: piolo che crolla, arrangiato ma va bene cosi'
                 if (pContact->IsEnabled() /*!pFixtureA->IsSensor()*/ && !pFixtureB->IsSensor() && 
                     pFixtureA->GetBody()->GetType() == b2_staticBody && pFixtureA->GetBody()->GetUserData())
                 {
@@ -488,7 +488,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // , contact
+    // contatto
     {
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Trigger);
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Trigger_SpawnArea);
@@ -511,7 +511,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Projectile contact
+    // Contatto di un proiettile
     {
         if (pFixtureB->GetUserData() == (void*)FixtureType_Projectile)
         {
@@ -520,7 +520,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
 
         if (pFixtureA->GetUserData() == (void*)FixtureType_Projectile)
         {
-            // Collided with some actor
+            // Ha colpito un attore
             if (pFixtureB->GetBody()->GetUserData() != (void*)NULL)
             {
                 Actor* pActor = static_cast<Actor*>(pFixtureB->GetBody()->GetUserData());
@@ -530,7 +530,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
 
                 if (pProjectileComponent)
                 {
-                    // HACK:
+                    // TODO: arrangiato
                     /*if (shared_ptr<ClawControllableComponent> pClaw =
                         MakeStrongPtr(pActor->GetComponent<ClawControllableComponent>(ClawControllableComponent::g_Name)))
                     {
@@ -556,7 +556,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
                     pProjectileComponent->OnCollidedWithActor(pActor);
                 }
             }
-            // Projectile collided with solid tile
+            // Il proiettile ha colpito un muro
             else if (pFixtureB->GetBody()->GetType() == b2_staticBody/* &&
                 (pFixtureB->GetUserData() == (void*)FixtureType_Solid ||
                  pFixtureB->GetUserData() == (void*)FixtureType_TopLadderGround ||
@@ -576,7 +576,7 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Death contact
+    // Contatto mortale
     {
         if (pFixtureB->GetUserData() == (void*)FixtureType_Death)
         {
@@ -600,26 +600,26 @@ void PhysicsContactListener::BeginContact(b2Contact* pContact)
             }
         }
     }
-    // Enemy agro melee contact
+    // Avversario abbastanza vicino per il colpo da vicino
     {
         TryCallActorEnteredAgroRange<MeleeAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIMeleeSensor);
     }
-    // Enemy duck agro melee contact
+    // Come sopra, con il nemico abbassato
     {
         TryCallActorEnteredAgroRange<DuckMeleeAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIDuckMeleeSensor);
     }
-    // Enemy ranged agro range contact
+    // Avversario abbastanza vicino per sparare
     {
         TryCallActorEnteredAgroRange<RangedAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIRangedSensor);
     }
-    // Enemy duck ranged agro range contact
+    // Come sopra, con il nemico abbassato
     {
         TryCallActorEnteredAgroRange<DuckRangedAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIDuckRangedSensor);
     }
-    // Enemy dive area agro range contact
+    // Avversario nella zona della picchiata
     {
     }
-    // Damage aura
+    // Zona che fa male
     {
         if (pFixtureB->GetUserData() == (void*)FixtureType_DamageAura)
         {
@@ -663,7 +663,7 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
     b2Fixture* pFixtureB = pContact->GetFixtureB();
 
     {
-        // Make it in predictable order
+        // Li mette sempre nello stesso ordine
         if (pFixtureB->GetUserData() == (void*)FixtureType_FootSensor)
         {
             std::swap(pFixtureA, pFixtureB);
@@ -681,7 +681,7 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
             }
         }
     }
-    // Ladder contact
+    // Contatto con una scala
     {
         if (pFixtureB->GetUserData() == (void*)FixtureType_Climb)
         {
@@ -699,7 +699,7 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
             }
         }
     }
-    // Collision with "One-Way Ground" tile - mostly platforms, elevators and such
+    // Contatto con il pavimento a senso unico: soprattutto pedane e ascensori
     {
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Ground);
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_TopLadderGround);
@@ -711,7 +711,7 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
                 shared_ptr<PhysicsComponent> pPhysicsComponent = GetPhysicsComponentFromB2Body(pFixtureB->GetBody());
                 if (pPhysicsComponent)
                 {
-                    // Moving platform (elevator)
+                    // Pedana che si muove (ascensore)
                     if (pContact->IsEnabled()/*!pFixtureA->IsSensor()*/ && pFixtureA->GetBody()->GetType() == b2_kinematicBody && !pFixtureB->IsSensor())
                     {
                         //LOG("REMOVED");
@@ -777,7 +777,7 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
             }
         }
     }
-    // Trigger contact
+    // Contatto con un sensore
     {
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Trigger);
         SWAP_IF_FIXTURE_B_EQUALS(pFixtureA, pFixtureB, FixtureType_Trigger_SpawnArea);
@@ -800,26 +800,26 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
             }
         }
     }
-    // Enemy agro melee contact
+    // Avversario abbastanza vicino per il colpo da vicino
     {
         TryCallActorLeftAgroRange<MeleeAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIMeleeSensor);
     }
-    // Enemy duck agro melee contact
+    // Come sopra, con il nemico abbassato
     {
         TryCallActorLeftAgroRange<DuckMeleeAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIDuckMeleeSensor);
     }
-    // Enemy ranged agro range contact
+    // Avversario abbastanza vicino per sparare
     {
         TryCallActorLeftAgroRange<RangedAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIRangedSensor);
     }
-    // Enemy duck ranged agro range contact
+    // Come sopra, con il nemico abbassato
     {
         TryCallActorLeftAgroRange<DuckRangedAttackAIStateComponent>(pFixtureA, pFixtureB, FixtureType_EnemyAIDuckRangedSensor);
     }
-    // Enemy dive area agro range contact
+    // Avversario nella zona della picchiata
     {
     }
-    // Damage aura
+    // Zona che fa male
     {
         if (pFixtureB->GetUserData() == (void*)FixtureType_DamageAura)
         {

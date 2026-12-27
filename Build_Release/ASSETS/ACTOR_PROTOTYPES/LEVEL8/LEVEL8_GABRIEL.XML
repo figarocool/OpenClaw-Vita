@@ -1,6 +1,6 @@
 <Actor Type="Level8_Gabriel" ActorPrototypeName="ActorPrototype_Level8_Gabriel">
     <PositionComponent>
-        <Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+        <Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
     </PositionComponent>
     <ActorRenderComponent>
         <Visible>true</Visible>
@@ -62,7 +62,7 @@
             <FixtureType>EnemyAI</FixtureType>
             <CollisionShape>Rectangle</CollisionShape>
             <IsSensor>true</IsSensor>
-            <!-- OVERRIDEN IN PROTOTYPE -->
+            <!-- LO CAMBIA OGNI MODELLO -->
             <Size width="0" height="0" />
             <Offset x="0" y="0" />
             <CollisionFlag>4</CollisionFlag>

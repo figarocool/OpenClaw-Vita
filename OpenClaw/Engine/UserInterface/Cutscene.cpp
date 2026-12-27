@@ -10,15 +10,15 @@
 #include <algorithm>
 #include <cstring>
 
-// Original game was laid out for 640x480, movies are scaled to fit into that area
+// Il gioco e' pensato per 640x480: i filmati si adattano a quella misura
 static const double MOVIE_AREA_WIDTH = 640.0;
 static const double MOVIE_AREA_HEIGHT = 480.0;
 
-// Do not stall the game if decoding falls behind
+// Se la lettura resta indietro non deve fermare il gioco
 static const int MAX_FRAMES_DECODED_PER_UPDATE = 8;
 
 //=====================================================================================================================
-// Cutscenes
+// Filmati
 //=====================================================================================================================
 
 static MovieArchive* GetMovieArchive()
@@ -98,7 +98,7 @@ std::vector<int> Cutscenes::GetUnlockedMovies()
 
 int Cutscenes::GetMovieAfterLevel(int levelNumber)
 {
-    // Movies are played after each boss level
+    // I filmati vengono dopo i livelli con un boss
     switch (levelNumber)
     {
         case 2: return Movie_Escape;
@@ -183,7 +183,7 @@ bool ScreenElementCutscene::StartMovie(int movieIdx)
         return false;
     }
 
-    // Scale movie smoothly, restore the hint afterwards since other textures expect it
+    // Ingrandisce il filmato in modo morbido, poi rimette a posto per le altre immagini
     const char* pPrevScaleQuality = SDL_GetHint(SDL_HINT_RENDER_SCALE_QUALITY);
     std::string prevScaleQuality = pPrevScaleQuality ? pPrevScaleQuality : "";
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
@@ -267,7 +267,7 @@ void ScreenElementCutscene::StopAudio()
 #ifndef __EMSCRIPTEN__
     if (m_bAudioHooked)
     {
-        // Waits until the callback is not running
+        // Aspetta che la funzione dell'audio abbia finito
         Mix_HookMusic(NULL, NULL);
 #ifdef VITA
         VitaMusic::Connect();   // La musica del gioco riprende il suo posto
@@ -288,7 +288,7 @@ void ScreenElementCutscene::FeedAudio()
         return;
     }
 
-    // Movie audio follows sound settings
+    // L'audio dei filmati segue le scelte dei suoni
     int volume = g_pApp->GetAudio()->IsSoundActive() ? Mix_Volume(-1, -1) : 0;
 
     SDL_LockMutex(m_pAudioMutex);
@@ -301,7 +301,7 @@ void ScreenElementCutscene::FeedAudio()
     size_t queuedBytes = m_AudioQueue.size();
     SDL_UnlockMutex(m_pAudioMutex);
 
-    // Keep half a second of audio ready
+    // Tiene pronto mezzo secondo di audio
     while (queuedBytes < (size_t)m_MixerBytesPerSecond / 2 && m_NextAudioFrame < m_Decoder.GetFrameCount())
     {
         m_DecodedAudio.clear();
@@ -415,7 +415,7 @@ void ScreenElementCutscene::VOnUpdate(uint32 msDiff)
     bool movieEnded = m_bSkipCurrent || !m_Decoder.IsOpen();
     if (!movieEnded)
     {
-        // Video is synchronized to wall clock, the same as audio which plays independently
+        // Il filmato va con l'orologio, come l'audio che suona per conto suo
         uint32 elapsedMs = SDL_GetTicks() - m_MovieStartTime;
         double fps = m_Decoder.GetFramesPerSecond();
         int targetFrame = (int)(elapsedMs * fps / 1000.0);
@@ -437,7 +437,7 @@ void ScreenElementCutscene::VOnUpdate(uint32 msDiff)
 
         FeedAudio();
 
-        // Last frame stays on screen for its duration
+        // L'ultima immagine resta per tutta la sua durata
         movieEnded = targetFrame >= m_Decoder.GetFrameCount();
     }
 
@@ -458,7 +458,7 @@ void ScreenElementCutscene::VOnRender(uint32 msDiff)
     double movieWidth = m_Decoder.GetWidth();
     double movieHeight = m_Decoder.GetHeight();
 
-    // E.g. 320x240 movies are doubled, 640x240 logo keeps its size and is letterboxed
+    // Per esempio i filmati 320x240 raddoppiano, il logo 640x240 resta uguale con le bande nere
     double movieScale = std::min(MOVIE_AREA_WIDTH / movieWidth, MOVIE_AREA_HEIGHT / movieHeight);
     double areaScale = std::min(windowSize.x / MOVIE_AREA_WIDTH, windowSize.y / MOVIE_AREA_HEIGHT);
     double scale = movieScale * areaScale;

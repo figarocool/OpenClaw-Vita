@@ -4,7 +4,7 @@
 
 using std::string;
 
-// Remove all leading whitespace
+// Toglie gli spazi all'inizio
 void TrimLeft(std::string &s)
 {
     // find first non-space character
@@ -28,9 +28,9 @@ void TrimLeft(std::string &s)
         s = s.substr(i);
 }
 
-// The following function was found on http://xoomer.virgilio.it/acantato/dev/wildcard/wildmatch.html, where it was attributed to 
-// the C/C++ Users Journal, written by Mike Cornelison. It is a little ugly, but it is FAST. Use this as an excercise in not reinventing the
-// wheel, even if you see gotos. 
+// Funzione trovata su http://xoomer.virgilio.it/acantato/dev/wildcard/wildmatch.html, che la attribuisce al
+// C/C++ Users Journal, scritta da Mike Cornelison. Non e' bella da leggere, ma e' VELOCE: inutile
+// riscriverla, anche se usa i goto.
 
 bool WildcardMatch(const char *pat, const char *str) {
     int i, star;
@@ -40,8 +40,8 @@ new_segment:
     star = 0;
     if (*pat == '*') {
         star = 1;
-        do { pat++; } while (*pat == '*'); /* enddo */
-    } /* endif */
+        do { pat++; } while (*pat == '*'); /* fine del ciclo */
+    } /* fine della condizione */
 
 test_match:
 
@@ -123,8 +123,8 @@ string ToStr(const char* val)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// This is basically like the Perl split() function.  It splits str into substrings by cutting it at each delimiter.  
-// The result is stored in vec.
+// Come split() in Perl: taglia str a ogni separatore
+// e mette i pezzi in vec.
 //---------------------------------------------------------------------------------------------------------------------
 void Split(const string& str, std::vector<std::string>& vec, char delimiter)
 {
@@ -149,26 +149,20 @@ void Split(const string& str, std::vector<std::string>& vec, char delimiter)
 
 unsigned long HashName(char const * pIdentStr)
 {
-    // Relatively simple hash of arbitrary text string into a
-    // 32-bit identifier Output value is
-    // input-valid-deterministic, but no guarantees are made
-    // about the uniqueness of the output per-input
+    // Trasforma un testo qualunque in un numero di
+    // 32 bit. Lo stesso testo da' sempre lo stesso numero,
+    // ma due testi diversi potrebbero dare lo stesso.
     //
-    // Input value is treated as lower-case to cut down on false
-    // separations cause by human mistypes. Sure, it could be
-    // construed as a programming error to mix up your cases, and
-    // it cuts down on permutations, but in Real World Usage
-    // making this text case-sensitive will likely just lead to
-    // Pain and Suffering.
+    // Maiuscole e minuscole valgono uguale, cosi' un errore
+    // di battitura non crea problemi.
     //
-    // This code lossely based upon the adler32 checksum by Mark
-    // Adler and published as part of the zlib compression
-    // library sources.
+    // Ispirata al controllo adler32 di Mark Adler,
+    // pubblicato con la libreria zlib.
 
-    // largest prime smaller than 65536
+    // il piu' grande numero primo sotto 65536
     unsigned long BASE = 65521L;
 
-    // NMAX is the largest n such that 255n(n+1)/2 +
+    // NMAX e' il piu' grande n per cui 255n(n+1)/2 +
     // (n+1)(BASE-1) <= 2^32-1
     unsigned long NMAX = 5552;
 

@@ -1,6 +1,6 @@
 <Actor Type="Level8_GabrielButton" ActorPrototypeName="ActorPrototype_Level8_GabrielButton">
     <PositionComponent>
-        <Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+        <Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
     </PositionComponent>
     <ActorRenderComponent>
         <Visible>true</Visible>

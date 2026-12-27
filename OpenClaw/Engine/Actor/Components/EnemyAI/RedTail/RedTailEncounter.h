@@ -18,18 +18,18 @@ public:
     virtual bool VDelegateInit(TiXmlElement* pData) override;
     virtual void VPostInit() override;
 
-    // EnemyAIStateComponent API
+    // Funzioni di EnemyAIStateComponent
     virtual void VOnStateEnter(BaseEnemyAIStateComponent* pPreviousState) override;
     virtual void VOnStateLeave(BaseEnemyAIStateComponent* pNextState) override;
     virtual EnemyAIState VGetStateType() const override { return EnemyAIState_BrainRedTail; }
     virtual void VUpdate(uint32 msDiff) override;
     virtual bool VCanEnter() override { return true; }
 
-    // AnimationObserver API
+    // Funzioni di AnimationObserver
     virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 
-    // HealthObserver API
+    // Funzioni di HealthObserver
     virtual void VOnHealthChanged(int32 oldHealth, int32 newHealth, DamageType damageType, Point impactPoint, int sourceActorId) override;
     virtual bool VCanResistDamage(DamageType damageType, Point impactPoint) override;
     virtual void VOnResistDamage(DamageType damageType, Point impactPoint) override;

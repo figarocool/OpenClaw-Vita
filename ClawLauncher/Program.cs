@@ -7,7 +7,7 @@ namespace ClawLauncher
     static class Program
     {
         /// <summary>
-        /// The main entry point for the application.
+        /// Da qui parte il programma.
         /// </summary>
         [STAThread]
         static void Main()

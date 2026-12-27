@@ -14,7 +14,7 @@ public:
 
     virtual ~SDL2TilePlaneSceneNode();
 
-    // Interface overrides
+    // Funzioni riscritte
     virtual void VRender(Scene* pScene);
     // Lo sfondo scorre piu' piano del livello: anche oltre la sua larghezza va sempre disegnato
     virtual bool VIsVisible(Scene* pScene) const override { return true; }

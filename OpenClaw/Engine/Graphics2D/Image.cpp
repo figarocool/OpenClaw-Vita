@@ -116,8 +116,8 @@ Image* Image::CreatePcxImage(char* rawBuffer, uint32_t size, SDL_Renderer* rende
 
     if (useColorKey)
     {
-        // Paletted PCX assets mark transparency with palette index 0, whose RGB differs
-        // between game releases (black in some, magenta in e.g. the Polish one)
+        // Nelle immagini PCX e' trasparente il colore numero 0, che cambia
+        // da un'edizione all'altra (nero in alcune, magenta per esempio in quella polacca)
         if (pSurface->format->palette != NULL)
         {
             SDL_SetColorKey(pSurface, SDL_TRUE, 0);

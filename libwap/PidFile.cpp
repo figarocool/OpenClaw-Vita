@@ -18,7 +18,7 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
         return NULL;
     }
 
-    /********************** PID HEADER/PROPERTIES **********************/
+    /********************** INTESTAZIONE DEL FILE PID **********************/
 
     wapPid = new WapPid;
 
@@ -36,11 +36,11 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
         wapPid->unk0,
         wapPid->unk1);
 
-    /********************** PID PALETTE **********************/
+    /********************** COLORI DEL FILE PID **********************/
 
     WapPal* imagePalette = NULL;
 
-    // If image has embedded palette within it, extract it
+    // Se l'immagine ha i suoi colori, li prende
     if (wapPid->flags & WAP_PID_FLAG_EMBEDDED_PALETTE)
     {
         uint32_t paletteOffset = size - WAP_PALETTE_SIZE_BYTES;
@@ -52,13 +52,13 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
         imagePalette = palette;
     }
 
-    // Make sure we have loaded a palette
+    // I colori ci devono essere
     if (imagePalette == NULL)
     {
         return NULL;
     }
 
-    /********************** PID PIXELS **********************/
+    /********************** PUNTI DELL'IMMAGINE **********************/
 
     wapPid->colorsCount = wapPid->width * wapPid->height;
     wapPid->colors = new WAP_ColorRGBA[wapPid->colorsCount];
@@ -71,7 +71,7 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
 
     x = 0;
     y = 0;
-    // PID is compressed, RLE
+    // Il file PID e' compresso (RLE)
     try {
         if (wapPid->flags & WAP_PID_FLAG_COMPRESSION)
         {
@@ -124,8 +124,8 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
                 int32_t i = 1;
                 pidFileStream.read(byte);
 
-                // PID related encoding probably, this means how many same pixels are following.
-                // e.g. if byte = 220, then 220-192=28 same pixels are next to each other
+                // Dice quanti punti uguali ci sono di seguito.
+                // Per esempio 220 vuol dire 220-192=28 punti uguali
                 if (byte > 192)
                 {
                     i = byte - 192;
@@ -152,7 +152,7 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
     }
     catch (...)
     {
-        // If we created new palette, destroy it
+        // Se i colori li abbiamo creati qui, li liberiamo
         if (wapPid->flags & WAP_PID_FLAG_EMBEDDED_PALETTE)
         {
             WAP_PalDestroy(imagePalette);
@@ -163,7 +163,7 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
         return NULL;
     }
 
-    // If we created new palette, destroy it
+    // Se i colori li abbiamo creati qui, li liberiamo
     if (wapPid->flags & WAP_PID_FLAG_EMBEDDED_PALETTE)
     {
         WAP_PalDestroy(imagePalette);
@@ -180,7 +180,7 @@ WapPid* WAP_PidLoadFromFile(const char* pidFilePath, WapPal* palette)
         return NULL;
     }
 
-    // Read whole file
+    // Legge tutto il file
     std::vector<char> pidFileContents((std::istreambuf_iterator<char>(pidFileStream)), std::istreambuf_iterator<char>());
     if (!pidFileStream.good())
     {
@@ -192,7 +192,7 @@ WapPid* WAP_PidLoadFromFile(const char* pidFilePath, WapPal* palette)
 
 WapPid* WAP_PidLoadFromRezFile(RezFile* rezFile, WapPal* palette)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if (rezFile == NULL)
     {
         return NULL;
@@ -209,7 +209,7 @@ WapPid* WAP_PidLoadFromRezFile(RezFile* rezFile, WapPal* palette)
 
 WapPid* WAP_PidLoadFromRezArchive(RezArchive* rezArchive, const char* pidRezPath, WapPal* palette)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if ((rezArchive == NULL) || (pidRezPath == NULL))
     {
         return NULL;

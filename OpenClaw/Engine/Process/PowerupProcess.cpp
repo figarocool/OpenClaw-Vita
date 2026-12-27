@@ -7,7 +7,7 @@ PowerupProcess::PowerupProcess(int32 msDuration)
     m_MsTimeLeft(msDuration)
 { }
 
-// Override Process API
+// Funzioni di Process
 void PowerupProcess::VOnUpdate(uint32 msDiff)
 {
     int32 prevSecsLeft = m_MsTimeLeft % 1000;
@@ -22,16 +22,16 @@ void PowerupProcess::VOnUpdate(uint32 msDiff)
     int32 currSecsLeft = m_MsTimeLeft % 1000;
     if (prevSecsLeft != currSecsLeft)
     {
-        // Raise event to update stopwatch HUD
+        // Aggiorna il cronometro sullo schermo
     }
 }
 
 void PowerupProcess::VOnSuccess()
 {
-    // Raise event to hide stopwatch HUD, should be triggered, not queued
+    // Nasconde il cronometro: va fatto subito, non messo in coda
 }
 
 void PowerupProcess::VOnAbort()
 {
-    // Raise event to hide stopwatch HUD, should be triggered, not queued
+    // Nasconde il cronometro: va fatto subito, non messo in coda
 }

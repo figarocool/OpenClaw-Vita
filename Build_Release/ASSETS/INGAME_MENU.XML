@@ -5,7 +5,7 @@
     <BackgroundMusic></BackgroundMusic>
     <MenuEnterSound>/STATES/MENU/SOUNDS/SELECT.WAV</MenuEnterSound>
     
-    <!-- MAIN (DEFAULT) PAGE -->
+    <!-- PAGINA PRINCIPALE -->
     <MenuPage>
         <PageName>MenuPage_Main</PageName>
         <KeyboardEvent>
@@ -85,7 +85,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- END GAME PAGE -->
+    <!-- PAGINA FINE PARTITA -->
     <MenuPage>
         <PageName>MenuPage_EndGame</PageName>
         <KeyboardEvent>
@@ -130,7 +130,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- END LIFE PAGE -->
+    <!-- PAGINA PERDI UNA VITA -->
     <MenuPage>
         <PageName>MenuPage_EndLife</PageName>
         <KeyboardEvent>
@@ -175,7 +175,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- HELP PAGE -->
+    <!-- PAGINA AIUTO -->
     <MenuPage>
         <PageName>MenuPage_Help</PageName>
         <BackgroundImage>/STATES/HELP/SCREENS/HELP.PCX</BackgroundImage>
@@ -199,7 +199,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- HELP TOUCHSCREEN PAGE -->
+    <!-- PAGINA COMANDI A TOCCO -->
     <MenuPage>
         <PageName>MenuPage_Help_TouchScreen</PageName>
         <KeyboardEvent>
@@ -230,7 +230,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- OPTIONS PAGE -->
+    <!-- PAGINA OPZIONI -->
     <MenuPage>
         <PageName>MenuPage_Options</PageName>
         <KeyboardEvent>
@@ -298,7 +298,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- DISPLAY PAGE -->
+    <!-- PAGINA SCHERMO -->
     <MenuPage>
         <PageName>MenuPage_Options_Display</PageName>
         <KeyboardEvent>
@@ -555,7 +555,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- CONTROLS PAGE -->
+    <!-- PAGINA COMANDI -->
     <MenuPage>
         <PageName>MenuPage_Options_Controls</PageName>
         <KeyboardEvent>
@@ -670,7 +670,7 @@
         </MenuItem>
     </MenuPage>
 
-    <!-- AUDIO PAGE -->
+    <!-- PAGINA AUDIO -->
     <MenuPage>
         <PageName>MenuPage_Options_Audio</PageName>
         <KeyboardEvent>

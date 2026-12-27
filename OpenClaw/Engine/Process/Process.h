@@ -14,18 +14,18 @@ class Process
 public:
     enum State
     {
-        // Processes are neither dead nor alive
-        UNITIALIZED = 0, // Created but not running
-        REMOVED,         // Removed from the process list but not desstroyed
+        // Processi ne' vivi ne' morti
+        UNITIALIZED = 0, // Creato ma non partito
+        REMOVED,         // Tolto dall'elenco ma non distrutto
 
-        // Living processes
-        RUNNING,         // Initialized and running
-        PAUSED,          // Initialized but paused
+        // Processi vivi
+        RUNNING,         // Pronto e in corso
+        PAUSED,          // Pronto ma in pausa
 
-        // Dead processes
-        SUCCEEDED,       // Completed successfully
-        FAILED,          // Failed to complete
-        ABORTED          // Aborted, my not have started
+        // Processi morti
+        SUCCEEDED,       // Finito bene
+        FAILED,          // Finito male
+        ABORTED          // Interrotto, forse prima di partire
     };
 
     Process();
@@ -45,12 +45,12 @@ public:
     bool IsRemoved() const { return _state == REMOVED; }
     bool IsPaused() const { return _state == PAUSED; }
 
-    // Child functions
+    // Processi che partono dopo questo
     inline void AttachChild(StrongProcessPtr pChild);
     StrongProcessPtr RemoveChild();
     StrongProcessPtr PeekChild() { return _pChild; }
 
-    // Interface
+    // Funzioni pubbliche
     virtual void VOnInit() { _state = RUNNING; }
     virtual void VOnUpdate(uint32_t msDiff) = 0;
     virtual void VOnSuccess() { }
@@ -63,7 +63,7 @@ private:
 };
 
 //-----------------------------------------------------------------------------
-// Inline function definitions
+// Funzioni brevi
 //-----------------------------------------------------------------------------
 
 inline void Process::Succeed()

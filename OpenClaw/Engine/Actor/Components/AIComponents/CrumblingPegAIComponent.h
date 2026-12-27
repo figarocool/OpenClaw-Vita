@@ -24,7 +24,7 @@ public:
 
     void OnContact(b2Body* pBody);
 
-    // AnimationObserver interface
+    // Da AnimationObserver
     virtual void VOnAnimationFrameChanged(Animation* pAnimation, AnimationFrame* pLastFrame, AnimationFrame* pNewFrame) override;
     virtual void VOnAnimationLooped(Animation* pAnimation) override;
 

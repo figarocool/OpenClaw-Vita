@@ -9,7 +9,7 @@
 
 //=====================================================================================================================
 //
-// FollowableComponent Implementation
+// FollowableComponent
 //
 //=====================================================================================================================
 
@@ -73,7 +73,7 @@ void FollowableComponent::VPostInit()
 
 TiXmlElement* FollowableComponent::VGenerateXml()
 {
-    // TODO: Implement
+    // TODO: da scrivere
     return NULL;
 }
 

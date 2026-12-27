@@ -22,16 +22,16 @@ public:
     virtual bool VInit(TiXmlElement* data) override;
     virtual TiXmlElement* VGenerateXml() override;
 
-    // Health observer
+    // Segue la salute
     virtual void VOnHealthBelowZero(DamageType damageType, int sourceActorId) override;
 
-    // Animation observer
+    // Segue l'animazione
     virtual void VOnAnimationAtLastFrame(Animation* pAnimation) override;
 
 private:
     void DeleteActor();
 
-    // XML properties
+    // Dati letti dall'XML
     int m_DeleteDelay;
     bool m_bDeleteImmediately;
     bool m_bBlinkOnDestruction;
@@ -40,7 +40,7 @@ private:
     std::string m_DeathAnimationName;
     std::vector<std::string> m_PossibleDestructionSounds;
 
-    // Internal members
+    // Dati interni
     bool m_bIsDead;
     int m_DeleteDelayTimeLeft;
     shared_ptr<IGamePhysics> m_pPhysics;

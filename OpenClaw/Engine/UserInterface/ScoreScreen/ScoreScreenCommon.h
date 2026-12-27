@@ -7,7 +7,7 @@
 #include "../../Events/EventMgr.h"
 
 //=================================================================================================
-// Common structs
+// Strutture in comune
 //=================================================================================================
 
 struct ScoreRowDef
@@ -33,7 +33,7 @@ struct ScoreRowDef
 };
 
 //=================================================================================================
-// Events bound to ScoreScreen
+// Eventi della schermata dei punti
 //=================================================================================================
 
 class EventData_Finished_Loading_Row : public BaseEventData
@@ -78,7 +78,7 @@ private:
 };
 
 //=================================================================================================
-// Common functions
+// Funzioni in comune
 //=================================================================================================
 
 StrongActorPtr SpawnImageActor(const std::string& imagePath, const Point& position, const AnimationDef& aniDef = AnimationDef());

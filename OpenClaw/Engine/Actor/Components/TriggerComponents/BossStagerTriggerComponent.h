@@ -48,13 +48,13 @@ private:
     void BossFightEndedDelegate(IEventDataPtr pEvent);
     void ClawRespawnedDelegate(IEventDataPtr pEvent);
 
-    // XML Data
+    // Dati letti dall'XML
     std::string m_ClawDialogSound;
     std::string m_BossDialogSound;
     std::string m_PopupTitleImageSet;
     std::string m_PopupTitleSound;
 
-    // Internal state
+    // Stato interno
     bool m_bActivated;
     bool m_bBossAlreadyMet;
     // Lo scontro parte al prossimo aggiornamento: durante un contatto la fisica e' bloccata

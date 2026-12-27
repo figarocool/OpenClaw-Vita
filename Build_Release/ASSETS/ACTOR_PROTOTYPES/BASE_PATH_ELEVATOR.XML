@@ -1,6 +1,6 @@
 <Actor Type="Base_PathElevator" ActorPrototypeName="ActorPrototype_BasePathElevator">
 	<PositionComponent>
-		<Position x="-1" y="-1" /> <!-- DEFINED IN CODE -->
+		<Position x="-1" y="-1" /> <!-- LO DECIDE IL CODICE -->
 	</PositionComponent>
 	<ActorRenderComponent>
 		<Visible>true</Visible>
@@ -24,7 +24,7 @@
         <FixtureType>Ground</FixtureType>
         <PositionOffset x="0" y="0" />
         <CollisionShape>Rectangle</CollisionShape>
-        <CollisionSize width="0" height="0" /> <!-- SET ACCORDING TO IMAGE IN PHYSICS COMPONENT -->
+        <CollisionSize width="0" height="0" /> <!-- DIPENDE DALL'IMMAGINE (PhysicsComponent) -->
         <GravityScale>1.000000</GravityScale>
         <HasInitialSpeed>false</HasInitialSpeed>
         <HasInitialImpulse>false</HasInitialImpulse>

@@ -3,7 +3,7 @@
 #include "../Events/Events.h"
 
 //=================================================================================================
-// Scene Implementation
+// Scene
 //
 
 Scene::Scene(SDL_Renderer* renderer)
@@ -11,7 +11,7 @@ Scene::Scene(SDL_Renderer* renderer)
     m_pRoot.reset(new RootNode());
     m_pRenderer = renderer;
 
-    // Register event delegates here
+    // Qui si registra chi risponde agli eventi
     IEventMgr* pEventMgr = IEventMgr::Get();
     pEventMgr->VAddListener(MakeDelegate(this, &Scene::NewRenderComponentDelegate), EventData_New_Render_Component::sk_EventType);
     pEventMgr->VAddListener(MakeDelegate(this, &Scene::MoveActorDelegate), EventData_Move_Actor::sk_EventType);
@@ -105,7 +105,7 @@ void Scene::SortSceneNodesByZCoord()
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// Event delegates
+// Risposte agli eventi
 //---------------------------------------------------------------------------------------------------------------------
 
 void Scene::NewRenderComponentDelegate(IEventDataPtr pEventData)

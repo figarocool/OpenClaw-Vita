@@ -18,7 +18,7 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
         return NULL;
     }
 
-    /********************** ANI HEADER/PROPERTIES **********************/
+    /********************** INTESTAZIONE DEL FILE ANI **********************/
 
     wapAni = new WapAni;
 
@@ -26,7 +26,7 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
     (*wapAni) = { 0 };
 
     InputStream aniFileStream(data, size);
-    // Read first 32 bytes
+    // Legge i primi 32 byte
     aniFileStream.read(wapAni->signature,
         wapAni->isMuted,
         wapAni->unk1,
@@ -36,7 +36,7 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
         wapAni->unk3,
         wapAni->unk4);
 
-    // Check if loaded file at leasr resembles ANI file format since there is no checksum
+    // Guarda se somiglia davvero a un file ANI, visto che non c'e' un controllo vero
     if ((wapAni->animationFramesCount == 0) ||
         ((wapAni->animationFramesCount * 20 + wapAni->imageSetPathLength) > size))
     {
@@ -44,19 +44,19 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
         return NULL;
     }
 
-    // Read imageSetPathLength is not including NULL terminating character
+    // imageSetPathLength non conta lo zero finale
     wapAni->imageSetPath = ReadAndAllocateString(aniFileStream, wapAni->imageSetPathLength);
 
-    /********************** ANI ANIMATION FRAMES **********************/
+    /********************** IMMAGINI DELL'ANIMAZIONE **********************/
 
     wapAni->animationFrames = new AniAnimationFrame[wapAni->animationFramesCount];
 
-    // Load all animation frames, one by one
+    // Carica le immagini una per una
     for (i = 0; i < wapAni->animationFramesCount; i++)
     {
         AniAnimationFrame& animFrame = wapAni->animationFrames[i];
 
-        // Set default values
+        // Mette i valori di partenza
         animFrame = { 0 };
 
         aniFileStream.read(animFrame.triggeredEventFlag,
@@ -100,7 +100,7 @@ WapAni* WAP_AniLoadFromFile(char* aniFilePath)
         return NULL;
     }
 
-    // Read whole file
+    // Legge tutto il file
     std::vector<char> aniFileContents((std::istreambuf_iterator<char>(aniFileStream)), std::istreambuf_iterator<char>());
     if (!aniFileStream.good())
     {
@@ -112,7 +112,7 @@ WapAni* WAP_AniLoadFromFile(char* aniFilePath)
 
 WapAni* WAP_AniLoadFromRezFile(RezFile* rezFile)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if (rezFile == NULL)
     {
         return NULL;
@@ -129,7 +129,7 @@ WapAni* WAP_AniLoadFromRezFile(RezFile* rezFile)
 
 WapAni* WAP_AniLoadFromRezArchive(RezArchive* rezArchive, const char* aniFilePath)
 {
-    // Check input validity
+    // Controlla i dati ricevuti
     if ((rezArchive == NULL) || (aniFilePath == NULL))
     {
         return NULL;
@@ -148,13 +148,13 @@ void WAP_AniDestroy(WapAni* wapAni)
 {
     uint32_t i;
 
-    // Check for validity
+    // Controlla che sia valido
     if (wapAni == NULL)
     {
         return;
     }
 
-    // Delete animation frame's event path strings
+    // Libera i nomi dei suoni dell'immagine
     for (i = 0; i < wapAni->animationFramesCount; i++)
     {
         delete[] wapAni->animationFrames[i].eventFilePath;

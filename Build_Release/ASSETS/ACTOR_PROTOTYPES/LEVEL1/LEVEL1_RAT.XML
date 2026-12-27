@@ -1,6 +1,6 @@
 <Actor Type="Rat" ActorPrototypeName="ActorPrototype_Level1_Rat">
     <PositionComponent>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
         <Position x="-1" y="-1" />
     </PositionComponent>
     <ActorRenderComponent>
@@ -23,7 +23,7 @@
         <MaxHealth>1</MaxHealth>
     </HealthComponent>
     <LootComponent>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
     </LootComponent>
     <EnemyAIComponent>
         <DeathAnimation>dead</DeathAnimation>
@@ -38,9 +38,9 @@
         <IsAlwaysIdle>false</IsAlwaysIdle>
         <StatePriority>0</StatePriority>
         <PatrolSpeed>1.300000</PatrolSpeed>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
         <LeftPatrolBorder>0</LeftPatrolBorder>
-        <!-- DEFINED IN CODE -->
+        <!-- LO DECIDE IL CODICE -->
         <RightPatrolBorder>0</RightPatrolBorder>
         <RetainDirection>true</RetainDirection>
         <IdleAction>

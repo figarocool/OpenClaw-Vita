@@ -38,7 +38,7 @@ bool SoundTriggerComponent::VInit(TiXmlElement* pData)
 
 TiXmlElement* SoundTriggerComponent::VGenerateXml()
 {
-    // TODO: Implement
+    // TODO: da scrivere
     return NULL;
 }
 

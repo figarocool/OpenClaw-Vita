@@ -5,7 +5,7 @@
 #include "../TriggerComponents/TriggerComponent.h"
 
 //=====================================================================================================================
-// PickupComponent - base class for derived pickup components
+// PickupComponent - base di tutto cio' che si raccoglie
 //=====================================================================================================================
 
 class PositionComponent;

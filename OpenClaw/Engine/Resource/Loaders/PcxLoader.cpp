@@ -5,9 +5,9 @@
 #include "../ResourceMgr.h"
 
 //=================================================================================================
-// class PcxResourceExtraData
+// PcxResourceExtraData
 //
-//     This class implements the IResourceExtraData
+//     Immagine letta da un file PCX
 //
 
 void PcxResourceExtraData::LoadImage(char* rawBuffer, uint32 size, bool useColorKey, SDL_Color colorKey)
@@ -19,9 +19,9 @@ void PcxResourceExtraData::LoadImage(char* rawBuffer, uint32 size, bool useColor
 }
 
 //=================================================================================================
-// class PcxResourceLoader
+// PcxResourceLoader
 //
-//     This class implements the IResourceLoader interface with PCX file loading
+//     Carica le immagini PCX
 //
 
 shared_ptr<Image> PcxResourceLoader::LoadAndReturnImage(const char* resourceString, bool useColorKey, SDL_Color colorKey)

@@ -13,9 +13,9 @@ namespace Logger
 }
 
 
-// Errors are bad and potentially fatal.  They are presented as a dialog with Abort, Retry, and Ignore.  Abort will
-// break into the debugger, retry will continue the game, and ignore will continue the game and ignore every subsequent 
-// call to this specific error.  They are ignored completely in release mode.
+// Errori gravi. Si apre una finestra con Interrompi, Riprova e Ignora: il primo ferma tutto
+// per cercare il problema, il secondo continua, il terzo continua e non mostra piu' questo errore.
+// Nella versione finale non fanno niente.
 #define LOG_ERROR(str) \
 do \
 { \
@@ -37,8 +37,8 @@ do \
 } \
 while (0); \
 
-// Warnings are recoverable.  They are just logs with the "WARNING" tag that displays calling information.  The flags
-// are initially set to WARNINGFLAG_DEFAULT (defined in debugger.cpp), but they can be overridden normally.
+// Avvisi da cui ci si riprende: solo una riga "WARNING" con il punto del programma.
+// All'inizio vale WARNINGFLAG_DEFAULT, ma si puo' cambiare.
 #define LOG_WARNING(str) \
 do \
 { \

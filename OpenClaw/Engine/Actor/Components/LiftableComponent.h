@@ -31,10 +31,13 @@ public:
     virtual void VOnLifted(int carrierActorId) = 0;
     // Offset from Claw's position (when he faces right) where the carried object is held above his head
     virtual Point VGetCarryOffset() const = 0;
+    // Dove sta nel primo momento, quando Claw l'ha appena afferrato
+    virtual Point VGetGrabOffset() const { return VGetCarryOffset(); }
     virtual void VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead) = 0;
     // power da 0 a 100: quanto a lungo e' stato tenuto premuto il tasto (3 secondi = 100)
     virtual void VOnThrown(Direction direction, int power) = 0;
-    virtual void VOnDropped() = 0;
+    // Gli e' scappato di mano: cade da solo. speedX in metri al secondo
+    virtual void VOnDropped(double speedX) = 0;
 
     virtual bool VIsThrown() const = 0;
     // Whether given own fixture hitting something counts as thrown object's impact

@@ -41,6 +41,8 @@ LiftableEnemyComponent::LiftableEnemyComponent()
     m_bPendingLift(false),
     m_bPendingThrow(false),
     m_bPendingDrop(false),
+    m_bDropped(false),
+    m_DropSpeedX(0),
     m_bPendingLanding(false),
     m_bPendingWallHit(false),
     m_pAnimationComponent(NULL),
@@ -161,11 +163,24 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
         m_pPhysics->VSetPosition(enemyId, m_CarryPosition);
     }
 
-    if (m_bPendingThrow)
+    if (m_bPendingDrop && !m_bCarryPositionSet)
     {
-        m_bPendingThrow = false;
+        // Mollato prima ancora di alzarlo da terra
+        m_bPendingDrop = false;
+        m_pPhysics->VActivate(enemyId);
+        m_pPhysics->VSetLinearSpeed(enemyId, Point(0, 0));
+        m_State = LiftableEnemyState_Free;
+        m_pEnemyAIComponent->SetLifted(false);
+    }
 
-        const Point speed = GetThrowSpeed(m_ThrowDirection, m_ThrowPower);
+    if (m_bPendingThrow || m_bPendingDrop)
+    {
+        // Se gli e' scappato di mano cade dritto, ma per il resto e' come un lancio
+        m_bDropped = m_bPendingDrop;
+        m_bPendingThrow = false;
+        m_bPendingDrop = false;
+
+        const Point speed = m_bDropped ? Point(m_DropSpeedX, 0) : GetThrowSpeed(m_ThrowDirection, m_ThrowPower);
 
         m_pPhysics->VSetPosition(enemyId, m_CarryPosition);
         m_pPhysics->VActivate(enemyId);
@@ -206,21 +221,6 @@ void LiftableEnemyComponent::VUpdate(uint32 msDiff)
         m_RestTime = 0;
         m_HitActorIds.clear();
         m_State = LiftableEnemyState_Thrown;
-    }
-
-    if (m_bPendingDrop)
-    {
-        m_bPendingDrop = false;
-
-        if (m_bCarryPositionSet)
-        {
-            m_pPhysics->VSetPosition(enemyId, m_CarryPosition);
-        }
-        m_pPhysics->VActivate(enemyId);
-        m_pPhysics->VSetLinearSpeed(enemyId, Point(0, 0));
-
-        m_State = LiftableEnemyState_Free;
-        m_pEnemyAIComponent->SetLifted(false);
     }
 
     // Enemies (and crates, kegs) the thrown enemy flies through lose its attack damage, it flies on
@@ -328,8 +328,11 @@ void LiftableEnemyComponent::Recover()
     // ... and loses part of its health. Taking damage interrupts it like a regular hit, it can also die
     // (con il cervello originale il danno non e' una sciabolata: non si puo' parare)
     EnemyBrain* pBrain = m_pEnemyAIComponent->GetBrain();
-    m_pHealthComponent->AddHealth(-1 * m_ThrowSelfDamage,
-        pBrain != NULL ? DamageType_None : DamageType_MeleeAttack, position, m_CarrierActorId);
+    if (!m_bDropped)
+    {
+        m_pHealthComponent->AddHealth(-1 * m_ThrowSelfDamage,
+            pBrain != NULL ? DamageType_None : DamageType_MeleeAttack, position, m_CarrierActorId);
+    }
     if (pBrain != NULL)
     {
         pBrain->OnThrownLanded();
@@ -439,13 +442,14 @@ void LiftableEnemyComponent::VOnThrown(Direction direction, int power)
     m_bPendingThrow = true;
 }
 
-void LiftableEnemyComponent::VOnDropped()
+void LiftableEnemyComponent::VOnDropped(double speedX)
 {
     if (m_State != LiftableEnemyState_Carried)
     {
         return;
     }
 
+    m_DropSpeedX = speedX;
     m_bPendingDrop = true;
 }
 

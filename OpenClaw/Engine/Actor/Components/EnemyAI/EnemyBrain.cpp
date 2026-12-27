@@ -415,7 +415,8 @@ bool EnemyBrain::CanBeGrabbed() const
 {
     switch (m_State)
     {
-        case State_Strike: case State_Stab: case State_Fire: case State_Lunge: case State_Jump: case State_JumpBack:
+        // Mentre colpisce o spara si puo' afferrare, come nell'originale
+        case State_Lunge: case State_Jump: case State_JumpBack:
         case State_RollForward: case State_RollBackward: case State_StartHug: case State_Hug: case State_Flip:
         case State_CrabFall: case State_PhaseOut: case State_PhaseIn:
         case State_Swim: case State_Bite: case State_Leap: case State_Flounder:

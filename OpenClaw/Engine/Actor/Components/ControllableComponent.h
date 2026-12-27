@@ -59,6 +59,10 @@ public:
 
     virtual bool IsClimbing() = 0;
 
+    // Porta in braccio un barile o un nemico: va piano e non puo' saltare, abbassarsi o salire le scale
+    virtual bool IsCarrying() { return false; }
+    virtual bool IsCarryStepPaused() { return false; }
+
     virtual void SetFrozen(bool frozen) { m_bFrozen = frozen; }
 
     void SetMaxJumpHeight(int maxJumpHeight) { m_MaxJumpHeight = maxJumpHeight; }
@@ -191,6 +195,8 @@ public:
 
     bool IsHoldingRope() { return m_State == ClawState_HoldingRope; }
     bool IsCarryingObject() { return m_CarriedActorId != INVALID_ACTOR_ID; }
+    virtual bool IsCarrying() override { return IsCarryingObject(); }
+    virtual bool IsCarryStepPaused() override;
     // Lift / throw button: lifts powder keg / enemy in reach or throws the carried one
     void OnLift();
     void SetThrowButtonDown(bool bDown) { m_bThrowButtonDown = bDown; }
@@ -224,7 +230,7 @@ private:
     void ThrowCarriedObject();
     void ReleaseCarriedObject(int power);
     void UpdateThrowCharge(uint32 msDiff);
-    void DropCarriedObject();
+    void DropCarriedObject(double speedX = 0.0);
     LiftableComponent* GetCarriedObject();
     void UpdateCarriedObjectPosition();
     // Plays given animation, or its carrying variant when Claw carries something

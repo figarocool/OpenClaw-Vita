@@ -22,10 +22,12 @@ PowderKegComponent::PowderKegComponent()
     m_CarrierActorId(INVALID_ACTOR_ID),
     m_ThrowDirection(Direction_Right),
     m_FlyTime(0),
+    m_DropSpeedX(0),
     m_bPendingLift(false),
     m_bPendingThrow(false),
     m_bPendingDrop(false),
     m_bPendingExplode(false),
+    m_bOnFloor(false),
     m_pAnimationComponent(NULL),
     m_pHealthComponent(NULL)
 { }
@@ -89,6 +91,12 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
 
     const uint32 kegId = m_pOwner->GetGUID();
 
+    if (!m_bOnFloor)
+    {
+        m_bOnFloor = true;
+        PutOnFloor();
+    }
+
     // Come i nemici: in braccio a Claw gli sta davanti, altrimenti dipende da chi e' piu' in basso
     if (ActorRenderComponent* pRender = m_pOwner->GetRawComponent<ActorRenderComponent>())
     {
@@ -120,45 +128,16 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
     if (m_bPendingThrow)
     {
         m_bPendingThrow = false;
-
-        const Point speed = GetThrowSpeed(m_ThrowDirection, m_ThrowPower);
-
-        ApplyCarryPosition();
-        m_pPhysics->VActivate(kegId);
-        // Thrown keg behaves like a projectile - enemies' hitboxes react to it
-        m_pPhysics->VChangeCollisionFlag(kegId, CollisionFlag_PowderKeg, CollisionFlag_Bullet);
-        m_pPhysics->VSetCollisionMask(kegId,
-            CollisionFlag_Solid |
-            CollisionFlag_Ground |
-            CollisionFlag_Death |
-            CollisionFlag_DynamicActor |
-            CollisionFlag_Crate |
-            CollisionFlag_PowderKeg |
-            CollisionFlag_Bullet |
-            CollisionFlag_Explosion);
-        m_pPhysics->VSetGravityScale(kegId, m_ThrowGravityScale);
-        m_pPhysics->VSetLinearSpeed(kegId, speed);
-
+        StartFlight(GetThrowSpeed(m_ThrowDirection, m_ThrowPower));
         m_pAnimationComponent->SetAnimation("thrown");
         m_pAnimationComponent->ResumeAnimation();
-
-        m_FlyTime = 0;
-        m_HitActorIds.clear();
-        m_State = PowderKegState_Thrown;
     }
 
     if (m_bPendingDrop)
     {
+        // Scappato di mano: cade dritto e scoppia quando tocca terra, come nell'originale
         m_bPendingDrop = false;
-
-        ApplyCarryPosition();
-        m_pPhysics->VActivate(kegId);
-        m_pPhysics->VSetLinearSpeed(kegId, Point(0, 0));
-
-        m_pAnimationComponent->SetAnimation("explode");
-        m_pAnimationComponent->PauseAnimation();
-
-        m_State = PowderKegState_Idle;
+        StartFlight(Point(m_DropSpeedX, 0));
     }
 
     // Enemies (and crates, kegs) hit by the flying keg take its damage, the keg flies on
@@ -225,13 +204,12 @@ void PowderKegComponent::VOnLifted(int carrierActorId)
 
 void PowderKegComponent::VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead)
 {
-    // Until Claw raises it, the keg stays where it was grabbed
+    m_CarryPosition = position;
     if (!bAboveHead)
     {
         return;
     }
 
-    m_CarryPosition = position;
     m_pAnimationComponent->SetAnimation("lifted2");
     m_pAnimationComponent->PauseAnimation();
 }
@@ -248,13 +226,14 @@ void PowderKegComponent::VOnThrown(Direction direction, int power)
     m_bPendingThrow = true;
 }
 
-void PowderKegComponent::VOnDropped()
+void PowderKegComponent::VOnDropped(double speedX)
 {
     if (m_State != PowderKegState_Carried)
     {
         return;
     }
 
+    m_DropSpeedX = speedX;
     m_bPendingDrop = true;
 }
 
@@ -283,6 +262,66 @@ void PowderKegComponent::VOnThrownImpact(Actor* pOtherActor, bool bLanded, const
 
     // Explodes when it hits the level
     m_bPendingExplode = true;
+}
+
+void PowderKegComponent::StartFlight(const Point& speed)
+{
+    const uint32 kegId = m_pOwner->GetGUID();
+
+    ApplyCarryPosition();
+    m_pPhysics->VActivate(kegId);
+    // Thrown keg behaves like a projectile - enemies' hitboxes react to it
+    m_pPhysics->VChangeCollisionFlag(kegId, CollisionFlag_PowderKeg, CollisionFlag_Bullet);
+    m_pPhysics->VSetCollisionMask(kegId,
+        CollisionFlag_Solid |
+        CollisionFlag_Ground |
+        CollisionFlag_Death |
+        CollisionFlag_DynamicActor |
+        CollisionFlag_Crate |
+        CollisionFlag_PowderKeg |
+        CollisionFlag_Bullet |
+        CollisionFlag_Explosion);
+    m_pPhysics->VSetGravityScale(kegId, m_ThrowGravityScale);
+    m_pPhysics->VSetLinearSpeed(kegId, speed);
+
+    m_FlyTime = 0;
+    m_HitActorIds.clear();
+    m_State = PowderKegState_Thrown;
+}
+
+// Nei livelli i barili sono segnati un po' sopra il pavimento. Come nell'originale si appoggiano subito,
+// altrimenti li si vedrebbe scendere piano dall'alto
+void PowderKegComponent::PutOnFloor()
+{
+    static const int MAX_DISTANCE = 200;
+
+    const uint32 kegId = m_pOwner->GetGUID();
+    const SDL_Rect body = m_pPhysics->VGetAABB(kegId, true);
+    const int x = body.x + body.w / 2;
+    const int bottom = body.y + body.h;
+
+    // Prima le caselle del livello, poi gli oggetti che stanno piu' in alto
+    double floorY = bottom + MAX_DISTANCE;
+    for (int y = bottom - 2; y < bottom + MAX_DISTANCE; y++)
+    {
+        const int type = m_pPhysics->VGetTileType(x, y);
+        if (type == CollisionType_Solid || type == CollisionType_Ground)
+        {
+            floorY = y;
+            break;
+        }
+    }
+    double objectY = 0.0;
+    if (m_pPhysics->VFindFloor(x, bottom - 2, floorY, objectY))
+    {
+        floorY = objectY;
+    }
+
+    if (floorY < bottom + MAX_DISTANCE)
+    {
+        const Point position = m_pPhysics->VGetPosition(kegId);
+        m_pPhysics->VSetPosition(kegId, Point(position.x, position.y + floorY - bottom - 1));
+    }
 }
 
 void PowderKegComponent::ApplyCarryPosition()

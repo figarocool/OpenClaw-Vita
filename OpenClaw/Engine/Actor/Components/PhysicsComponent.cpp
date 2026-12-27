@@ -304,6 +304,7 @@ static const double CLAW_AIR_SPEED = 225.0;
 static const double CLAW_WALK_SPEED = 225.0;
 static const double CLAW_RUN_SPEED = 285.0;
 static const double CLAW_CATNIP_SPEED = 300.0;
+static const double CLAW_CARRY_SPEED = 30.0;
 // Per quanto il tasto premuto allunga il salto, e il salto piu' basso possibile
 static const int CLAW_JUMP_HOLD_MS = 250;
 static const int CLAW_MIN_JUMP = 45;
@@ -763,6 +764,12 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
         {
             speedX = bCatnip ? CLAW_CATNIP_SPEED : (IsRunSpeed() ? CLAW_RUN_SPEED : CLAW_WALK_SPEED);
         }
+        if (m_pControllableComponent->IsCarrying())
+        {
+            // Con un peso in braccio va molto piu' piano, e a ogni passo si ferma un momento
+            speedX = m_pControllableComponent->IsCarryStepPaused() ? 0.0 : CLAW_CARRY_SPEED;
+            m_RunningSpeedTimerMs = 0;
+        }
         if (direction == Direction_Left)
         {
             speedX = -speedX;
@@ -974,6 +981,14 @@ void PhysicsComponent::VUpdate(uint32 msDiff)
         {
             return;
         }
+    }
+
+    const bool bCarrying = m_pControllableComponent->IsCarrying();
+    if (bCarrying)
+    {
+        // Con un peso in braccio salto, su e giu' non fanno niente
+        m_CurrentSpeed.y = 0;
+        m_ClimbingSpeed.Set(0, 0);
     }
 
     const bool bJumpHeld = m_CurrentSpeed.y < 0;
@@ -1656,7 +1671,7 @@ void PhysicsComponent::RequestClimb(Point climbMovement)
 {
     m_ClimbingSpeed = climbMovement;
 
-    if (!m_IsClimbing)
+    if (!m_IsClimbing && !(m_pControllableComponent && m_pControllableComponent->IsCarrying()))
     {
         if (AttachToLadder())
         {

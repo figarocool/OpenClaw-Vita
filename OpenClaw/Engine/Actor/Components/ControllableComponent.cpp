@@ -511,6 +511,14 @@ void ClawControllableComponent::VOnStartFalling()
         return;
     }
 
+    // Senza terreno sotto i piedi il peso gli scappa. Se stava camminando, nell'originale resta indietro
+    if (IsCarryingObject())
+    {
+        const double LEFT_BEHIND_SPEED = 110.0 / METERS_TO_PIXELS;
+        const bool bWalking = m_pClawAnimationComponent->GetCurrentAnimationName() == "liftwalk";
+        DropCarriedObject(!bWalking ? 0.0 : (m_Direction == Direction_Right ? -LEFT_BEHIND_SPEED : LEFT_BEHIND_SPEED));
+    }
+
     // Chi arriva in cima al salto senza battere la testa tiene l'animazione del salto fino a terra
     if (!m_pPhysicsComponent->HasHitCeiling() &&
         m_pClawAnimationComponent->GetCurrentAnimationName() == "jump")
@@ -561,6 +569,7 @@ void ClawControllableComponent::VOnStartJumping()
         return;
     }
 
+    DropCarriedObject();
     SetMovementAnimation("jump");
     m_State = ClawState_Jumping;
 }
@@ -775,9 +784,11 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
         }
         else if (LiftableComponent::GetLiftable(pActor->GetGUID()) != NULL)
         {
-            // Barile
+            // Barile. La sua posizione qui e' il centro del corpo, non il punto dell'originale: i piedi
+            // si misurano dal corpo vero, altrimenti non lo si potrebbe mai sollevare
+            const SDL_Rect body = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pActor->GetGUID(), true);
             right = 19;
-            bottom = 60;
+            bottom = body.y + body.h - (int)position.y;
         }
         else if (pActor->GetRawComponent<CrateStackComponent>() != NULL || pActor->GetRawComponent<DestroyableComponent>() != NULL)
         {
@@ -1530,7 +1541,7 @@ void ClawControllableComponent::UpdateThrowCharge(uint32 msDiff)
     ReleaseCarriedObject((std::min)(m_ThrowCharge, MAX_CHARGE) / 30);
 }
 
-void ClawControllableComponent::DropCarriedObject()
+void ClawControllableComponent::DropCarriedObject(double speedX)
 {
     if (!IsCarryingObject())
     {
@@ -1539,7 +1550,7 @@ void ClawControllableComponent::DropCarriedObject()
 
     if (LiftableComponent* pLiftable = GetCarriedObject())
     {
-        pLiftable->VOnDropped();
+        pLiftable->VOnDropped(speedX);
     }
     m_CarriedActorId = INVALID_ACTOR_ID;
 }
@@ -1575,13 +1586,28 @@ void ClawControllableComponent::UpdateCarriedObjectPosition()
         m_pClawAnimationComponent->GetCurrentAnimation()->IsAtFirstAnimFrame());
 
     // Above Claw's head, in his hands
-    Point carryOffset = pLiftable->VGetCarryOffset();
+    Point carryOffset = bAboveHead ? pLiftable->VGetCarryOffset() : pLiftable->VGetGrabOffset();
+    if (m_bChargingThrow)
+    {
+        // Prende la rincorsa: lo porta un po' indietro
+        carryOffset += Point(-4, 5);
+    }
     if (m_Direction == Direction_Left)
     {
         carryOffset.x *= -1.0;
     }
 
     pLiftable->VSetCarryPosition(m_pPositionComponent->GetPosition() + carryOffset, m_Direction, bAboveHead);
+}
+
+// Con un peso in braccio avanza solo mentre alza il piede: nell'immagine in cui lo appoggia sta fermo
+bool ClawControllableComponent::IsCarryStepPaused()
+{
+    static const uint32 FOOT_DOWN_IMAGE = 48;
+
+    const shared_ptr<Animation> pAnimation = m_pClawAnimationComponent->GetCurrentAnimation();
+    return pAnimation && m_pClawAnimationComponent->GetCurrentAnimationName() == "liftwalk" &&
+        pAnimation->GetCurrentAnimationFrame()->imageId == FOOT_DOWN_IMAGE;
 }
 
 void ClawControllableComponent::SetMovementAnimation(const std::string& animName)
@@ -1757,9 +1783,6 @@ void ClawControllableComponent::OnDuck()
     {
         return;
     }
-
-    // Ducking puts the carried object down
-    DropCarriedObject();
 
     if (!IsDucking())
     {

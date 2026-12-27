@@ -847,6 +847,20 @@ void PhysicsContactListener::EndContact(b2Contact* pContact)
     }
 }
 
+// Barili e nemici lanciati attraversano casse, barili e nemici: li colpiscono, ma nel volo non rallentano
+static bool IsFlyingThrough(b2Fixture* pThrown, b2Fixture* pOther)
+{
+    const FixtureType otherType = FixtureType(reinterpret_cast<std::intptr_t>(pOther->GetUserData()));
+    if ((otherType != FixtureType_Crate && otherType != FixtureType_PowderKeg && otherType != FixtureType_EnemyAI) ||
+        pThrown->GetBody()->GetUserData() == NULL || pOther->GetBody()->GetUserData() == NULL)
+    {
+        return false;
+    }
+    const Actor* pActor = static_cast<Actor*>(pThrown->GetBody()->GetUserData());
+    LiftableComponent* pLiftable = LiftableComponent::GetLiftable(pActor->GetGUID());
+    return pLiftable != NULL && pLiftable->VIsThrown();
+}
+
 // Contatti che le regole dell'originale decidono da sole: la fisica non deve fermare nessuno
 static bool IsDecidedByRules(b2Contact* pContact, bool* pIsClawOnTile = NULL)
 {
@@ -862,7 +876,8 @@ static bool IsDecidedByRules(b2Contact* pContact, bool* pIsClawOnTile = NULL)
         }
     }
 
-    if (IsClawOnPlatform(pContact))
+    if (IsClawOnPlatform(pContact) || IsFlyingThrough(pContact->GetFixtureA(), pContact->GetFixtureB()) ||
+        IsFlyingThrough(pContact->GetFixtureB(), pContact->GetFixtureA()))
     {
         return true;
     }

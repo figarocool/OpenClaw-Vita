@@ -47,7 +47,7 @@ public:
     virtual Point VGetCarryOffset() const override { return m_CarryOffset; }
     virtual void VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead) override;
     virtual void VOnThrown(Direction direction, int power) override;
-    virtual void VOnDropped() override;
+    virtual void VOnDropped(double speedX) override;
     virtual bool VIsThrown() const override { return m_State == LiftableEnemyState_Thrown; }
     virtual bool VIsImpactFixture(FixtureType fixtureType) const override;
     virtual void VOnThrownImpact(Actor* pOtherActor, bool bLanded, const Point& impactVelocity) override;
@@ -92,6 +92,9 @@ private:
     bool m_bPendingLift;
     bool m_bPendingThrow;
     bool m_bPendingDrop;
+    // Scappato di mano a Claw, non lanciato: si rialza senza farsi male
+    bool m_bDropped;
+    double m_DropSpeedX;
     bool m_bPendingLanding;
     bool m_bPendingWallHit;
 

@@ -38,16 +38,19 @@ public:
     // LiftableComponent API
     virtual bool VCanBeLifted() override;
     virtual void VOnLifted(int carrierActorId) override;
-    virtual Point VGetCarryOffset() const override { return Point(8, -62); }
+    virtual Point VGetCarryOffset() const override { return Point(-10, -65); }
+    virtual Point VGetGrabOffset() const override { return Point(30, -30); }
     virtual void VSetCarryPosition(const Point& position, Direction carrierDirection, bool bAboveHead) override;
     virtual void VOnThrown(Direction direction, int power) override;
-    virtual void VOnDropped() override;
+    virtual void VOnDropped(double speedX) override;
     virtual bool VIsThrown() const override { return m_State == PowderKegState_Thrown; }
     virtual bool VIsImpactFixture(FixtureType fixtureType) const override;
     virtual void VOnThrownImpact(Actor* pOtherActor, bool bLanded, const Point& impactVelocity) override;
 
 private:
     void ApplyCarryPosition();
+    void PutOnFloor();
+    void StartFlight(const Point& speed);
 
     // XML Data
     Point m_ThrowSpeed;
@@ -62,11 +65,13 @@ private:
     Point m_CarryPosition;
     Direction m_ThrowDirection;
     int m_FlyTime;
+    double m_DropSpeedX;
 
     bool m_bPendingLift;
     bool m_bPendingThrow;
     bool m_bPendingDrop;
     bool m_bPendingExplode;
+    bool m_bOnFloor;
     std::vector<uint32> m_HitActorIds;
     std::vector<uint32> m_PendingHitActorIds;
 

@@ -258,6 +258,7 @@ if (VITA)
     vita_create_vpk(openclaw.vpk "OPENCLAW1" openclaw.self
         VERSION "01.00"
         NAME "OpenClaw"
+        FILE LICENSE.txt LICENSE.txt
         FILE sce_sys/icon0.png sce_sys/icon0.png
         FILE sce_sys/livearea/contents/bg0.png sce_sys/livearea/contents/bg0.png
         FILE sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png

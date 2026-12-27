@@ -97,6 +97,7 @@ STAGING="$(mktemp -d)"
 cp -R "$APP" "$STAGING/"
 ln -s /Applications "$STAGING/Applications"
 cp "$ROOT/Scripts/macos/ReadMe.txt" "$STAGING/Read Me.txt"
+cp "$ROOT/LICENSE.txt" "$STAGING/LICENSE.txt"
 hdiutil create -quiet -volname "OpenClaw $VERSION" -srcfolder "$STAGING" -fs HFS+ -format UDZO -ov "$DMG"
 rm -rf "$STAGING"
 

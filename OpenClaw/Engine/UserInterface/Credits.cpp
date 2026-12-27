@@ -260,6 +260,9 @@ void Credits::AddThanks()
     AddCentered(Tr("The first version for PlayStation Vita"));
     m_Height += SPACE / 2;
     AddCentered("theheroGAC");
+    m_Height += SPACE * 2;
+    AddCentered(Tr("Free software under the GNU GPL 3 license"));
+    AddCentered("github.com/figarocool/OpenClaw-Vita");
     m_Height += PAGE_HEIGHT / 2;
 
     AddTitle(Tr("PORTING COMPLETED BY"), false);

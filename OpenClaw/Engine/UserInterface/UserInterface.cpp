@@ -2,12 +2,14 @@
 #include "Dialogs.h"
 #include "GameDialogs.h"
 #include "MenuEffects.h"
+#include "RaceDialogs.h"
 #include "Cutscene.h"
 
 #include "../Graphics2D/Image.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
 #include "../GameApp/GameSaves.h"
+#include "../Network/Race.h"
 #include "../Resource/Loaders/PcxLoader.h"
 #include "../Resource/Loaders/PngLoader.h"
 #include "../Resource/Loaders/PidLoader.h"
@@ -320,6 +322,12 @@ static IEventDataPtr XmlElemToGeneratedEvent(TiXmlElement* pElem)
         pEventData.reset(new EventData_Play_Cutscene(std::vector<int>(1, movie),
             IEventDataPtr(new EventData_Enter_Menu())));
     }
+    else if (eventType == "ShowMessage")
+    {
+        std::string text;
+        ParseValueFromXmlElem(&text, pElem->FirstChildElement("Text"));
+        pEventData.reset(new EventData_Show_Message("=" + text));
+    }
     else if (eventType == "NotImplemented")
     {
         pEventData.reset(new EventData_Show_Message("NotImplemented"));
@@ -556,7 +564,8 @@ ScreenElementMenu::~ScreenElementMenu()
 
 void ScreenElementMenu::VOnUpdate(uint32 msDiff)
 {
-    if (m_bIsVisible && m_MenuType == MenuType_IngameMenu)
+    // La gara non si ferma per nessuno
+    if (m_bIsVisible && m_MenuType == MenuType_IngameMenu && !Race::Get().IsRacing())
     {
         if (g_pApp && g_pApp->GetGameLogic())
         {
@@ -571,6 +580,11 @@ void ScreenElementMenu::VOnUpdate(uint32 msDiff)
 
     if (m_MenuType == MenuType_MainMenu)
     {
+        if (m_pEffects && m_pEffects->IsBusy() && RaceDialogs::IsWaitingToShow())
+        {
+            m_pEffects->Skip();
+        }
+        RaceDialogs::Update();
         DialogStack::Get().Update(msDiff);
     }
 
@@ -673,7 +687,7 @@ void ScreenElementMenu::VSetVisible(bool visible)
 
     if (visible)
     {
-        if (g_pApp && g_pApp->GetGameLogic())
+        if (g_pApp && g_pApp->GetGameLogic() && !Race::Get().IsRacing())
         {
             g_pApp->GetGameLogic()->SetRunning(false);
         }

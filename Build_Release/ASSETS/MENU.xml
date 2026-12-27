@@ -44,7 +44,8 @@
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/004_MULTIPLAYER.PCX</ActiveImage>
             <Position x="190" y="252" />
             <GeneratedEvent>
-                <Type>NotImplemented</Type>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Multiplayer</PageName>
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
@@ -149,6 +150,81 @@
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Help_TouchScreen</PageName>
+            </GeneratedEvent>
+        </MenuItem>
+    </MenuPage>
+    
+    <!-- MULTIPLAYER PAGE -->
+    <MenuPage>
+        <PageName>MenuPage_Multiplayer</PageName>
+        <KeyboardEvent>
+            <KeyType>Escape</KeyType>
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Main</PageName>
+            </GeneratedEvent>
+        </KeyboardEvent>
+        <MenuItem>
+            <Name>MULTIPLAYER_TEXT</Name>
+            <Type>Text</Type>
+            <State>Inactive</State>
+            <InactiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/010_TITLE.PCX</InactiveImage>
+            <Position x="150" y="160" />
+        </MenuItem>
+        <MenuItem>
+            <Name>LEVEL_RACING_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey lang="pl">W</Hotkey>
+            <Hotkey>R</Hotkey>
+            <State>Active</State>
+            <InactiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/001_LEVELRACING.PCX</InactiveImage>
+            <ActiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/002_LEVELRACING.PCX</ActiveImage>
+            <Position x="184" y="220" />
+            <GeneratedEvent>
+                <Type>OpenDialog</Type>
+                <DialogName>LevelRacing</DialogName>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>ENGAGE_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey lang="pl">G</Hotkey>
+            <Hotkey>P</Hotkey>
+            <State>Inactive</State>
+            <InactiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/011_ENGAGE.PCX</InactiveImage>
+            <ActiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/012_ENGAGE.PCX</ActiveImage>
+            <Position x="166" y="259" />
+            <GeneratedEvent>
+                <Type>ShowMessage</Type>
+                <Text>The Engage service closed many years ago</Text>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>EDIT_MACROS_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey lang="pl">E</Hotkey>
+            <Hotkey>E</Hotkey>
+            <State>Inactive</State>
+            <InactiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/006_CHATMACROS.PCX</InactiveImage>
+            <ActiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/007_CHATMACROS.PCX</ActiveImage>
+            <Position x="192" y="329" />
+            <GeneratedEvent>
+                <Type>OpenDialog</Type>
+                <DialogName>EditMacros</DialogName>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>PREVIOUS_MENU_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey lang="pl">P</Hotkey>
+            <Hotkey>B</Hotkey>
+            <State>Inactive</State>
+            <InactiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/008_PREVIOUSMENU.PCX</InactiveImage>
+            <ActiveImage>/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/009_PREVIOUSMENU.PCX</ActiveImage>
+            <Position x="266" y="368" />
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Main</PageName>
             </GeneratedEvent>
         </MenuItem>
     </MenuPage>

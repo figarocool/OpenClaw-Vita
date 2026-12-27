@@ -12,6 +12,8 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/KeyBindings.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MenuEffects.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MovementController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/RaceDialogs.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/RaceView.h
     ${CMAKE_CURRENT_SOURCE_DIR}/UserInterface.h
     ${CMAKE_CURRENT_SOURCE_DIR}/CheatCodes.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Console.cpp
@@ -23,6 +25,8 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/KeyBindings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/MenuEffects.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/MovementController.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/RaceDialogs.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/RaceView.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/UserInterface.cpp
 )
 

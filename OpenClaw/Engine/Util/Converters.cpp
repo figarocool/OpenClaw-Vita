@@ -5,6 +5,7 @@
 #include "../Resource/ResourceCache.h"
 #include "../Events/Events.h"
 #include "../Actor/Components/EnemyAI/EnemyBrain.h"
+#include "../Network/Race.h"
 
 void FixupWwdObject(WwdObject* pObj, int levelNumber);
 
@@ -413,7 +414,8 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
             }
         }
 
-        if (logic == "CursePowerup")
+        // Le maledizioni ci sono solo nelle gare
+        if (logic == "CursePowerup" && !Race::Get().HasCurses())
         {
             continue;
         }

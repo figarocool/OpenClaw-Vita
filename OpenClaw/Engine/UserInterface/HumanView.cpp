@@ -13,6 +13,8 @@
 #include "Cutscene.h"
 #include "../GameApp/TestPlayer.h"
 #include "../Actor/Components/ControllableComponent.h"
+#include "RaceView.h"
+#include "../Network/Race.h"
 
 const uint32 g_InvalidGameViewId = 0xFFFFFFFF;
 
@@ -130,6 +132,7 @@ void HumanView::VOnRender(uint32 msDiff)
 
         g_pApp->GetGameLogic()->VRenderDiagnostics(renderer, m_pCamera);
 
+        RaceView::Render(renderer);
         RenderMessage(renderer);
 
         m_pConsole->OnRender(renderer);
@@ -145,6 +148,8 @@ void HumanView::VOnUpdate(uint32 msDiff)
 {
     m_CheatCodes.Update();
     m_pProcessMgr->UpdateProcesses(msDiff);
+
+    RaceView::Update(msDiff);
 
     m_pConsole->OnUpdate(msDiff);
 
@@ -188,6 +193,11 @@ bool HumanView::VOnEvent(SDL_Event& evt)
 
     
 
+    if (RaceView::OnEvent(evt))
+    {
+        return true;
+    }
+
     switch (evt.type)
     {
         case SDL_KEYDOWN:
@@ -206,7 +216,7 @@ bool HumanView::VOnEvent(SDL_Event& evt)
                 if (StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor())
                 {
                     pClaw->GetRawComponent<ClawControllableComponent>(true)->OnAnyKeyPressed();
-                    if (g_pApp->GetGameLogic()->GetGameState() == GameState_IngameRunning)
+                    if (g_pApp->GetGameLogic()->GetGameState() == GameState_IngameRunning && !Race::Get().IsRacing())
                     {
                         m_CheatCodes.OnKey(evt.key.keysym.sym);
                     }
@@ -1096,6 +1106,7 @@ void HumanView::TeleportActorDelegate(IEventDataPtr pEventData)
 
 void HumanView::IngameMenuEndGameDelegate(IEventDataPtr pEventData)
 {
+    Race::Get().Leave();
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
 }
 

@@ -17,6 +17,7 @@
 #include "Engine/Physics/ClawPhysics.h"
 #include "Engine/GameApp/GameSaves.h"
 #include "Engine/GameApp/Players.h"
+#include "Engine/Network/Race.h"
 
 ClawGameLogic::ClawGameLogic()
 {
@@ -404,7 +405,7 @@ void ClawGameLogic::CheckpointReachedDelegate(IEventDataPtr pEventData)
 
     m_CurrentSpawnPosition = pCastEventData->GetSpawnPoint();
 
-    if (pCastEventData->IsSaveCheckpoint() && !m_pCurrentLevel->IsCustom())
+    if (pCastEventData->IsSaveCheckpoint() && !m_pCurrentLevel->IsCustom() && !Race::Get().IsRacing())
     {
         CheckpointSave checkpointSave;
         
@@ -442,7 +443,11 @@ void ClawGameLogic::ClawDiedDelegate(IEventDataPtr pEventData)
     }
 
     IEventMgr* pEventMgr = IEventMgr::Get();
-    pEventMgr->VTriggerEvent(IEventDataPtr(new EventData_Modify_Player_Stat(pCastEventData->GetActorId(), PlayerStat_Lives, -1, true)));
+    // In gara le vite non finiscono mai
+    if (!Race::Get().IsRacing())
+    {
+        pEventMgr->VTriggerEvent(IEventDataPtr(new EventData_Modify_Player_Stat(pCastEventData->GetActorId(), PlayerStat_Lives, -1, true)));
+    }
 
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(pCastEventData->GetActorId(), PlayerStat_Health, 1000, true)));
 

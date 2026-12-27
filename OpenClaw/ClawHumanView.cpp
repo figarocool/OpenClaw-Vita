@@ -2,6 +2,7 @@
 #include "ClawGameLogic.h"
 #include "ActorController.h"
 #include "Engine/UserInterface/GameHUD.h"
+#include "Engine/UserInterface/RaceView.h"
 #include "Engine/Resource/Loaders/XmlLoader.h"
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -114,6 +115,8 @@ bool ClawHumanView::VLoadGameDelegate(TiXmlElement* pLevelXmlElem, LevelData* pL
         LOG_ERROR("Failed to create in-game Menu");
         return false;
     }
+
+    RaceView::OnLevelCreated(m_pScene.get());
 
     m_ScreenElements.push_back(m_pHUD);
     m_ScreenElements.push_back(m_pIngameMenu);

@@ -20,6 +20,7 @@
 #include "../LootComponent.h"
 #include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
+#include "../../../Network/Race.h"
 
 const char* PickupComponent::g_Name = "PickupComponent";
 const char* TreasurePickupComponent::g_Name = "TreasurePickupComponent";
@@ -28,6 +29,7 @@ const char* HealthPickupComponent::g_Name = "HealthPickupComponent";
 const char* TeleportPickupComponent::g_Name = "TeleportPickupComponent";
 const char* PowerupPickupComponent::g_Name = "PowerupPickupComponent";
 const char* AmmoPickupComponent::g_Name = "AmmoPickupComponent";
+const char* CursePickupComponent::g_Name = "CursePickupComponent";
 const char* EndLevelPickupComponent::g_Name = "EndLevelPickupComponent";
 
 //=====================================================================================================================
@@ -640,6 +642,31 @@ bool AmmoPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
 
 //=====================================================================================================================
 //
+// CursePickupComponent Implementation
+//
+//=====================================================================================================================
+
+void CursePickupComponent::VUpdate(uint32 msDiff)
+{
+    // Quando la prende un avversario sparisce per tutti
+    if (!m_bPicked && Race::Get().IsCurseTaken(m_pOwner->GetPositionComponent()->GetPosition()))
+    {
+        m_bPicked = true;
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(m_pOwner->GetGUID())));
+        return;
+    }
+    PickupComponent::VUpdate(msDiff);
+}
+
+bool CursePickupComponent::VOnApply(Actor* pActorWhoPickedThis)
+{
+    Race::Get().OnCurseTaken(m_PickupType, m_pOwner->GetPositionComponent()->GetPosition());
+    IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(m_pOwner->GetGUID())));
+    return true;
+}
+
+//=====================================================================================================================
+//
 // EndLevelPickupComponent Implementation
 //
 //=====================================================================================================================
@@ -677,7 +704,8 @@ bool EndLevelPickupComponent::VOnApply(Actor* pActorWhoPickedThis)
     // TODO: This is hack. But it suffices.
 
     // Lets wait a bit
-    int waitDuration = 1500;
+    // In gara no: gli altri vanno avanti
+    int waitDuration = Race::Get().IsRacing() ? 0 : 1500;
     SDL_Event evt;
     while (waitDuration > 0)
     {

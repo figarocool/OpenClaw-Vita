@@ -25,6 +25,9 @@
 #include <tinyxml.h>
 #include <Box2D/Box2D.h>
 #include <algorithm>
+#include <deque>
+#include <functional>
+#include <set>
 #include <cmath>
 
 #include "Logger/Logger.h"

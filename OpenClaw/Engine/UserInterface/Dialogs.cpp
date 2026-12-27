@@ -345,6 +345,13 @@ int Dialog::AddCombo(const std::vector<std::string>& items, int x, int y, int wi
     return id;
 }
 
+int Dialog::AddRadio(const std::string& text, bool bChecked, int x, int y, int width)
+{
+    const int id = AddCheckBox(text, bChecked, x, y, width);
+    m_Controls[id].m_bRadio = true;
+    return id;
+}
+
 int Dialog::AddCheckBox(const std::string& text, bool bChecked, int x, int y, int width)
 {
     const int id = Add(Type_CheckBox, text, x, y, width, 8);
@@ -453,6 +460,23 @@ void Dialog::MoveSelection(Control& control, int id, int step)
     }
 }
 
+void Dialog::Toggle(int id)
+{
+    Control& control = m_Controls[id];
+    if (control.m_bRadio)
+    {
+        for (Control& other : m_Controls)
+        {
+            other.m_bChecked = other.m_bRadio ? &other == &control : other.m_bChecked;
+        }
+    }
+    else
+    {
+        control.m_bChecked = !control.m_bChecked;
+    }
+    OnChanged(id);
+}
+
 void Dialog::Press(int id)
 {
     if (id >= 0 && m_Controls[id].m_bEnabled && m_Controls[id].m_bVisible)
@@ -539,8 +563,7 @@ void Dialog::OnKey(SDL_Keycode key)
             }
             else if (pFocus->m_Type == Type_CheckBox)
             {
-                pFocus->m_bChecked = !pFocus->m_bChecked;
-                OnChanged(m_Focus);
+                Toggle(m_Focus);
             }
             else if (bEdit)
             {
@@ -591,8 +614,7 @@ void Dialog::OnClick(int x, int y)
                 Press(id);
                 break;
             case Type_CheckBox:
-                control.m_bChecked = !control.m_bChecked;
-                OnChanged(id);
+                Toggle(id);
                 break;
             case Type_Combo:
             {
@@ -877,8 +899,31 @@ void Dialog::RenderControl(SDL_Renderer* pRenderer, const Point& scale, int id)
         case Type_CheckBox:
         {
             const SDL_Rect box = { rect.x, rect.y, 13, 13 };
-            FillSunken(pRenderer, scale, box);
-            if (control.m_bChecked)
+            if (control.m_bRadio)
+            {
+                // Un cerchio di 12 punti: quanto rientra ogni riga
+                static const int INDENTS[] = { 4, 2, 1, 1, 0, 0, 0, 0, 1, 1, 2, 4 };
+                for (int i = 0; i < 12; i++)
+                {
+                    const int indent = INDENTS[i];
+                    Fill(pRenderer, scale, { box.x + indent, box.y + i, 12 - 2 * indent, 1 }, i < 6 ? COLOR_DARK : COLOR_LIGHT);
+                    if (i > 0 && i < 11)
+                    {
+                        const int inner = (std::max)(INDENTS[i] + 1, i == 1 || i == 10 ? 4 : 1);
+                        Fill(pRenderer, scale, { box.x + inner, box.y + i, 12 - 2 * inner, 1 }, COLOR_LIGHT);
+                    }
+                }
+                if (control.m_bChecked)
+                {
+                    Fill(pRenderer, scale, { box.x + 5, box.y + 4, 2, 4 }, COLOR_TEXT);
+                    Fill(pRenderer, scale, { box.x + 4, box.y + 5, 4, 2 }, COLOR_TEXT);
+                }
+            }
+            else
+            {
+                FillSunken(pRenderer, scale, box);
+            }
+            if (control.m_bChecked && !control.m_bRadio)
             {
                 for (int i = 0; i < 7; i++)
                 {

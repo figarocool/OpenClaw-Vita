@@ -41,6 +41,9 @@ public:
     int AddCombo(const std::vector<std::string>& items, int x, int y, int width);
     int AddCheckBox(const std::string& text, bool bChecked, int x, int y, int width);
 
+    // Come una casella, ma se ne puo' scegliere una sola nella finestra
+    int AddRadio(const std::string& text, bool bChecked, int x, int y, int width);
+
     // Pulsanti premuti da Invio e da Esc
     void SetDefaultButton(int id) { m_DefaultButton = id; }
     void SetCancelButton(int id) { m_CancelButton = id; }
@@ -88,6 +91,7 @@ private:
         int m_Top = 0;              // prima riga che si vede
         size_t m_MaxLength = 0;
         bool m_bChecked = false;
+        bool m_bRadio = false;
         bool m_bEnabled = true;
         bool m_bVisible = true;
         std::vector<shared_ptr<Image> > m_Frames;
@@ -99,6 +103,7 @@ private:
     void MoveFocus(int direction);
     void MoveSelection(Control& control, int id, int step);
     void Press(int id);
+    void Toggle(int id);
     int GetRowsCount(const Control& control) const;
     void ShowSelected(Control& control);
     void OnKey(SDL_Keycode key);

@@ -41,6 +41,8 @@
 
 #include <cctype>
 
+#include "../Network/Race.h"
+
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
@@ -683,6 +685,11 @@ static SDL_Keycode GamepadButtonToKey(int button, bool bPlaying)
             case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  return SDL_GetKeyFromScancode(pBindings->GetKey(KeyBindingAction_MoveLeft));
             case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return SDL_GetKeyFromScancode(pBindings->GetKey(KeyBindingAction_MoveRight));
             case SDL_CONTROLLER_BUTTON_BACK:
+                if (Race::Get().IsRacing())
+                {
+                    return SDLK_RETURN;     // Apre la chiacchiera
+                }
+                return SDLK_ESCAPE;
             case SDL_CONTROLLER_BUTTON_START:      return SDLK_ESCAPE;  // Aprono la pausa
             default:                               return SDLK_UNKNOWN;
         }

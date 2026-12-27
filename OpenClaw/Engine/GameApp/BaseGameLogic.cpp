@@ -42,6 +42,7 @@
 #include <fstream>
 //#include <thread>
 #include <iostream>
+#include "../Network/Race.h"
 
 //=================================================================================================
 //
@@ -582,6 +583,8 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     {
         defaultCheckpointSave.checkpointIdx = m_pCurrentLevel->m_LoadedCheckpoint;
         defaultCheckpointSave.health = 100;
+        // Nella maratona i punti passano da un livello all'altro
+        defaultCheckpointSave.score = Race::Get().IsRacing() ? Race::Get().GetStartScore() : 0;
         // Come nell'originale: si gioca anche con 0 vite di scorta
         defaultCheckpointSave.lives = 2;
         defaultCheckpointSave.bulletCount = 10;
@@ -1213,7 +1216,8 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
     }
 
     // TODO: This is code duplication, should think of better way
-    if (!m_bRunning)
+    // Prima del via si aspettano gli altri giocatori
+    if (!m_bRunning || (m_GameState == GameState_IngameRunning && Race::Get().IsHolding()))
     {
         for (auto &pGameView : m_GameViews)
         {
@@ -1618,6 +1622,12 @@ void BaseGameLogic::ItemPickedUpDelegate(IEventDataPtr pEventData)
 
 void BaseGameLogic::FinishedLevelDelegate(IEventDataPtr pEventData)
 {
+    // In gara al posto del conteggio ci sono i risultati
+    if (Race::Get().IsRacing())
+    {
+        Race::Get().OnLevelFinished();
+        return;
+    }
     VChangeState(GameState_LoadingScoreScreen);
 }
 

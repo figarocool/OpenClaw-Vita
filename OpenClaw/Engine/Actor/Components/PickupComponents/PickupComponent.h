@@ -39,11 +39,11 @@ protected:
 
     PickupType m_PickupType;
     std::string m_PickupSound;
+    bool m_bPicked = false;
 
 private:
     SDL_Rect m_PickupArea = { 0, 0, 0, 0 };   // La prima immagine, attorno al punto dell'oggetto
     bool m_bIsWide = true;                    // Si prende anche da un po' piu' lontano
-    bool m_bPicked = false;
     bool m_bClawInside = false;
 };
 
@@ -207,6 +207,20 @@ private:
 //=====================================================================================================================
 // EndLevelPickupComponent
 //=====================================================================================================================
+
+// Maledizione: colpisce tutti gli avversari della gara
+class CursePickupComponent : public PickupComponent
+{
+public:
+    static const char* g_Name;
+    virtual const char* VGetName() const { return g_Name; }
+
+    virtual void VUpdate(uint32 msDiff) override;
+    virtual bool VOnApply(Actor* pActorWhoPickedThis);
+
+protected:
+    virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) { }
+};
 
 class EndLevelPickupComponent : public PickupComponent
 {

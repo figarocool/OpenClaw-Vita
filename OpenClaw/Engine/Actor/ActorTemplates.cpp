@@ -28,6 +28,7 @@ namespace ActorTemplates
     TiXmlElement* CreateXmlData_LifePickupActor(PickupType pickupType, const std::string& imageSet, const std::string& pickupSound, const Point& position, bool isStatic, const ParamMap& paramMap);
     TiXmlElement* CreateXmlData_WarpPickupActor(PickupType pickupType, const std::string& imageSet, const std::string& pickupSound, const Point& position, bool isStatic, const ParamMap& paramMap);
     TiXmlElement* CreateXmlData_MappiecePickupActor(PickupType pickupType, const std::string& imageSet, const std::string& pickupSound, const Point& position, bool isStatic, const ParamMap& paramMap);
+    TiXmlElement* CreateXmlData_CursePickupActor(PickupType pickupType, const std::string& imageSet, const std::string& pickupSound, const Point& position, bool isStatic, const ParamMap& paramMap);
 
     PickupCreationTable g_PickupCreationTable[] =
     {
@@ -66,12 +67,12 @@ namespace ActorTemplates
         { PickupType_Warp,                      &CreateXmlData_WarpPickupActor },
         { PickupType_Treasure_Coins,            &CreateXmlData_TreasurePickupActor },
         { PickupType_Ammo_Dynamite,             &CreateXmlData_AmmoPickupActor },
-        { PickupType_Curse_Ammo,                NULL },
-        { PickupType_Curse_Magic,               NULL },
-        { PickupType_Curse_Health,              NULL },
-        { PickupType_Curse_Death,               NULL },
-        { PickupType_Curse_Treasure,            NULL },
-        { PickupType_Curse_Freeze,              NULL },
+        { PickupType_Curse_Ammo,                &CreateXmlData_CursePickupActor },
+        { PickupType_Curse_Magic,               &CreateXmlData_CursePickupActor },
+        { PickupType_Curse_Health,              &CreateXmlData_CursePickupActor },
+        { PickupType_Curse_Death,               &CreateXmlData_CursePickupActor },
+        { PickupType_Curse_Treasure,            &CreateXmlData_CursePickupActor },
+        { PickupType_Curse_Freeze,              &CreateXmlData_CursePickupActor },
         { PickupType_Treasure_Chalices_Red,     &CreateXmlData_TreasurePickupActor },
         { PickupType_Treasure_Chalices_Green,   &CreateXmlData_TreasurePickupActor },
         { PickupType_Treasure_Chalices_Blue,    &CreateXmlData_TreasurePickupActor },
@@ -140,7 +141,7 @@ namespace ActorTemplates
             { "GAME_CURSES_AMMO", PickupType_Curse_Ammo },
             { "GAME_CURSES_MAGIC", PickupType_Curse_Magic },
             { "GAME_CURSES_HEALTH", PickupType_Curse_Health },
-            { "GAME_CURSES_DEATJ", PickupType_Curse_Death },
+            { "GAME_CURSES_LIFE", PickupType_Curse_Death },
             { "GAME_CURSES_TREASURE", PickupType_Curse_Treasure },
             { "GAME_CURSES_FREEZE", PickupType_Curse_Freeze },
             { "GAME_TREASURE_CHALICES_RED", PickupType_Treasure_Chalices_Red },
@@ -217,7 +218,7 @@ namespace ActorTemplates
             { PickupType_Curse_Ammo,                "GAME_CURSES_AMMO" },
             { PickupType_Curse_Magic,               "GAME_CURSES_MAGIC" },
             { PickupType_Curse_Health,              "GAME_CURSES_HEALTH" },
-            { PickupType_Curse_Death,               "GAME_CURSES_DEATJ" },
+            { PickupType_Curse_Death,               "GAME_CURSES_LIFE" },
             { PickupType_Curse_Treasure,            "GAME_CURSES_TREASURE" },
             { PickupType_Curse_Freeze,              "GAME_CURSES_FREEZE" },
             { PickupType_Treasure_Chalices_Red,     "GAME_TREASURE_CHALICES_RED" },
@@ -290,12 +291,12 @@ namespace ActorTemplates
         { PickupType_Warp,                      SOUND_GAME_ENTER_WARP },
         { PickupType_Treasure_Coins,            SOUND_GAME_TREASURE_COIN },
         { PickupType_Ammo_Dynamite,             SOUND_GAME_PICKUP_AMMUNITION },
-        { PickupType_Curse_Ammo, "" },
-        { PickupType_Curse_Magic, "" },
-        { PickupType_Curse_Health, "" },
-        { PickupType_Curse_Death, "" },
-        { PickupType_Curse_Treasure, "" },
-        { PickupType_Curse_Freeze, "" },
+        { PickupType_Curse_Ammo, "/GAME/SOUNDS/CASTCURSE.WAV" },
+        { PickupType_Curse_Magic, "/GAME/SOUNDS/CASTCURSE.WAV" },
+        { PickupType_Curse_Health, "/GAME/SOUNDS/CASTCURSE.WAV" },
+        { PickupType_Curse_Death, "/GAME/SOUNDS/CASTCURSE.WAV" },
+        { PickupType_Curse_Treasure, "/GAME/SOUNDS/CASTCURSE.WAV" },
+        { PickupType_Curse_Freeze, "/GAME/SOUNDS/CASTCURSE.WAV" },
         { PickupType_Treasure_Chalices_Red,     SOUND_GAME_TREASURE_CHALICE },
         { PickupType_Treasure_Chalices_Green,   SOUND_GAME_TREASURE_CHALICE },
         { PickupType_Treasure_Chalices_Blue,    SOUND_GAME_TREASURE_CHALICE },
@@ -1345,6 +1346,19 @@ namespace ActorTemplates
         {
             pActor->LinkEndChild(CreateCycleAnimationComponent(75, false));
         }
+
+        return pActor;
+    }
+
+    TiXmlElement* CreateXmlData_CursePickupActor(PickupType pickupType, const std::string& imageSet, const std::string& pickupSound, const Point& position, bool isStatic, const ParamMap& paramMap)
+    {
+        TiXmlElement* pActor = CreateXmlData_GeneralPickupActor(imageSet, position, zIndexes::PowerupPickup, isStatic, paramMap);
+
+        TiXmlElement* pCursePickupComponent = new TiXmlElement("CursePickupComponent");
+        AddXmlTextElement("PickupType", (int)pickupType, pCursePickupComponent);
+        XML_ADD_TEXT_ELEMENT("PickupSound", pickupSound.c_str(), pCursePickupComponent);
+        pActor->LinkEndChild(pCursePickupComponent);
+        pActor->LinkEndChild(CreateCycleAnimationComponent(100, false));
 
         return pActor;
     }

@@ -27,6 +27,7 @@
 #include "../../Scene/SceneNodes.h"
 
 #include "../../Util/ClawLevelUtil.h"
+#include "../../Network/Race.h"
 
 const char* ControllableComponent::g_Name = "ControllableComponent";
 const char* ClawControllableComponent::g_Name = "ClawControllableComponent";
@@ -297,7 +298,7 @@ void ClawControllableComponent::FinishDeath()
     shared_ptr<EventData_Claw_Died> pEvent(new EventData_Claw_Died(
         m_pOwner->GetGUID(), 
         m_pPositionComponent->GetPosition(), 
-        pClawLifeComponent->GetLives() - (g_pApp->GetGameCheats()->clawInfiniteLives ? 0 : 1)));
+        pClawLifeComponent->GetLives() - (g_pApp->GetGameCheats()->clawInfiniteLives || Race::Get().IsRacing() ? 0 : 1)));
     IEventMgr::Get()->VTriggerEvent(pEvent);
 
     SetCurrentPhysicsState();

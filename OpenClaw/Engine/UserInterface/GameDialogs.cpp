@@ -1,6 +1,7 @@
 #include "GameDialogs.h"
 
 #include "Dialogs.h"
+#include "RaceDialogs.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
 #include "../GameApp/CustomLevels.h"
@@ -14,9 +15,10 @@
 class CustomLevelDialog : public Dialog
 {
 public:
-    CustomLevelDialog()
+    CustomLevelDialog(std::function<void(const CustomLevels::Info&)> onChosen)
         :
         Dialog(Style_Stone, 177, 157),
+        m_OnChosen(onChosen),
         m_Levels(CustomLevels::GetAll())
     {
         AddTitle("Load Custom Level", 7, 7, 163, 10);
@@ -66,10 +68,11 @@ private:
         Close();
         if (id == m_Ok)
         {
-            CustomLevels::Start(m_Levels[GetSelected(m_List)]);
+            m_OnChosen(m_Levels[GetSelected(m_List)]);
         }
     }
 
+    std::function<void(const CustomLevels::Info&)> m_OnChosen;
     std::vector<CustomLevels::Info> m_Levels;
     int m_List;
     int m_Values[4];
@@ -303,16 +306,26 @@ private:
 
 namespace GameDialogs
 {
+    void ChooseCustomLevel(std::function<void(const CustomLevels::Info&)> onChosen)
+    {
+        DialogStack::Get().Open(shared_ptr<Dialog>(new CustomLevelDialog(onChosen)));
+    }
+
     void Open(const std::string& name)
     {
         shared_ptr<Dialog> pDialog;
         if (name == "CustomLevel")
         {
-            pDialog.reset(new CustomLevelDialog());
+            ChooseCustomLevel([](const CustomLevels::Info& level) { CustomLevels::Start(level); });
+            return;
         }
         else if (name == "EditPlayers")
         {
             pDialog.reset(new EditPlayersDialog());
+        }
+        else if (RaceDialogs::Open(name))
+        {
+            return;
         }
 
         if (pDialog)

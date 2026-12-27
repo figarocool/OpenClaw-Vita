@@ -82,7 +82,7 @@ static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
         "CutThroat", "DoNothingNormal", "EnemyDialogSound", "Fish", "GabrielCannon", "GooCoverup", "GooVent",
         "GroundCannon", "HermitCrab", "Katherine", "Laser", "LavaHand", "Marrow", "MarrowFloor", "Mercat",
         "Officer", "Omar", "OmarShield", "Parrot", "PegLeg", "PunkRat", "Rat", "Raux", "RedTailPirate",
-        "RobberThief", "Seagull", "SinglePlank", "Siren", "Soldier", "Stalactite",
+        "RobberThief", "Seagull", "SinglePlank", "Siren", "SkullCannon", "Soldier", "Stalactite",
         "TProjectile", "Tentacle", "TigerGuard", "TowerCannonLeft", "TowerCannonRight", "TownGuard1",
         "TownGuard2", "Wolvington"
     };

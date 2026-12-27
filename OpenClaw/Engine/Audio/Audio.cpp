@@ -416,6 +416,17 @@ void Audio::StopAllSounds(int fadeTime)
     StopMusic();
 }
 
+void Audio::StopSound(Mix_Chunk* pSound)
+{
+    for (int i = 0; pSound != NULL && i < Mix_AllocateChannels(-1); i++)
+    {
+        if (Mix_Playing(i) && Mix_GetChunk(i) == pSound)
+        {
+            Mix_HaltChannel(i);
+        }
+    }
+}
+
 void Audio::PauseAllSounds()
 {
     Mix_Pause(-1);

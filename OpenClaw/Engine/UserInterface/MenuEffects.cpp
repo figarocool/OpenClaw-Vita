@@ -245,16 +245,7 @@ void MenuEffects::SetPhase(Phase phase)
             break;
         }
         case Phase_TitleCloses:
-            if (m_pTitleSound)
-            {
-                for (int i = 0; i < Mix_AllocateChannels(-1); i++)
-                {
-                    if (Mix_Playing(i) && Mix_GetChunk(i) == m_pTitleSound.get())
-                    {
-                        Mix_HaltChannel(i);
-                    }
-                }
-            }
+            g_pApp->GetAudio()->StopSound(m_pTitleSound.get());
             PlayMenuSound("/STATES/ATTRACT/SOUNDS/ROLLUP.WAV");
             break;
         case Phase_MenuOpens:

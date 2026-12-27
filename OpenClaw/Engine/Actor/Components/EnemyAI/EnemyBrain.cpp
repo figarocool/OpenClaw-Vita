@@ -14,6 +14,8 @@
 #include "../../../GameApp/BaseGameLogic.h"
 #include "../../../UserInterface/HumanView.h"
 #include "../../../SoundStrings.h"
+#include "../../../Resource/Loaders/WavLoader.h"
+#include "../../../Audio/Audio.h"
 
 #include <sstream>
 
@@ -1303,11 +1305,14 @@ void EnemyBrain::StartHug()
     m_pClaw->SetHugged(true);
 }
 
+static const char* const BEAR_HUG_SOUND = "/SOUNDS/BEARSAILOR/BEARHUG.WAV";
+
 void EnemyBrain::EndHug()
 {
     if (m_pClaw != NULL && m_pClaw->IsHugged())
     {
         m_pClaw->SetHugged(false);
+        g_pApp->GetAudio()->StopSound(WavResourceLoader::LoadAndReturnSound((m_LevelPath + BEAR_HUG_SOUND).c_str()).get());
     }
 }
 
@@ -1322,7 +1327,8 @@ void EnemyBrain::TickHug()
             m_pClaw->MoveHugged(Point(X() + (m_bFacingRight ? 10 : -10), m_ClawPosition.y), !m_bFacingRight);
             SetState(State_Hug);
             Play("strike3");
-            Sound(Split("BEARHUG"));
+            // Questo l'originale lo suona a volume pieno, e lo ferma quando l'orso lascia Claw
+            Util::PlaySimpleSound(m_LevelPath + BEAR_HUG_SOUND, 100 * 100 / (std::max)(1, g_pApp->GetAudio()->GetSoundVolume()));
             m_HugKeys = 0;
             m_NextHugDamage = m_Now;
         }

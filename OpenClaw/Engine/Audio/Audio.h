@@ -31,6 +31,7 @@ public:
     void SetMusicVolume(int volumePercentage);
 
     void StopAllSounds(int fadeTime = 0);
+    void StopSound(Mix_Chunk* pSound);
 
     void PauseAllSounds();
     void ResumeAllSounds();

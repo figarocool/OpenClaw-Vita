@@ -1,5 +1,4 @@
 #ifdef VITA
-#include <map>
 #include <psp2/display.h>
 #include <psp2/kernel/threadmgr.h>
 #endif
@@ -624,24 +623,44 @@ namespace Util
                 abort();
             }
             SceDisplayFrameBuf frame;
-            memset(&frame, 0, sizeof(frame));
-            frame.size = sizeof(frame);
-            if (sceDisplayGetFrameBuf(&frame, SCE_DISPLAY_SETBUF_IMMEDIATE) >= 0)
+            unsigned short turn;
+            int result;
+            do      // L'immagine e il giro devono essere dello stesso momento
+            {
+                turn = (unsigned short)sceDisplayGetVcount();
+                memset(&frame, 0, sizeof(frame));
+                frame.size = sizeof(frame);
+                result = sceDisplayGetFrameBuf(&frame, SCE_DISPLAY_SETBUF_IMMEDIATE);
+            }
+            while (turn != (unsigned short)sceDisplayGetVcount());
+            if (result >= 0)
             {
                 // Le immagini sono poche e girano: chi salta dei giri di schermo ritrova la stessa anche se e' cambiata
-                const unsigned short turn = (unsigned short)sceDisplayGetVcount();
                 const int turns = (unsigned short)(turn - lastTurn);
                 lastTurn = turn;
                 // Si impara in che ordine girano: dopo un salto si sa quale dovrebbe esserci
-                static std::map<void*, void*> s_Next;
-                if (turns == 1 && frame.base != pLast)
+                // (niente memoria da chiedere: questo filo gira ancora mentre il gioco si chiude)
+                static void* s_From[8];
+                static void* s_To[8];
+                const auto next = [](void* pBase)
                 {
-                    s_Next[pLast] = frame.base;
+                    const int i = (int)(std::find(s_From, s_From + 8, pBase) - s_From);
+                    return pBase != NULL && i < 8 ? s_To[i] : (void*)NULL;
+                };
+                if (turns == 1 && frame.base != pLast && pLast != NULL)
+                {
+                    int i = 0;
+                    while (i < 7 && s_From[i] != NULL && s_From[i] != pLast)
+                    {
+                        i++;
+                    }
+                    s_From[i] = pLast;
+                    s_To[i] = frame.base;
                 }
                 void* pExpected = pLast;
                 for (int i = 0; i < turns && i < 1000; i++)
                 {
-                    pExpected = s_Next[pExpected];
+                    pExpected = next(pExpected);
                 }
                 if (turns == 1 ? frame.base == pLast : turns < 1000 && pExpected != NULL && frame.base != pExpected)
                 {
@@ -650,7 +669,7 @@ namespace Util
                 if (turns > 1)
                 {
                     s_Skipped += turns - 1;
-                    LOG("Schermo: " + ToStr(turns) + " giri insieme, immagini in giro " + ToStr((int)s_Next.size()) + (frame.base == pExpected ? ", giusta" : ", NON giusta") + ", saltati in tutto " + ToStr(s_Skipped));
+                    LOG("Schermo: " + ToStr(turns) + " giri insieme" + (frame.base == pExpected ? ", giusta" : ", NON giusta") + ", saltati in tutto " + ToStr(s_Skipped));
                 }
                 pLast = frame.base;
             }

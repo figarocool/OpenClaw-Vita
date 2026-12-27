@@ -68,13 +68,17 @@ If you are updating from an older version, always install the VPK **and** the ne
 | Triangle | lift / throw |
 | L | change weapon |
 | Start | pause; confirm in menus |
-| Select | pause |
+| Select | pause; opens the chat during a race |
 
 ### Options
 
-In `ux0:data/openclaw/config.xml`:
+In the menus, on every platform:
 
-- `WideScreen`: `true` (the default) fills the screen in 16:9 and shows more of the level at the sides, `false` shows the original 640x480 view in 4:3.
+- **Options, Language**: English, Italian, French or Spanish. The first time the game takes the language of the system. Voices, speech and movies stay in English.
+- **Options, Display, Screen**: 16:9 fills the screen and shows more of the level at the sides, 4:3 is the original 640x480 view. PS Vita starts in 16:9, computers in 4:3. It can also be changed from the pause menu.
+
+In `config.xml` (`ux0:data/openclaw/config.xml` on PS Vita):
+
 - `ShowFps`: shows the frame rate.
 
 ## What this fork adds
@@ -107,6 +111,15 @@ In `ux0:data/openclaw/config.xml`:
 **Picture and movies**
 - The original 640x480 view, enlarged without distortion, with the status display placed as in the original.
 - Playback of the original movies from `CLAW.FEC`: logo, intro and the scenes between levels. The opening movies and the 8 between levels were checked on PC.
+
+**Menus**
+- Everything in the original's menus: Edit Players, Replay Movies, Help, custom levels (files in the `CUSTOM` folder of the game disc), all display and audio options, Edit Macros, and the credits with their text and music. Hold Down in the credits to go faster.
+
+**Level Racing over the internet**
+- The original's multiplayer needed a service that closed many years ago. Here the players meet in an IRC room: no bot and no server of ours is needed. One player creates the race, the others see it in the list and join.
+- Marathons over several levels, custom levels, curses, chat with ready-made phrases and the final table are there. Rivals appear a few seconds late, because IRC servers accept only a few messages at a time.
+- The first screen shows the server (`irc.quakenet.org`) and the room (`#openclaw-vita`); both can be changed. The connection is not encrypted, and the server may show your IP address to other people in the room.
+- Tested on PCs with a local IRC server, not yet over a public one.
 
 **Vita**
 - Button mapping fixed.
@@ -150,7 +163,6 @@ Type them during the game, on a keyboard, as in the original:
 - **Cheat codes**: only the ones that change the video mode are missing (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`); they have no use here. With `MPJORDAN` the jump speed is the original one, but the height has not been compared.
 - All 14 levels have been compared with the original by playing the same moves in both games, side by side, at 14 places per level from one end to the other. Scores and damage taken are close, not identical: enemies make random choices, so no two runs are the same. Nobody has yet played every level by hand from start to finish.
 - Boss fights have been compared separately, one by one.
-- Sounds have not been compared with the original one by one during play.
 - A few chameleons have no patrol limits in the level data. Here they stay on their own stretch of floor.
 - Level 3 has at least two pits with nothing deadly at the bottom. In the original Claw gets stuck there and the level has to be restarted; here he loses a life and goes back to the last checkpoint.
 
@@ -182,6 +194,6 @@ The program needs `CLAW.REZ`, `ASSETS.ZIP`, `MENU.xml`, `clacon.ttf`, `console02
 
 ## Credits
 
-Petr Jasicek and the OpenClaw contributors, theheroGAC (first Vita port), Adrian Ratiu, Mateusz Skowron, Synaps33. Captain Claw is by Monolith Productions; this project is not affiliated with them.
+Petr Jasicek and the OpenClaw contributors, theheroGAC (first Vita port), Adrian Ratiu, Mateusz Skowron, Synaps33. The small font of the credits page comes from the System font of [Wine](https://www.winehq.org) (LGPL). Captain Claw is by Monolith Productions; this project is not affiliated with them.
 
 Licensed under the GPL-3.0, see [LICENSE.txt](LICENSE.txt).

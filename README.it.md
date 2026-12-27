@@ -68,13 +68,17 @@ Se hai già una versione più vecchia, installa sempre il VPK **e** il nuovo `AS
 | Triangolo | solleva / lancia |
 | L | cambia arma |
 | Start | pausa; conferma nei menu |
-| Select | pausa |
+| Select | pausa; in gara apre la chat |
 
 ### Opzioni
 
-In `ux0:data/openclaw/config.xml`:
+Nei menu, su tutti i sistemi:
 
-- `WideScreen`: con `true` (di partenza) l'immagine riempie lo schermo in 16:9 e mostra più livello ai lati, con `false` si vede l'inquadratura originale 640x480 in 4:3.
+- **Opzioni, Lingua**: italiano, inglese, francese o spagnolo. La prima volta il gioco prende la lingua del sistema. Voci e filmati restano in inglese.
+- **Opzioni, Schermo, Formato**: 16:9 riempie lo schermo e mostra più livello ai lati, 4:3 è l'inquadratura originale 640x480. La PS Vita parte in 16:9, i computer in 4:3. Si può cambiare anche dalla pausa.
+
+In `config.xml` (su PS Vita `ux0:data/openclaw/config.xml`):
+
 - `ShowFps`: mostra i fotogrammi al secondo.
 
 ## Cosa aggiunge questo fork
@@ -108,6 +112,15 @@ In `ux0:data/openclaw/config.xml`:
 - Inquadratura originale 640x480, ingrandita senza deformarla, con gli indicatori al posto giusto.
 - Filmati originali letti da `CLAW.FEC`: logo, introduzione e scene tra i livelli. Quelli iniziali e gli 8 tra i livelli sono stati controllati su PC.
 
+**Menu**
+- Tutte le voci dell'originale: giocatori, filmati, aiuto, livelli speciali (i file della cartella `CUSTOM` del disco), opzioni di schermo e audio, frasi pronte, e i crediti con il loro testo e la loro musica. Nei crediti, tenendo premuto Giù si va più veloci.
+
+**Gare a livelli su internet**
+- Il multigiocatore dell'originale usava un servizio chiuso da molti anni. Qui i giocatori si trovano in una stanza IRC: non serve nessun bot e nessun nostro server. Uno crea la gara, gli altri la vedono nell'elenco ed entrano.
+- Ci sono maratone su più livelli, livelli speciali, maledizioni, chat con frasi pronte e classifica finale. Gli avversari si vedono con qualche secondo di ritardo, perché i server IRC accettano pochi messaggi alla volta.
+- La prima schermata mostra il server (`irc.quakenet.org`) e la stanza (`#openclaw-vita`): si possono cambiare tutti e due. Il collegamento non è cifrato e il server può mostrare il tuo indirizzo IP a chi è nella stanza.
+- Provate su PC con un server IRC locale, non ancora su uno pubblico.
+
 **Vita**
 - Tasti sistemati.
 - Memoria: con quella di base 10 livelli su 14 si chiudevano durante il caricamento. Ora il gioco ne chiede di più e la libera a ogni cambio di livello.
@@ -127,7 +140,7 @@ In `ux0:data/openclaw/config.xml`:
 - **Codici dei trucchi**: mancano solo quelli che cambiano la risoluzione (`MPJAZZY`, `MPINCVID`, `MPDECVID`, `MPDEFVID`), che qui non servono. L'[elenco](README.md#cheat-codes) è nel README in inglese; si scrivono con la tastiera durante il gioco. Con `MPJORDAN` la velocità del salto è quella originale, l'altezza non è stata confrontata.
 - I livelli sono stati provati a pezzi, non ancora giocati per intero dall'inizio alla fine.
 - Alcuni tempi degli oggetti e valori dei bonus non sono ancora stati confrontati con l'originale.
-- Nel livello 3 ci sono almeno due buchi senza niente di mortale in fondo. Nell'originale Claw resta bloccato lì, qui continua a cadere. In entrambi i casi bisogna ricominciare il livello.
+- Nel livello 3 ci sono almeno due buchi senza niente di mortale in fondo. Nell'originale Claw resta bloccato lì e bisogna ricominciare il livello; qui perde una vita e torna all'ultimo punto di salvataggio.
 
 ## Compilazione
 
@@ -135,6 +148,6 @@ Le istruzioni sono nel [README in inglese](README.md#building).
 
 ## Crediti
 
-Petr Jasicek e chi ha contribuito a OpenClaw, theheroGAC (primo port per Vita), Adrian Ratiu, Mateusz Skowron, Synaps33. Captain Claw è di Monolith Productions; questo progetto non è collegato a loro.
+Petr Jasicek e chi ha contribuito a OpenClaw, theheroGAC (primo port per Vita), Adrian Ratiu, Mateusz Skowron, Synaps33. Il carattere piccolo dei crediti viene dal font System di [Wine](https://www.winehq.org) (LGPL). Captain Claw è di Monolith Productions; questo progetto non è collegato a loro.
 
 Licenza GPL-3.0, vedi [LICENSE.txt](LICENSE.txt).

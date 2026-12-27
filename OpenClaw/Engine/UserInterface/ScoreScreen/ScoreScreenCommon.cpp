@@ -83,7 +83,7 @@ void AddNumberImageActorsToList(int numberToDisplay, int futureMaximumNumber, Po
 
         toList.push_back(pNumberActor.get());
 
-        const Point numberOffset(12, 0);
+        const Point numberOffset(11, 0);
 
         position += numberOffset;
     }

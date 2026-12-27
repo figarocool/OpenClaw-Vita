@@ -2351,8 +2351,10 @@ public:
         m_CheckpointNumber = -1;
     }
 
-    EventData_Menu_LoadGame(int levelNumber, bool isNewGame, int checkpointNumber)
+    // customLevel: file del livello personalizzato, vuoto per i livelli del gioco
+    EventData_Menu_LoadGame(int levelNumber, bool isNewGame, int checkpointNumber, const std::string& customLevel = "")
     {
+        m_CustomLevel = customLevel;
         m_bIsNewGame = isNewGame;
         m_LevelNumber = levelNumber;
         m_CheckpointNumber = checkpointNumber;
@@ -2361,7 +2363,7 @@ public:
     virtual const EventType& VGetEventType(void) const { return sk_EventType; }
     virtual IEventDataPtr VCopy() const
     {
-        return IEventDataPtr(new EventData_Menu_LoadGame(m_LevelNumber, m_bIsNewGame, m_CheckpointNumber));
+        return IEventDataPtr(new EventData_Menu_LoadGame(m_LevelNumber, m_bIsNewGame, m_CheckpointNumber, m_CustomLevel));
     }
     virtual void VSerialize(std::ostringstream& out) const { out << m_LevelNumber << m_bIsNewGame << m_CheckpointNumber; }
     virtual void VDeserialize(std::istringstream& in) { in >> m_LevelNumber >> m_bIsNewGame >> m_CheckpointNumber; }
@@ -2369,6 +2371,7 @@ public:
     bool GetIsNewGame() { return m_bIsNewGame; }
     int GetLevelNumber() { return m_LevelNumber; }
     int GetCheckpointNumber() { return m_CheckpointNumber; }
+    const std::string& GetCustomLevel() const { return m_CustomLevel; }
 
     virtual const char* GetName(void) const { return "EventData_Menu_LoadGame"; }
 
@@ -2376,6 +2379,31 @@ private:
     bool m_bIsNewGame;
     int m_LevelNumber;
     int m_CheckpointNumber;
+    std::string m_CustomLevel;
+};
+
+//---------------------------------------------------------------------------------------------------------------------
+// EventData_Open_Dialog
+// Apre una finestra del menu: CustomLevel, EditPlayers...
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Open_Dialog : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Open_Dialog(const std::string& dialogName = "") : m_DialogName(dialogName) { }
+
+    virtual const EventType& VGetEventType(void) const { return sk_EventType; }
+    virtual IEventDataPtr VCopy() const { return IEventDataPtr(new EventData_Open_Dialog(m_DialogName)); }
+    virtual void VSerialize(std::ostringstream& out) const { out << m_DialogName; }
+    virtual void VDeserialize(std::istringstream& in) { in >> m_DialogName; }
+
+    const std::string& GetDialogName() const { return m_DialogName; }
+
+    virtual const char* GetName(void) const { return "EventData_Open_Dialog"; }
+
+private:
+    std::string m_DialogName;
 };
 
 //---------------------------------------------------------------------------------------------------------------------

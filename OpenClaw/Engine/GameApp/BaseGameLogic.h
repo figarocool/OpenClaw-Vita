@@ -239,8 +239,9 @@ class LevelData
     friend class BaseGameLogic;
 
 public:
-    LevelData(int levelNumber, bool isNewGame, int loadedCheckpoint)
+    LevelData(int levelNumber, bool isNewGame, int loadedCheckpoint, const std::string& customLevel = "")
     {
+        m_CustomLevel = customLevel;
         m_bIsNewGame = isNewGame;
         m_LeveNumber = levelNumber;
         m_LoadedCheckpoint = loadedCheckpoint;
@@ -263,12 +264,17 @@ public:
     uint32 GetLevelNumber() const { return m_LeveNumber; }
     uint32 GetLoadedCheckpointNumber() const { return m_LoadedCheckpoint; }
 
+    // I livelli personalizzati usano immagini e suoni di un livello del gioco; non si salvano
+    bool IsCustom() const { return !m_CustomLevel.empty(); }
+    const std::string& GetCustomLevel() const { return m_CustomLevel; }
+
     const PickupMap* GetLootedItems() { return &m_LootedPickupsMap; }
 
 private:
     std::string m_LevelName;
     std::string m_LevelAuthor;
     std::string m_LevelCreatedDate;
+    std::string m_CustomLevel;
 
     bool m_bIsNewGame;
     uint32 m_LeveNumber;

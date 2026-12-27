@@ -92,6 +92,7 @@ namespace ActorTemplates
         { PickupType_Powerup_FrostSword,        &CreateXmlData_PowerupPickupActor },
         { PickupType_BossWarp,                  &CreateXmlData_WarpPickupActor },
         { PickupType_Level2_Gem,                &CreateXmlData_MappiecePickupActor },
+        { PickupType_EndFlag,                   &CreateXmlData_MappiecePickupActor },
         { PickupType_Max,                       NULL },
     };
 
@@ -161,6 +162,7 @@ namespace ActorTemplates
             { "GAME_POWERUPS_FIRESWORD", PickupType_Powerup_FireSword }, 
             { "GAME_POWERUPS_ICESWORD", PickupType_Powerup_FrostSword },
             { "GAME_BOSSWARP", PickupType_BossWarp },
+            { "GAME_CHECKEDFLAG", PickupType_EndFlag },
         };
 
         auto findIt = s_ImageSetToPickupTypeMap.find(pickupImageSet);
@@ -237,6 +239,7 @@ namespace ActorTemplates
             { PickupType_Powerup_LightningSword,    "GAME_POWERUPS_LIGHTNINGSWORD" },
             { PickupType_Powerup_FrostSword,        "GAME_POWERUPS_ICESWORD" },
             { PickupType_BossWarp,                  "GAME_BOSSWARP" },
+            { PickupType_EndFlag,                   "GAME_CHECKEDFLAG" },
             { PickupType_Level2_Gem,                "LEVEL_GEM" },
         };
 
@@ -312,6 +315,7 @@ namespace ActorTemplates
         { PickupType_Powerup_LightningSword,    SOUND_CLAW_PICKUP_LIGHTNING_SWORD },
         { PickupType_Powerup_FrostSword,        SOUND_CLAW_PICKUP_FROST_SWORD },
         { PickupType_BossWarp,                  SOUND_GAME_ENTER_WARP },
+        { PickupType_EndFlag,                   SOUND_GAME_MAPPIECE },
         { PickupType_Level2_Gem,                SOUND_GAME_MAPPIECE },
     };
 
@@ -2612,9 +2616,11 @@ namespace ActorTemplates
             oddMap["AmmoType"] = "Magic";
             pActorXmlData = CreateXmlData_AmmoPickupActor(pickupType, imageSet, pickupSound, position, isStatic, oddMap);
         }
-        else if (logic == "TreasurePowerup" && pickupType == PickupType_Health_25)
+        else if (logic == "TreasurePowerup" && (pickupType == PickupType_Health_25 || pickupType == PickupType_Health_10 ||
+            pickupType == PickupType_Health_15 || pickupType == PickupType_Health_Breadwater))
         {
-            oddMap["Amount"] = "25";
+            oddMap["Amount"] = pickupType == PickupType_Health_25 ? "25" : pickupType == PickupType_Health_15 ? "15" :
+                pickupType == PickupType_Health_10 ? "10" : "5";
             pActorXmlData = CreateXmlData_TreasurePickupActor(pickupType, imageSet, pickupSound, position, isStatic, oddMap);
         }
         else if (g_PickupCreationTable[pickupType].creationFunction != NULL)

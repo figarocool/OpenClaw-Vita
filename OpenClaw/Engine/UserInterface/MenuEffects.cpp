@@ -129,20 +129,7 @@ MenuEffects::MenuEffects(SDL_Renderer* pRenderer, bool bInGame)
     }
     else
     {
-        // Le immagini del menu usano i colori dello sfondo, che stanno in fondo al suo file
-        WapPal palette;
-        {
-            shared_ptr<ResourceHandle> pMenu = LoadResource("/STATES/MENU/SCREENS/MENU.PCX");
-            const uint8* pColors = (const uint8*)pMenu->GetDataBuffer() + pMenu->GetSize() - 768;
-            for (int i = 0; i < 256; i++)
-            {
-                palette.colors[i].r = pColors[i * 3];
-                palette.colors[i].g = pColors[i * 3 + 1];
-                palette.colors[i].b = pColors[i * 3 + 2];
-                palette.colors[i].a = i == 0 ? 0 : 255;   // il primo colore e' trasparente
-            }
-        }
-
+        WapPal* pPalette = GetMenuPalette();
         const SDL_Color noColor = { 0, 0, 0, 0 };
         for (int i = 1; i <= 19; i++)
         {
@@ -150,15 +137,15 @@ MenuEffects::MenuEffects(SDL_Renderer* pRenderer, bool bInGame)
         }
         for (int i = 1; i <= 9; i++)
         {
-            m_Coins.push_back(PidResourceLoader::LoadAndReturnImage(NumberedPath("/STATES/MENU/IMAGES/COINS/FRAME%03d.PID", i).c_str(), &palette));
+            m_Coins.push_back(PidResourceLoader::LoadAndReturnImage(NumberedPath("/STATES/MENU/IMAGES/COINS/FRAME%03d.PID", i).c_str(), pPalette));
         }
         for (int i = 1; i <= 18; i++)
         {
-            m_Claw.push_back(PidResourceLoader::LoadAndReturnImage(NumberedPath("/STATES/MENU/IMAGES/CLAW/FRAME%03d.PID", i).c_str(), &palette));
+            m_Claw.push_back(PidResourceLoader::LoadAndReturnImage(NumberedPath("/STATES/MENU/IMAGES/CLAW/FRAME%03d.PID", i).c_str(), pPalette));
         }
         for (int i = 1; i <= 8; i++)
         {
-            m_Sparkle.push_back(PidResourceLoader::LoadAndReturnImage(NumberedPath("/STATES/MENU/IMAGES/SPARKLE/FRAME%03d.PID", i).c_str(), &palette));
+            m_Sparkle.push_back(PidResourceLoader::LoadAndReturnImage(NumberedPath("/STATES/MENU/IMAGES/SPARKLE/FRAME%03d.PID", i).c_str(), pPalette));
         }
     }
 
@@ -174,6 +161,26 @@ MenuEffects::MenuEffects(SDL_Renderer* pRenderer, bool bInGame)
         sparkle.m_Animation.Start(0, (int)m_Sparkle.size(), 100);
         m_Sparkles.push_back(sparkle);
     }
+}
+
+WapPal* MenuEffects::GetMenuPalette()
+{
+    static WapPal s_Palette;
+    static bool s_bLoaded = false;
+    if (!s_bLoaded)
+    {
+        s_bLoaded = true;
+        shared_ptr<ResourceHandle> pMenu = LoadResource("/STATES/MENU/SCREENS/MENU.PCX");
+        const uint8* pColors = (const uint8*)pMenu->GetDataBuffer() + pMenu->GetSize() - 768;
+        for (int i = 0; i < 256; i++)
+        {
+            s_Palette.colors[i].r = pColors[i * 3];
+            s_Palette.colors[i].g = pColors[i * 3 + 1];
+            s_Palette.colors[i].b = pColors[i * 3 + 2];
+            s_Palette.colors[i].a = i == 0 ? 0 : 255;   // il primo colore e' trasparente
+        }
+    }
+    return &s_Palette;
 }
 
 MenuEffects::~MenuEffects()
@@ -666,7 +673,15 @@ void MenuEffects::Render(const Point& scale, const SDL_Rect& items, const SDL_Re
         RenderImage(scale, m_Claw[m_ClawAnimation.GetImage()].get(), m_ClawX, CLAW_Y, m_bClawMirrored);
     }
 
+}
+
+void MenuEffects::RenderCursor(const Point& scale)
+{
 #ifndef VITA
+    if (m_Phase != Phase_Menu)
+    {
+        return;
+    }
     // La punta della sciabola e' il punto che clicca
     int x, y;
     SDL_GetMouseState(&x, &y);

@@ -1,4 +1,5 @@
 #include "ClawLevelUtil.h"
+#include "../GameApp/CustomLevels.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
 
@@ -64,6 +65,12 @@ namespace ClawLevelUtil
 
     shared_ptr<LevelData> GetDebugLoadLevelData()
     {
+        CustomLevels::Info custom;
+        if (!g_pApp->GetDebugOptions()->customLevel.empty() && CustomLevels::Find(g_pApp->GetDebugOptions()->customLevel, custom))
+        {
+            return shared_ptr<LevelData>(new LevelData(custom.baseLevel, true, 0, custom.path));
+        }
+
         int debugLevelNumber = g_pApp->GetDebugOptions()->skipMenuToLevel;
 
         shared_ptr<LevelData> pLevelData(new LevelData(debugLevelNumber, false, 0));

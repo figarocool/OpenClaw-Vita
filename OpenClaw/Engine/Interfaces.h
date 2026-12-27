@@ -227,6 +227,7 @@ enum PickupType
     PickupType_Powerup_FrostSword,
     PickupType_BossWarp,
     PickupType_Level2_Gem,
+    PickupType_EndFlag,     // Bandiera a scacchi, la fine dei livelli personalizzati
     PickupType_Max
 };
 

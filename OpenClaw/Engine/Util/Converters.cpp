@@ -1,5 +1,8 @@
 #include <set>
 #include "Converters.h"
+#include "../GameApp/BaseGameApp.h"
+#include "../GameApp/BaseGameLogic.h"
+#include "../Resource/ResourceCache.h"
 #include "../Events/Events.h"
 #include "../Actor/Components/EnemyAI/EnemyBrain.h"
 
@@ -395,6 +398,19 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
         {
             EnemyBrain::AddJumpSwitch(Point(wwdObject->x, wwdObject->y), Point(wwdObject->minX, wwdObject->minY));
             continue;
+        }
+
+        // Nei livelli personalizzati: immagini che non esistono, e la fila di campioni con il sacchetto
+        // che gli autori tenevano in un angolo del livello
+        shared_ptr<LevelData> pLevelData = g_pApp->GetGameLogic()->GetCurrentLevelData();
+        if (pLevelData && pLevelData->IsCustom())
+        {
+            const std::string images = wwdObject->imageSet;
+            if ((images == "GAME_AMMO_DEATHBAG" && logic != "AmmoPowerup") ||
+                (!images.empty() && images != "NONE" && imageSetValid && g_pApp->GetResourceCache()->Match(tmpImageSet).empty()))
+            {
+                continue;
+            }
         }
 
         if (logic == "CursePowerup")

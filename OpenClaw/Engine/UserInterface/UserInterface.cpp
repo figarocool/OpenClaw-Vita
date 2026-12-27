@@ -1,4 +1,6 @@
 #include "UserInterface.h"
+#include "Dialogs.h"
+#include "GameDialogs.h"
 #include "MenuEffects.h"
 #include "Cutscene.h"
 
@@ -292,6 +294,13 @@ static IEventDataPtr XmlElemToGeneratedEvent(TiXmlElement* pElem)
 
         pEventData.reset(new EventData_Menu_SwitchPage(pageName));
     }
+    else if (eventType == "OpenDialog")
+    {
+        std::string dialogName;
+        ParseValueFromXmlElem(&dialogName, pElem->FirstChildElement("DialogName"));
+
+        pEventData.reset(new EventData_Open_Dialog(dialogName));
+    }
     else if (eventType == "LoadGame")
     {
         bool isNewGame;
@@ -514,6 +523,8 @@ ScreenElementMenu::ScreenElementMenu(SDL_Renderer* pRenderer)
     IEventMgr::Get()->VAddListener(MakeDelegate(
         this, &ScreenElementMenu::SwitchPageDelegate), EventData_Menu_SwitchPage::sk_EventType);
     IEventMgr::Get()->VAddListener(MakeDelegate(
+        this, &ScreenElementMenu::OpenDialogDelegate), EventData_Open_Dialog::sk_EventType);
+    IEventMgr::Get()->VAddListener(MakeDelegate(
         this, &ScreenElementMenu::ModifyMenuItemVisibilityDelegate), EventData_Menu_Modifiy_Item_Visibility::sk_EventType);
     IEventMgr::Get()->VAddListener(MakeDelegate(
         this, &ScreenElementMenu::ModifyMenuItemStateDelegate), EventData_Menu_Modify_Item_State::sk_EventType);
@@ -525,6 +536,8 @@ ScreenElementMenu::~ScreenElementMenu()
 
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
         this, &ScreenElementMenu::SwitchPageDelegate), EventData_Menu_SwitchPage::sk_EventType);
+    IEventMgr::Get()->VRemoveListener(MakeDelegate(
+        this, &ScreenElementMenu::OpenDialogDelegate), EventData_Open_Dialog::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
         this, &ScreenElementMenu::ModifyMenuItemVisibilityDelegate), EventData_Menu_Modifiy_Item_Visibility::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
@@ -554,6 +567,11 @@ void ScreenElementMenu::VOnUpdate(uint32 msDiff)
     if (m_pEffects)
     {
         m_pEffects->Update(msDiff);
+    }
+
+    if (m_MenuType == MenuType_MainMenu)
+    {
+        DialogStack::Get().Update(msDiff);
     }
 
     assert(m_pActiveMenuPage);
@@ -613,6 +631,11 @@ void ScreenElementMenu::VOnRender(uint32 msDiff)
         SDL_Rect items, chosen;
         const bool bNarrow = m_pActiveMenuPage->GetChoiceRects(items, chosen);
         m_pEffects->Render(g_MenuScale, items, chosen, bNarrow);
+        if (m_MenuType == MenuType_MainMenu && !m_pEffects->IsBusy())
+        {
+            DialogStack::Get().Render(m_pRenderer, g_MenuScale);
+        }
+        m_pEffects->RenderCursor(g_MenuScale);
     }
 
     // Restore scale
@@ -631,6 +654,11 @@ bool ScreenElementMenu::VOnEvent(SDL_Event& evt)
             return true;
         }
         return false;
+    }
+
+    if (m_MenuType == MenuType_MainMenu && DialogStack::Get().OnEvent(evt, g_MenuScale))
+    {
+        return true;
     }
 
     return m_pActiveMenuPage->VOnEvent(evt);
@@ -808,6 +836,15 @@ void ScreenElementMenu::SwitchPageDelegate(IEventDataPtr pEventData)
     else
     {
         LOG_ERROR("Could not switch to page: " + pCastEventData->GetNewPageName() + ", Probably not implemented yet");
+    }
+}
+
+void ScreenElementMenu::OpenDialogDelegate(IEventDataPtr pEventData)
+{
+    // Le finestre sono del menu principale, non della pausa
+    if (m_MenuType == MenuType_MainMenu)
+    {
+        GameDialogs::Open(static_pointer_cast<EventData_Open_Dialog>(pEventData)->GetDialogName());
     }
 }
 
@@ -1607,7 +1644,8 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
         }
         else if (conditionTypeStr == "TouchControls")
         {
-            m_bVisible = g_pApp->GetControlOptions()->touchScreen.enable;
+            // Senza schermo tattile la voce non serve
+            m_bVisible = g_pApp->GetControlOptions()->touchScreen.enable && SDL_GetNumTouchDevices() > 0;
         }
         else if (conditionTypeStr == "SoundOff")
         {

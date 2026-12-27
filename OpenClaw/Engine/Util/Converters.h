@@ -127,6 +127,25 @@ inline TiXmlElement* EyeCandyToXml(WwdObject* pWwdObject)
 
 // @moveType: Left/Right/LeftTop/... or stop for a certain time only 1-9 are valid
 // @value: pixel distance or milisecond stop
+// Quello che nemici e statue lasciano cadere: fino a nove cose, in quest'ordine
+inline std::vector<PickupType> GetLoot(const WwdObject* pWwdObject)
+{
+    const WwdRect& first = pWwdObject->userRect1;
+    const WwdRect& second = pWwdObject->userRect2;
+
+    std::vector<PickupType> loot;
+    for (int item : { (int)pWwdObject->powerup,
+        (int)first.left, (int)first.right, (int)first.top, (int)first.bottom,
+        (int)second.left, (int)second.right, (int)second.top, (int)second.bottom })
+    {
+        if (item > 0 && item < PickupType_Max)
+        {
+            loot.push_back(PickupType(item));
+        }
+    }
+    return loot;
+}
+
 inline ElevatorStepDef GetElevatorStepDef(int moveType, int value)
 {
     assert(moveType >= 1 && moveType <= 9);
@@ -346,6 +365,13 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     //=========================================================================
 
     ActorPrototype actorProto = ClawLevelUtil::ActorLogicToActorPrototype(levelNumber, logic);
+    // I livelli personalizzati hanno ascensori anche dove il gioco non li mette
+    const bool bGenericElevator = actorProto == ActorPrototype_None && logic.find("Elevator") != std::string::npos;
+    if (bGenericElevator)
+    {
+        actorProto = logic == "PathElevator" ? ActorPrototype_BasePathElevator : ActorPrototype_BaseElevator;
+    }
+    const std::string levelPalette = "/LEVEL" + ToStr(levelNumber) + "/PALETTES/MAIN.PAL";
     const Point actorPosition = Point(wwdObject->x, wwdObject->y);
 
     std::vector<XmlNodeOverride> xmlOverrideList;
@@ -426,16 +452,9 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     }
     else if (logic.find("Crate") != std::string::npos)
     {
+        // La cassa singola tiene una cosa sola
         std::vector<PickupType> loot;
         if (wwdObject->powerup > 0) { loot.push_back(PickupType(wwdObject->powerup)); }
-        if (wwdObject->userRect1.left > 0) { loot.push_back(PickupType(wwdObject->userRect1.left)); }
-        if (wwdObject->userRect1.right > 0) { loot.push_back(PickupType(wwdObject->userRect1.right)); }
-        if (wwdObject->userRect1.bottom > 0) { loot.push_back(PickupType(wwdObject->userRect1.bottom)); }
-        if (wwdObject->userRect1.top > 0) { loot.push_back(PickupType(wwdObject->userRect1.top)); }
-        if (wwdObject->userRect2.left > 0) { loot.push_back(PickupType(wwdObject->userRect2.left)); }
-        if (wwdObject->userRect2.right > 0) { loot.push_back(PickupType(wwdObject->userRect2.right)); }
-        if (wwdObject->userRect2.bottom > 0) { loot.push_back(PickupType(wwdObject->userRect2.bottom)); }
-        if (wwdObject->userRect2.top > 0) { loot.push_back(PickupType(wwdObject->userRect2.top)); }
 
         SAFE_DELETE(pActorElem);
         // Un colpo qualsiasi la rompe, anche il piu' debole
@@ -451,16 +470,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             return NULL;
         }
 
-        std::vector<PickupType> loot;
-        if (wwdObject->powerup > 0) { loot.push_back(PickupType(wwdObject->powerup)); }
-        if (wwdObject->userRect1.left > 0) { loot.push_back(PickupType(wwdObject->userRect1.left)); }
-        if (wwdObject->userRect1.right > 0) { loot.push_back(PickupType(wwdObject->userRect1.right)); }
-        if (wwdObject->userRect1.bottom > 0) { loot.push_back(PickupType(wwdObject->userRect1.bottom)); }
-        if (wwdObject->userRect1.top > 0) { loot.push_back(PickupType(wwdObject->userRect1.top)); }
-        if (wwdObject->userRect2.left > 0) { loot.push_back(PickupType(wwdObject->userRect2.left)); }
-        if (wwdObject->userRect2.right > 0) { loot.push_back(PickupType(wwdObject->userRect2.right)); }
-        if (wwdObject->userRect2.bottom > 0) { loot.push_back(PickupType(wwdObject->userRect2.bottom)); }
-        if (wwdObject->userRect2.top > 0) { loot.push_back(PickupType(wwdObject->userRect2.top)); }
+        const std::vector<PickupType> loot = GetLoot(wwdObject);
 
         return ActorTemplates::CreateXmlData_LootContainer(
             ActorPrototype_Level5_LootStatue, 
@@ -529,6 +539,10 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
         TiXmlElement* pElevatorElem = ActorTemplates::CreateXmlData_ElevatorActor(actorProto, position, tmpImageSet, elevatorDef);
         AddXmlTextElement("Direction", elevatorDef.direction, GetTiXmlElementFromPath(pElevatorElem, "Actor.KinematicComponent"));
+        if (bGenericElevator)
+        {
+            DO_AND_CHECK(SetTiXmlNodeValue(pElevatorElem, "Actor.ActorRenderComponent.Palette", levelPalette));
+        }
         return pElevatorElem;
     }
     else if (logic.find("TogglePeg") != std::string::npos)
@@ -702,12 +716,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             return NULL;
         }
 
-        std::vector<PickupType> loot;
-        if (wwdObject->powerup > 0) { loot.push_back(PickupType(wwdObject->powerup)); }
-        if (wwdObject->userRect1.left > 0) { loot.push_back(PickupType(wwdObject->userRect1.left)); }
-        if (wwdObject->userRect1.right > 0) { loot.push_back(PickupType(wwdObject->userRect1.right)); }
-        if (wwdObject->userRect1.bottom > 0) { loot.push_back(PickupType(wwdObject->userRect1.bottom)); }
-        if (wwdObject->userRect1.top > 0) { loot.push_back(PickupType(wwdObject->userRect1.top)); }
+        const std::vector<PickupType> loot = GetLoot(wwdObject);
 
         TiXmlElement* pEnemyElem = ActorTemplates::CreateXmlData_EnemyAIActor(
             actorProto,
@@ -814,6 +823,14 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             paramMap["IsGlitter"] = "false";
         }
 
+        PickupType pickupType = PickupType_EndFlag;
+        if (logic == "EndOfLevelPowerup" && imageSet != "GAME_MAPPIECE")
+        {
+            // Finisce il livello qualunque immagine abbia
+            paramMap["ImageSet"] = imageSet;
+            return ActorTemplates::CreateXmlData_PickupActor(pickupType, Point(wwdObject->x, wwdObject->y), true, paramMap);
+        }
+
         if (imageSet == "GAME_DYNAMITE" && wwdObject->smarts > 0)
         {
             paramMap["AmmoCount"] = ToStr((std::min)(99, (int)wwdObject->smarts));
@@ -828,7 +845,18 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
             }
         }
 
-        PickupType pickupType = ActorTemplates::StringToEnum_ImageSetToPickupType(wwdObject->imageSet);
+        static const std::string FOOD = "GAME_HEALTH_";
+        if (imageSet.compare(0, FOOD.size(), FOOD) == 0 && imageSet.find("POTION") == std::string::npos)
+        {
+            // Tutti i cibi valgono come pane e acqua, cambia solo l'immagine
+            pickupType = PickupType_Health_Breadwater;
+            paramMap["ImageSet"] = imageSet;
+            paramMap["Amount"] = "5";
+        }
+        else
+        {
+            pickupType = ActorTemplates::StringToEnum_ImageSetToPickupType(wwdObject->imageSet);
+        }
 
         return ActorTemplates::CreateXmlData_PickupActor(pickupType, Point(wwdObject->x, wwdObject->y), true, paramMap);
     }
@@ -993,11 +1021,16 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
 
         Point position(wwdObject->x, wwdObject->y);
 
-        return ActorTemplates::CreateXmlData_PathElevator(
+        TiXmlElement* pElevatorElem = ActorTemplates::CreateXmlData_PathElevator(
             actorProto,
             position,
             tmpImageSet,
             pathElevatorDef);
+        if (bGenericElevator)
+        {
+            DO_AND_CHECK(SetTiXmlNodeValue(pElevatorElem, "Actor.ActorRenderComponent.Palette", levelPalette));
+        }
+        return pElevatorElem;
     }
     else if (logic.find("FloorSpike") != std::string::npos)
     {

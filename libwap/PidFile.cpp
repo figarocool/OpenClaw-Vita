@@ -45,7 +45,7 @@ WapPid* WAP_PidLoadFromData(char* data, size_t size, WapPal* palette)
     {
         uint32_t paletteOffset = size - WAP_PALETTE_SIZE_BYTES;
         char* paletteData = &(data[paletteOffset]);
-        imagePalette = WAP_PalLoadFromData(paletteData, paletteOffset);
+        imagePalette = WAP_PalLoadFromData(paletteData, WAP_PALETTE_SIZE_BYTES);
     }
     else
     {

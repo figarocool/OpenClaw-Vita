@@ -19,7 +19,7 @@
 	<ScoreRow Treasure="Skull">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/JEWELEDSKULL/BLUE/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/SCEPTER.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="46" />
+		<RowStartPosition x="160" y="55" />
 		<ScoreItemPointsWorth>25000</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>20</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -34,7 +34,7 @@
 	<ScoreRow Treasure="Crown">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/CROWNS/GREEN/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/SCEPTER.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="89" />
+		<RowStartPosition x="160" y="99" />
 		<ScoreItemPointsWorth>15000</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>15</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -49,7 +49,7 @@
 	<ScoreRow Treasure="Gecko">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/GECKOS/RED/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/SCEPTER.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="132" />
+		<RowStartPosition x="160" y="143" />
 		<ScoreItemPointsWorth>10000</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -64,7 +64,7 @@
 	<ScoreRow Treasure="Scepter">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/SCEPTERS/PURPLE/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/SCEPTER.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="175" />
+		<RowStartPosition x="160" y="187" />
 		<ScoreItemPointsWorth>7500</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -79,7 +79,7 @@
 	<ScoreRow Treasure="Cross">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/CROSSES/BLUE/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/CROSS.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="218" />
+		<RowStartPosition x="160" y="231" />
 		<ScoreItemPointsWorth>5000</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -94,7 +94,7 @@
 	<ScoreRow Treasure="Chalice">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/CHALICES/GREEN/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/PICKUP2.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="261" />
+		<RowStartPosition x="160" y="275" />
 		<ScoreItemPointsWorth>2500</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -109,7 +109,7 @@
 	<ScoreRow Treasure="Ring">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/RINGS/RED/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/RINGS.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="304" />
+		<RowStartPosition x="160" y="319" />
 		<ScoreItemPointsWorth>1500</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -124,7 +124,7 @@
 	<ScoreRow Treasure="Goldbar">
 		<ScoreItemImagePath>/STATES/BOOTY/IMAGES/TREASURE/GOLDBARS/*.PID</ScoreItemImagePath>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/PICKUP1.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="347" />
+		<RowStartPosition x="160" y="363" />
 		<ScoreItemPointsWorth>500</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>
@@ -138,7 +138,7 @@
 			<CycleDuration>75</CycleDuration>
 		</ScoreItemAnimation>
 		<ScoreItemPickupSound>/STATES/BOOTY/SOUNDS/COIN.WAV</ScoreItemPickupSound>
-		<RowStartPosition x="159" y="390" />
+		<RowStartPosition x="160" y="407" />
 		<ScoreItemPointsWorth>100</ScoreItemPointsWorth>
 		<CountOfPickedUpScoreItems>0</CountOfPickedUpScoreItems>
 		<CountOfTotalScoreItemsInLevel>50</CountOfTotalScoreItemsInLevel>

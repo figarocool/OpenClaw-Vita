@@ -52,6 +52,7 @@ const EventType EventData_Change_Menu_Option::sk_EventType(0x5c1e07a3);
 const EventType EventData_Menu_Modify_Item_State::sk_EventType(0x4566b92);
 const EventType EventData_Add_Static_Geometry::sk_EventType(0x456abc2);
 const EventType EventData_Enter_Menu::sk_EventType(0xdc4606a5);
+const EventType EventData_Open_Dialog::sk_EventType(0x2d7e51b4);
 const EventType EventData_Show_Message::sk_EventType(0x3e9a51c7);
 const EventType EventData_Restore_Default_Key_Bindings::sk_EventType(0x6b1d42e5);
 const EventType EventData_Play_Cutscene::sk_EventType(0x5c7a0e31);

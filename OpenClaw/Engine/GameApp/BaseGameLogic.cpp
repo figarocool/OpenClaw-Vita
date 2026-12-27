@@ -31,6 +31,7 @@
 #include "../Util/ClawLevelUtil.h"
 
 #include "GameSaves.h"
+#include "CustomLevels.h"
 #include "BaseGameLogic.h"
 #include "GameSaves.h"
 
@@ -333,8 +334,16 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
 
     // ============== LEVEL LOADING ==============
 
-    WapWwd* pWwd = WwdResourceLoader::LoadAndReturnWwd(xmlLevelResource);
-    assert(pWwd != NULL);
+    WapWwd* pWwd = m_pCurrentLevel->IsCustom() ?
+        CustomLevels::Load(m_pCurrentLevel->GetCustomLevel()) :
+        WwdResourceLoader::LoadAndReturnWwd(xmlLevelResource);
+    if (pWwd == NULL)
+    {
+        LOG_ERROR("Livello non valido: " + m_pCurrentLevel->GetCustomLevel());
+        return false;
+    }
+    // Il posto di partenza dei livelli del gioco e' in una tabella, quello degli altri e' scritto nel file
+    const Point customStart(pWwd->properties.startX, pWwd->properties.startY);
 
     TiXmlElement* pXmlLevelRoot = WwdToXml(pWwd, m_pCurrentLevel->GetLevelNumber());
     if (pXmlLevelRoot == NULL)
@@ -570,7 +579,14 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
      * structs duplicating the DOM) before the save/physics phase - the next
      * load (respawn, continue) re-parses it from the raw bytes the cache
      * handle still carries. */
-    WwdResourceLoader::ReleaseCachedWwd(xmlLevelResource);
+    if (m_pCurrentLevel->IsCustom())
+    {
+        WAP_WwdDestroy(pWwd);
+    }
+    else
+    {
+        WwdResourceLoader::ReleaseCachedWwd(xmlLevelResource);
+    }
 
     // Load game save data. A new game starts with fresh stats on any level, only loading
     // a game continues with the stats Claw had when he reached the level / checkpoint.
@@ -619,7 +635,8 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     pEventMgr->VQueueEvent(IEventDataPtr(new EventData_Modify_Player_Stat(clawId, PlayerStat_Dynamite, dynamite, false)));
 
     // Set claw to spawn location
-    m_CurrentSpawnPosition = GetSpawnPosition(m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
+    m_CurrentSpawnPosition = m_pCurrentLevel->IsCustom() ? customStart :
+        GetSpawnPosition(m_pCurrentLevel->m_LeveNumber, m_pCurrentLevel->m_LoadedCheckpoint);
     pEventMgr->VTriggerEvent(IEventDataPtr(new EventData_Teleport_Actor(clawId, m_CurrentSpawnPosition)));
 
     // Save possible pickup items
@@ -742,16 +759,21 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
     nextLevelCheckpoint.dynamiteCount = pAmmoComponent->GetRemainingAmmo(AmmoType_Dynamite);
 
     int finishedLevelNumber = m_pCurrentLevel->GetLevelNumber();
-    int nextLevelNumber = m_pCurrentLevel->GetLevelNumber() + 1;
+    // Dopo un livello personalizzato si torna al menu e non si salva niente
+    const bool bCustom = m_pCurrentLevel->IsCustom();
+    int nextLevelNumber = bCustom ? 0 : m_pCurrentLevel->GetLevelNumber() + 1;
 
-    m_pGameSaveMgr->SetLevelFinished(finishedLevelNumber);
-    if (nextLevelNumber <= (int)LEVELS_COUNT)
+    if (!bCustom)
     {
-        m_pGameSaveMgr->AddCheckpointSave(nextLevelNumber, nextLevelCheckpoint);
+        m_pGameSaveMgr->SetLevelFinished(finishedLevelNumber);
+        if (nextLevelNumber <= (int)LEVELS_COUNT)
+        {
+            m_pGameSaveMgr->AddCheckpointSave(nextLevelNumber, nextLevelCheckpoint);
+        }
     }
 
     // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
-    if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
+    if (!bCustom && m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
     {
         TiXmlDocument saveGamesDoc;
         saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());
@@ -886,7 +908,7 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
         DO_AND_CHECK(SetTiXmlNodeValue(pScoreRowElem, "ScoreRow.CountOfTotalScoreItemsInLevel", totalCount));
     }
 
-    const CheckpointSave* pStartLevelSave = m_pGameSaveMgr->GetCheckpointSave(finishedLevelNumber, 0);
+    const CheckpointSave* pStartLevelSave = bCustom ? NULL : m_pGameSaveMgr->GetCheckpointSave(finishedLevelNumber, 0);
 
     // Se il livello e' stato aperto senza un salvataggio (menu di prova) si parte da zero punti
     int startLevelScore = pStartLevelSave != NULL ? pStartLevelSave->score : 0;
@@ -896,6 +918,21 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
     DO_AND_CHECK(SetTiXmlNodeValue(pScoreScreenRootElem, "FinishedLevelScreen.NextLevelNumber", nextLevelNumber));
     DO_AND_CHECK(SetTiXmlNodeValue(pScoreScreenRootElem, "FinishedLevelScreen.ScorePointsOnLevelStart", startLevelScore));
     DO_AND_CHECK(SetTiXmlNodeValue(pScoreScreenRootElem, "FinishedLevelScreen.ScorePointsCollectedInLevel", levelScoreCollected));
+
+    if (bCustom)
+    {
+        // Subito il conteggio, su uno sfondo suo
+        const char* const pBackground = "/STATES/BOOTY/SCREENS/030CUSTOM.PCX";
+        DO_AND_CHECK(SetTiXmlNodeValue(pScoreScreenRootElem, "FinishedLevelScreen.InitialBackgroundScreen", pBackground));
+        DO_AND_CHECK(SetTiXmlNodeValue(pScoreScreenRootElem, "FinishedLevelScreen.ScoreBackgroundScreen", pBackground));
+        for (const char* pName : { "ClawCommentSound", "AcquiredPiece" })
+        {
+            if (TiXmlElement* pElem = pScoreScreenRootElem->FirstChildElement(pName))
+            {
+                pScoreScreenRootElem->RemoveChild(pElem);
+            }
+        }
+    }
 
     // Load the ScoreScreen
     g_pApp->GetHumanView()->LoadScoreScreen(pScoreScreenRootElem);

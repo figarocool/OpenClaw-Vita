@@ -403,7 +403,7 @@ void ClawGameLogic::CheckpointReachedDelegate(IEventDataPtr pEventData)
 
     m_CurrentSpawnPosition = pCastEventData->GetSpawnPoint();
 
-    if (pCastEventData->IsSaveCheckpoint())
+    if (pCastEventData->IsSaveCheckpoint() && !m_pCurrentLevel->IsCustom())
     {
         CheckpointSave checkpointSave;
         

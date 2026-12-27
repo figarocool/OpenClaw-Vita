@@ -232,7 +232,7 @@ void SpawnScoreRowProcess::VOnUpdate(uint32 msDiff)
         // SYMBOL: "OF" image
         //
         {
-            Point ofSymbolRowOffset(111, 4);
+            Point ofSymbolRowOffset(110, 4);
             std::string symbolImagePath = "/STATES/BOOTY/IMAGES/SYMBOLS/OF1.PID";
 
             StrongActorPtr pOfSymbolImageActor = SpawnImageActor(
@@ -246,7 +246,7 @@ void SpawnScoreRowProcess::VOnUpdate(uint32 msDiff)
         // NUMBERS: Total count of these items in level
         //
         {
-            Point totalMapItemsRowOffset(155, 0);
+            Point totalMapItemsRowOffset(150, 0);
 
             AddNumberImageActors(
                 m_ScoreRowDef.countOfMapScoreItems,
@@ -259,7 +259,7 @@ void SpawnScoreRowProcess::VOnUpdate(uint32 msDiff)
         // SYMBOL: "X" image
         //
         {
-            Point xSymbolRowOffset(220, 4);
+            Point xSymbolRowOffset(215, 4);
             std::string symbolImagePath = "/STATES/BOOTY/IMAGES/SYMBOLS/TIMES2.PID";
 
             StrongActorPtr pXSymbolImageActor = SpawnImageActor(
@@ -273,7 +273,7 @@ void SpawnScoreRowProcess::VOnUpdate(uint32 msDiff)
         // NUMBERS: Score per score item number
         //
         {
-            Point scorePerScoreNumberItemOffset(238, 0);
+            Point scorePerScoreNumberItemOffset(233, 0);
 
             AddNumberImageActors(
                 m_ScoreRowDef.scoreItemPointsWorth,
@@ -286,7 +286,7 @@ void SpawnScoreRowProcess::VOnUpdate(uint32 msDiff)
         // SYMBOL: "=" image
         //
         {
-            Point equalsSymbolRowOffset(312, 2);
+            Point equalsSymbolRowOffset(299, 0);
             std::string symbolImagePath = "/STATES/BOOTY/IMAGES/SYMBOLS/EQUALS3.PID";
 
             StrongActorPtr pEqualsSymbolImageActor = SpawnImageActor(
@@ -300,7 +300,7 @@ void SpawnScoreRowProcess::VOnUpdate(uint32 msDiff)
         // NUMBERS: Total score number
         //
         {
-            Point totalScoreNumberRowOffset(338, 0);
+            Point totalScoreNumberRowOffset(321, 0);
 
             AddNumberImageActors(
                 0,
@@ -580,7 +580,7 @@ void SpawnScoreRowProcess::AddNumberImageActors(int numberToDisplay, int futureM
             dynamicNumberImagesList.push_back(pNumberActor.get());
         }
 
-        const Point numberOffset(12, 0);
+        const Point numberOffset(11, 0);
 
         position += numberOffset;
     }

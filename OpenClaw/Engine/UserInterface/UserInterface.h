@@ -150,6 +150,7 @@ public:
 
 private:
     void SwitchPageDelegate(IEventDataPtr pEventData);
+    void OpenDialogDelegate(IEventDataPtr pEventData);
     void ModifyMenuItemVisibilityDelegate(IEventDataPtr pEventData);
     void ModifyMenuItemStateDelegate(IEventDataPtr pEventData);
     void IngameMenuResumeGameDelegate(IEventDataPtr pEventData);

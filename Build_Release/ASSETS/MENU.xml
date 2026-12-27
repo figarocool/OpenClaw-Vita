@@ -431,7 +431,8 @@
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/006_LOADCUSTOM.PCX</ActiveImage>
             <Position x="124" y="294" />
             <GeneratedEvent>
-                <Type>NotImplemented</Type>
+                <Type>OpenDialog</Type>
+                <DialogName>CustomLevel</DialogName>
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>

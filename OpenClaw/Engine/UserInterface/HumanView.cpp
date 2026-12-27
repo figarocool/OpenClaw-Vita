@@ -745,7 +745,7 @@ void HumanView::LoadGameDelegate(IEventDataPtr pEventData)
         }
         else
         {
-            shared_ptr<LevelData> pLevelData(new LevelData(levelNumber, isNewGame, checkpointNumber));
+            shared_ptr<LevelData> pLevelData(new LevelData(levelNumber, isNewGame, checkpointNumber, pCastEventData->GetCustomLevel()));
             g_pApp->GetGameLogic()->SetLevelData(pLevelData);
 
             /* Deferred to VOnUpdate: this delegate runs inside event
@@ -1753,4 +1753,4 @@ void TeleportFadeInOutProcess::VRender(uint32 msDiff)
     SDL_RenderFillRect(pRenderer, &rightRect);
 
     Util::RenderForcePresent(pRenderer);
-}
+}

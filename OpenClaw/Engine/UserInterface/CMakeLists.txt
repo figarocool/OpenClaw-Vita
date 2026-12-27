@@ -5,6 +5,8 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/CheatCodes.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Console.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Cutscene.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/GameDialogs.h
     ${CMAKE_CURRENT_SOURCE_DIR}/GameHUD.h
     ${CMAKE_CURRENT_SOURCE_DIR}/HumanView.h
     ${CMAKE_CURRENT_SOURCE_DIR}/KeyBindings.h
@@ -14,6 +16,8 @@ target_sources(openclaw
     ${CMAKE_CURRENT_SOURCE_DIR}/CheatCodes.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Console.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Cutscene.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dialogs.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/GameDialogs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/GameHUD.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/HumanView.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/KeyBindings.cpp

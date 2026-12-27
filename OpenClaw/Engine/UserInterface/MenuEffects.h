@@ -5,6 +5,8 @@
 #include <SDL2/SDL_mixer.h>
 #include <vector>
 
+#include <libwap.h>
+
 #include "../SharedDefines.h"
 
 class Image;
@@ -35,6 +37,11 @@ public:
 
     // items: spazio preso dalle voci della pagina; chosen: la voce scelta; bNarrow: monete strette alla voce
     void Render(const Point& scale, const SDL_Rect& items, const SDL_Rect& chosen, bool bNarrow);
+    // La sciabola va sopra a tutto, anche alle finestre
+    void RenderCursor(const Point& scale);
+
+    // I colori delle immagini del menu, che stanno in fondo al file del suo sfondo
+    static WapPal* GetMenuPalette();
 
 private:
     enum Phase { Phase_TitleOpens, Phase_Title, Phase_TitleFades, Phase_TitleCloses, Phase_MenuOpens, Phase_Menu };

@@ -363,6 +363,7 @@ struct DebugOptions
     bool bSkipMenu;
     int lastImplementedLevel;
     int skipMenuToLevel;
+    std::string customLevel;    // livello personalizzato da aprire subito
     bool bSkipBossFightIntro;
     bool telemetryMode;
     bool telemetryObjects;

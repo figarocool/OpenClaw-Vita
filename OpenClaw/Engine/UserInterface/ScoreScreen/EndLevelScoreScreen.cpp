@@ -487,6 +487,12 @@ void ScreenElementScoreScreen::LoadNextLevel()
 
     IEventDataPtr pEvent(new EventData_Menu_LoadGame(nextLevelNum, false, 0));
 
+    if (nextLevelNum == 0)
+    {
+        // Era un livello personalizzato
+        pEvent.reset(new EventData_Enter_Menu());
+    }
+
     // Some levels are followed by a movie, next level is loaded after it
     int movie = Cutscenes::GetMovieAfterLevel(nextLevelNum - 1);
     if (movie != -1 && Cutscenes::AreAvailable())
@@ -551,7 +557,7 @@ void ScreenElementScoreScreen::ScoreScreenFinishedIntroDelegate(IEventDataPtr pE
     // SYMBOL: GAME symbol
     //
     {
-        Point position(95, 465);
+        Point position(90, 466);
         std::string symbolImagePath = "/STATES/BOOTY/IMAGES/SYMBOLS/GAME4.PID";
 
         StrongActorPtr pOfSymbolImageActor = SpawnImageActor(
@@ -563,7 +569,7 @@ void ScreenElementScoreScreen::ScoreScreenFinishedIntroDelegate(IEventDataPtr pE
     // NUMBERS: GAME total score
     //
     {
-        Point position(165, 465);
+        Point position(155, 465);
 
         AddNumberImageActorsToList(
             m_ScorePointsOnLevelStart,
@@ -576,7 +582,7 @@ void ScreenElementScoreScreen::ScoreScreenFinishedIntroDelegate(IEventDataPtr pE
     // SYMBOL: LEVEL symbol
     //
     {
-        Point position(425, 465);
+        Point position(420, 466);
         std::string symbolImagePath = "/STATES/BOOTY/IMAGES/SYMBOLS/LEVEL5.PID";
 
         StrongActorPtr pOfSymbolImageActor = SpawnImageActor(
@@ -588,7 +594,7 @@ void ScreenElementScoreScreen::ScoreScreenFinishedIntroDelegate(IEventDataPtr pE
     // NUMBERS: LEVEL total score
     //
     {
-        Point position(495, 465);
+        Point position(490, 465);
 
         AddNumberImageActorsToList(
             0,
@@ -715,12 +721,8 @@ bool ScreenElementScoreScreen::Initialize(TiXmlElement* pScoreScreenRootElem)
         int soundDurationMs = Util::GetSoundDurationMs(sound);
         clawFinishDialogTime = delay + (soundDurationMs > 0 ? soundDurationMs : 0);
     }
-    else
-    {
-        assert(false && "Claw comment sound XML element is missing");
-    }
-
-    assert(clawFinishDialogTime != 0);
+    // Senza commento (livelli personalizzati) il conteggio parte subito
+    clawFinishDialogTime = max(1, clawFinishDialogTime);
     //LOG("Claw will finish dialog in: " + ToStr(clawFinishDialogTime));
 
     IEventDataPtr pFinishedIntroEvent(new EventData_ScoreScreen_Finished_Intro());

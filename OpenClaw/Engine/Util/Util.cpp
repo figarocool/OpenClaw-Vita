@@ -608,7 +608,7 @@ namespace Util
         int lastShown = 0, still = 0;
         unsigned short lastTurn = 0;
         static int s_Skipped = 0;
-        SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);    // Lavora pochissimo, ma deve arrivare in orario
+        sceKernelChangeThreadPriority(sceKernelGetThreadId(), 64);   // Davanti a tutti, come chi cambia le immagini: lavora pochissimo ma deve arrivare in orario
         while (true)
         {
             sceDisplayWaitVblankStart();

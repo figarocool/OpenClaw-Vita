@@ -49,8 +49,13 @@ static int GetSystemLanguage()
 {
     std::string code;
 #ifdef VITA
+    // La console risponde solo se prima si avvia la libreria. Se era gia' avviata non fa niente
+    SceAppUtilInitParam init = {};
+    SceAppUtilBootParam boot = {};
+    sceAppUtilInit(&init, &boot);
     int language = SCE_SYSTEM_PARAM_LANG_ENGLISH_US;
-    sceAppUtilSystemParamGetInt(SCE_SYSTEM_PARAM_ID_LANG, &language);
+    const int result = sceAppUtilSystemParamGetInt(SCE_SYSTEM_PARAM_ID_LANG, &language);
+    LOG("Console language: " + ToStr(language) + (result < 0 ? ", not available" : ""));
     code = language == SCE_SYSTEM_PARAM_LANG_ITALIAN ? "it" : language == SCE_SYSTEM_PARAM_LANG_FRENCH ? "fr" :
         language == SCE_SYSTEM_PARAM_LANG_SPANISH ? "es" : "en";
 #elif defined(_WIN32)

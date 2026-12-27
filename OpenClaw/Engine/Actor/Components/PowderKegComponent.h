@@ -50,6 +50,7 @@ public:
 private:
     void ApplyCarryPosition();
     void PutOnFloor();
+    void SetFlightBody();
     void StartFlight(const Point& speed);
 
     // XML Data

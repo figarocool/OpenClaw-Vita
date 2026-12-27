@@ -1,3 +1,5 @@
+#include <Box2D/Box2D.h>
+
 #include "PowderKegComponent.h"
 #include "AnimationComponent.h"
 #include "PositionComponent.h"
@@ -5,6 +7,7 @@
 #include "../ActorTemplates.h"
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
+#include "../../Physics/ClawPhysics.h"
 
 const char* PowderKegComponent::g_Name = "PowderKegComponent";
 
@@ -269,6 +272,7 @@ void PowderKegComponent::StartFlight(const Point& speed)
     const uint32 kegId = m_pOwner->GetGUID();
 
     ApplyCarryPosition();
+    SetFlightBody();
     m_pPhysics->VActivate(kegId);
     // Thrown keg behaves like a projectile - enemies' hitboxes react to it
     m_pPhysics->VChangeCollisionFlag(kegId, CollisionFlag_PowderKeg, CollisionFlag_Bullet);
@@ -287,6 +291,35 @@ void PowderKegComponent::StartFlight(const Point& speed)
     m_FlyTime = 0;
     m_HitActorIds.clear();
     m_State = PowderKegState_Thrown;
+}
+
+// In volo il corpo sta un po' piu' in basso, come nell'originale: il barile passa di misura sotto gli spigoli
+void PowderKegComponent::SetFlightBody()
+{
+    static const float FLIGHT_TOP = -15.0f;
+    static const float FLIGHT_BOTTOM = 24.0f;
+
+    b2Body* pBody = m_pPhysics->VGetActorBody(m_pOwner->GetGUID());
+    if (pBody == NULL)
+    {
+        return;
+    }
+    for (b2Fixture* pFixture = pBody->GetFixtureList(); pFixture; pFixture = pFixture->GetNext())
+    {
+        if (pFixture->GetUserData() != (void*)FixtureType_PowderKeg || pFixture->GetShape()->GetType() != b2Shape::e_polygon)
+        {
+            continue;
+        }
+        b2PolygonShape* pShape = static_cast<b2PolygonShape*>(pFixture->GetShape());
+        float halfWidth = 0.0f;
+        for (int i = 0; i < pShape->GetVertexCount(); i++)
+        {
+            halfWidth = max(halfWidth, pShape->GetVertex(i).x);
+        }
+        const float top = PixelsToMeters(FLIGHT_TOP);
+        const float bottom = PixelsToMeters(FLIGHT_BOTTOM);
+        pShape->SetAsBox(halfWidth, (bottom - top) / 2, b2Vec2(0, (bottom + top) / 2), 0);
+    }
 }
 
 // Nei livelli i barili sono segnati un po' sopra il pavimento. Come nell'originale si appoggiano subito,

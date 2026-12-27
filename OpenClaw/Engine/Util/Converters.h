@@ -1143,7 +1143,8 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         int projectileSpawnOffsetX = 50;
         if (bIsMirrored)
         {
-            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpawnOffset", "x", projectileSpawnOffsetX * -1, "y", 10));
+            // Nell'originale la palla nasce sempre a destra: nei cannoni specchiati attraversa il cannone (18 in piu' per lo scarto del corpo e il primo passo)
+            xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileSpawnOffset", "x", projectileSpawnOffsetX + 18, "y", 10));
             xmlOverrideList.push_back(XmlNodeOverride("Actor.ProjectileSpawnerComponent.ProjectileDirection", EnumToString_Direction(Direction_Left)));
         }
         else

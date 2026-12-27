@@ -1740,7 +1740,8 @@ void ClawControllableComponent::VOnHealthChanged(int32 oldHealth, int32 newHealt
         if (m_pPhysicsComponent->IsOnGround() && m_State != ClawState_HoldingRope)
         {
             StrongActorPtr pSource = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(sourceActorId));
-            const double sourceX = pSource && pSource->GetPositionComponent() ?
+            // Conta dove sta il colpo, non chi lo ha sparato: la palla puo' arrivare dall'altra parte
+            const double sourceX = damageType != DamageType_Bullet && pSource && pSource->GetPositionComponent() ?
                 pSource->GetPositionComponent()->GetX() : impactPoint.x;
             const double speed = 200.0 / METERS_TO_PIXELS;
             m_KnockbackSpeed = sourceX < m_pPositionComponent->GetX() ? speed : -speed;

@@ -340,7 +340,12 @@ void ProjectileAIComponent::OnCollidedWithActor(Actor* pActorWhoWasShot)
         }
 
         Point contactPoint = Point(areaDamageAABB.x + areaDamageAABB.w / 2, areaDamageAABB.y + areaDamageAABB.h / 2);
-        if (dir == Direction_Left)
+        if (pActorWhoWasShot->GetRawComponent<ClawControllableComponent>() != NULL)
+        {
+            // Claw viene spinto secondo dove stava il colpo appena prima di toccarlo
+            contactPoint.x += dir == Direction_Left ? 10 : -10;
+        }
+        else if (dir == Direction_Left)
         {
             contactPoint.x = areaDamageAABB.x - areaDamageAABB.w / 2;
         }

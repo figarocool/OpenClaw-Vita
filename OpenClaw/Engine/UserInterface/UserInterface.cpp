@@ -6,6 +6,7 @@
 #include "Cutscene.h"
 
 #include "../Graphics2D/Image.h"
+#include "../Language/Language.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
 #include "../GameApp/GameSaves.h"
@@ -168,6 +169,11 @@ static shared_ptr<Image> LoadImageFromXmlElement(TiXmlElement* pElem)
     if (imagePath.length() <= 5)
     {
         return nullptr;
+    }
+
+    if (shared_ptr<Image> pCaption = Language::GetCaption(imagePath))
+    {
+        return pCaption;
     }
 
     // Transform to lowercase to support all naming conventions
@@ -600,6 +606,26 @@ void ScreenElementMenu::OnEnter(bool bNew)
     }
 }
 
+shared_ptr<ScreenElementMenu> ScreenElementMenu::Recreate(TiXmlElement* pMenuData)
+{
+    shared_ptr<ScreenElementMenu> pMenu(new ScreenElementMenu(m_pRenderer));
+    if (!pMenu->Initialize(pMenuData, false))
+    {
+        return nullptr;
+    }
+    for (MenuPage page : m_OpenedPages)
+    {
+        // Le voci scelte nelle pagine da cui si e' passati
+        const std::string activeItem = m_MenuPageMap[page]->GetActiveItemName();
+        pMenu->m_pActiveMenuPage = pMenu->m_MenuPageMap[page];
+        pMenu->m_pActiveMenuPage->OnPageLoaded();
+        pMenu->m_pActiveMenuPage->ActivateItem(activeItem);
+    }
+    pMenu->m_OpenedPages = m_OpenedPages;
+    pMenu->m_bIsVisible = m_bIsVisible;
+    return pMenu;
+}
+
 void ScreenElementMenu::VOnRender(uint32 msDiff)
 {
     // Menu DOES NOT use renderer scaling
@@ -716,7 +742,7 @@ void ScreenElementMenu::VSetVisible(bool visible)
     m_bIsVisible = visible;
 }
 
-bool ScreenElementMenu::Initialize(TiXmlElement* pElem)
+bool ScreenElementMenu::Initialize(TiXmlElement* pElem, bool bStartMusic)
 {
     assert(m_pRenderer != NULL);
 
@@ -766,7 +792,11 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem)
     }
     else
     {
-        m_pBackground = PcxResourceLoader::LoadAndReturnImage(backgroundImagePath.c_str());
+        m_pBackground = Language::GetCaption(backgroundImagePath);
+        if (!m_pBackground)
+        {
+            m_pBackground = PcxResourceLoader::LoadAndReturnImage(backgroundImagePath.c_str());
+        }
     }
     assert(m_pBackground != nullptr);
 
@@ -776,7 +806,7 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem)
     std::string backgroundMusicPath;
     ParseValueFromXmlElem(&backgroundMusicPath, pElem->FirstChildElement("BackgroundMusic"));
 
-    if (!backgroundMusicPath.empty())
+    if (!backgroundMusicPath.empty() && bStartMusic)
     {
         // Play some music
         SoundInfo soundInfo(backgroundMusicPath);
@@ -1250,6 +1280,27 @@ bool ScreenElementMenuPage::MoveToMenuItemIdx(int oldIdx, int idxIncrement, bool
     return true;
 }
 
+std::string ScreenElementMenuPage::GetActiveItemName()
+{
+    shared_ptr<ScreenElementMenuItem> pItem = GetActiveMenuItem();
+    return pItem ? pItem->GetName() : "";
+}
+
+void ScreenElementMenuPage::ActivateItem(const std::string& name)
+{
+    // Le voci della lingua hanno il numero in fondo: se quella di prima non si vede piu' si prende la sua sostituta
+    const std::string family = name.substr(0, name.find_last_not_of("0123456789") + 1);
+    for (const shared_ptr<ScreenElementMenuItem>& pItem : m_MenuItems)
+    {
+        if (pItem->VIsVisible() && !family.empty() && pItem->GetName().compare(0, family.size(), family) == 0)
+        {
+            DeactivateAllMenuItems();
+            pItem->SetState(MenuItemState_Active);
+            return;
+        }
+    }
+}
+
 void ScreenElementMenuPage::OnPageLoaded()
 {
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
@@ -1411,7 +1462,7 @@ std::string ScreenElementMenuItem::GetValueText() const
 
     if (m_bCapturingKey)
     {
-        return g_pApp->GetGameDataLanguage() == "pl" ? "Nacisnij klawisz lub przycisk..." : "Press a key or a pad button...";
+        return g_pApp->GetGameDataLanguage() == "pl" ? "Nacisnij klawisz lub przycisk..." : Tr("Press a key or a pad button...");
     }
 
     return KeyBindings::GetKeyCaption(g_pApp->GetKeyBindings()->GetKey(m_KeyBindingAction));
@@ -1689,6 +1740,11 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
             ParseValueFromXmlElem(&value, pVisibilityConditionElem->FirstChildElement("Value"));
             const int* pOption = pOptionElem->GetText() ? g_pApp->GetMenuOption(pOptionElem->GetText()) : NULL;
             m_bVisible = pOption != NULL && *pOption == value;
+            // La lingua puo' essere quella del sistema: conta quella che si vede
+            if (pOptionElem->GetText() && std::string(pOptionElem->GetText()) == "Language")
+            {
+                m_bVisible = Language::GetId() == value;
+            }
         }
         else if (conditionTypeStr == "FullscreenOn")
         {
@@ -1741,7 +1797,7 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
             if (pTextElem->GetText() != NULL &&
                 ((textLang == NULL && m_Text.empty()) || (textLang != NULL && textLanguage == textLang)))
             {
-                m_Text = pTextElem->GetText();
+                m_Text = Tr(pTextElem->GetText());
             }
         }
     }
@@ -1765,8 +1821,16 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
     if ((m_Type == MenuItemType_Button || m_Type == MenuItemType_Text) && m_Images.count(m_State) != 0)
     {
         const double menuCenterX = MENU_WIDTH / 2.0;
-        const double xmlCenterX = m_Position.x + m_Images[m_State]->GetWidth() / 2.0;
+        // Per le scritte tradotte vale la larghezza di quella che hanno sostituito
+        TiXmlElement* pCaptionElem = pElem->FirstChildElement("InactiveImage");
+        const int originalWidth = pCaptionElem && pCaptionElem->GetText() ? Language::GetOriginalWidth(pCaptionElem->GetText()) : -1;
+        const double xmlCenterX = m_Position.x + (originalWidth >= 0 ? originalWidth : m_Images[m_State]->GetWidth()) / 2.0;
         m_bCenterHorizontally = fabs(xmlCenterX - menuCenterX) <= MENU_CENTERING_TOLERANCE;
+        if (originalWidth >= 0)
+        {
+            // I titoli con gli accenti cominciano un po' piu' in alto
+            m_Position.y += m_Images[m_State]->GetOffsetY();
+        }
     }
 
     /*for (TiXmlElement* pMenuItemImageElem = pElem->FirstChildElement("MenuItemImage");
@@ -1806,6 +1870,12 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
                 m_Hotkey = StringToSDLKeycode(hotkeyStr);
             }
         }
+    }
+    // Nelle scritte tradotte la lettera sottolineata e' un'altra
+    TiXmlElement* pImageElem = pElem->FirstChildElement("InactiveImage");
+    if (const char hotkey = pImageElem && pImageElem->GetText() ? Language::GetCaptionHotkey(pImageElem->GetText()) : 0)
+    {
+        m_Hotkey = StringToSDLKeycode(std::string(1, hotkey));
     }
 
     for (TiXmlElement* pGeneratedEventElem = pElem->FirstChildElement("GeneratedEvent");

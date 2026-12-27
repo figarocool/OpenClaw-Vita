@@ -1,5 +1,6 @@
 #include "IrcClient.h"
 
+#include "../Language/Language.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -110,7 +111,7 @@ void IrcClient::Connect(const std::string& server, int port, const std::string& 
     m_pThread = SDL_CreateThread(&IrcClient::ThreadMain, "irc", this);
     if (m_pThread == NULL)
     {
-        Fail("Unable to start the network");
+        Fail(Tr("Unable to start the network"));
     }
 }
 
@@ -249,7 +250,7 @@ bool IrcClient::OpenSocket()
     addrinfo* pAddresses = NULL;
     if (getaddrinfo(m_Server.c_str(), std::to_string(m_Port).c_str(), &hints, &pAddresses) != 0 || pAddresses == NULL)
     {
-        Fail("Server not found: " + m_Server);
+        Fail(Tr("Server not found: ") + m_Server);
         return false;
     }
 
@@ -304,7 +305,7 @@ bool IrcClient::OpenSocket()
 
     if (m_Socket < 0)
     {
-        Fail("Unable to connect to " + m_Server);
+        Fail(Tr("Unable to connect to ") + m_Server);
         return false;
     }
     return true;
@@ -365,7 +366,7 @@ void IrcClient::Run()
             const int count = (int)recv(m_Socket, buffer, sizeof(buffer), 0);
             if (count <= 0)
             {
-                Fail(GetError().empty() ? "The connection has been closed" : GetError());
+                Fail(GetError().empty() ? Tr("The connection has been closed") : GetError());
                 break;
             }
             received.append(buffer, count);
@@ -395,7 +396,7 @@ void IrcClient::Run()
 
         if (now - lastNews > SILENCE_BEFORE_GIVING_UP)
         {
-            Fail("The server does not answer");
+            Fail(Tr("The server does not answer"));
             break;
         }
         if (now - lastNews > SILENCE_BEFORE_PING && !bAskedForNews)
@@ -428,7 +429,7 @@ void IrcClient::Run()
             credit -= LINE_COST + CHARACTER_COST * text.size();
             if (!Write(text))
             {
-                Fail("The connection has been closed");
+                Fail(Tr("The connection has been closed"));
                 SDL_AtomicSet(&m_Stop, 1);
             }
         }
@@ -503,7 +504,7 @@ void IrcClient::OnLine(const std::string& line)
     {
         if (++m_NickAttempts > MAX_NICK_ATTEMPTS)
         {
-            Fail("This name is already in use");
+            Fail(Tr("This name is already in use"));
             SDL_AtomicSet(&m_Stop, 1);
             return;
         }

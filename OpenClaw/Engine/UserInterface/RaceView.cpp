@@ -1,5 +1,6 @@
 #include "RaceView.h"
 
+#include "../Language/Language.h"
 #include "Dialogs.h"
 #include "HumanView.h"
 #include "../Actor/Actor.h"
@@ -225,7 +226,13 @@ namespace RaceView
 
         if (race.IsWaiting())
         {
-            if (shared_ptr<Image> pWaiting = LoadImage("/GAME/IMAGES/MESSAGES/WAITING1.PID"))
+            static const char* const WAITING_IMAGE = "/GAME/IMAGES/MESSAGES/WAITING1.PID";
+            shared_ptr<Image> pWaiting = Language::GetCaption(WAITING_IMAGE);
+            if (!pWaiting)
+            {
+                pWaiting = LoadImage(WAITING_IMAGE);
+            }
+            if (pWaiting)
             {
                 const Point size = g_pApp->GetWindowSizeScaled();
                 const SDL_Rect rect = { ((int)size.x - pWaiting->GetWidth()) / 2, ((int)size.y - pWaiting->GetHeight()) / 2,
@@ -251,7 +258,7 @@ namespace RaceView
         if (s_bWriting)
         {
             const bool bCursor = SDL_GetTicks() / 500 % 2 == 0;
-            WriteText(pRenderer, scale, "MESSAGE: " + s_Message + (bCursor ? "_" : ""), 2, 130);
+            WriteText(pRenderer, scale, Tr("MESSAGE: ") + s_Message + (bCursor ? "_" : ""), 2, 130);
         }
 
         std::vector<std::string> lines;

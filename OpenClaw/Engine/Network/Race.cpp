@@ -1,5 +1,6 @@
 #include "Race.h"
 
+#include "../Language/Language.h"
 #include <algorithm>
 #include <cstdlib>
 
@@ -570,10 +571,10 @@ void Race::OnGone(const std::string& nick)
         m_Gone.push_back(*pRacer);
     }
     m_Racers.erase(m_Racers.begin() + (pRacer - &m_Racers[0]));
-    AddChat(name + " left the game");
+    AddChat(name + Tr(" left the game"));
     if (IsRacing())
     {
-        ShowNews(name + " left the game");
+        ShowNews(name + Tr(" left the game"));
     }
     if (bWasHost && IsHost())
     {
@@ -607,11 +608,11 @@ void Race::BeginLevel(int level, int round)
         std::string error;
         if (!CustomLevels::Find(m_Options.custom, info))
         {
-            error = "Custom level: " + m_Options.custom + ", does not exist!";
+            error = Tr("Custom level: ") + m_Options.custom + Tr(", does not exist!");
         }
         else if (info.checksum != m_Options.checksum)
         {
-            error = "ERROR - Level CRC does not match the host's level!";
+            error = Tr("ERROR - Level CRC does not match the host's level!");
         }
         if (!error.empty())
         {
@@ -658,9 +659,9 @@ void Race::OnLevelLoaded()
     }
     SendToRace("@R " + ToStr(m_Round));
 
-    std::string text = "Racing with " + (m_Racers.empty() ? std::string("") : m_Racers[0].name);
-    text += m_Options.custom.empty() ? " on level " + ToStr(m_Level) :
-        " on custom level " + ToStr(m_Level) + " (" + m_Options.custom + ")";
+    std::string text = Tr("Racing with ") + (m_Racers.empty() ? std::string("") : m_Racers[0].name);
+    text += m_Options.custom.empty() ? Tr(" on level ") + ToStr(m_Level) :
+        Tr(" on custom level ") + ToStr(m_Level) + " (" + m_Options.custom + ")";
     ShowNews(text, false);
     CheckEveryoneReady();
 }
@@ -743,7 +744,7 @@ void Race::OnMessage(const IrcClient::Message& message)
     {
         if (SameName(message.params[1], m_Irc.GetNick()))
         {
-            Fail("The game session has been terminated");
+            Fail(Tr("The game session has been terminated"));
         }
         else
         {
@@ -765,13 +766,13 @@ void Race::OnMessage(const IrcClient::Message& message)
         const std::string reason = message.params.empty() ? "" : message.params.back();
         if (m_State == State_Connecting)
         {
-            Fail("Unable to enter the room: " + reason);
+            Fail(Tr("Unable to enter the room: ") + reason);
         }
         else if (m_State == State_Joining)
         {
             m_Channel.clear();
             m_State = State_Lobby;
-            m_Error = "Unable to enter the session: " + reason;
+            m_Error = Tr("Unable to enter the session: ") + reason;
         }
     }
 }
@@ -818,10 +819,10 @@ void Race::OnRaceMessage(const std::string& sender, const std::string& text)
         const std::string name = AddRacer(sender, parts[0]).name;
         if (bNew)
         {
-            AddChat(name + " is entering the game");
+            AddChat(name + Tr(" is entering the game"));
             if (IsRacing())
             {
-                ShowNews(name + " is entering the game");
+                ShowNews(name + Tr(" is entering the game"));
             }
             else if (m_State == State_Room)
             {
@@ -878,7 +879,7 @@ void Race::OnRaceMessage(const std::string& sender, const std::string& text)
     {
         const bool bWasRacing = IsRacing();
         Leave();
-        m_Error = "The game creator has closed this session.";
+        m_Error = Tr("The game creator has closed this session.");
         if (bWasRacing)
         {
             IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
@@ -892,7 +893,7 @@ void Race::OnRaceMessage(const std::string& sender, const std::string& text)
             if (level < 1 || level > (int)LEVELS_COUNT)
             {
                 Leave();
-                m_Error = "Level #" + ToStr(level) + ", does not exist!";
+                m_Error = Tr("Level #") + ToStr(level) + Tr(", does not exist!");
                 return;
             }
             BeginLevel(level, (std::max)(ToInt(parts, 2), 1));
@@ -945,7 +946,7 @@ void Race::OnRaceMessage(const std::string& sender, const std::string& text)
         {
             const std::string name = pSender->name;
             ApplyCurse(curse);
-            ShowNews(name + " just cursed you!");
+            ShowNews(name + Tr(" just cursed you!"));
         }
     }
 }
@@ -997,7 +998,7 @@ void Race::FinishRound(const std::string& nick, uint32 time)
         }
         else if (m_State == State_Running)
         {
-            ShowNews(pWinner->name + " reached the end of the level!", false);
+            ShowNews(pWinner->name + Tr(" reached the end of the level!"), false);
             PlaySound("/GAME/SOUNDS/CATNMAG.WAV");
         }
         return;
@@ -1037,9 +1038,9 @@ void Race::FinishRound(const std::string& nick, uint32 time)
         const std::string winner = pWinner->name;
         UpdateRanks();
         BeginLevel(m_Level + 1, m_Round + 1);
-        ShowNews(winner + " finished the last level", false);
+        ShowNews(winner + Tr(" finished the last level"), false);
         const std::vector<Racer> results = GetResults();
-        ShowNews(results[0].name + " is in the lead with " + ToStr(results[0].score) + "!", false);
+        ShowNews(results[0].name + Tr(" is in the lead with ") + ToStr(results[0].score) + "!", false);
         return;
     }
     EndRace();
@@ -1090,19 +1091,19 @@ void Race::UpdateRanks()
     if (m_State == State_Running && results.size() > 1 && results[0].score > results[1].score && results[0].nick != m_Leader)
     {
         m_Leader = results[0].nick;
-        ShowNews(results[0].name + " is in the lead with " + ToStr(results[0].score) + "!");
+        ShowNews(results[0].name + Tr(" is in the lead with ") + ToStr(results[0].score) + "!");
     }
 }
 
 std::vector<std::string> Race::GetStatusLines() const
 {
     std::vector<std::string> lines;
-    const std::string count = m_Racers.size() == 1 ? "1 Racer" : ToStr(m_Racers.size()) + " Racers";
+    const std::string count = m_Racers.size() == 1 ? Tr("1 Racer") : ToStr(m_Racers.size()) + Tr(" Racers");
     if (m_Options.goal == Goal_Time)
     {
         const uint32 seconds = m_Time / 1000;
         char time[32];
-        snprintf(time, sizeof(time), "Time %02u:%02u:%02u", seconds / 3600, seconds / 60 % 60, seconds % 60);
+        snprintf(time, sizeof(time), Tr("Time %02u:%02u:%02u").c_str(), seconds / 3600, seconds / 60 % 60, seconds % 60);
         lines.push_back(time);
         lines.push_back(count);
         return lines;
@@ -1124,7 +1125,7 @@ std::vector<std::string> Race::GetStatusLines() const
         {
             char rank[16];
             snprintf(rank, sizeof(rank), "#%02i: ", i + 1);
-            lines.push_back(rank + results[i].name + " with " + ToStr(results[i].score));
+            lines.push_back(rank + results[i].name + Tr(" with ") + ToStr(results[i].score));
         }
     }
     if (!lines.empty())
@@ -1153,7 +1154,7 @@ void Race::OnCurseTaken(PickupType type, const Point& position)
         {
             m_TakenCurses.insert(std::make_pair((int)position.x, (int)position.y));
             SendToRace("@C " + ToStr(i) + "|" + ToStr((int)position.x) + "|" + ToStr((int)position.y));
-            ShowNews("You just cursed the other players!", false);
+            ShowNews(Tr("You just cursed the other players!"), false);
             PlaySound("/GAME/SOUNDS/CASTCURSE.WAV");
         }
     }
@@ -1199,7 +1200,7 @@ void Race::ApplyCurse(int curse)
     }
     PlaySound("/GAME/SOUNDS/CURSED.WAV");
     PlaySound(CURSES[curse].pSound);
-    ShowNews(CURSES[curse].pText, false);
+    ShowNews(Tr(CURSES[curse].pText), false);
 }
 
 void Race::UpdateFreeze(uint32 msDiff)
@@ -1382,7 +1383,7 @@ void Race::OnUpdate(uint32 msDiff)
 
     if (m_Irc.GetState() == IrcClient::State_Failed)
     {
-        Fail(m_State > State_Lobby ? "Communication to the game session has been lost." : m_Irc.GetError());
+        Fail(m_State > State_Lobby ? Tr("Communication to the game session has been lost.") : m_Irc.GetError());
         return;
     }
     const uint32 now = SDL_GetTicks();
@@ -1402,7 +1403,7 @@ void Race::OnUpdate(uint32 msDiff)
     {
         Leave();
         m_State = State_Lobby;
-        m_Error = "Communication to the game session has been lost.";
+        m_Error = Tr("Communication to the game session has been lost.");
     }
     m_Sessions.erase(std::remove_if(m_Sessions.begin(), m_Sessions.end(), [now](const Session& session)
     {

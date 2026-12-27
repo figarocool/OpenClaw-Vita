@@ -1,5 +1,6 @@
 #include "GameDialogs.h"
 
+#include "../Language/Language.h"
 #include "Dialogs.h"
 #include "RaceDialogs.h"
 #include "../GameApp/BaseGameApp.h"
@@ -21,17 +22,17 @@ public:
         m_OnChosen(onChosen),
         m_Levels(CustomLevels::GetAll())
     {
-        AddTitle("Load Custom Level", 7, 7, 163, 10);
+        AddTitle(Tr("Load Custom Level"), 7, 7, 163, 10);
         m_List = AddList(7, 23, 163, 61);
         static const char* const LABELS[] = { "Name:", "Author:", "Base Level:", "Creation:" };
         static const int ROWS[] = { 89, 101, 113, 124 };
         for (int i = 0; i < 4; i++)
         {
-            AddLabel(LABELS[i], 7, ROWS[i], 50, Align_Right);
+            AddLabel(Tr(LABELS[i]), 7, ROWS[i], 50, Align_Right);
             m_Values[i] = AddLabel("", 60, ROWS[i], 103);
         }
-        m_Ok = AddButton("OK", 12, 137, 44, 14);
-        const int cancel = AddButton("Cancel", 124, 137, 44, 14);
+        m_Ok = AddButton(Tr("OK"), 12, 137, 44, 14);
+        const int cancel = AddButton(Tr("Cancel"), 124, 137, 44, 14);
         SetDefaultButton(m_Ok);
         SetCancelButton(cancel);
 
@@ -45,7 +46,7 @@ public:
         OnChanged(m_List);
         if (m_Levels.empty())
         {
-            SetText(m_Values[0], "Put .WWD files in CUSTOM");
+            SetText(m_Values[0], Tr("Put .WWD files in CUSTOM"));
         }
     }
 
@@ -91,15 +92,15 @@ public:
         Dialog(Style_Stone, 180, 109),
         m_OnAdded(onAdded)
     {
-        AddTitle("New Player", 7, 7, 166, 10);
-        AddLabel("Name:", 7, 28, 32, Align_Right);
-        AddLabel("Location:", 8, 44, 32, Align_Right);
-        AddLabel("Email:", 8, 59, 32, Align_Right);
+        AddTitle(Tr("New Player"), 7, 7, 166, 10);
+        AddLabel(Tr("Name:"), 7, 28, 32, Align_Right);
+        AddLabel(Tr("Location:"), 8, 44, 32, Align_Right);
+        AddLabel(Tr("Email:"), 8, 59, 32, Align_Right);
         m_Name = AddEdit("", 42, 26, 120, 14, 20);
         m_Location = AddEdit("", 42, 42, 120, 14, 40);
         m_Email = AddEdit("", 42, 57, 120, 14, 40);
-        m_Ok = AddButton("OK", 32, 88, 50, 14);
-        const int cancel = AddButton("Cancel", 98, 88, 50, 14);
+        m_Ok = AddButton(Tr("OK"), 32, 88, 50, 14);
+        const int cancel = AddButton(Tr("Cancel"), 98, 88, 50, 14);
         SetDefaultButton(m_Ok);
         SetCancelButton(cancel);
         SetFocus(m_Name);
@@ -140,14 +141,14 @@ public:
     {
         m_Title = AddTitle("", 7, 7, 186, 10);
 
-        AddGroup("Players", 7, 20, 76, 123);
+        AddGroup(Tr("Players"), 7, 20, 76, 123);
         m_List = AddList(17, 31, 57, 53);
-        m_Remove = AddButton("Remove", 20, 93, 50, 14);
-        m_New = AddButton("New", 20, 112, 50, 14);
+        m_Remove = AddButton(Tr("Remove"), 20, 93, 50, 14);
+        m_New = AddButton(Tr("New"), 20, 112, 50, 14);
 
         m_Stats = AddGroup("", 90, 20, 103, 123);
-        AddLabel("Saved:", 119, 31, 25, Align_Right);
-        AddLabel("High Score:", 107, 43, 37, Align_Right);
+        AddLabel(Tr("Saved:"), 119, 31, 25, Align_Right);
+        AddLabel(Tr("High Score:"), 107, 43, 37, Align_Right);
         m_Saved = AddLabel("", 148, 31, 40);
         m_LevelScore = AddLabel("", 148, 43, 40);
 
@@ -191,20 +192,20 @@ public:
         std::vector<std::string> levels;
         for (uint32 level = 1; level <= LEVELS_COUNT; level++)
         {
-            levels.push_back("Level " + ToStr(level));
+            levels.push_back(Tr("Level ") + ToStr(level));
         }
         m_Level = AddCombo(levels, 102, 110, 79);
-        m_Point = AddCombo({ "Start", "Save Point 1", "Save Point 2" }, 102, 123, 79);
+        m_Point = AddCombo({ Tr("Start"), Tr("Save Point 1"), Tr("Save Point 2") }, 102, 123, 79);
 
-        AddGroup("Current Player", 8, 148, 186, 52);
+        AddGroup(Tr("Current Player"), 8, 148, 186, 52);
         static const char* const LABELS[] = { "Name:", "Location:", "Email:", "Overall High Score:" };
         for (int i = 0; i < 4; i++)
         {
-            AddLabel(LABELS[i], 14, 156 + i * 10, 68, Align_Right);
+            AddLabel(Tr(LABELS[i]), 14, 156 + i * 10, 68, Align_Right);
             m_Info[i] = AddLabel("", 85, 156 + i * 10, 103);
         }
 
-        m_Ok = AddButton("OK", 72, 207, 50, 14);
+        m_Ok = AddButton(Tr("OK"), 72, 207, 50, 14);
         SetDefaultButton(m_Ok);
         SetCancelButton(m_Ok);
         ShowPlayers();
@@ -225,7 +226,7 @@ private:
     void ShowCurrent()
     {
         const Players::Info& player = Players::GetCurrent();
-        SetText(m_Title, "Info for " + player.name);
+        SetText(m_Title, Tr("Info for ") + player.name);
         SetText(m_Info[0], player.name);
         SetText(m_Info[1], player.location);
         SetText(m_Info[2], player.email);
@@ -239,12 +240,12 @@ private:
         shared_ptr<GameSaveMgr> pSaves = g_pApp->GetGameLogic()->GetGameSaveMgr();
         const int level = GetSelected(m_Level) + 1;
         const int point = GetSelected(m_Point);
-        SetText(m_Stats, "Level " + ToStr(level) + " Stats");
+        SetText(m_Stats, Tr("Level ") + ToStr(level) + Tr(" Stats"));
         SetText(m_LevelScore, ToStr(pSaves->GetHighScore(level)));
 
         // L'inizio del gioco non e' un salvataggio
         const CheckpointSave* pSave = level == 1 && point == 0 ? NULL : pSaves->GetCheckpointSave(level, point);
-        SetText(m_Saved, pSave != NULL ? "Yes" : "No");
+        SetText(m_Saved, pSave != NULL ? Tr("Yes") : Tr("No"));
         const uint32 values[] = { pSave ? pSave->score : 0, pSave ? pSave->lives : 0, pSave ? pSave->health : 0,
             pSave ? pSave->bulletCount : 0, pSave ? pSave->magicCount : 0, pSave ? pSave->dynamiteCount : 0 };
         for (int i = 0; i < 6; i++)
@@ -279,8 +280,8 @@ private:
         }
         else if (id == m_Remove)
         {
-            DialogStack::Get().Open(shared_ptr<Dialog>(new QuestionDialog("Remove Player",
-                "Remove " + Players::GetCurrent().name + "?  Are you sure?", [this]()
+            DialogStack::Get().Open(shared_ptr<Dialog>(new QuestionDialog(Tr("Remove Player"),
+                Tr("Remove ") + Players::GetCurrent().name + Tr("?  Are you sure?"), [this]()
             {
                 Players::Remove(Players::GetCurrentIndex());
                 ShowPlayers();

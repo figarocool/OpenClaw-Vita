@@ -1,4 +1,5 @@
 #include "../Util/SpeedLog.h"
+#include "../Language/Language.h"
 #include "../Actor/Components/EnemyAI/EnemyAIComponent.h"
 #include "../Resource/ResourceCache.h"
 #include "../Audio/Audio.h"
@@ -135,7 +136,7 @@ bool BaseGameApp::Initialize(int argc, char** argv)
         SDL_RenderClear(m_pRenderer);
 
         SDL_Color white = { 255, 255, 255, 255 };
-        SDL_Surface* surface = TTF_RenderUTF8_Blended(m_pConsoleFont, "Loading assets, please wait...", white);
+        SDL_Surface* surface = TTF_RenderUTF8_Blended(m_pConsoleFont, Tr("Loading assets, please wait...").c_str(), white);
         if (surface)
         {
             SDL_Texture* texture = SDL_CreateTextureFromSurface(m_pRenderer, surface);
@@ -1047,6 +1048,12 @@ HumanView* BaseGameApp::GetHumanView() const
     return pView;
 }
 
+// Larghezza dell'immagine per una certa altezza
+static int GetFrameWidth(int height, bool bWide)
+{
+    return height * (bWide ? 848 : 640) / 480;
+}
+
 // Le scelte dei menu Audio e Display, con il nome usato in config.xml e nei menu
 struct MenuOption
 {
@@ -1061,7 +1068,9 @@ static const MenuOption s_MenuOptions[] =
     { "Detail", &GameOptions::highDetail, false },
     { "FrontLayer", &GameOptions::frontLayer, false },
     { "StretchedMovies", &GameOptions::stretchedMovies, false },
-    { "GameArea", &GameOptions::gameArea, false }
+    { "GameArea", &GameOptions::gameArea, false },
+    { "WideScreen", &GameOptions::wideScreen, false },
+    { "Language", &GameOptions::language, false }
 };
 
 int* BaseGameApp::GetMenuOption(const std::string& name)
@@ -1086,6 +1095,10 @@ void BaseGameApp::ReadMenuOptions(TiXmlElement* pElem, bool bAudio)
         }
     }
     m_GameOptions.gameArea = (std::max)(1, (std::min)(10, m_GameOptions.gameArea));
+    if (m_GameOptions.language < 0 || m_GameOptions.language >= Language_Count)
+    {
+        m_GameOptions.language = Language_System;
+    }
 }
 
 bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
@@ -1122,8 +1135,13 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
             displayElem->FirstChildElement("Scale"));
         ParseValueFromXmlElem(&m_GameOptions.useVerticalSync,
             displayElem->FirstChildElement("UseVerticalSync"));
-        ParseValueFromXmlElem(&m_GameOptions.wideScreen,
-            displayElem->FirstChildElement("WideScreen"));
+        // Nei file di prima c'era scritto true o false
+        if (TiXmlElement* pWideElem = displayElem->FirstChildElement("WideScreen"))
+        {
+            const std::string wide = pWideElem->GetText() ? pWideElem->GetText() : "";
+            pWideElem->Clear();
+            pWideElem->LinkEndChild(new TiXmlText(wide == "true" || wide == "1" ? "1" : "0"));
+        }
         ParseValueFromXmlElem(&m_GameOptions.isFullscreen,
             displayElem->FirstChildElement("IsFullscreen"));
         ParseValueFromXmlElem(&m_GameOptions.isFullscreenDesktop,
@@ -1666,6 +1684,11 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     gameOptions.windowHeight = 480;
     gameOptions.scale = 1.0;
     gameOptions.useVerticalSync = false;     // Lo schermo lo aspetta Util::RenderPresent
+#else
+    if (gameOptions.wideScreen)
+    {
+        gameOptions.windowWidth = GetFrameWidth(gameOptions.windowHeight, true);
+    }
 #endif
 
     if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
@@ -1737,20 +1760,9 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 #if !defined(__EMSCRIPTEN__) && !defined(ANDROID)
     // Game is laid out for configured window size, so it is rendered into a frame of that size
     // which is then scaled into the (resizable) window - see Util::RenderPresent
-    // Scale quality hint applies to textures created after it is set
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
-    m_pFrameTexture = SDL_CreateTexture(m_pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
-        m_GameOptions.windowWidth, m_GameOptions.windowHeight);
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
-    if (m_pFrameTexture != NULL && SDL_SetRenderTarget(m_pRenderer, m_pFrameTexture) == 0)
+    if (CreateFrameTexture())
     {
         SDL_SetWindowMinimumSize(m_pWindow, 320, 240);
-    }
-    else
-    {
-        LOG_WARNING("Failed to create frame texture, resized window will not be scaled: " + std::string(SDL_GetError()));
-        SDL_DestroyTexture(m_pFrameTexture);
-        m_pFrameTexture = NULL;
     }
 #endif
 
@@ -1886,9 +1898,69 @@ bool BaseGameApp::InitializeLocalization(GameOptions& gameOptions)
         }
     }
 
-    LOG("Game data language: " + m_GameDataLanguage);
+    // Le scritte tradotte si compongono con quelle inglesi: un'edizione gia' tradotta resta nella sua lingua
+    Language::Load(m_GameDataLanguage == "en");
+    ApplyLanguage();
+    LOG("Game data language: " + m_GameDataLanguage + ", menu language: " + Language::GetCode());
 
     return true;
+}
+
+void BaseGameApp::ApplyLanguage()
+{
+    Language::Set(m_GameDataLanguage == "en" ? m_GameOptions.language : Language_English);
+}
+
+bool BaseGameApp::CreateFrameTexture()
+{
+    if (m_pFrameTexture)
+    {
+        SDL_SetRenderTarget(m_pRenderer, NULL);
+        SDL_DestroyTexture(m_pFrameTexture);
+    }
+    // Scale quality hint applies to textures created after it is set
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+    m_pFrameTexture = SDL_CreateTexture(m_pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
+        (int)m_WindowSize.x, (int)m_WindowSize.y);
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+    if (m_pFrameTexture == NULL || SDL_SetRenderTarget(m_pRenderer, m_pFrameTexture) != 0)
+    {
+        LOG_WARNING("Failed to create frame texture, resized window will not be scaled: " + std::string(SDL_GetError()));
+        SDL_DestroyTexture(m_pFrameTexture);
+        m_pFrameTexture = NULL;
+        return false;
+    }
+    return true;
+}
+
+void BaseGameApp::ApplyScreenFormat()
+{
+    const int width = GetFrameWidth(m_GameOptions.windowHeight, m_GameOptions.wideScreen != 0);
+    if (width == (int)m_WindowSize.x)
+    {
+        return;
+    }
+    m_GameOptions.windowWidth = width;
+    m_WindowSize.Set(width, m_GameOptions.windowHeight);
+#ifndef VITA
+    if (!IsFullscreen())
+    {
+        int windowWidth, windowHeight;
+        SDL_GetWindowSize(m_pWindow, &windowWidth, &windowHeight);
+        const int newWidth = GetFrameWidth(windowHeight, m_GameOptions.wideScreen != 0);
+        // Si allarga da tutte e due le parti
+        int windowX, windowY;
+        SDL_GetWindowPosition(m_pWindow, &windowX, &windowY);
+        SDL_SetWindowSize(m_pWindow, newWidth, windowHeight);
+        SDL_SetWindowPosition(m_pWindow, (std::max)(0, windowX - (newWidth - windowWidth) / 2), windowY);
+    }
+#endif
+    CreateFrameTexture();
+    SetScale(GetScale());
+    if (GetHumanView() && GetHumanView()->GetCamera())
+    {
+        GetHumanView()->GetCamera()->SetSize(width, m_GameOptions.windowHeight);
+    }
 }
 
 bool BaseGameApp::InitializeTouchManager(GameOptions& gameOptions)

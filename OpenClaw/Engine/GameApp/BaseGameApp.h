@@ -26,7 +26,12 @@ struct GameOptions
         windowHeight = 780;
         scale = 1.0f;
         useVerticalSync = true;
-        wideScreen = false;
+#ifdef VITA
+        wideScreen = 1;
+#else
+        wideScreen = 0;
+#endif
+        language = 0;
         isFullscreen = false;
         isFullscreenDesktop = false;
 
@@ -76,7 +81,8 @@ struct GameOptions
     int windowHeight;
     double scale;
     bool useVerticalSync;
-    bool wideScreen;   // solo Vita: riempie lo schermo largo invece del 4:3 originale
+    int wideScreen;    // schermo 16:9: stessa altezza ma piu' livello ai lati, invece del 4:3 originale
+    int language;      // LanguageId: zero e' la lingua del sistema
     bool isFullscreen;
     bool isFullscreenDesktop;
 
@@ -480,6 +486,9 @@ public:
     GameOptions* GetGameConfig() { return &m_GameOptions; }
     // Scelte del menu per nome; NULL se il nome non esiste
     int* GetMenuOption(const std::string& name);
+    // Mette in pratica la lingua e il formato dello schermo appena scelti
+    void ApplyLanguage();
+    void ApplyScreenFormat();
     const GlobalOptions* GetGlobalOptions() const { return &m_GlobalOptions; }
     const ControlOptions* GetControlOptions() const { return &m_ControlOptions; }
     KeyBindings* GetKeyBindings() { return &m_ControlOptions.keyBindings; }
@@ -539,6 +548,8 @@ private:
     SDL_Window* m_pWindow;
     SDL_Renderer* m_pRenderer;
     SDL_Texture* m_pFrameTexture;
+    // L'immagine su cui disegna il gioco, grande come m_WindowSize
+    bool CreateFrameTexture();
     WapPal* m_pPalette;
 
     bool m_IsRunning;

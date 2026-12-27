@@ -1,4 +1,5 @@
 #include "KeyBindings.h"
+#include "../Language/Language.h"
 #include "../GameApp/BaseGameApp.h"
 
 #include <map>
@@ -240,7 +241,7 @@ std::string KeyBindings::GetActionCaption(KeyBindingAction action)
         return "";
     }
 
-    return IsPolish() ? s_ActionInfo[action].captionPl : s_ActionInfo[action].captionEn;
+    return IsPolish() ? s_ActionInfo[action].captionPl : Tr(s_ActionInfo[action].captionEn);
 }
 
 std::string KeyBindings::GetKeyCaption(SDL_Scancode key)
@@ -268,7 +269,7 @@ std::string KeyBindings::GetKeyCaption(SDL_Scancode key)
     auto findIt = s_KeyCaptions.find(key);
     if (findIt != s_KeyCaptions.end())
     {
-        return IsPolish() ? findIt->second.second : findIt->second.first;
+        return IsPolish() ? findIt->second.second : Tr(findIt->second.first);
     }
 
     std::string name = SDL_GetScancodeName(key);

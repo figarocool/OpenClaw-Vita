@@ -2803,6 +2803,74 @@
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
+            <Name>LANGUAGE_BUTTON1</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>Language</Option>
+                <Value>1</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/LANGUAGE1.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/LANGUAGE1_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="368" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Language</Option>
+                <Delta>2</Delta>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>LANGUAGE_BUTTON2</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>Language</Option>
+                <Value>2</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/LANGUAGE2.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/LANGUAGE2_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="368" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Language</Option>
+                <Delta>3</Delta>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>LANGUAGE_BUTTON3</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>Language</Option>
+                <Value>3</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/LANGUAGE3.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/LANGUAGE3_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="368" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Language</Option>
+                <Delta>4</Delta>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>LANGUAGE_BUTTON4</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>Language</Option>
+                <Value>4</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/LANGUAGE4.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/LANGUAGE4_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="368" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Language</Option>
+                <Delta>1</Delta>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
             <Name>BACK_BUTTON</Name>
             <Type>Button</Type>
             <Hotkey lang="pl">P</Hotkey>
@@ -2810,7 +2878,7 @@
             <State>Active</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/012_PREVIOUSMENU.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/013_PREVIOUSMENU.PCX</ActiveImage>
-            <Position x="266" y="368" />
+            <Position x="266" y="405" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Main</PageName>
@@ -3790,6 +3858,38 @@
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
+            <Name>SCREEN_BUTTON0</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>WideScreen</Option>
+                <Value>0</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/SCREEN0.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/SCREEN0_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="368" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>WideScreen</Option>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>SCREEN_BUTTON1</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>WideScreen</Option>
+                <Value>1</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/SCREEN1.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/SCREEN1_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="368" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>WideScreen</Option>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
             <Name>BACK_BUTTON</Name>
             <Type>Button</Type>
             <Hotkey lang="pl">P</Hotkey>
@@ -3797,7 +3897,7 @@
             <State>Active</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/019_PREVIOUSMENU.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/020_PREVIOUSMENU.PCX</ActiveImage>
-            <Position x="266" y="368" />
+            <Position x="266" y="405" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options</PageName>

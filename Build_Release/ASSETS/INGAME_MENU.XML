@@ -500,6 +500,38 @@
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
+            <Name>SCREEN_BUTTON0</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>WideScreen</Option>
+                <Value>0</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/SCREEN0.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/SCREEN0_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="281" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>WideScreen</Option>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>SCREEN_BUTTON1</Name>
+            <Type>Button</Type>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>WideScreen</Option>
+                <Value>1</Value>
+            </VisibilityCondition>
+            <InactiveImage>/CAPTIONS/SCREEN1.PCX</InactiveImage>
+            <ActiveImage>/CAPTIONS/SCREEN1_ACTIVE.PCX</ActiveImage>
+            <Position x="320" y="281" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>WideScreen</Option>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
             <Name>BACK_BUTTON</Name>
             <Type>Button</Type>
             <Hotkey lang="pl">P</Hotkey>
@@ -507,7 +539,7 @@
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/011_PREVIOUSMENU.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/012_PREVIOUSMENU.PID</ActiveImage>
-            <Position x="266" y="281" />
+            <Position x="266" y="320" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options</PageName>

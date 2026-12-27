@@ -1,5 +1,6 @@
 #include "RaceDialogs.h"
 
+#include "../Language/Language.h"
 #include "Dialogs.h"
 #include "GameDialogs.h"
 #include "../GameApp/BaseGameApp.h"
@@ -24,8 +25,8 @@ static void ShowError(const std::string& text)
 
 static std::string DescribeGoal(const Race::Options& options)
 {
-    return options.goal == Race::Goal_Treasure ? "Most Treasure" : options.goal == Race::Goal_Time ? "Fastest Time" :
-        "Marathon " + ToStr(options.level) + "-" + ToStr(options.lastLevel);
+    return options.goal == Race::Goal_Treasure ? Tr("Most Treasure") : options.goal == Race::Goal_Time ? Tr("Fastest Time") :
+        Tr("Marathon ") + ToStr(options.level) + "-" + ToStr(options.lastLevel);
 }
 
 //=================================================================================================
@@ -41,18 +42,18 @@ public:
         m_ChatLines(0)
     {
         SetFullScreenImage(BACKGROUND);
-        AddTitle("Session Start", 7, 7, 246, 10);
-        AddLabel("Session:", 7, 22, 36, Align_Right);
-        AddLabel("Options:", 7, 34, 36, Align_Right);
+        AddTitle(Tr("Session Start"), 7, 7, 246, 10);
+        AddLabel(Tr("Session:"), 7, 22, 36, Align_Right);
+        AddLabel(Tr("Options:"), 7, 34, 36, Align_Right);
         m_Name = AddLabel("", 45, 22, 208);
         m_Info = AddLabel("", 45, 34, 208);
-        AddGroup("Players", 7, 48, 75, 120);
+        AddGroup(Tr("Players"), 7, 48, 75, 120);
         m_Players = AddList(14, 62, 60, 100);
-        AddGroup("Chat", 88, 48, 165, 120);
+        AddGroup(Tr("Chat"), 88, 48, 165, 120);
         m_Chat = AddList(95, 62, 150, 80);
         m_Message = AddEdit("", 95, 148, 150, 14, 64);
-        m_Start = AddButton("Start", 72, 179, 50, 14);
-        m_Abort = AddButton("Abort", 138, 179, 50, 14);
+        m_Start = AddButton(Tr("Start"), 72, 179, 50, 14);
+        m_Abort = AddButton(Tr("Abort"), 138, 179, 50, 14);
         SetDefaultButton(m_Start);
         SetCancelButton(m_Abort);
         SetFocus(m_Message);
@@ -74,13 +75,13 @@ private:
         std::string info = DescribeGoal(options);
         if (!options.custom.empty())
         {
-            info += ", Custom: " + options.custom;
+            info += Tr(", Custom: ") + options.custom;
         }
         else if (options.goal != Race::Goal_Marathon)
         {
-            info += ", Level: " + ToStr(options.level);
+            info += Tr(", Level: ") + ToStr(options.level);
         }
-        SetText(m_Info, info + (options.bCurses ? ", Curses: Yes" : ", Curses: No"));
+        SetText(m_Info, info + (options.bCurses ? Tr(", Curses: Yes") : Tr(", Curses: No")));
 
         std::vector<std::string> players;
         for (const Race::Racer& racer : race.GetRacers())
@@ -136,6 +137,13 @@ private:
 // Una gara nuova
 //=================================================================================================
 
+// "Anna's game", nella lingua del giocatore
+static std::string GetDefaultName()
+{
+    std::string name = Tr("%s's game");
+    return name.replace(name.find("%s"), 2, Players::GetCurrent().name);
+}
+
 class RaceCreateDialog : public Dialog
 {
 public:
@@ -144,26 +152,26 @@ public:
         Dialog(Style_Plain, 200, 180)
     {
         SetFullScreenImage(BACKGROUND);
-        AddTitle("Create Level Racing Session", 7, 7, 186, 10);
-        AddLabel("Session Name:", 7, 27, 52, Align_Right);
-        m_Name = AddEdit(Players::GetCurrent().name + "'s game", 63, 25, 130, 12, 40);
-        AddLabel("Level:", 7, 40, 52, Align_Right);
+        AddTitle(Tr("Create Level Racing Session"), 7, 7, 186, 10);
+        AddLabel(Tr("Session Name:"), 7, 27, 52, Align_Right);
+        m_Name = AddEdit(GetDefaultName(), 63, 25, 130, 12, 40);
+        AddLabel(Tr("Level:"), 7, 40, 52, Align_Right);
         m_Level = AddEdit("1", 63, 38, 25, 12, 2);
-        AddLabel("Max Players:", 112, 40, 52, Align_Right);
+        AddLabel(Tr("Max Players:"), 112, 40, 52, Align_Right);
         m_MaxPlayers = AddEdit("8", 168, 38, 25, 12, 2);
-        m_ChooseCustom = AddButton("Custom...", 23, 52, 36, 12);
+        m_ChooseCustom = AddButton(Tr("Custom..."), 23, 52, 36, 12);
         m_Custom = AddEdit("", 63, 52, 130, 12, 40);
-        AddLabel("Racing Goal:", 10, 72, 49, Align_Right);
-        m_Treasure = AddRadio("Most Treasure", true, 67, 72, 80);
-        m_Time = AddRadio("Fastest Time", false, 67, 83, 80);
-        m_Marathon = AddRadio("Marathon:", false, 67, 94, 44);
+        AddLabel(Tr("Racing Goal:"), 10, 72, 49, Align_Right);
+        m_Treasure = AddRadio(Tr("Most Treasure"), true, 67, 72, 80);
+        m_Time = AddRadio(Tr("Fastest Time"), false, 67, 83, 80);
+        m_Marathon = AddRadio(Tr("Marathon:"), false, 67, 94, 44);
         m_From = AddEdit("1", 112, 93, 20, 12, 2);
-        AddLabel("to", 134, 95, 10);
+        AddLabel(Tr("to"), 134, 95, 10);
         m_To = AddEdit(ToStr(LEVELS_COUNT), 144, 93, 20, 12, 2);
-        m_CloseAfterStart = AddCheckBox("Close game after session start", false, 20, 114, 150);
-        m_NoCurses = AddCheckBox("Disable curse powerups", false, 20, 126, 150);
-        m_Ok = AddButton("OK", 42, 159, 50, 14);
-        const int cancel = AddButton("Cancel", 108, 159, 55, 14);
+        m_CloseAfterStart = AddCheckBox(Tr("Close game after session start"), false, 20, 114, 150);
+        m_NoCurses = AddCheckBox(Tr("Disable curse powerups"), false, 20, 126, 150);
+        m_Ok = AddButton(Tr("OK"), 42, 159, 50, 14);
+        const int cancel = AddButton(Tr("Cancel"), 108, 159, 55, 14);
         SetDefaultButton(m_Ok);
         SetCancelButton(cancel);
         SetFocus(m_Name);
@@ -196,12 +204,12 @@ private:
             options.lastLevel = atoi(GetText(m_To).c_str());
             if (options.level < 1 || options.level > (int)LEVELS_COUNT)
             {
-                ShowError("Invalid marathon starting level!");
+                ShowError(Tr("Invalid marathon starting level!"));
                 return;
             }
             if (options.lastLevel < options.level || options.lastLevel > (int)LEVELS_COUNT)
             {
-                ShowError("Invalid marathon ending level!");
+                ShowError(Tr("Invalid marathon ending level!"));
                 return;
             }
         }
@@ -210,7 +218,7 @@ private:
             CustomLevels::Info level;
             if (!CustomLevels::Find(GetText(m_Custom), level))
             {
-                ShowError("Custom level: " + GetText(m_Custom) + ", does not exist!");
+                ShowError(Tr("Custom level: ") + GetText(m_Custom) + Tr(", does not exist!"));
                 return;
             }
             options.custom = level.name;
@@ -219,7 +227,7 @@ private:
         }
         else if (options.level < 1 || options.level > (int)LEVELS_COUNT)
         {
-            ShowError("Level #" + GetText(m_Level) + ", does not exist!");
+            ShowError(Tr("Level #") + GetText(m_Level) + Tr(", does not exist!"));
             return;
         }
 
@@ -256,7 +264,7 @@ public:
         m_RefreshTime(0)
     {
         SetFullScreenImage(BACKGROUND);
-        AddTitle("Available Sessions:", 7, 7, 186, 10);
+        AddTitle(Tr("Available Sessions:"), 7, 7, 186, 10);
         m_List = AddList(7, 21, 186, 42);
         static const struct { const char* m_pText; int m_X, m_Y, m_Width, m_ValueX, m_ValueWidth; } VALUES[] =
         {
@@ -265,12 +273,12 @@ public:
         };
         for (int i = 0; i < 6; i++)
         {
-            AddLabel(VALUES[i].m_pText, VALUES[i].m_X, VALUES[i].m_Y, VALUES[i].m_Width, Align_Right);
+            AddLabel(Tr(VALUES[i].m_pText), VALUES[i].m_X, VALUES[i].m_Y, VALUES[i].m_Width, Align_Right);
             m_Values[i] = AddLabel("", VALUES[i].m_ValueX, VALUES[i].m_Y, VALUES[i].m_ValueWidth);
         }
-        m_Create = AddButton("Create", 13, 99, 50, 14);
-        m_Join = AddButton("Join", 75, 99, 50, 14);
-        m_Cancel = AddButton("Cancel", 137, 99, 50, 14);
+        m_Create = AddButton(Tr("Create"), 13, 99, 50, 14);
+        m_Join = AddButton(Tr("Join"), 75, 99, 50, 14);
+        m_Cancel = AddButton(Tr("Cancel"), 137, 99, 50, 14);
         SetDefaultButton(m_Join);
         SetCancelButton(m_Cancel);
         SetFocus(m_List);
@@ -312,9 +320,9 @@ private:
         SetText(m_Values[0], session.creator);
         SetText(m_Values[1], bValid ? DescribeGoal(options) : "");
         SetText(m_Values[2], bValid ? ToStr(options.level) : "");
-        SetText(m_Values[3], bValid ? (options.custom.empty() ? "None" : options.custom) : "");
-        SetText(m_Values[4], bValid ? (options.bCurses ? "Yes" : "No") : "");
-        SetText(m_Values[5], bValid ? ToStr(session.players) + " of " + ToStr(options.maxPlayers) + (session.bStarted ? ", started" : "") : "");
+        SetText(m_Values[3], bValid ? (options.custom.empty() ? Tr("None") : options.custom) : "");
+        SetText(m_Values[4], bValid ? (options.bCurses ? Tr("Yes") : Tr("No")) : "");
+        SetText(m_Values[5], bValid ? ToStr(session.players) + Tr(" of ") + ToStr(options.maxPlayers) + (session.bStarted ? Tr(", started") : "") : "");
     }
 
     virtual void OnUpdate(uint32 msDiff) override
@@ -375,10 +383,10 @@ public:
         Dialog(Style_Plain, 180, 110)
     {
         SetFullScreenImage(BACKGROUND);
-        AddTitle("Select Session Type", 7, 7, 166, 10);
-        m_Host = AddButton("Host a New Session", 40, 38, 100, 14);
-        m_Join = AddButton("Join an Existing Session", 40, 57, 100, 14);
-        m_Cancel = AddButton("Cancel", 65, 89, 50, 14);
+        AddTitle(Tr("Select Session Type"), 7, 7, 166, 10);
+        m_Host = AddButton(Tr("Host a New Session"), 40, 38, 100, 14);
+        m_Join = AddButton(Tr("Join an Existing Session"), 40, 57, 100, 14);
+        m_Cancel = AddButton(Tr("Cancel"), 65, 89, 50, 14);
         SetDefaultButton(m_Host);
         SetCancelButton(m_Cancel);
         SetFocus(m_Host);
@@ -428,9 +436,9 @@ public:
         Dialog(Style_Plain, 180, 70)
     {
         SetFullScreenImage(BACKGROUND);
-        AddTitle("Level Racing", 7, 7, 166, 10);
-        AddLabel("Connecting to " + Race::Get().GetSettings().server + "...", 7, 28, 166, Align_Center);
-        SetCancelButton(AddButton("Cancel", 65, 49, 50, 14));
+        AddTitle(Tr("Level Racing"), 7, 7, 166, 10);
+        AddLabel(Tr("Connecting to ") + Race::Get().GetSettings().server + "...", 7, 28, 166, Align_Center);
+        SetCancelButton(AddButton(Tr("Cancel"), 65, 49, 50, 14));
     }
 
 private:
@@ -463,15 +471,15 @@ public:
     {
         SetFullScreenImage(BACKGROUND);
         const Race::Settings& settings = Race::Get().GetSettings();
-        AddTitle("Level Racing", 7, 7, 186, 10);
-        AddLabel("Player:", 7, 27, 52, Align_Right);
+        AddTitle(Tr("Level Racing"), 7, 7, 186, 10);
+        AddLabel(Tr("Player:"), 7, 27, 52, Align_Right);
         AddLabel(Players::GetCurrent().name, 63, 27, 130);
-        AddLabel("IRC Server:", 7, 42, 52, Align_Right);
+        AddLabel(Tr("IRC Server:"), 7, 42, 52, Align_Right);
         m_Server = AddEdit(settings.server, 63, 40, 130, 12, 80);
-        AddLabel("Room:", 7, 58, 52, Align_Right);
+        AddLabel(Tr("Room:"), 7, 58, 52, Align_Right);
         m_Room = AddEdit(settings.room, 63, 56, 130, 12, 40);
-        m_Ok = AddButton("Connect", 42, 89, 50, 14);
-        const int cancel = AddButton("Cancel", 108, 89, 50, 14);
+        m_Ok = AddButton(Tr("Connect"), 42, 89, 50, 14);
+        const int cancel = AddButton(Tr("Cancel"), 108, 89, 50, 14);
         SetDefaultButton(m_Ok);
         SetCancelButton(cancel);
         SetFocus(m_Ok);
@@ -515,11 +523,11 @@ public:
         Dialog(Style_Plain, 200, 140)
     {
         SetFullScreenImage(STATS_BACKGROUND);
-        AddTitle("Level Racing Results", 7, 4, 186, 10);
+        AddTitle(Tr("Level Racing Results"), 7, 4, 186, 10);
         const bool bTime = Race::Get().GetOptions().goal == Race::Goal_Time;
-        AddLabel("Rank", 7, 19, 20);
-        AddLabel("Name", 32, 19, 90);
-        AddLabel(bTime ? "Time" : "Treasure", 128, 19, 65);
+        AddLabel(Tr("Rank"), 7, 19, 20);
+        AddLabel(Tr("Name"), 32, 19, 90);
+        AddLabel(bTime ? Tr("Time") : Tr("Treasure"), 128, 19, 65);
         for (int i = 0; i < ROWS; i++)
         {
             m_Ranks[i] = AddLabel("", 7, 31 + i * 10, 20);
@@ -527,7 +535,7 @@ public:
             m_Values[i] = AddLabel("", 128, 31 + i * 10, 65);
         }
         m_Status = AddLabel("", 7, 107, 186, Align_Center);
-        const int ok = AddButton("OK", 75, 122, 50, 14);
+        const int ok = AddButton(Tr("OK"), 75, 122, 50, 14);
         SetDefaultButton(ok);
         SetCancelButton(ok);
         OnUpdate(0);
@@ -570,8 +578,8 @@ private:
             SetText(m_Names[i], bValid ? results[i].name : "");
             SetText(m_Values[i], value);
         }
-        SetText(m_Status, finished == results.size() ? "All Racers Have Finished!" :
-            ToStr(finished) + " of " + ToStr(results.size()) + " Racers Have Finished!");
+        SetText(m_Status, finished == results.size() ? Tr("All Racers Have Finished!") :
+            ToStr(finished) + Tr(" of ") + ToStr(results.size()) + Tr(" Racers Have Finished!"));
     }
 
     virtual void OnPressed(int id) override
@@ -602,15 +610,15 @@ public:
         :
         Dialog(Style_Stone, 175, 150)
     {
-        AddTitle("Chat Macros", 7, 7, 161, 10);
+        AddTitle(Tr("Chat Macros"), 7, 7, 161, 10);
         static const int ROWS[] = { 28, 42, 56, 69, 84, 98, 112 };
         for (int i = 0; i < 7; i++)
         {
             AddLabel("F" + ToStr(i + 2) + ":", 4, ROWS[i], 13);
             m_Macros[i] = AddEdit(Race::Get().GetSettings().macros[i], 18, 26 + 14 * i, 150, 12, 55);
         }
-        m_Ok = AddButton("OK", 29, 129, 50, 14);
-        const int cancel = AddButton("Cancel", 95, 129, 50, 14);
+        m_Ok = AddButton(Tr("OK"), 29, 129, 50, 14);
+        const int cancel = AddButton(Tr("Cancel"), 95, 129, 50, 14);
         SetDefaultButton(m_Ok);
         SetCancelButton(cancel);
         SetFocus(m_Macros[0]);

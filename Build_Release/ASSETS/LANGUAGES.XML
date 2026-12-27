@@ -1,0 +1,670 @@
+<!-- Traduzioni. Nelle scritte dei menu "_" sta prima della lettera sottolineata, "|" va a capo -->
+<Languages>
+    <Caption font="Big" it="MENU PRINCIPALE" fr="MENU PRINCIPAL" es="MENÚ PRINCIPAL">
+        <Image style="Normal" width="264">/STATES/MENU/IMAGES/MAIN/014_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_GIOCATORE SINGOLO" fr="_PARTIE SOLO" es="_UN JUGADOR">
+        <Image style="Normal" width="292">/STATES/MENU/IMAGES/MAIN/001_SINGLEPLAYER.PCX</Image>
+        <Image style="Active" width="292">/STATES/MENU/IMAGES/MAIN/002_SINGLEPLAYER.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_MULTIGIOCATORE" fr="_MULTIJOUEUR" es="_MULTIJUGADOR">
+        <Image style="Normal" width="260">/STATES/MENU/IMAGES/MAIN/003_MULTIPLAYER.PCX</Image>
+        <Image style="Active" width="260">/STATES/MENU/IMAGES/MAIN/004_MULTIPLAYER.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_RIVEDI I FILMATI" fr="_REVOIR LES FILMS" es="_VER LOS VIDEOS">
+        <Image style="Normal" width="300">/STATES/MENU/IMAGES/MAIN/005_REPLAYMOVIES.PCX</Image>
+        <Image style="Active" width="300">/STATES/MENU/IMAGES/MAIN/006_REPLAYMOVIES.PCX</Image>
+        <Image style="Disabled" width="300">/STATES/MENU/IMAGES/MAIN/007_REPLAYMOVIES.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_OPZIONI" fr="_OPTIONS" es="_OPCIONES">
+        <Image style="Normal" width="164">/STATES/MENU/IMAGES/MAIN/008_OPTIONS.PCX</Image>
+        <Image style="Normal" width="164">/GAME/IMAGES/INGAMEMENU/MAIN/005_OPTIONS.PID</Image>
+        <Image style="Active" width="164">/STATES/MENU/IMAGES/MAIN/009_OPTIONS.PCX</Image>
+        <Image style="Active" width="164">/GAME/IMAGES/INGAMEMENU/MAIN/006_OPTIONS.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_CREDITI" fr="_CREDITS" es="_CRÉDITOS">
+        <Image style="Normal" width="164">/STATES/MENU/IMAGES/MAIN/015_CREDITS.PCX</Image>
+        <Image style="Active" width="164">/STATES/MENU/IMAGES/MAIN/016_CREDITS.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_AIUTO" fr="_AIDE" es="_AYUDA">
+        <Image style="Normal" width="100">/STATES/MENU/IMAGES/MAIN/010_HELP.PCX</Image>
+        <Image style="Normal" width="100">/GAME/IMAGES/INGAMEMENU/MAIN/007_HELP.PID</Image>
+        <Image style="Active" width="100">/STATES/MENU/IMAGES/MAIN/011_HELP.PCX</Image>
+        <Image style="Active" width="100">/GAME/IMAGES/INGAMEMENU/MAIN/008_HELP.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_ESCI" fr="_SORTIR" es="_SALIR">
+        <Image style="Normal" width="96">/STATES/MENU/IMAGES/MAIN/012_QUIT.PCX</Image>
+        <Image style="Active" width="96">/STATES/MENU/IMAGES/MAIN/013_QUIT.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="MULTIGIOCATORE" fr="MULTIJOUEUR" es="MULTIJUGADOR">
+        <Image style="Normal" width="340">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/010_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_GARA A LIVELLI" fr="_COURSE" es="_CARRERA">
+        <Image style="Normal" width="272">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/001_LEVELRACING.PCX</Image>
+        <Image style="Active" width="272">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/002_LEVELRACING.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="GIOCA _SU" fr="_JOUER SUR" es="_JUGAR EN" keepX="159" grow="1">
+        <Image style="Normal" width="308">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/011_ENGAGE.PCX</Image>
+        <Image style="Active" width="308">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/012_ENGAGE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="MODI_FICA MACRO" fr="_EDITER MACROS" es="_EDITAR MACROS">
+        <Image style="Normal" width="256">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/006_CHATMACROS.PCX</Image>
+        <Image style="Active" width="256">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/007_CHATMACROS.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/008_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/MULTIPLAYER/009_PREVIOUSMENU.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/OPTIONS/012_PREVIOUSMENU.PCX</Image>
+        <Image style="Normal" width="108">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/007_PREVIOUSMENU.PID</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/OPTIONS/013_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/008_PREVIOUSMENU.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/019_PREVIOUSMENU.PCX</Image>
+        <Image style="Normal" width="108">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/011_PREVIOUSMENU.PID</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/020_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/012_PREVIOUSMENU.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/OPTIONS/DIFFICULTY/001_PREVIOUSMENU.PCX</Image>
+        <Image style="Normal" width="108">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/017_PREVIOUSMENU.PID</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/OPTIONS/DIFFICULTY/002_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/018_PREVIOUSMENU.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/012_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/013_PREVIOUSMENU.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/SAVE/001_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/SAVE/002_PREVIOUSMENU.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_INDIETRO" fr="_RETOUR" es="_VOLVER">
+        <Image style="Normal" width="108">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/009_PREVIOUSMENU.PCX</Image>
+        <Image style="Active" width="108">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/010_PREVIOUSMENU.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="IN_DIETRO" fr="RET_OUR" es="_VOLVER">
+        <Image style="Normal" width="84">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/031_BACK.PCX</Image>
+        <Image style="Active" width="84">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/032_BACK.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="IN_DIETRO" fr="RET_OUR" es="_VOLVER">
+        <Image style="Normal" width="84">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/043_BACK.PCX</Image>
+        <Image style="Active" width="84">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/044_BACK.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="OPZIONI" fr="OPTIONS" es="OPCIONES">
+        <Image style="Normal" width="208">/STATES/MENU/IMAGES/MAIN/OPTIONS/014_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_GIOCATORI" fr="_JOUEURS" es="_JUGADORES">
+        <Image style="Normal" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/001_EDITPLAYERS.PCX</Image>
+        <Image style="Active" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/002_EDITPLAYERS.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_COMANDI" fr="_COMMANDES" es="_CONTROLES">
+        <Image style="Normal" width="200">/STATES/MENU/IMAGES/MAIN/OPTIONS/005_CONTROLS.PCX</Image>
+        <Image style="Normal" width="200">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/001_CONTROLS.PID</Image>
+        <Image style="Active" width="200">/STATES/MENU/IMAGES/MAIN/OPTIONS/006_CONTROLS.PCX</Image>
+        <Image style="Active" width="200">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/002_CONTROLS.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_AUDIO" fr="_AUDIO" es="_AUDIO">
+        <Image style="Normal" width="120">/STATES/MENU/IMAGES/MAIN/OPTIONS/007_AUDIO.PCX</Image>
+        <Image style="Normal" width="120">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/005_AUDIO.PID</Image>
+        <Image style="Active" width="120">/STATES/MENU/IMAGES/MAIN/OPTIONS/008_AUDIO.PCX</Image>
+        <Image style="Active" width="120">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/006_AUDIO.PID</Image>
+        <Image style="Disabled" width="120">/STATES/MENU/IMAGES/MAIN/OPTIONS/009_AUDIO.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_SCHERMO" fr="_ÉCRAN" es="_PANTALLA">
+        <Image style="Normal" width="160">/STATES/MENU/IMAGES/MAIN/OPTIONS/010_DISPLAY.PCX</Image>
+        <Image style="Normal" width="160">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/003_DISPLAY.PID</Image>
+        <Image style="Active" width="160">/STATES/MENU/IMAGES/MAIN/OPTIONS/011_DISPLAY.PCX</Image>
+        <Image style="Active" width="160">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/004_DISPLAY.PID</Image>
+    </Caption>
+    <Caption font="Big" it="AUDIO" fr="AUDIO" es="AUDIO">
+        <Image style="Normal" width="148">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/019_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="SCHERMO" fr="ÉCRAN" es="PANTALLA">
+        <Image style="Normal" width="196">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/021_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_SUONI: SI" fr="_SONS: OUI" es="_SONIDO: SI" keepX="222">
+        <Image style="Normal" width="544">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/001_SOUNDON.PCX</Image>
+        <Image style="Normal" width="544" keep="OPTIONS/AUDIO/001_SOUNDON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/001_SOUNDON.PID</Image>
+        <Image style="Active" width="544">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/003_SOUNDON.PCX</Image>
+        <Image style="Active" width="544" keep="OPTIONS/AUDIO/003_SOUNDON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/003_SOUNDON.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_SUONI: NO" fr="_SONS: NON" es="_SONIDO: NO" keepX="222">
+        <Image style="Normal" width="544">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/002_SOUNDOFF.PCX</Image>
+        <Image style="Normal" width="544" keep="OPTIONS/AUDIO/002_SOUNDOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/002_SOUNDOFF.PID</Image>
+        <Image style="Active" width="544">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/004_SOUNDOFF.PCX</Image>
+        <Image style="Active" width="544" keep="OPTIONS/AUDIO/004_SOUNDOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/004_SOUNDOFF.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_VOCI: SI" fr="_VOIX: OUI" es="_VOCES: SI" group="voice">
+        <Image style="Normal" width="212">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/005_VOICEON.PCX</Image>
+        <Image style="Normal" width="212" keep="OPTIONS/AUDIO/005_VOICEON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/005_VOICEON.PID</Image>
+        <Image style="Active" width="212">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/007_VOICEON.PCX</Image>
+        <Image style="Active" width="212" keep="OPTIONS/AUDIO/007_VOICEON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/007_VOICEON.PID</Image>
+        <Image style="Disabled" width="212">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/032_VOICEON.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_VOCI: NO" fr="_VOIX: NON" es="_VOCES: NO" group="voice">
+        <Image style="Normal" width="212">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/006_VOICDOFF.PCX</Image>
+        <Image style="Normal" width="212" keep="OPTIONS/AUDIO/006_VOICDOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/006_VOICDOFF.PID</Image>
+        <Image style="Active" width="212">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/008_VOICEOFF.PCX</Image>
+        <Image style="Active" width="212" keep="OPTIONS/AUDIO/008_VOICEOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/008_VOICEOFF.PID</Image>
+        <Image style="Disabled" width="212">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/033_VOICEOFF.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_AMBIENTE: SI" fr="_AMBIANCE: OUI" es="_AMBIENTE: SI" group="ambient">
+        <Image style="Normal" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/009_AMBIENTON.PCX</Image>
+        <Image style="Normal" width="264" keep="OPTIONS/AUDIO/009_AMBIENTON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/009_AMBIENTON.PID</Image>
+        <Image style="Active" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/011_AMBIENTON.PCX</Image>
+        <Image style="Active" width="264" keep="OPTIONS/AUDIO/011_AMBIENTON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/011_AMBIENTON.PID</Image>
+        <Image style="Disabled" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/034_AMBIENTON.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_AMBIENTE: NO" fr="_AMBIANCE: NON" es="_AMBIENTE: NO" group="ambient">
+        <Image style="Normal" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/010_AMBIENTOFF.PCX</Image>
+        <Image style="Normal" width="264" keep="OPTIONS/AUDIO/010_AMBIENTOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/010_AMBIENTOFF.PID</Image>
+        <Image style="Active" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/012_AMBIENTOFF.PCX</Image>
+        <Image style="Active" width="264" keep="OPTIONS/AUDIO/012_AMBIENTOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/012_AMBIENTOFF.PID</Image>
+        <Image style="Disabled" width="264">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/035_AMBIENTOFF.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_MUSICA: SI" fr="_MUSIQUE: OUI" es="_MUSICA: SI" keepX="216">
+        <Image style="Normal" width="536">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/013_MUSICON.PCX</Image>
+        <Image style="Normal" width="536" keep="OPTIONS/AUDIO/013_MUSICON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/013_MUSICON.PID</Image>
+        <Image style="Active" width="536">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/015_MUSICON.PCX</Image>
+        <Image style="Active" width="536" keep="OPTIONS/AUDIO/015_MUSICON">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/015_MUSICON.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_MUSICA: NO" fr="_MUSIQUE: NON" es="_MUSICA: NO" keepX="216">
+        <Image style="Normal" width="536">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/014_MUSICOFF.PCX</Image>
+        <Image style="Normal" width="536" keep="OPTIONS/AUDIO/014_MUSICOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/014_MUSICOFF.PID</Image>
+        <Image style="Active" width="536">/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/016_MUSICOFF.PCX</Image>
+        <Image style="Active" width="536" keep="OPTIONS/AUDIO/016_MUSICOFF">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/016_MUSICOFF.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_DETTAGLI: BASSI" fr="_DÉTAILS: BAS" es="_DETALLES: BAJOS" group="detail">
+        <Image style="Normal" width="252">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/005_DETAIL.PCX</Image>
+        <Image style="Active" width="252">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/007_DETAIL.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_DETTAGLI: ALTI" fr="_DÉTAILS: HAUTS" es="_DETALLES: ALTOS" group="detail">
+        <Image style="Normal" width="252">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/006_DETAIL.PCX</Image>
+        <Image style="Active" width="252">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/008_DETAIL.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_PRIMO PIANO: SI" fr="_PREMIER PLAN: OUI" es="_PRIMER PLANO: SI" group="front">
+        <Image style="Normal" width="352">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/009_FRONT.PCX</Image>
+        <Image style="Normal" width="352">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/001_FRONT.PID</Image>
+        <Image style="Active" width="352">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/011_FRONT.PCX</Image>
+        <Image style="Active" width="352">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/003_FRONT.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_PRIMO PIANO: NO" fr="_PREMIER PLAN: NON" es="_PRIMER PLANO: NO" group="front">
+        <Image style="Normal" width="352">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/010_FRONT.PCX</Image>
+        <Image style="Normal" width="352">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/002_FRONT.PID</Image>
+        <Image style="Active" width="352">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/012_FRONT.PCX</Image>
+        <Image style="Active" width="352">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/004_FRONT.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_AREA DI GIOCO:" fr="_ZONE DE JEU:" es="_ZONA DE JUEGO:" keepX="333">
+        <Image style="Normal" width="548">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/013_AREA.PCX</Image>
+        <Image style="Normal" width="548" keep="OPTIONS/DISPLAY/013_AREA">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/005_AREA.PID</Image>
+        <Image style="Active" width="548">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/014_AREA.PCX</Image>
+        <Image style="Active" width="548" keep="OPTIONS/DISPLAY/014_AREA">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/006_AREA.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_FILMATI: A RIGHE" fr="_FILMS: LIGNES" es="_VIDEOS: LÍNEAS" group="movies">
+        <Image style="Normal" width="396">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/015_MOVIES.PCX</Image>
+        <Image style="Normal" width="396">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/007_MOVIES.PID</Image>
+        <Image style="Active" width="396">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/017_MOVIES.PCX</Image>
+        <Image style="Active" width="396">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/009_MOVIES.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_FILMATI: PIENI" fr="_FILMS: PLEINS" es="_VIDEOS: PLENOS" group="movies">
+        <Image style="Normal" width="396">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/016_MOVIES.PCX</Image>
+        <Image style="Normal" width="396">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/008_MOVIES.PID</Image>
+        <Image style="Active" width="396">/STATES/MENU/IMAGES/MAIN/OPTIONS/DISPLAY/018_MOVIES.PCX</Image>
+        <Image style="Active" width="396">/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/010_MOVIES.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="LA DIFFICOLTÀ DIPENDE|DAL GIOCATORE. PER CAMBIARLA|CREA UN NUOVO GIOCATORE." fr="LA DIFFICULTÉ DÉPEND|DU JOUEUR. POUR LA CHANGER,|CRÉER UN AUTRE JOUEUR." es="LA DIFICULTAD DEPENDE|DEL JUGADOR. PARA CAMBIARLA|CREA OTRO JUGADOR.">
+        <Image style="Normal" width="588">/STATES/MENU/IMAGES/MAIN/OPTIONS/DIFFICULTY/003_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_SI" fr="_OUI" es="_SI">
+        <Image style="Normal" width="76">/STATES/MENU/IMAGES/MAIN/QUIT/001_YES.PCX</Image>
+        <Image style="Normal" width="76">/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/001_YES.PID</Image>
+        <Image style="Normal" width="76">/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/001_YES.PID</Image>
+        <Image style="Normal" width="64">/GAME/IMAGES/GAMEOVERMENU/MAIN/001_YES.PID</Image>
+        <Image style="Active" width="76">/STATES/MENU/IMAGES/MAIN/QUIT/002_YES.PCX</Image>
+        <Image style="Active" width="76">/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/002_YES.PID</Image>
+        <Image style="Active" width="76">/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/002_YES.PID</Image>
+        <Image style="Active" width="68">/GAME/IMAGES/GAMEOVERMENU/MAIN/002_YES.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_NO" fr="_NON" es="_NO">
+        <Image style="Normal" width="56">/STATES/MENU/IMAGES/MAIN/QUIT/003_NO.PCX</Image>
+        <Image style="Normal" width="56">/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/003_NO.PID</Image>
+        <Image style="Normal" width="56">/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/003_NO.PID</Image>
+        <Image style="Normal" width="44">/GAME/IMAGES/GAMEOVERMENU/MAIN/003_NO.PID</Image>
+        <Image style="Active" width="56">/STATES/MENU/IMAGES/MAIN/QUIT/004_NO.PCX</Image>
+        <Image style="Active" width="56">/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/004_NO.PID</Image>
+        <Image style="Active" width="56">/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/004_NO.PID</Image>
+        <Image style="Active" width="52">/GAME/IMAGES/GAMEOVERMENU/MAIN/004_NO.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="SEI SICURO|DI VOLER USCIRE?" fr="VOULEZ VOUS VRAIMENT|SORTIR?" es="¿SEGURO QUE|QUIERES SALIR?">
+        <Image style="Normal" width="312">/STATES/MENU/IMAGES/MAIN/QUIT/005_AREYOUSURE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="PERDERE QUESTA VITA,|SEI SICURO?" fr="PERDRE CETTE VIE,|VOUS ÊTES SÛR?" es="PERDER ESTA VIDA,|¿ESTÁS SEGURO?">
+        <Image style="Normal" width="356">/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/005_AREYOUSURE.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="PERDERE L'ULTIMA VITA,|SEI SICURO?" fr="PERDRE LA DERNIÈRE VIE,|VOUS ÊTES SÛR?" es="PERDER LA ÚLTIMA VIDA,|¿ESTÁS SEGURO?">
+        <Image style="Normal" width="296">/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/006_AREYOUSURE.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="FINIRE LA PARTITA,|SEI SICURO?" fr="FINIR LA PARTIE,|VOUS ÊTES SÛR?" es="TERMINAR LA PARTIDA,|¿ESTÁS SEGURO?">
+        <Image style="Normal" width="288">/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/005_AREYOUSURE.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_RIPRENDI" fr="_REPRENDRE" es="_REANUDAR">
+        <Image style="Normal" width="276">/GAME/IMAGES/INGAMEMENU/MAIN/001_RETURN.PID</Image>
+        <Image style="Active" width="276">/GAME/IMAGES/INGAMEMENU/MAIN/002_RETURN.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="PERDI UNA _VITA" fr="PERDRE UNE _VIE" es="PERDER UNA _VIDA">
+        <Image style="Normal" width="172">/GAME/IMAGES/INGAMEMENU/MAIN/003_CLAWICIDE.PID</Image>
+        <Image style="Active" width="172">/GAME/IMAGES/INGAMEMENU/MAIN/004_CLAWICIDE.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="_FINE PARTITA" fr="_FIN DE PARTIE" es="_FIN DEL JUEGO">
+        <Image style="Normal" width="200">/GAME/IMAGES/INGAMEMENU/MAIN/009_ENDGAME.PID</Image>
+        <Image style="Active" width="200">/GAME/IMAGES/INGAMEMENU/MAIN/010_ENDGAME.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="FINE PARTITA|VUOI|CONTINUARE?" fr="PARTIE FINIE|VOULEZ VOUS|CONTINUER?" es="FIN DEL JUEGO|¿QUIERES|CONTINUAR?">
+        <Image style="Normal" width="276">/GAME/IMAGES/GAMEOVERMENU/MAIN/007_CONTINUE.PID</Image>
+    </Caption>
+    <Caption font="Big" it="FINE PARTITA" fr="PARTIE FINIE" es="FIN DEL JUEGO">
+        <Image style="Normal" width="276">/GAME/IMAGES/MESSAGES/GAMEOVER4.PID</Image>
+    </Caption>
+    <Caption font="Normal" it="ASPETTO|I GIOCATORI|ESC PER USCIRE" fr="ATTENTE|DES JOUEURS|ESC POUR SORTIR" es="ESPERANDO A|LOS JUGADORES|ESC PARA SALIR">
+        <Image style="Normal" width="256">/GAME/IMAGES/MESSAGES/WAITING1.PID</Image>
+    </Caption>
+    <Caption font="Big" it="GIOCATORE SINGOLO" fr="PARTIE SOLO" es="UN JUGADOR">
+        <Image style="Normal" width="360">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/014_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="NUOVA PARTITA" fr="NOUVELLE PARTIE" es="NUEVA PARTIDA">
+        <Image style="Normal" width="248">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/NEW/001_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="CARICA PARTITA" fr="CHARGER PARTIE" es="CARGAR PARTIDA">
+        <Image style="Normal" width="272">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/001_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_NUOVA PARTITA" fr="_NOUVELLE PARTIE" es="_NUEVA PARTIDA">
+        <Image style="Normal" width="204">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/001_NEWGAME.PCX</Image>
+        <Image style="Active" width="204">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/002_NEWGAME.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_CARICA PARTITA" fr="_CHARGER PARTIE" es="_CARGAR PARTIDA">
+        <Image style="Normal" width="220">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/003_LOADGAME.PCX</Image>
+        <Image style="Active" width="220">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/004_LOADGAME.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="CARICA _LIVELLO SPECIALE" fr="CHARGER UN AUTRE N_IVEAU" es="CARGAR OTRO N_IVEL">
+        <Image style="Normal" width="392">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/005_LOADCUSTOM.PCX</Image>
+        <Image style="Active" width="392">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/006_LOADCUSTOM.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_SALVA PARTITA" fr="_SAUVER PARTIE" es="_GUARDAR PARTIDA">
+        <Image style="Normal" width="220">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/007_SAVEGAME.PCX</Image>
+        <Image style="Active" width="220">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/008_SAVEGAME.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_INVIA I PUNTI" fr="_ENVOYER LES SCORES" es="_ENVIAR PUNTOS">
+        <Image style="Normal" width="304">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/009_UPLOADSCORES.PCX</Image>
+        <Image style="Active" width="304">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/010_UPLOADSCORES.PCX</Image>
+        <Image style="Disabled" width="304">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/011_UPLOADSCORES.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="INI_ZIO" fr="_DÉBUT" es="I_NICIO">
+        <Image style="Normal" width="128">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/001_START.PCX</Image>
+        <Image style="Active" width="128">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/002_START.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="SALVATAGGIO _1" fr="SAUVEGARDE _1" es="PUNTO GUARDADO _1">
+        <Image style="Normal" width="252">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/003_SAVEONE.PCX</Image>
+        <Image style="Active" width="252">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/004_SAVEONE.PCX</Image>
+        <Image style="Disabled" width="252">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/005_SAVEONE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="SALVATAGGIO _2" fr="SAUVEGARDE _2" es="PUNTO GUARDADO _2">
+        <Image style="Normal" width="252">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/006_SAVETWO.PCX</Image>
+        <Image style="Active" width="252">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/007_SAVETWO.PCX</Image>
+        <Image style="Disabled" width="252">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/008_SAVETWO.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="1-LA _ROCCA" fr="1-LA _ROCA" es="1-LA _ROCA">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/001_LEVELONE.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/002_LEVELONE.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/003_LEVELONE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="1-LA ROCCA" fr="1-LA ROCA" es="1-LA ROCA">
+        <Image style="Normal" width="248">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/011_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="2-_BASTIONI" fr="2-R_EMPARTS" es="2-AL_MENAS">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/004_LEVELTWO.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/005_LEVELTWO.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/006_LEVELTWO.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="2-BASTIONI" fr="2-REMPARTS" es="2-ALMENAS">
+        <Image style="Normal" width="380">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/012_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="3-SENTI_ERO" fr="3-SENTI_ER" es="3-S_ENDERO">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/007_LEVELTHREE.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/008_LEVELTHREE.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/009_LEVELTHREE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="3-SENTIERO" fr="3-SENTIER" es="3-SENDERO">
+        <Image style="Normal" width="292">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/013_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="4-BOSCO B_UIO" fr="4-_BOIS SOMBRE" es="4-SELVA _OSCURA">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/010_LEVELFOUR.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/011_LEVELFOUR.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/012_LEVELFOUR.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="4-BOSCO BUIO" fr="4-BOIS SOMBRE" es="4-SELVA OSCURA">
+        <Image style="Normal" width="344">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/014_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="5-_VILLAGGIO" fr="5-_VILLAGE" es="5-_PUEBLO">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/013_LEVELFIVE.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/014_LEVELFIVE.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/015_LEVELFIVE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="5-VILLAGGIO" fr="5-VILLAGE" es="5-PUEBLO">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/015_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="6-PUERTO _LOBOS" fr="6-PUERTO _LOBOS" es="6-PUERTO _LOBOS">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/016_LEVELSIX.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/017_LEVELSIX.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/018_LEVELSIX.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="6-PUERTO LOBOS" fr="6-PUERTO LOBOS" es="6-PUERTO LOBOS">
+        <Image style="Normal" width="372">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/016_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="7-_PORTO" fr="7-P_ORT" es="7-M_UELLES">
+        <Image style="Normal" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/019_LEVELSEVEN.PCX</Image>
+        <Image style="Active" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/020_LEVELSEVEN.PCX</Image>
+        <Image style="Disabled" width="240">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/021_LEVELSEVEN.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="7-PORTO" fr="7-PORT" es="7-MUELLES">
+        <Image style="Normal" width="208">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/017_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="8-_CANTIERI" fr="8-C_HANTIERS" es="8-ASTI_LLEROS">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/022_LEVELEIGHT.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/023_LEVELEIGHT.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/024_LEVELEIGHT.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="8-CANTIERI" fr="8-CHANTIERS" es="8-ASTILLEROS">
+        <Image style="Normal" width="308">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/018_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="9-C_OVO DEI PIRATI" fr="9-REPAIRE _PIRATE" es="9-_CALA PIRATA">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/025_LEVELNINE.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/026_LEVELNINE.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/027_LEVELNINE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="9-COVO DEI PIRATI" fr="9-REPAIRE PIRATE" es="9-CALA PIRATA">
+        <Image style="Normal" width="392">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/019_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="10-_SCOGLIERE" fr="10-_FALAISES" es="10-_ACANTILADOS">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/028_LEVELTEN.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/029_LEVELTEN.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/030_LEVELTEN.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="10-SCOGLIERE" fr="10-FALAISES" es="10-ACANTILADOS">
+        <Image style="Normal" width="236">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/020_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="11-C_AVERNE" fr="11-_CAVERNES" es="11-CA_VERNAS">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/031_LEVELELEVEN.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/032_LEVELELEVEN.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/033_LEVELELEVEN.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="11-CAVERNE" fr="11-CAVERNES" es="11-CAVERNAS">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/021_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="12-_GROTTE MARINE" fr="12-_GROTTES MARINES" es="12-_GRUTAS MARINAS">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/034_LEVELTWELVE.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/035_LEVELTWELVE.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/036_LEVELTWELVE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="12-GROTTE MARINE" fr="12-GROTTES MARINES" es="12-GRUTAS MARINAS">
+        <Image style="Normal" width="484">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/022_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="13-ISOLA DELLA _TIGRE" fr="13-ÎLE DU _TIGRE" es="13-ISLA DEL TI_GRE">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/037_LEVELTHIRTEEN.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/038_LEVELTHIRTEEN.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/039_LEVELTHIRTEEN.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="13-ISOLA DELLA TIGRE" fr="13-ÎLE DU TIGRE" es="13-ISLA DEL TIGRE">
+        <Image style="Normal" width="396">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/023_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="14-TE_MPIO" fr="14-TE_MPLE" es="14-_TEMPLO">
+        <Image style="Normal" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/040_LEVELFOURTEEN.PCX</Image>
+        <Image style="Active" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/041_LEVELFOURTEEN.PCX</Image>
+        <Image style="Disabled" width="288">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LEVELS/042_LEVELFOURTEEN.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="14-TEMPIO" fr="14-TEMPLE" es="14-TEMPLO">
+        <Image style="Normal" width="256">/STATES/MENU/IMAGES/MAIN/SINGLEPLAYER/LOAD/CHECKPOINTS/024_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Big" it="FILMATI" fr="FILMS" es="VIDEOS">
+        <Image style="Normal" width="372">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/033_TITLE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="TUTTI I _FILMATI" fr="TOUS LES _FILMS" es="TODOS LOS _VIDEOS">
+        <Image style="Normal" width="320">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/001_MOVIEONE.PCX</Image>
+        <Image style="Active" width="320">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/002_MOVIEONE.PCX</Image>
+        <Image style="Disabled" width="320">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/003_MOVIEONE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="_INTRODUZIONE" fr="_INTRODUCTION" es="_INTRODUCCIÓN">
+        <Image style="Normal" width="212">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/004_MOVIETWO.PCX</Image>
+        <Image style="Active" width="212">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/005_MOVIETWO.PCX</Image>
+        <Image style="Disabled" width="212">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/006_MOVIETWO.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="_LA FUGA" fr="_L'ÉVASION" es="_LA FUGA">
+        <Image style="Normal" width="112">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/007_MOVIETHREE.PCX</Image>
+        <Image style="Active" width="112">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/008_MOVIETHREE.PCX</Image>
+        <Image style="Disabled" width="112">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/009_MOVIETHREE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="_FUORI DAL BOSCO" fr="_HORS DES BOIS" es="_FUERA DEL MONTE">
+        <Image style="Normal" width="280">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/010_MOVIEFOUR.PCX</Image>
+        <Image style="Active" width="280">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/011_MOVIEFOUR.PCX</Image>
+        <Image style="Disabled" width="280">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/012_MOVIEFOUR.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="LA _TAVERNA" fr="LA _TAVERNE" es="LA _TABERNA">
+        <Image style="Normal" width="180">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/013_MOVIEFIVE.PCX</Image>
+        <Image style="Active" width="180">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/014_MOVIEFIVE.PCX</Image>
+        <Image style="Disabled" width="180">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/015_MOVIEFIVE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="L'IN_SEGUIMENTO" fr="LA _POURSUITE" es="LA PE_RSECUCIÓN">
+        <Image style="Normal" width="160">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/016_MOVIESIX.PCX</Image>
+        <Image style="Active" width="160">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/017_MOVIESIX.PCX</Image>
+        <Image style="Disabled" width="160">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/018_MOVIESIX.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="IL _RITROVO" fr="LES _RETROUVAILLES" es="EL R_EENCUENTRO">
+        <Image style="Normal" width="128">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/019_MOVIESEVEN.PCX</Image>
+        <Image style="Active" width="128">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/020_MOVIESEVEN.PCX</Image>
+        <Image style="Disabled" width="128">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/021_MOVIESEVEN.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="ISOLA DELLA TI_GRE" fr="ÎLE DU TI_GRE" es="ISLA DEL TI_GRE">
+        <Image style="Normal" width="196">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/022_MOVIEEIGHT.PCX</Image>
+        <Image style="Active" width="196">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/023_MOVIEEIGHT.PCX</Image>
+        <Image style="Disabled" width="196">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/024_MOVIEEIGHT.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="CI RI_VEDIAMO" fr="ON SE RE_VOIT" es="NOS _VEMOS DE NUEVO">
+        <Image style="Normal" width="224">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/025_MOVIENINE.PCX</Image>
+        <Image style="Active" width="224">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/026_MOVIENINE.PCX</Image>
+        <Image style="Disabled" width="224">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/027_MOVIENINE.PCX</Image>
+    </Caption>
+    <Caption font="Small" it="LA _CERIMONIA" fr="LA _CÉRÉMONIE" es="LA _CEREMONIA">
+        <Image style="Normal" width="224">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/028_MOVIETEN.PCX</Image>
+        <Image style="Active" width="224">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/029_MOVIETEN.PCX</Image>
+        <Image style="Disabled" width="224">/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/030_MOVIETEN.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_LINGUA: ENGLISH" fr="_LANGUE: ENGLISH" es="_IDIOMA: ENGLISH" en="_LANGUAGE: ENGLISH" group="language">
+        <Image style="Normal" width="0">/CAPTIONS/LANGUAGE1.PCX</Image>
+        <Image style="Active" width="0">/CAPTIONS/LANGUAGE1_ACTIVE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_LINGUA: ITALIANO" fr="_LANGUE: ITALIANO" es="_IDIOMA: ITALIANO" en="_LANGUAGE: ITALIANO" group="language">
+        <Image style="Normal" width="0">/CAPTIONS/LANGUAGE2.PCX</Image>
+        <Image style="Active" width="0">/CAPTIONS/LANGUAGE2_ACTIVE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_LINGUA: FRANCAIS" fr="_LANGUE: FRANCAIS" es="_IDIOMA: FRANCAIS" en="_LANGUAGE: FRANCAIS" group="language">
+        <Image style="Normal" width="0">/CAPTIONS/LANGUAGE3.PCX</Image>
+        <Image style="Active" width="0">/CAPTIONS/LANGUAGE3_ACTIVE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_LINGUA: ESPAÑOL" fr="_LANGUE: ESPAÑOL" es="_IDIOMA: ESPAÑOL" en="_LANGUAGE: ESPAÑOL" group="language">
+        <Image style="Normal" width="0">/CAPTIONS/LANGUAGE4.PCX</Image>
+        <Image style="Active" width="0">/CAPTIONS/LANGUAGE4_ACTIVE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_FORMATO: 4:3" fr="F_ORMAT: 4:3" es="_FORMATO: 4:3" en="_SCREEN: 4:3" group="screen">
+        <Image style="Normal" width="0">/CAPTIONS/SCREEN0.PCX</Image>
+        <Image style="Active" width="0">/CAPTIONS/SCREEN0_ACTIVE.PCX</Image>
+    </Caption>
+    <Caption font="Normal" it="_FORMATO: 16:9" fr="F_ORMAT: 16:9" es="_FORMATO: 16:9" en="_SCREEN: 16:9" group="screen">
+        <Image style="Normal" width="0">/CAPTIONS/SCREEN1.PCX</Image>
+        <Image style="Active" width="0">/CAPTIONS/SCREEN1_ACTIVE.PCX</Image>
+    </Caption>
+    <Help it="COMANDI" fr="COMMANDES" es="CONTROLES">
+        <Row it="FRECCIA SINISTRA|VAI A SINISTRA" fr="FLECHE GAUCHE|ALLER A GAUCHE" es="FLECHA IZQUIERDA|IR A LA IZQUIERDA" />
+        <Row it="FRECCIA DESTRA|VAI A DESTRA" fr="FLECHE DROITE|ALLER A DROITE" es="FLECHA DERECHA|IR A LA DERECHA" />
+        <Row it="FRECCIA SU|SALI" fr="FLECHE HAUT|MONTER" es="FLECHA ARRIBA|SUBIR" />
+        <Row it="FRECCIA GIÙ|SCENDI, ABBASSATI" fr="FLECHE BAS|DESCENDRE, SE BAISSER" es="FLECHA ABAJO|BAJAR, AGACHARSE" />
+        <Row it="SPAZIO|SALTA" fr="ESPACE|SAUTER" es="ESPACIO|SALTAR" />
+        <Row it="CTRL|ATTACCO (SPADA, PUGNO, CALCIO)" fr="CTRL|ATTAQUE (SABRE, POING, PIED)" es="CTRL|ATAQUE (ESPADA, GOLPE, PATADA)" />
+        <Row it="CTRL+SU O Z|RACCOGLI, LANCIA" fr="CTRL+HAUT OU Z|SOULEVER, LANCER" es="CTRL+ARRIBA O Z|LEVANTAR, LANZAR" />
+        <Row it="ALT|ATTACCO DA LONTANO" fr="ALT|ATTAQUE A DISTANCE" es="ALT|ATAQUE A DISTANCIA" />
+        <Row it="|(PISTOLA, MAGIA, DINAMITE)" fr="|(PISTOLET, MAGIE, DYNAMITE)" es="|(PISTOLA, MAGIA, DINAMITA)" />
+        <Row it="MAIUSC|CAMBIA ARMA" fr="MAJ|CHANGER D'ARME" es="MAYUS|CAMBIAR DE ARMA" />
+        <Row it="+|INGRANDISCI L'AREA DI GIOCO" fr="+|AGRANDIR LA ZONE DE JEU" es="+|AMPLIAR LA ZONA DE JUEGO" />
+        <Row it="-|RIDUCI L'AREA DI GIOCO" fr="-|REDUIRE LA ZONE DE JEU" es="-|REDUCIR LA ZONA DE JUEGO" />
+        <Row it="F1|AIUTO" fr="F1|AIDE" es="F1|AYUDA" />
+    </Help>
+    <Text en="Load Custom Level" it="Carica livello speciale" fr="Charger un autre niveau" es="Cargar otro nivel" />
+    <Text en="Name:" it="Nome:" fr="Nom :" es="Nombre:" />
+    <Text en="Author:" it="Autore:" fr="Auteur :" es="Autor:" />
+    <Text en="Base Level:" it="Livello base:" fr="Niveau de base :" es="Nivel base:" />
+    <Text en="Creation:" it="Creato:" fr="Création :" es="Creado:" />
+    <Text en="Cancel" it="Annulla" fr="Annuler" es="Cancelar" />
+    <Text en="OK" it="OK" fr="OK" es="OK" />
+    <Text en="Put .WWD files in CUSTOM" it="Metti i file .WWD in CUSTOM" fr="Mettre les fichiers .WWD dans CUSTOM" es="Pon los archivos .WWD en CUSTOM" />
+    <Text en="New Player" it="Nuovo giocatore" fr="Nouveau joueur" es="Nuevo jugador" />
+    <Text en="Location:" it="Luogo:" fr="Lieu :" es="Lugar:" />
+    <Text en="Email:" it="Email:" fr="E-mail :" es="Email:" />
+    <Text en="Players" it="Giocatori" fr="Joueurs" es="Jugadores" />
+    <Text en="Remove" it="Elimina" fr="Supprimer" es="Borrar" />
+    <Text en="New" it="Nuovo" fr="Nouveau" es="Nuevo" />
+    <Text en="Saved:" it="Salvato:" fr="Sauvé :" es="Guardado:" />
+    <Text en="High Score:" it="Record:" fr="Record :" es="Récord:" />
+    <Text en="Level " it="Livello " fr="Niveau " es="Nivel " />
+    <Text en="Start" it="Inizia" fr="Début" es="Inicio" />
+    <Text en="Save Point 1" it="Salvataggio 1" fr="Sauvegarde 1" es="Guardado 1" />
+    <Text en="Save Point 2" it="Salvataggio 2" fr="Sauvegarde 2" es="Guardado 2" />
+    <Text en="Current Player" it="Giocatore attuale" fr="Joueur actuel" es="Jugador actual" />
+    <Text en="Overall High Score:" it="Record totale:" fr="Record total :" es="Récord total:" />
+    <Text en="Info for " it="Dati di " fr="Infos de " es="Datos de " />
+    <Text en=" Stats" it=" - Dati" fr=" - Infos" es=" - Datos" />
+    <Text en="Yes" it="Sì" fr="Oui" es="Sí" />
+    <Text en="No" it="No" fr="Non" es="No" />
+    <Text en="Remove Player" it="Elimina giocatore" fr="Supprimer le joueur" es="Borrar jugador" />
+    <Text en="Remove " it="Eliminare " fr="Supprimer " es="¿Borrar a " />
+    <Text en="?  Are you sure?" it="?  Sei sicuro?" fr=" ?  Vous êtes sûr ?" es="?  ¿Estás seguro?" />
+    <Text en="Most Treasure" it="Più tesori" fr="Plus de trésors" es="Más tesoros" />
+    <Text en="Fastest Time" it="Miglior tempo" fr="Meilleur temps" es="Mejor tiempo" />
+    <Text en="Marathon " it="Maratona " fr="Marathon " es="Maratón " />
+    <Text en="Marathon:" it="Maratona:" fr="Marathon :" es="Maratón:" />
+    <Text en="Session Start" it="Inizio gara" fr="Début de la course" es="Inicio de la carrera" />
+    <Text en="Session:" it="Gara:" fr="Course :" es="Carrera:" />
+    <Text en="Options:" it="Opzioni:" fr="Options :" es="Opciones:" />
+    <Text en="Chat" it="Chat" fr="Chat" es="Chat" />
+    <Text en="Abort" it="Esci" fr="Sortir" es="Salir" />
+    <Text en=", Custom: " it=", Speciale: " fr=", Spécial : " es=", Especial: " />
+    <Text en=", Level: " it=", Livello: " fr=", Niveau : " es=", Nivel: " />
+    <Text en=", Curses: Yes" it=", Maledizioni: sì" fr=", Malédictions : oui" es=", Maldiciones: sí" />
+    <Text en=", Curses: No" it=", Maledizioni: no" fr=", Malédictions : non" es=", Maldiciones: no" />
+    <Text en="Create Level Racing Session" it="Crea una gara" fr="Créer une course" es="Crear una carrera" />
+    <Text en="Session Name:" it="Nome gara:" fr="Nom :" es="Nombre:" />
+    <Text en="%s's game" it="Gara di %s" fr="Course de %s" es="Carrera de %s" />
+    <Text en="Level:" it="Livello:" fr="Niveau :" es="Nivel:" />
+    <Text en="Max Players:" it="Max giocatori:" fr="Joueurs max :" es="Máx. jugad.:" />
+    <Text en="Custom..." it="Speciale..." fr="Spécial..." es="Especial..." />
+    <Text en="Racing Goal:" it="Obiettivo:" fr="Objectif :" es="Objetivo:" />
+    <Text en="to" it="a" fr="à" es="a" />
+    <Text en="Close game after session start" it="Nessuno entra dopo l'inizio" fr="Fermer la course après le début" es="Cerrar la carrera al empezar" />
+    <Text en="Disable curse powerups" it="Senza maledizioni" fr="Sans malédictions" es="Sin maldiciones" />
+    <Text en="Invalid marathon starting level!" it="Primo livello della maratona sbagliato!" fr="Premier niveau du marathon invalide !" es="¡Primer nivel del maratón no válido!" />
+    <Text en="Invalid marathon ending level!" it="Ultimo livello della maratona sbagliato!" fr="Dernier niveau du marathon invalide !" es="¡Último nivel del maratón no válido!" />
+    <Text en="Custom level: " it="Il livello speciale " fr="Le niveau spécial " es="El nivel especial " />
+    <Text en=", does not exist!" it=" non esiste!" fr=" n'existe pas !" es=" ¡no existe!" />
+    <Text en="Level #" it="Il livello " fr="Le niveau " es="El nivel " />
+    <Text en="Available Sessions:" it="Gare aperte:" fr="Courses ouvertes :" es="Carreras abiertas:" />
+    <Text en="Creator:" it="Creatore:" fr="Créateur :" es="Creador:" />
+    <Text en="Goal:" it="Obiettivo:" fr="Objectif :" es="Objetivo:" />
+    <Text en="Custom:" it="Speciale:" fr="Spécial :" es="Especial:" />
+    <Text en="Curses:" it="Maledizioni:" fr="Maléd. :" es="Maldiciones:" />
+    <Text en="Players:" it="Giocatori:" fr="Joueurs :" es="Jugadores:" />
+    <Text en="Create" it="Crea" fr="Créer" es="Crear" />
+    <Text en="Join" it="Entra" fr="Entrer" es="Entrar" />
+    <Text en="None" it="Nessuno" fr="Aucun" es="Ninguno" />
+    <Text en=" of " it=" di " fr=" sur " es=" de " />
+    <Text en=", started" it=", iniziata" fr=", commencée" es=", empezada" />
+    <Text en="Select Session Type" it="Che cosa vuoi fare?" fr="Que voulez-vous faire ?" es="¿Qué quieres hacer?" />
+    <Text en="Host a New Session" it="Crea una gara" fr="Créer une course" es="Crear una carrera" />
+    <Text en="Join an Existing Session" it="Entra in una gara" fr="Entrer dans une course" es="Entrar en una carrera" />
+    <Text en="Level Racing" it="Gara a livelli" fr="Course" es="Carrera" />
+    <Text en="Connecting to " it="Collegamento a " fr="Connexion à " es="Conectando con " />
+    <Text en="Player:" it="Giocatore:" fr="Joueur :" es="Jugador:" />
+    <Text en="IRC Server:" it="Server IRC:" fr="Serveur IRC :" es="Servidor IRC:" />
+    <Text en="Room:" it="Stanza:" fr="Salon :" es="Sala:" />
+    <Text en="Connect" it="Collega" fr="Connecter" es="Conectar" />
+    <Text en="Level Racing Results" it="Risultati della gara" fr="Résultats de la course" es="Resultados de la carrera" />
+    <Text en="Rank" it="Posto" fr="Rang" es="Puesto" />
+    <Text en="Name" it="Nome" fr="Nom" es="Nombre" />
+    <Text en="Time" it="Tempo" fr="Temps" es="Tiempo" />
+    <Text en="Treasure" it="Tesori" fr="Trésors" es="Tesoros" />
+    <Text en="All Racers Have Finished!" it="Tutti sono arrivati!" fr="Tous sont arrivés !" es="¡Todos han llegado!" />
+    <Text en=" Racers Have Finished!" it=" sono arrivati!" fr=" sont arrivés !" es=" han llegado" />
+    <Text en="Chat Macros" it="Frasi pronte" fr="Phrases prêtes" es="Frases listas" />
+    <Text en="You lost all your ammo!" it="Hai perso tutte le munizioni!" fr="Vous avez perdu toutes vos munitions !" es="¡Has perdido toda la munición!" />
+    <Text en="You lost all your magic!" it="Hai perso tutta la magia!" fr="Vous avez perdu toute votre magie !" es="¡Has perdido toda la magia!" />
+    <Text en="You lost half your health!" it="Hai perso metà della salute!" fr="Vous avez perdu la moitié de votre santé !" es="¡Has perdido la mitad de la salud!" />
+    <Text en="You lost all your health!" it="Hai perso tutta la salute!" fr="Vous avez perdu toute votre santé !" es="¡Has perdido toda la salud!" />
+    <Text en="You lost some treasure!" it="Hai perso un po' di tesoro!" fr="Vous avez perdu une part de trésor !" es="¡Has perdido parte del tesoro!" />
+    <Text en="You have been frozen!" it="Sei stato congelato!" fr="Vous êtes gelé !" es="¡Te han congelado!" />
+    <Text en=" left the game" it=" ha lasciato la gara" fr=" a quitté la course" es=" ha dejado la carrera" />
+    <Text en="ERROR - Level CRC does not match the host's level!" it="ERRORE - Il livello è diverso da quello di chi ha creato la gara!" fr="ERREUR - Le niveau diffère de celui du créateur !" es="ERROR - ¡El nivel es distinto al del creador!" />
+    <Text en="Racing with " it="In gara con " fr="En course avec " es="En carrera con " />
+    <Text en=" on level " it=" al livello " fr=" au niveau " es=" en el nivel " />
+    <Text en=" on custom level " it=" al livello speciale " fr=" au niveau spécial " es=" en el nivel especial " />
+    <Text en="The game session has been terminated" it="La gara è finita" fr="La course est terminée" es="La carrera ha terminado" />
+    <Text en="Unable to enter the room: " it="Non si entra nella stanza: " fr="Impossible d'entrer dans le salon : " es="No se puede entrar en la sala: " />
+    <Text en="Unable to enter the session: " it="Non si entra nella gara: " fr="Impossible d'entrer dans la course : " es="No se puede entrar en la carrera: " />
+    <Text en=" is entering the game" it=" entra in gara" fr=" entre dans la course" es=" entra en la carrera" />
+    <Text en="The game creator has closed this session." it="Chi ha creato la gara l'ha chiusa." fr="Le créateur a fermé cette course." es="El creador ha cerrado esta carrera." />
+    <Text en=" just cursed you!" it=" ti ha maledetto!" fr=" vous a maudit !" es=" ¡te ha maldecido!" />
+    <Text en=" reached the end of the level!" it=" è arrivato alla fine del livello!" fr=" a atteint la fin du niveau !" es=" ¡ha llegado al final del nivel!" />
+    <Text en=" finished the last level" it=" ha finito l'ultimo livello" fr=" a fini le dernier niveau" es=" ha terminado el último nivel" />
+    <Text en=" is in the lead with " it=" è in testa con " fr=" est en tête avec " es=" va en cabeza con " />
+    <Text en="1 Racer" it="1 giocatore" fr="1 joueur" es="1 jugador" />
+    <Text en=" Racers" it=" giocatori" fr=" joueurs" es=" jugadores" />
+    <Text en="Time %02u:%02u:%02u" it="Tempo %02u:%02u:%02u" fr="Temps %02u:%02u:%02u" es="Tiempo %02u:%02u:%02u" />
+    <Text en=" with " it=" con " fr=" avec " es=" con " />
+    <Text en="You just cursed the other players!" it="Hai maledetto gli altri giocatori!" fr="Vous avez maudit les autres joueurs !" es="¡Has maldecido a los otros jugadores!" />
+    <Text en="Communication to the game session has been lost." it="Collegamento con la gara perso." fr="Connexion à la course perdue." es="Se ha perdido la conexión con la carrera." />
+    <Text en="MESSAGE: " it="MESSAGGIO: " fr="MESSAGE : " es="MENSAJE: " />
+    <Text en="Unable to start the network" it="La rete non parte" fr="Impossible de démarrer le réseau" es="No se puede iniciar la red" />
+    <Text en="Server not found: " it="Server non trovato: " fr="Serveur introuvable : " es="Servidor no encontrado: " />
+    <Text en="Unable to connect to " it="Non ci si collega a " fr="Impossible de se connecter à " es="No se puede conectar con " />
+    <Text en="The connection has been closed" it="Il collegamento è stato chiuso" fr="La connexion a été fermée" es="La conexión se ha cerrado" />
+    <Text en="The server does not answer" it="Il server non risponde" fr="Le serveur ne répond pas" es="El servidor no responde" />
+    <Text en="This name is already in use" it="Questo nome è già usato" fr="Ce nom est déjà utilisé" es="Este nombre ya está en uso" />
+    <Text en="Move left" it="Vai a sinistra" fr="Aller à gauche" es="Ir a la izquierda" />
+    <Text en="Move right" it="Vai a destra" fr="Aller à droite" es="Ir a la derecha" />
+    <Text en="Look up/Climb" it="Guarda su/Sali" fr="Regarder en haut/Monter" es="Mirar arriba/Subir" />
+    <Text en="Duck/Climb" it="Abbassati/Scendi" fr="Se baisser/Descendre" es="Agacharse/Bajar" />
+    <Text en="Jump" it="Salta" fr="Sauter" es="Saltar" />
+    <Text en="Attack" it="Attacca" fr="Attaquer" es="Atacar" />
+    <Text en="Fire weapon" it="Spara" fr="Tirer" es="Disparar" />
+    <Text en="Switch weapon" it="Cambia arma" fr="Changer d'arme" es="Cambiar arma" />
+    <Text en="Lift/Throw" it="Solleva/Lancia" fr="Soulever/Lancer" es="Levantar/Lanzar" />
+    <Text en="Pistol attack" it="Pistola" fr="Pistolet" es="Pistola" />
+    <Text en="Magic attack" it="Magia" fr="Magie" es="Magia" />
+    <Text en="Dynamite attack" it="Dinamite" fr="Dynamite" es="Dinamita" />
+    <Text en="Left Arrow" it="Freccia sinistra" fr="Flèche gauche" es="Flecha izquierda" />
+    <Text en="Right Arrow" it="Freccia destra" fr="Flèche droite" es="Flecha derecha" />
+    <Text en="Up Arrow" it="Freccia su" fr="Flèche haut" es="Flecha arriba" />
+    <Text en="Down Arrow" it="Freccia giù" fr="Flèche bas" es="Flecha abajo" />
+    <Text en="Space" it="Spazio" fr="Espace" es="Espacio" />
+    <Text en="Left Ctrl" it="Ctrl sinistro" fr="Ctrl gauche" es="Ctrl izquierdo" />
+    <Text en="Right Ctrl" it="Ctrl destro" fr="Ctrl droit" es="Ctrl derecho" />
+    <Text en="Left Alt" it="Alt sinistro" fr="Alt gauche" es="Alt izquierdo" />
+    <Text en="Right Alt" it="Alt destro" fr="Alt droit" es="Alt derecho" />
+    <Text en="Left Shift" it="Maiusc sinistro" fr="Maj gauche" es="Mayús izquierda" />
+    <Text en="Right Shift" it="Maiusc destro" fr="Maj droite" es="Mayús derecha" />
+    <Text en="Press a key or a pad button..." it="Premi un tasto o un pulsante..." fr="Appuyez sur une touche..." es="Pulsa una tecla o un botón..." />
+    <Text en="Restore defaults" it="Torna ai comandi iniziali" fr="Commandes par défaut" es="Controles iniciales" />
+    <Text en="The Engage service closed many years ago" it="Il servizio Engage ha chiuso molti anni fa" fr="Le service Engage a fermé il y a longtemps" es="El servicio Engage cerró hace muchos años" />
+    <Text en="Invalid custom level file!" it="Il file del livello speciale non è valido!" fr="Fichier de niveau invalide !" es="¡El archivo del nivel no es válido!" />
+    <Text en="Loading assets, please wait..." it="Caricamento, attendere..." fr="Chargement en cours..." es="Cargando, espera..." />
+    <Text en="This feature is not implemented yet" it="Questa funzione non c'è ancora" fr="Cette fonction n'existe pas encore" es="Esta función aún no existe" />
+    <Text en="Next level is not implemented yet" it="Il prossimo livello non c'è ancora" fr="Le niveau suivant n'existe pas encore" es="El siguiente nivel aún no existe" />
+</Languages>

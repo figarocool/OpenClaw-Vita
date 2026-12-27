@@ -102,6 +102,9 @@ protected:
     bool m_RunFullSpeed;
 
     shared_ptr<ScreenElementMenu> m_pMenu;
+    bool m_bRecreateMenu = false;
+    // Lingua o formato dello schermo cambiati
+    void RecreateMenu();
     shared_ptr<ScreenElementScene> m_pScene;
     shared_ptr<ScreenElementHUD> m_pHUD;
     shared_ptr<CameraNode> m_pCamera;

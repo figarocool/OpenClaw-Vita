@@ -1,4 +1,5 @@
 #include "HumanView.h"
+#include "../Language/Language.h"
 #include "../GameApp/BaseGameApp.h"
 #include "../GameApp/BaseGameLogic.h"
 #include "../GameApp/GameSaves.h"
@@ -146,6 +147,10 @@ void HumanView::VOnRender(uint32 msDiff)
 
 void HumanView::VOnUpdate(uint32 msDiff)
 {
+    if (m_bRecreateMenu)
+    {
+        RecreateMenu();
+    }
     m_CheatCodes.Update();
     m_pProcessMgr->UpdateProcesses(msDiff);
 
@@ -789,8 +794,8 @@ void HumanView::ShowMessageDelegate(IEventDataPtr pEventData)
         return;
     }
 
-    const std::string text = bPlainText ? messageId.substr(1) :
-        (g_pApp->GetGameDataLanguage() == "pl" ? findIt->second.second : findIt->second.first);
+    const std::string text = bPlainText ? Tr(messageId.substr(1)) :
+        (g_pApp->GetGameDataLanguage() == "pl" ? findIt->second.second : Tr(findIt->second.first));
 
     if (m_pMessageTexture)
     {
@@ -1029,17 +1034,54 @@ void HumanView::ChangeMenuOptionDelegate(IEventDataPtr pEventData)
     }
 
     const int delta = pCastEventData->GetDelta();
-    const int value = delta == 0 ? !*pValue : (std::max)(1, (std::min)(10, *pValue + delta));
+    const bool bLanguage = pCastEventData->GetOption() == "Language";
+    const int value = bLanguage ? delta : delta == 0 ? !*pValue : (std::max)(1, (std::min)(10, *pValue + delta));
     if (value == *pValue)
     {
         return;
     }
     *pValue = value;
-    if (delta != 0)
+    if (delta != 0 && !bLanguage)
     {
         IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(SoundInfo(SOUND_MENU_CHANGE_MENU_ITEM))));
     }
+    // Il menu si rifa' al prossimo giro: adesso sta ancora rispondendo al tasto
+    m_bRecreateMenu |= bLanguage || pCastEventData->GetOption() == "WideScreen";
     g_pApp->SaveGameOptions();
+}
+
+void HumanView::RecreateMenu()
+{
+    m_bRecreateMenu = false;
+    g_pApp->ApplyLanguage();
+    g_pApp->ApplyScreenFormat();
+    // Quello della pausa se c'e' una partita, altrimenti il principale
+    shared_ptr<ScreenElementMenu>& pOldMenu = m_pIngameMenu ? m_pIngameMenu : m_pMenu;
+    TiXmlElement* pMenuData = XmlResourceLoader::LoadAndReturnRootXmlElement(m_pIngameMenu ? "INGAME_MENU.XML" : "MENU.XML");
+    if (!pOldMenu || pMenuData == NULL)
+    {
+        return;
+    }
+    if (shared_ptr<ScreenElementMenu> pMenu = pOldMenu->Recreate(pMenuData))
+    {
+        for (shared_ptr<IScreenElement>& pElement : m_ScreenElements)
+        {
+            if (pElement == pOldMenu)
+            {
+                pElement = pMenu;
+            }
+        }
+        pOldMenu = pMenu;
+        if (!m_pIngameMenu)
+        {
+            m_pMenu->OnEnter(false);
+        }
+    }
+    if (m_pIngameMenu)
+    {
+        // Il menu principale si rifara' tornandoci, con la larghezza nuova
+        m_pMenu.reset();
+    }
 }
 
 void HumanView::FullscreenChangedDelegate(IEventDataPtr pEventData)

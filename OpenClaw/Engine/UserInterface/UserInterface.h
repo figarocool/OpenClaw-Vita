@@ -144,9 +144,12 @@ public:
 
     virtual bool VOnEvent(SDL_Event& evt);
 
-    bool Initialize(TiXmlElement* pElem);
+    // Rifacendolo la musica continua, non riparte
+    bool Initialize(TiXmlElement* pElem, bool bStartMusic = true);
     // Il menu principale sta per comparire; bNew se e' stato appena creato
     void OnEnter(bool bNew);
+    // Rifa' il menu da capo (lingua o schermo cambiati) restando nella stessa pagina e sulla stessa voce
+    shared_ptr<ScreenElementMenu> Recreate(TiXmlElement* pMenuData);
 
 private:
     void SwitchPageDelegate(IEventDataPtr pEventData);
@@ -202,6 +205,9 @@ public:
     bool Initialize(TiXmlElement* pElem);
 
     void OnPageLoaded();
+
+    std::string GetActiveItemName();
+    void ActivateItem(const std::string& name);
 
     shared_ptr<ScreenElementMenuItem> FindMenuItemByName(std::string name);
 

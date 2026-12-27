@@ -606,6 +606,8 @@ namespace Util
     static int CountRepeatedFrames(void*) {
         void* pLast = NULL;
         int lastShown = 0, still = 0;
+        unsigned short lastTurn = 0;
+        SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);    // Lavora pochissimo, ma deve arrivare in orario
         while (true)
         {
             sceDisplayWaitVblankStart();
@@ -624,9 +626,17 @@ namespace Util
             frame.size = sizeof(frame);
             if (sceDisplayGetFrameBuf(&frame, SCE_DISPLAY_SETBUF_IMMEDIATE) >= 0)
             {
-                if (frame.base == pLast)
+                // Le immagini sono poche e girano: chi salta dei giri di schermo ritrova la stessa anche se e' cambiata
+                const unsigned short turn = (unsigned short)sceDisplayGetVcount();
+                const int turns = (unsigned short)(turn - lastTurn);
+                lastTurn = turn;
+                if (frame.base == pLast && turns == 1)
                 {
                     SpeedLog::Get().AddRepeatedFrame();
+                }
+                else if (turns > 1)
+                {
+                    LOG("Schermo non controllato per " + ToStr(turns - 1) + " giri");
                 }
                 pLast = frame.base;
             }

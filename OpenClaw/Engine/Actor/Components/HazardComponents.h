@@ -212,6 +212,7 @@ private:
     double m_Speed;
     double m_StopY;
     bool m_bClawWasDead;
+    bool m_bHasHitClaw;
     Point m_StartPosition;
 
     AnimationComponent* m_pAnimationComponent;

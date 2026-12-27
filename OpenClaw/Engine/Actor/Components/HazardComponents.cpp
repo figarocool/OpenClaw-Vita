@@ -582,6 +582,7 @@ StalactiteComponent::StalactiteComponent()
     m_TimeLeft(0),
     m_Speed(0),
     m_StopY(0),
+    m_bHasHitClaw(false),
     m_bClawWasDead(false),
     m_pAnimationComponent(NULL),
     m_pRenderComponent(NULL)
@@ -646,8 +647,9 @@ void StalactiteComponent::ResetStalactite()
 void StalactiteComponent::Fall()
 {
     m_State = State_Falling;
+    m_bHasHitClaw = false;
     m_Speed = 0;
-    m_StopY = EncounterUtil::FindGroundY(Point(m_StartPosition.x, m_StartPosition.y + 45), 1500) - 30;
+    m_StopY = EncounterUtil::FindGroundY(Point(m_StartPosition.x, m_StartPosition.y + 45), 5000) - 30;
 
     if (m_Order > 0 && AquatisAIStateComponent::GetInstance())
     {
@@ -655,7 +657,8 @@ void StalactiteComponent::Fall()
         m_StopY = AquatisAIStateComponent::GetInstance()->GetHeadY();
     }
 
-    EncounterUtil::PlaySoundAt("/LEVEL12/SOUNDS/STALACTITESNAP2.WAV", m_StartPosition);
+    // Strappo e rottura si sentono anche se la stalattite e' fuori dallo schermo
+    Util::PlaySimpleSound("/LEVEL12/SOUNDS/STALACTITESNAP2.WAV");
 }
 
 void StalactiteComponent::VUpdate(uint32 msDiff)
@@ -690,7 +693,8 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
     else if (m_State == State_Falling)
     {
         double seconds = msDiff / 1000.0;
-        m_Speed += GRAVITY * seconds;
+        // Come nell'originale non scende mai piu' di 24 pixel per fotogramma
+        m_Speed = (std::min)(1500.0, m_Speed + GRAVITY * seconds);
 
         Point position = m_pOwner->GetPositionComponent()->GetPosition();
         position.y += m_Speed * seconds;
@@ -700,10 +704,11 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
             position.y = m_StopY;
         }
 
-        // Si rompe anche addosso a Claw
-        if (EncounterUtil::HitClaw(EncounterUtil::MakeArea(position, -10, -40, 10, 40), m_Damage, m_pOwner->GetGUID(), DamageType_Explosion))
+        // Ferisce Claw una volta sola e continua a cadere: come nell'originale si rompe solo a terra
+        if (!m_bHasHitClaw)
         {
-            bFinished = bFinished || m_Order == 0;
+            m_bHasHitClaw = EncounterUtil::HitClaw(
+                EncounterUtil::MakeArea(position, -10, -40, 10, 40), m_Damage, m_pOwner->GetGUID(), DamageType_Explosion);
         }
         EncounterUtil::MoveActor(m_pOwner.get(), position);
 
@@ -711,7 +716,7 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
         {
             m_State = State_Crumbling;
             m_pAnimationComponent->SetAnimation("crumble");
-            EncounterUtil::PlaySoundAt("/LEVEL12/SOUNDS/STALACTITEHIT2.WAV", position);
+            Util::PlaySimpleSound("/LEVEL12/SOUNDS/STALACTITEHIT2.WAV");
 
             if (m_Order > 0 && AquatisAIStateComponent::GetInstance())
             {

@@ -601,7 +601,7 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
         }
         // Le voci sono dieci punti piu' forti dei rumori, fino al massimo di 100 (80 e' il volume di partenza)
         const int soundVolume = g_pApp->GetAudio()->GetSoundVolume();
-        const int volume = soundVolume > 0 ? 100 * (std::min)(100, soundVolume + 10) / soundVolume : 100;
+        const int volume = soundVolume > 0 ? (100 * (std::min)(100, soundVolume + 10) + soundVolume - 1) / soundVolume : 100;
         std::string playedSound = Util::PlayRandomSoundFromList(speechSounds, volume);
 
         // Exclamation mark

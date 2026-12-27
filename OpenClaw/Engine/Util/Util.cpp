@@ -592,6 +592,17 @@ namespace Util
     static int s_TakenAt = 0;
 
     // Solo per le misure: a ogni giro guarda se sullo schermo c'e' ancora l'immagine di prima
+    // Quanti giri ha fatto lo schermo. Il contatore della console ha solo 16 cifre binarie e ogni 18 minuti
+    // riparte da zero: a usarlo com'e' il gioco restava ad aspettare per sempre. Solo dal filo principale
+    static int CountScreenTurns() {
+        static unsigned short s_Last = (unsigned short)sceDisplayGetVcount();
+        static int s_Turns = 1;
+        const unsigned short now = (unsigned short)sceDisplayGetVcount();
+        s_Turns += (unsigned short)(now - s_Last);
+        s_Last = now;
+        return s_Turns;
+    }
+
     static int CountRepeatedFrames(void*) {
         void* pLast = NULL;
         int lastShown = 0, still = 0;
@@ -653,8 +664,8 @@ namespace Util
             static SDL_Thread* s_pWatcher = SDL_CreateThread(CountRepeatedFrames, "ripetute", NULL);
             (void)s_pWatcher;
         }
-        s_ShownAt = (std::max)(s_ShownAt, sceDisplayGetVcount()) + 1;
-        while (sceDisplayGetVcount() < s_ShownAt - 1)
+        s_ShownAt = (std::max)(s_ShownAt, CountScreenTurns()) + 1;
+        while (CountScreenTurns() < s_ShownAt - 1)
         {
             sceDisplayWaitVblankStart();
         }

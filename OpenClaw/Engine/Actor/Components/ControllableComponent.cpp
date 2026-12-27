@@ -427,7 +427,8 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
     {
         if (!m_bHugged)
         {
-            SetMovementAnimation("stand");
+            // Chi e' congelato da una maledizione resta fermo nella sua posa
+            SetMovementAnimation(Race::Get().IsFrozen() ? "freeze" : "stand");
         }
         m_IdleTime = 0;
         m_LookingUpTime = 0;
@@ -439,6 +440,10 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         m_IdleTime = 0;
         m_LookingUpTime = 0;
         m_DuckingTime = 0;
+    }
+    else if (!IsDying() && m_State != ClawState_Frozen && m_pClawAnimationComponent->GetCurrentAnimationName() == "freeze")
+    {
+        SetMovementAnimation("stand");
     }
 
     // Past 600 px of descent the original freezes Claw into image 401 for the

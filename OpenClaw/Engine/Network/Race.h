@@ -123,6 +123,7 @@ public:
     bool IsWaiting() const { return m_State == State_Waiting; }
     // Il livello e' pronto ma non si parte ancora: il gioco sta fermo
     bool IsHolding() const { return m_State == State_Waiting && m_ReadyTime != 0; }
+    bool IsFrozen() const { return m_FreezeTime > 0; }
     bool HasCurses() const { return IsRacing() && m_Options.bCurses; }
     int GetStartScore() const { return m_StartScore; }
     uint32 GetTime() const { return m_Time; }

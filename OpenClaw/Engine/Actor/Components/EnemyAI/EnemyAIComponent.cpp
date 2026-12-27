@@ -1,4 +1,5 @@
 #include "EnemyAIComponent.h"
+#include "../../../Audio/Audio.h"
 #include "EnemyAIStateComponent.h"
 #include "EnemyBrain.h"
 #include "PunkRatAIStateComponent.h"
@@ -31,8 +32,6 @@ EnemyAIComponent::EnemyAIComponent()
     m_bLifted(false),
     m_bFallAfterDeath(true),
     m_pBrain(NULL),
-    m_TimeSinceLastSpeechSound(0),
-    m_MinTimeIntervalForSpeechSound(0),
     m_bDepthFollowsClaw(false),
     m_DepthOffset(0)
 {
@@ -91,7 +90,6 @@ bool EnemyAIComponent::VInit(TiXmlElement* pData)
     }
 
     ParseValueFromXmlElem(&m_bFallAfterDeath, pData->FirstChildElement("FallAfterDeath"));
-    ParseValueFromXmlElem(&m_MinTimeIntervalForSpeechSound, pData->FirstChildElement("MinTimeIntervalForSpeechSound"));
 
     return true;
 }
@@ -188,7 +186,6 @@ void EnemyAIComponent::VUpdate(uint32 msDiff)
     }
     else
     {
-        m_TimeSinceLastSpeechSound += msDiff;
         UpdateDepth();
     }
 }
@@ -293,7 +290,7 @@ void EnemyAIComponent::VOnHealthChanged(int32 oldHealth, int32 newHealth, Damage
     }
 }
 
-// Sciabolata in piedi: colpo alto. Accucciato, in salto, spari e tutto il resto: colpo basso
+// Il montante e' il colpo alto. Spada, pugno, calcio, spari e tutto il resto: colpo basso
 void EnemyAIComponent::PlayHitSounds(DamageType damageType)
 {
     if (damageType == DamageType_None)
@@ -307,7 +304,7 @@ void EnemyAIComponent::PlayHitSounds(DamageType damageType)
     {
         StrongActorPtr pClawActor = g_pApp->GetGameLogic()->GetClawActor();
         ClawControllableComponent* pClaw = pClawActor ? pClawActor->GetRawComponent<ClawControllableComponent>() : NULL;
-        bHigh = pClaw != NULL && pClaw->IsOnFeet();
+        bHigh = pClaw != NULL && pClaw->IsUppercut();
     }
 
     if (m_pBrain != NULL)
@@ -595,15 +592,17 @@ bool EnemyAIComponent::IsOnScreen(int margin)
 
 bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSounds)
 {
-    if (Util::RollDice(chance) && (m_TimeSinceLastSpeechSound > m_MinTimeIntervalForSpeechSound) &&
-        !FollowableComponent::IsEnemySpeaking() && IsOnScreen())
+    // Unica regola dell'originale: parla un nemico alla volta
+    if (Util::RollDice(chance) && !FollowableComponent::IsEnemySpeaking() && IsOnScreen(150))
     {
-        m_TimeSinceLastSpeechSound = 0;
         if (!g_pApp->GetGameConfig()->voiceOn)
         {
             return true;
         }
-        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds);
+        // Le voci sono dieci punti piu' forti dei rumori, fino al massimo di 100 (80 e' il volume di partenza)
+        const int soundVolume = g_pApp->GetAudio()->GetSoundVolume();
+        const int volume = soundVolume > 0 ? 100 * (std::min)(100, soundVolume + 10) / soundVolume : 100;
+        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds, volume);
 
         // Exclamation mark
         shared_ptr<FollowableComponent> pExclamationMark = 

@@ -81,8 +81,6 @@ private:
     EnemyStateMap m_StateMap;
     EnemyBrain* m_pBrain;
 
-    int m_TimeSinceLastSpeechSound;
-    int m_MinTimeIntervalForSpeechSound;
 
     std::string m_DeathAnimation;
     // Falso: resta dov'e' a eseguire l'animazione di morte invece di cadere fuori dallo schermo

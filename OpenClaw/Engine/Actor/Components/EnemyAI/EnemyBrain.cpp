@@ -1452,6 +1452,11 @@ void EnemyBrain::StrikeFrame()
     {
         Sound(Split("DAGGERSTAB1"));
     }
+    else if (m_pKind->kind == EnemyKind_TownGuard1 || m_pKind->kind == EnemyKind_TownGuard2)
+    {
+        // Una volta su due la pugnalata, una volta su due un grido
+        Sound(Split("OFCDKSTB;00390016"));
+    }
     else
     {
         Util::PlayRandomSoundFromList(m_pEnemyAI->GetMeleeAttackSounds());

@@ -11,6 +11,7 @@
 #include "../Util/PrimeSearch.h"
 #include "ScoreScreen/EndLevelScoreScreen.h"
 #include "Cutscene.h"
+#include "../GameApp/TestPlayer.h"
 #include "../Actor/Components/ControllableComponent.h"
 
 const uint32 g_InvalidGameViewId = 0xFFFFFFFF;
@@ -160,6 +161,12 @@ void HumanView::VOnUpdate(uint32 msDiff)
 
 bool HumanView::VOnEvent(SDL_Event& evt)
 {
+    // Mentre il livello si srotola i tasti premuti non contano
+    if (LevelUnrollProcess::IsRunning() && (evt.type == SDL_KEYDOWN || evt.type == SDL_MOUSEBUTTONDOWN))
+    {
+        return true;
+    }
+
     // First let console try to eat this event
     if (m_pConsole->OnEvent(evt))
     {
@@ -303,18 +310,29 @@ bool HumanView::LoadGame(TiXmlElement* pLevelXmlElem, LevelData* pLevelData)
 {
     m_pScene->SortSceneNodesByZCoord();
 
-    // Start playing background music
     m_CurrentLevelMusic = "/LEVEL" + ToStr(pLevelData->GetLevelNumber()) +
         "/MUSIC/PLAY.XMI";
 
+    // Le prove automatiche contano i fotogrammi: per loro il livello comincia subito
+    if (TestPlayer::Get().IsActive() || g_pApp->GetDebugOptions()->telemetryObjects)
+    {
+        StartLevelMusic();
+    }
+    else
+    {
+        m_pProcessMgr->AttachProcess(StrongProcessPtr(new LevelUnrollProcess()));
+    }
+
+    return VLoadGameDelegate(pLevelXmlElem, pLevelData);
+}
+
+void HumanView::StartLevelMusic()
+{
     SoundInfo soundInfo(m_CurrentLevelMusic);
     soundInfo.isMusic = true;
     soundInfo.loops = -1;
     soundInfo.soundVolume = g_pApp->GetGameConfig()->musicVolume;
-
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
-
-    return VLoadGameDelegate(pLevelXmlElem, pLevelData);
 }
 
 void HumanView::VPushElement(shared_ptr<IScreenElement> element)
@@ -1091,6 +1109,183 @@ void SpecialEffectProcess::VRestoreStates()
         g_pApp->GetHumanView()->SetPostponeRenderPresent(false);
         g_pApp->GetHumanView()->SetRendering(true);
     }
+}
+
+//=================================================================================================
+// 
+// class LevelUnrollProcess
+//
+//=================================================================================================
+
+static const int UNROLL_TIME = 1500;
+static const int UNROLL_RADIUS = 50;
+static const int UNROLL_WIDTH = UNROLL_RADIUS * 2;
+// Quanto foglio resta avvolto oltre il raggio: vicino al bordo destro il rotolo si consuma
+static const int UNROLL_EDGE = (int)(M_PI * UNROLL_RADIUS) - UNROLL_RADIUS;
+
+bool LevelUnrollProcess::s_bRunning = false;
+
+LevelUnrollProcess::LevelUnrollProcess()
+    :
+    SpecialEffectProcess(),
+    m_pPicture(NULL),
+    m_CurrentTime(0)
+{
+
+}
+
+LevelUnrollProcess::~LevelUnrollProcess()
+{
+    if (m_pPicture != NULL)
+    {
+        SDL_DestroyTexture(m_pPicture);
+    }
+    // Finito o interrotto a meta', il gioco deve ripartire: ci pensa la classe madre
+    s_bRunning = false;
+}
+
+void LevelUnrollProcess::VRestoreStates()
+{
+    s_bRunning = false;
+    SpecialEffectProcess::VRestoreStates();
+}
+
+// Disegna il gioco su un'immagine invece che sullo schermo
+bool LevelUnrollProcess::TakePicture()
+{
+    SDL_Renderer* pRenderer = g_pApp->GetRenderer();
+    const Point size = g_pApp->GetWindowSizeScaled();
+    const Point scale = g_pApp->GetScale();
+    m_pPicture = SDL_CreateTexture(pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
+        (int)(size.x * scale.x), (int)(size.y * scale.y));
+    if (m_pPicture == NULL)
+    {
+        return false;
+    }
+
+    SDL_Texture* pOldTarget = SDL_GetRenderTarget(pRenderer);
+    const bool bTaken = SDL_SetRenderTarget(pRenderer, m_pPicture) == 0;
+    if (bTaken)
+    {
+        SDL_RenderSetScale(pRenderer, (float)scale.x, (float)scale.y);
+        g_pApp->GetHumanView()->SetPostponeRenderPresent(true);
+        g_pApp->GetHumanView()->VOnRender(0);
+        SDL_SetRenderTarget(pRenderer, pOldTarget);
+    }
+    SDL_RenderSetScale(pRenderer, (float)scale.x, (float)scale.y);
+    return bTaken;
+}
+
+void LevelUnrollProcess::VOnUpdate(uint32 msDiff)
+{
+    HumanView* pView = g_pApp->GetHumanView();
+    if (m_pPicture == NULL)
+    {
+        // Aspetta che il gioco abbia fatto il primo passo: prima l'inquadratura non e' a posto
+        pView->SetRendering(false);
+        s_bRunning = true;
+        if (g_pApp->GetGameLogic()->GetGameState() != GameState_IngameRunning ||
+            g_pApp->GetGameLogic()->GetLevelTime() == 0)
+        {
+            return;
+        }
+
+        pView->SetRendering(true);
+        if (!TakePicture())
+        {
+            LOG_WARNING("Cannot draw into a texture, the level starts at once");
+            pView->StartLevelMusic();
+            Succeed();
+            return;
+        }
+        pView->SetRendering(false);
+        g_pApp->GetGameLogic()->SetRunning(false);
+        Util::PlaySimpleSound(SOUND_GAME_FLAG_WAVE);
+    }
+    else
+    {
+        // Un'immagine in ritardo non deve far saltare il rotolo
+        m_CurrentTime += (std::min)((int)msDiff, 50);
+    }
+
+    if (m_CurrentTime >= UNROLL_TIME)
+    {
+        pView->StartLevelMusic();
+        Succeed();
+        return;
+    }
+    VRender(msDiff);
+}
+
+void LevelUnrollProcess::VRender(uint32 msDiff)
+{
+    SDL_Renderer* pRenderer = g_pApp->GetRenderer();
+    const Point size = g_pApp->GetWindowSizeScaled();
+    const Point scale = g_pApp->GetScale();
+    const int height = (int)size.y;
+    const int pictureHeight = (int)(size.y * scale.y);
+    const int steps = (int)size.x - UNROLL_WIDTH;
+    const int step = steps * m_CurrentTime / UNROLL_TIME;
+    const int toEdge = steps - step;
+
+    SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
+    SDL_RenderClear(pRenderer);
+
+    // La parte gia' srotolata. Vicino al bordo la si vede anche dove il rotolo e' finito
+    int first = 0;
+    int shown = step;
+    if (toEdge <= UNROLL_EDGE)
+    {
+        first = UNROLL_WIDTH - toEdge * UNROLL_WIDTH / UNROLL_EDGE;
+        shown = step + UNROLL_WIDTH;
+    }
+    SDL_SetTextureColorMod(m_pPicture, 255, 255, 255);
+    SDL_SetTextureBlendMode(m_pPicture, SDL_BLENDMODE_NONE);
+    SDL_Rect source = { 0, 0, (int)(shown * scale.x), pictureHeight };
+    SDL_Rect target = { 0, 0, shown, height };
+    SDL_RenderCopy(pRenderer, m_pPicture, &source, &target);
+
+    // Il rotolo: colonna per colonna il retro del foglio, scuro ai lati e chiaro in mezzo
+    source.w = (std::max)(1, (int)scale.x);
+    target.w = 1;
+    for (int i = first; i < UNROLL_WIDTH; i++)
+    {
+        const int column = step + (int)(acos((double)(i - UNROLL_RADIUS) / UNROLL_RADIUS) * UNROLL_RADIUS);
+        source.x = (int)(column * scale.x);
+        target.x = step + i;
+        if (column >= (int)size.x)
+        {
+            SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_NONE);
+            SDL_SetRenderDrawColor(pRenderer, 0, 0, 0, 255);
+            SDL_RenderFillRect(pRenderer, &target);
+            continue;
+        }
+
+        const int light = 16 + (int)(sin((double)i / UNROLL_WIDTH * M_PI) * 32.0);
+        SDL_SetTextureBlendMode(m_pPicture, SDL_BLENDMODE_NONE);
+        if (light < 32)
+        {
+            const Uint8 shade = (Uint8)(255 * (32 + light) / 64);
+            SDL_SetTextureColorMod(m_pPicture, shade, shade, shade);
+            SDL_RenderCopy(pRenderer, m_pPicture, &source, &target);
+            continue;
+        }
+
+        // Nella parte chiara il colore sale di 16 e poi cresce fino a una volta e mezza
+        const int more = light - 32;
+        const Uint8 extra = (Uint8)(255 * more / 32);
+        const Uint8 base = (Uint8)(16 + 16 * more / 32);
+        SDL_SetTextureColorMod(m_pPicture, 255, 255, 255);
+        SDL_RenderCopy(pRenderer, m_pPicture, &source, &target);
+        SDL_SetTextureBlendMode(m_pPicture, SDL_BLENDMODE_ADD);
+        SDL_SetTextureColorMod(m_pPicture, extra, extra, extra);
+        SDL_RenderCopy(pRenderer, m_pPicture, &source, &target);
+        SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_ADD);
+        SDL_SetRenderDrawColor(pRenderer, base, base, base, 255);
+        SDL_RenderFillRect(pRenderer, &target);
+    }
+
+    Util::RenderForcePresent(pRenderer);
 }
 
 //=================================================================================================

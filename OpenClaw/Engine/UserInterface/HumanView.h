@@ -55,6 +55,7 @@ public:
 
     void SetRendering(bool rendering) { m_bRendering = rendering; }
     bool IsRendering() { return m_bRendering; }
+    void StartLevelMusic();
     void SetPostponeRenderPresent(bool postpone) { m_bPostponeRenderPresent = postpone; }
 
     void SetCurrentLevelMusic(const std::string& music) { m_CurrentLevelMusic = music; }
@@ -180,6 +181,28 @@ private:
 
     Point m_FadeInSpeed;
     Point m_FadeOutSpeed;
+};
+
+// All'inizio del livello la prima immagine si srotola da sinistra a destra, con il gioco fermo
+class LevelUnrollProcess : public SpecialEffectProcess
+{
+public:
+    LevelUnrollProcess();
+    virtual ~LevelUnrollProcess();
+
+    static bool IsRunning() { return s_bRunning; }
+
+    virtual void VOnUpdate(uint32 msDiff) override;
+    virtual void VRender(uint32 msDiff) override;
+    virtual void VRestoreStates() override;
+
+private:
+    bool TakePicture();
+
+    static bool s_bRunning;
+
+    SDL_Texture* m_pPicture;
+    int m_CurrentTime;
 };
 
 class PrimeSearch;

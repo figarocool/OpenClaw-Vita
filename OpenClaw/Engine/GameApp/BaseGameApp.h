@@ -422,6 +422,9 @@ public:
     // Per le prove: un tasto premuto o lasciato, subito
     void PressKey(SDL_Keycode key, bool bDown);
     void OnDisplayChange(int newWidth, int newHeight);
+    // Joypad
+    void OnPadButton(int button, bool bPressed);
+    void OnPadAxis(Sint16 value, int negButton, int posButton, bool& negHeld, bool& posHeld);
     void MapWindowPointToFrame(Sint32* pX, Sint32* pY);
     void VOnRestore();
     void VOnMinimized();

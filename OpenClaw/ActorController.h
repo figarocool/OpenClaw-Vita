@@ -30,6 +30,8 @@ private:
     void ReleaseAllActions();
     bool OnActionDown(KeyBindingAction action);
     bool OnActionUp(KeyBindingAction action);
+    // I tasti 1, 2 e 3: scelgono l'arma e la usano
+    void FireWith(AmmoType ammoType);
     void SetThrowButtonDown(KeyBindingAction action, bool bDown);
 
     bool OnTap(int id, const Touch_TapEvent &evt);

@@ -961,6 +961,18 @@ void ClawControllableComponent::OnLift()
     TryLiftObject();
 }
 
+bool ClawControllableComponent::CanStartFiring()
+{
+    return !(IsAttackingOrShooting() ||
+        IsCarryingObject() ||
+        m_State == ClawState_Climbing ||
+        m_State == ClawState_Dying ||
+        m_State == ClawState_TakingDamage ||
+        m_State == ClawState_Frozen ||
+        m_State == ClawState_HoldingRope ||
+        m_bFrozen);
+}
+
 void ClawControllableComponent::OnFire(bool outOfAmmo)
 {
     m_bThrowWhenReady = false;
@@ -977,14 +989,7 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
         return;
     }
 
-    if (IsAttackingOrShooting() ||
-        IsCarryingObject() ||
-        m_State == ClawState_Climbing ||
-        m_State == ClawState_Dying || 
-        m_State == ClawState_TakingDamage ||
-        m_State == ClawState_Frozen ||
-        m_State == ClawState_HoldingRope ||
-        m_bFrozen)
+    if (!CanStartFiring())
     {
         return;
     }
@@ -1110,6 +1115,21 @@ void ClawControllableComponent::OnFire(bool outOfAmmo)
         }
         m_State = ClawState_Shooting;
     }
+}
+
+void ClawControllableComponent::OnFireWith(AmmoType ammoType)
+{
+    if (ammoType != m_pAmmoComponent->GetActiveAmmoType())
+    {
+        if (!CanStartFiring())
+        {
+            return;
+        }
+        m_pAmmoComponent->SetActiveAmmo(ammoType);
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
+            new EventData_Updated_Ammo_Type(m_pOwner->GetGUID(), ammoType)));
+    }
+    OnFire(true);
 }
 
 void ClawControllableComponent::OnFireEnded()

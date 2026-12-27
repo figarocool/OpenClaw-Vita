@@ -30,6 +30,8 @@ namespace Cutscenes
     std::vector<int> GetStartupMovies();
     // Movie which is played after finishing given level, -1 if there is none
     int GetMovieAfterLevel(int levelNumber);
+    // Introduzione e filmati sbloccati, uno dopo l'altro: si ferma al primo ancora da vedere
+    std::vector<int> GetUnlockedMovies();
 }
 
 // Plays list of movies fullscreen. Any key / click skips current movie, Escape skips all of them.

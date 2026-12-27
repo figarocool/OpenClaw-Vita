@@ -99,16 +99,20 @@ struct LevelSave
     LevelSave()
     {
         levelNumber = -1; // Undefined
+        bFinished = false;
     }
 
     LevelSave(uint32 levelNumber, std::string levelName)
     {
         this->levelNumber = levelNumber;
+        bFinished = false;
         this->levelName = levelName;
     }
 
     LevelSave(TiXmlElement* pLevelXml)
     {
+        levelNumber = -1;
+        bFinished = false;
         LoadFromXml(pLevelXml);
     }
 
@@ -117,6 +121,10 @@ struct LevelSave
         TiXmlElement* pLevelXml = new TiXmlElement("Level");
         XML_ADD_TEXT_ELEMENT("LevelNumber", ToStr(levelNumber).c_str(), pLevelXml);
         XML_ADD_TEXT_ELEMENT("LevelName", levelName.c_str(), pLevelXml);
+        if (bFinished)
+        {
+            XML_ADD_TEXT_ELEMENT("Finished", "true", pLevelXml);
+        }
         for (auto saveIter : checkpointMap)
         {
             pLevelXml->LinkEndChild(saveIter.second.ToXml());
@@ -136,6 +144,8 @@ struct LevelSave
         {
             levelName = pElem->GetText();
         }
+
+        ParseValueFromXmlElem(&bFinished, pLevelXml->FirstChildElement("Finished"));
 
         for (TiXmlElement* pCheckpoint = pLevelXml->FirstChildElement("Checkpoint");
             pCheckpoint; pCheckpoint = pCheckpoint->NextSiblingElement("Checkpoint"))
@@ -190,6 +200,7 @@ struct LevelSave
 
     uint32 levelNumber;
     std::string levelName;
+    bool bFinished;
     std::map<uint32, CheckpointSave> checkpointMap;
 };
 
@@ -290,6 +301,7 @@ public:
                 default: assert(false); break;
             }
             levelSave.levelNumber = levelIdx;
+            levelSave.bFinished = true;
 
             levelSave.checkpointMap[0] = fullCheckpoint0;
             levelSave.checkpointMap[1] = fullCheckpoint1;
@@ -365,6 +377,21 @@ public:
     bool HasCheckpointSave(uint32 levelNumber, uint32 checkpointNumber)
     {
         return (GetCheckpointSave(levelNumber, checkpointNumber) != NULL);
+    }
+
+    void SetLevelFinished(uint32 levelNumber)
+    {
+        LevelSave& save = m_LevelSaveMap[levelNumber];
+        save.levelNumber = levelNumber;
+        save.bFinished = true;
+    }
+
+    // Nei salvataggi di prima il segno non c'era: basta essere arrivati al livello dopo
+    bool IsLevelFinished(uint32 levelNumber)
+    {
+        LevelSave* pLevelSave = GetLevelSave(levelNumber);
+        return (pLevelSave != NULL && pLevelSave->bFinished) ||
+            (levelNumber < LEVELS_COUNT && HasCheckpointSave(levelNumber + 1, 0));
     }
 
     bool IsSaveSupported()

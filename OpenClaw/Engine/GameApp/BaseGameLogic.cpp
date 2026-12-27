@@ -744,19 +744,19 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
     int finishedLevelNumber = m_pCurrentLevel->GetLevelNumber();
     int nextLevelNumber = m_pCurrentLevel->GetLevelNumber() + 1;
 
-    // Dopo l'ultimo livello non c'e' piu' niente da salvare
+    m_pGameSaveMgr->SetLevelFinished(finishedLevelNumber);
     if (nextLevelNumber <= (int)LEVELS_COUNT)
     {
         m_pGameSaveMgr->AddCheckpointSave(nextLevelNumber, nextLevelCheckpoint);
+    }
 
-        // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
-        if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
-        {
-            TiXmlDocument saveGamesDoc;
-            saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());
-            std::string savesFilePath = g_pApp->GetGameConfig()->userDirectory + g_pApp->GetGameConfig()->savesFile;
-            saveGamesDoc.SaveFile(savesFilePath.c_str());
-        }
+    // Mai durante le prove: il giocatore automatico rovinerebbe le partite salvate
+    if (m_pGameSaveMgr->IsSaveSupported() && !g_pApp->GetGlobalOptions()->loadAllLevelSaves && !TestPlayer::Get().IsActive())
+    {
+        TiXmlDocument saveGamesDoc;
+        saveGamesDoc.LinkEndChild(m_pGameSaveMgr->ToXml());
+        std::string savesFilePath = g_pApp->GetGameConfig()->userDirectory + g_pApp->GetGameConfig()->savesFile;
+        saveGamesDoc.SaveFile(savesFilePath.c_str());
     }
 
     // Unload the finished level
@@ -856,7 +856,7 @@ bool BaseGameLogic::VLoadScoreScreen(const char* xmlScoreScreenResource)
 
             totalCount += m_pCurrentLevel->m_TotalPickupsMap[PickupType_Treasure_Rings_Red];
             totalCount += m_pCurrentLevel->m_TotalPickupsMap[PickupType_Treasure_Rings_Green];
-            totalCount += m_pCurrentLevel->m_TotalPickupsMap[PickupType_Treasure_Rings_Purple];
+            totalCount += m_pCurrentLevel->m_TotalPickupsMap[PickupType_Treasure_Rings_Blue];
             totalCount += m_pCurrentLevel->m_TotalPickupsMap[PickupType_Treasure_Rings_Purple];
         }
         else if (treasureTypeStr == "Goldbar")

@@ -311,6 +311,11 @@ public:
     // Key binding item is waiting for a key to be pressed, it gets all input until then
     bool IsCapturingKey() const { return m_bCapturingKey; }
     void StopCapturingKey() { m_bCapturingKey = false; }
+    // Pulsante del joypad premuto: vero se lo stava aspettando una voce dei comandi
+    static bool CapturePadButton(int button);
+
+    // Accende o spegne la voce secondo i salvataggi del giocatore
+    void UpdateState();
 
     void OnStateChanged(MenuItemState newState, MenuItemState oldState);
 
@@ -319,6 +324,7 @@ private:
 
     bool IsTextItem() const { return m_Type == MenuItemType_TextButton || m_Type == MenuItemType_KeyBinding; }
     bool OnCapturedKeyEvent(SDL_Event& evt);
+    bool IsConditionMet() const;
     std::string GetValueText() const;
     void RenderText(SDL_Texture* pTexture, int x, int y, SDL_Color color);
     int GetTextX() const;
@@ -327,6 +333,18 @@ private:
     std::string m_Text;
     KeyBindingAction m_KeyBindingAction;
     int m_KeyColumnX;
+    // Colonna dei pulsanti del joypad
+    int m_PadColumnX;
+    SDL_Texture* m_pPadTexture;
+    std::string m_PadTextureText;
+    static ScreenElementMenuItem* s_pCapturingItem;
+
+    // Condizione che cambia lo stato di partenza, letta dal file del menu
+    std::string m_Condition;
+    int m_ConditionLevel;
+    int m_ConditionCheckpoint;
+    MenuItemState m_StartState;
+    MenuItemState m_ConditionState;
     bool m_bCapturingKey;
     uint32 m_CaptureTimeMs;
     SDL_Texture* m_pTextTexture;

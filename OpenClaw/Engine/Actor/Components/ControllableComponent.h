@@ -149,6 +149,9 @@ public:
     virtual void VOnStopClimbing() override;
     virtual void OnAttack() override;
     virtual void OnFire(bool outOfAmmo = false) override;
+    // Prende quest'arma e la usa. Mentre colpisce o spara l'arma non cambia
+    void OnFireWith(AmmoType ammoType);
+    bool CanStartFiring();
     virtual void OnFireEnded() override;
     virtual void OnDuck() override;
 

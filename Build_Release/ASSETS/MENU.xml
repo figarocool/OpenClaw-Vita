@@ -53,6 +53,10 @@
             <Hotkey>R</Hotkey>
             <Hotkey lang="pl">F</Hotkey>
             <State>Inactive</State>
+            <StateCondition>
+                <ConditionForState>Disabled</ConditionForState>
+                <ConditionType>NoMovies</ConditionType>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/005_REPLAYMOVIES.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/006_REPLAYMOVIES.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/007_REPLAYMOVIES.PCX</DisabledImage>
@@ -132,13 +136,26 @@
                 <PageName>MenuPage_QuitGame</PageName>
             </GeneratedEvent>
         </MenuItem>
+        <MenuItem>
+            <Name>TOUCHSCREEN_BUTTON</Name>
+            <Type>Button</Type>
+            <State>Active</State>
+            <VisibilityCondition>
+                <ConditionType>TouchControls</ConditionType>
+            </VisibilityCondition>
+            <InactiveImage>/CONTROLS/touchscreen_title.png</InactiveImage>
+            <ActiveImage>/CONTROLS/touchscreen_title.png</ActiveImage>
+            <Position x="325" y="452" />
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Help_TouchScreen</PageName>
+            </GeneratedEvent>
+        </MenuItem>
     </MenuPage>
     
     <!-- REPLAY MOVIES PAGE -->
     <MenuPage>
         <PageName>MenuPage_ReplayMovies</PageName>
-        <Columns>2</Columns>
-        <ItemsInColumn>5</ItemsInColumn>
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
@@ -154,30 +171,15 @@
             <Position x="134" y="161" />
         </MenuItem>
         <MenuItem>
-            <Name>LOGO_MOVIE_BUTTON</Name>
-            <Type>Button</Type>
-            <Hotkey lang="pl">C</Hotkey>
-            <Hotkey>U</Hotkey>
-            <State>Active</State>
-            <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/001_MOVIEONE.PCX</InactiveImage>
-            <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/002_MOVIEONE.PCX</ActiveImage>
-            <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/003_MOVIEONE.PCX</DisabledImage>
-            <Position x="37" y="213" />
-            <GeneratedEvent>
-                <Type>PlayCutscene</Type>
-                <Movie>0</Movie>
-            </GeneratedEvent>
-        </MenuItem>
-        <MenuItem>
             <Name>INTRO_MOVIE_BUTTON</Name>
             <Type>Button</Type>
             <Hotkey lang="pl">W</Hotkey>
             <Hotkey>I</Hotkey>
-            <State>Inactive</State>
+            <State>Active</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/004_MOVIETWO.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/005_MOVIETWO.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/006_MOVIETWO.PCX</DisabledImage>
-            <Position x="37" y="241" />
+            <Position x="200" y="200" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>1</Movie>
@@ -188,11 +190,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">U</Hotkey>
             <Hotkey>E</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>2</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/007_MOVIETHREE.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/008_MOVIETHREE.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/009_MOVIETHREE.PCX</DisabledImage>
-            <Position x="37" y="269" />
+            <Position x="200" y="225" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>2</Movie>
@@ -203,11 +210,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">Z</Hotkey>
             <Hotkey>O</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>4</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/010_MOVIEFOUR.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/011_MOVIEFOUR.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/012_MOVIEFOUR.PCX</DisabledImage>
-            <Position x="37" y="297" />
+            <Position x="200" y="250" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>3</Movie>
@@ -218,11 +230,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">T</Hotkey>
             <Hotkey>T</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>6</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/013_MOVIEFIVE.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/014_MOVIEFIVE.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/015_MOVIEFIVE.PCX</DisabledImage>
-            <Position x="37" y="325" />
+            <Position x="200" y="275" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>4</Movie>
@@ -233,11 +250,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">P</Hotkey>
             <Hotkey>H</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>8</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/016_MOVIESIX.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/017_MOVIESIX.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/018_MOVIESIX.PCX</DisabledImage>
-            <Position x="504" y="213" />
+            <Position x="200" y="300" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>5</Movie>
@@ -248,11 +270,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">R</Hotkey>
             <Hotkey>R</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>10</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/019_MOVIESEVEN.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/020_MOVIESEVEN.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/021_MOVIESEVEN.PCX</DisabledImage>
-            <Position x="399" y="241" />
+            <Position x="200" y="325" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>6</Movie>
@@ -263,11 +290,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">T</Hotkey>
             <Hotkey>G</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>12</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/022_MOVIEEIGHT.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/023_MOVIEEIGHT.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/024_MOVIEEIGHT.PCX</DisabledImage>
-            <Position x="367" y="269" />
+            <Position x="200" y="350" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>7</Movie>
@@ -278,11 +310,16 @@
             <Type>Button</Type>
             <Hotkey lang="pl">S</Hotkey>
             <Hotkey>W</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>13</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/025_MOVIENINE.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/026_MOVIENINE.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/027_MOVIENINE.PCX</DisabledImage>
-            <Position x="290" y="297" />
+            <Position x="200" y="375" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>8</Movie>
@@ -293,14 +330,34 @@
             <Type>Button</Type>
             <Hotkey lang="pl">C</Hotkey>
             <Hotkey>C</Hotkey>
-            <State>Inactive</State>
+            <State>Disabled</State>
+            <StateCondition>
+                <ConditionForState>Inactive</ConditionForState>
+                <ConditionType>LevelFinished</ConditionType>
+                <Level>14</Level>
+            </StateCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/028_MOVIETEN.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/029_MOVIETEN.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/030_MOVIETEN.PCX</DisabledImage>
-            <Position x="436" y="325" />
+            <Position x="200" y="400" />
             <GeneratedEvent>
                 <Type>PlayCutscene</Type>
                 <Movie>9</Movie>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>COMBINED_MOVIES_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey lang="pl">C</Hotkey>
+            <Hotkey>U</Hotkey>
+            <State>Inactive</State>
+            <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/001_MOVIEONE.PCX</InactiveImage>
+            <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/002_MOVIEONE.PCX</ActiveImage>
+            <DisabledImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/003_MOVIEONE.PCX</DisabledImage>
+            <Position x="200" y="425" />
+            <GeneratedEvent>
+                <Type>PlayCutscene</Type>
+                <Movie>-1</Movie>
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
@@ -311,7 +368,7 @@
             <State>Inactive</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/031_BACK.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/REPLAYMOVIES/032_BACK.PCX</ActiveImage>
-            <Position x="261" y="369" />
+            <Position x="278" y="450" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Main</PageName>
@@ -782,18 +839,6 @@
                 <PageName>MenuPage_Main</PageName>
             </GeneratedEvent>
         </KeyboardEvent>
-        <MenuItem>
-            <Name>TOUCHSCREEN_BUTTON</Name>
-            <Type>Button</Type>
-            <State>Active</State>
-            <InactiveImage>/CONTROLS/touchscreen_title.png</InactiveImage>
-            <ActiveImage>/CONTROLS/touchscreen_title.png</ActiveImage>
-            <Position x="325" y="452" />
-            <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Help_TouchScreen</PageName>
-            </GeneratedEvent>
-        </MenuItem>
     </MenuPage>
 
     <!-- HELP TOUCHSCREEN PAGE -->
@@ -2719,72 +2764,108 @@
             <Type>KeyBinding</Type>
             <Action>MoveLeft</Action>
             <State>Inactive</State>
-            <Position x="150" y="182" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="180" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_MOVERIGHT</Name>
             <Type>KeyBinding</Type>
             <Action>MoveRight</Action>
             <State>Inactive</State>
-            <Position x="150" y="201" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="195" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_UP</Name>
             <Type>KeyBinding</Type>
             <Action>Up</Action>
             <State>Inactive</State>
-            <Position x="150" y="220" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="210" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_DOWN</Name>
             <Type>KeyBinding</Type>
             <Action>Down</Action>
             <State>Inactive</State>
-            <Position x="150" y="239" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="225" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_JUMP</Name>
             <Type>KeyBinding</Type>
             <Action>Jump</Action>
             <State>Inactive</State>
-            <Position x="150" y="258" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="240" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_ATTACK</Name>
             <Type>KeyBinding</Type>
             <Action>Attack</Action>
             <State>Inactive</State>
-            <Position x="150" y="277" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="255" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_FIRE</Name>
             <Type>KeyBinding</Type>
             <Action>Fire</Action>
             <State>Inactive</State>
-            <Position x="150" y="296" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="270" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_CHANGEAMMO</Name>
             <Type>KeyBinding</Type>
             <Action>ChangeAmmo</Action>
             <State>Inactive</State>
-            <Position x="150" y="315" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="285" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>KEY_LIFT</Name>
             <Type>KeyBinding</Type>
             <Action>Lift</Action>
             <State>Inactive</State>
-            <Position x="150" y="334" />
-            <KeyColumnX>345</KeyColumnX>
+            <Position x="100" y="300" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
+        </MenuItem>
+        <MenuItem>
+            <Name>KEY_PISTOL</Name>
+            <Type>KeyBinding</Type>
+            <Action>Pistol</Action>
+            <State>Inactive</State>
+            <Position x="100" y="315" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
+        </MenuItem>
+        <MenuItem>
+            <Name>KEY_MAGIC</Name>
+            <Type>KeyBinding</Type>
+            <Action>Magic</Action>
+            <State>Inactive</State>
+            <Position x="100" y="330" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
+        </MenuItem>
+        <MenuItem>
+            <Name>KEY_DYNAMITE</Name>
+            <Type>KeyBinding</Type>
+            <Action>Dynamite</Action>
+            <State>Inactive</State>
+            <Position x="100" y="345" />
+            <KeyColumnX>270</KeyColumnX>
+            <PadColumnX>430</PadColumnX>
         </MenuItem>
         <MenuItem>
             <Name>RESTORE_DEFAULTS_BUTTON</Name>
@@ -2792,7 +2873,7 @@
             <Text>Restore defaults</Text>
             <Text lang="pl">Przywroc domyslne</Text>
             <State>Inactive</State>
-            <Position x="0" y="358" />
+            <Position x="0" y="364" />
             <GeneratedEvent>
                 <Type>RestoreDefaultKeyBindings</Type>
             </GeneratedEvent>

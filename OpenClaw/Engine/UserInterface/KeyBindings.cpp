@@ -25,6 +25,9 @@ static const KeyBindingActionInfo s_ActionInfo[KeyBindingAction_Count] =
     { "Fire",       SDL_SCANCODE_LALT,   SDL_SCANCODE_K,      "Fire weapon",   "Strzal" },
     { "ChangeAmmo", SDL_SCANCODE_LSHIFT, SDL_SCANCODE_E,      "Switch weapon", "Zmiana broni" },
     { "Lift",       SDL_SCANCODE_Z,      SDL_SCANCODE_Q,      "Lift/Throw",    "Podnies/Rzuc" },
+    { "Pistol",     SDL_SCANCODE_1,      SDL_SCANCODE_1,      "Pistol attack", "Pistolet" },
+    { "Magic",      SDL_SCANCODE_2,      SDL_SCANCODE_2,      "Magic attack",  "Magia" },
+    { "Dynamite",   SDL_SCANCODE_3,      SDL_SCANCODE_3,      "Dynamite attack", "Dynamit" },
 };
 
 void KeyBindings::SetDefaults(bool useAlternateControls)
@@ -33,6 +36,112 @@ void KeyBindings::SetDefaults(bool useAlternateControls)
     {
         m_Keys[action] = useAlternateControls ? s_ActionInfo[action].alternateKey : s_ActionInfo[action].classicKey;
     }
+
+    for (KeyBindingAction& action : m_PadActions)
+    {
+        action = KeyBindingAction_None;
+    }
+#ifdef VITA
+    // Sulla Vita la SDL chiama A la croce, B il cerchio, X il quadrato e Y il triangolo
+    m_PadActions[SDL_CONTROLLER_BUTTON_A] = KeyBindingAction_Jump;
+    m_PadActions[SDL_CONTROLLER_BUTTON_B] = KeyBindingAction_Attack;
+    m_PadActions[SDL_CONTROLLER_BUTTON_X] = KeyBindingAction_Fire;
+    m_PadActions[SDL_CONTROLLER_BUTTON_RIGHTSHOULDER] = KeyBindingAction_Attack;
+#else
+    m_PadActions[SDL_CONTROLLER_BUTTON_A] = KeyBindingAction_Attack;
+    m_PadActions[SDL_CONTROLLER_BUTTON_B] = KeyBindingAction_Jump;
+    m_PadActions[SDL_CONTROLLER_BUTTON_X] = KeyBindingAction_Pistol;
+    m_PadActions[SDL_CONTROLLER_BUTTON_RIGHTSHOULDER] = KeyBindingAction_Fire;
+#endif
+    m_PadActions[SDL_CONTROLLER_BUTTON_Y] = KeyBindingAction_Lift;
+    m_PadActions[SDL_CONTROLLER_BUTTON_LEFTSHOULDER] = KeyBindingAction_ChangeAmmo;
+}
+
+KeyBindingAction KeyBindings::GetPadAction(int button) const
+{
+    return button >= 0 && button < PAD_BUTTONS_COUNT ? m_PadActions[button] : KeyBindingAction_None;
+}
+
+void KeyBindings::SetPadButton(KeyBindingAction action, int button)
+{
+    if (!IsPadBindable(action, button) || m_PadActions[button] == action)
+    {
+        return;
+    }
+
+    const KeyBindingAction previousOwner = m_PadActions[button];
+    for (KeyBindingAction& owner : m_PadActions)
+    {
+        if (owner == action)
+        {
+            owner = previousOwner;
+        }
+    }
+    m_PadActions[button] = action;
+}
+
+bool KeyBindings::IsPadBindable(KeyBindingAction action, int button)
+{
+    if (action <= KeyBindingAction_Down || action >= KeyBindingAction_Count)
+    {
+        return false;
+    }
+
+    switch (button)
+    {
+        case SDL_CONTROLLER_BUTTON_A:
+        case SDL_CONTROLLER_BUTTON_B:
+        case SDL_CONTROLLER_BUTTON_X:
+        case SDL_CONTROLLER_BUTTON_Y:
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
+        case SDL_CONTROLLER_BUTTON_LEFTSTICK:
+        case SDL_CONTROLLER_BUTTON_RIGHTSTICK:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static const char* GetPadButtonName(int button)
+{
+    switch (button)
+    {
+#ifdef VITA
+        case SDL_CONTROLLER_BUTTON_A:             return "Cross";
+        case SDL_CONTROLLER_BUTTON_B:             return "Circle";
+        case SDL_CONTROLLER_BUTTON_X:             return "Square";
+        case SDL_CONTROLLER_BUTTON_Y:             return "Triangle";
+#else
+        case SDL_CONTROLLER_BUTTON_A:             return "Pad A";
+        case SDL_CONTROLLER_BUTTON_B:             return "Pad B";
+        case SDL_CONTROLLER_BUTTON_X:             return "Pad X";
+        case SDL_CONTROLLER_BUTTON_Y:             return "Pad Y";
+#endif
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return "L";
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return "R";
+        case SDL_CONTROLLER_BUTTON_LEFTSTICK:     return "L3";
+        case SDL_CONTROLLER_BUTTON_RIGHTSTICK:    return "R3";
+        default:                                  return "?";
+    }
+}
+
+std::string KeyBindings::GetPadCaption(KeyBindingAction action) const
+{
+    if (action <= KeyBindingAction_Down)
+    {
+        return "D-pad";
+    }
+
+    std::string caption;
+    for (int button = 0; button < PAD_BUTTONS_COUNT; button++)
+    {
+        if (m_PadActions[button] == action)
+        {
+            caption += (caption.empty() ? "" : ", ") + std::string(GetPadButtonName(button));
+        }
+    }
+    return caption.empty() ? "-" : caption;
 }
 
 void KeyBindings::SetKey(KeyBindingAction action, SDL_Scancode key)

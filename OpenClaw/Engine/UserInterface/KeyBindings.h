@@ -16,6 +16,10 @@ enum KeyBindingAction
     KeyBindingAction_Fire,
     KeyBindingAction_ChangeAmmo,
     KeyBindingAction_Lift,
+    // Scelgono l'arma e la usano subito
+    KeyBindingAction_Pistol,
+    KeyBindingAction_Magic,
+    KeyBindingAction_Dynamite,
 
     KeyBindingAction_Count,
     KeyBindingAction_None = KeyBindingAction_Count
@@ -39,6 +43,15 @@ public:
     // Returns KeyBindingAction_None when the key is not bound
     KeyBindingAction GetAction(SDL_Scancode key) const;
 
+    // Joypad: ogni pulsante (numerazione della SDL) ha una sola azione, un'azione puo' averne piu' d'uno
+    KeyBindingAction GetPadAction(int button) const;
+    // Il pulsante passa a questa azione; chi lo aveva prende quello che l'azione lascia
+    void SetPadButton(KeyBindingAction action, int button);
+    // I comandi per muoversi stanno sempre sulla croce e sulla levetta
+    static bool IsPadBindable(KeyBindingAction action, int button);
+    std::string GetPadCaption(KeyBindingAction action) const;
+    static const int PAD_BUTTONS_COUNT = 15;
+
     // Name of the action in config.xml, e.g. "MoveLeft"
     static const char* GetActionConfigName(KeyBindingAction action);
     static KeyBindingAction ConfigNameToAction(const std::string& name);
@@ -57,6 +70,7 @@ public:
 
 private:
     SDL_Scancode m_Keys[KeyBindingAction_Count];
+    KeyBindingAction m_PadActions[PAD_BUTTONS_COUNT];
 };
 
 #endif

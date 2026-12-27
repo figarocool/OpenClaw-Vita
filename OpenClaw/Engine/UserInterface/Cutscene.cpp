@@ -1,5 +1,7 @@
 #include "Cutscene.h"
 #include "../GameApp/BaseGameApp.h"
+#include "../GameApp/BaseGameLogic.h"
+#include "../GameApp/GameSaves.h"
 #include "../Audio/Audio.h"
 #include "../Audio/VitaMusic.h"
 #include "../Events/Events.h"
@@ -72,6 +74,25 @@ std::vector<int> Cutscenes::GetStartupMovies()
     }
     movies.push_back(Movie_Intro);
 
+    return movies;
+}
+
+std::vector<int> Cutscenes::GetUnlockedMovies()
+{
+    std::vector<int> movies(1, Movie_Intro);
+    for (int level = 1; level <= (int)LEVELS_COUNT; level++)
+    {
+        const int movie = GetMovieAfterLevel(level);
+        if (movie < 0)
+        {
+            continue;
+        }
+        if (!g_pApp->GetGameLogic()->GetGameSaveMgr()->IsLevelFinished(level))
+        {
+            break;
+        }
+        movies.push_back(movie);
+    }
     return movies;
 }
 

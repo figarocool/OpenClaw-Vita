@@ -111,6 +111,15 @@ void ActorController::OnUpdate(uint32 msDiff)
     }
 }
 
+void ActorController::FireWith(AmmoType ammoType)
+{
+    StrongActorPtr pActor = MakeStrongPtr(g_pApp->GetGameLogic()->VGetActor(m_pControlledObject->VGetProperties()->GetActorId()));
+    if (ClawControllableComponent* pClaw = pActor ? pActor->GetRawComponent<ClawControllableComponent>() : NULL)
+    {
+        pClaw->OnFireWith(ammoType);
+    }
+}
+
 // Il lancio si carica finche' il tasto resta premuto
 void ActorController::SetThrowButtonDown(KeyBindingAction action, bool bDown)
 {
@@ -143,6 +152,15 @@ bool ActorController::OnActionDown(KeyBindingAction action)
         case KeyBindingAction_ChangeAmmo:
             HandleAction(ActionType_Change_Ammo_Type);
             return true;
+        case KeyBindingAction_Pistol:
+            FireWith(AmmoType_Pistol);
+            return true;
+        case KeyBindingAction_Magic:
+            FireWith(AmmoType_Magic);
+            return true;
+        case KeyBindingAction_Dynamite:
+            FireWith(AmmoType_Dynamite);
+            return true;
         case KeyBindingAction_None:
             return false;
         default:
@@ -154,7 +172,7 @@ bool ActorController::OnActionDown(KeyBindingAction action)
 bool ActorController::OnActionUp(KeyBindingAction action)
 {
     SetThrowButtonDown(action, false);
-    if (action == KeyBindingAction_Fire)
+    if (action == KeyBindingAction_Fire || action == KeyBindingAction_Dynamite)
     {
         shared_ptr<EventData_Actor_Fire_Ended> pFireEndedEvent(new EventData_Actor_Fire_Ended(m_pControlledObject->VGetProperties()->GetActorId()));
         IEventMgr::Get()->VTriggerEvent(pFireEndedEvent);

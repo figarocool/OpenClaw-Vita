@@ -653,84 +653,48 @@ int32 BaseGameApp::Run()
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-// Gamepad support
+// Joypad
 //
-// OpenClaw has no controller code of its own: SDL was initialised without
-// SDL_INIT_GAMECONTROLLER and OnEvent handles only keyboard, mouse and touch.
-// Rather than teach every game view about controller events, the pad is
-// translated into the synthetic key events the game already understands. That
-// is the same approach the Android touch controls take -- see
-// ActorController::OnTap, which calls VOnKeyDown(SDLK_LALT) directly -- and it
-// means menus, console and gameplay all work without touching them.
-//
-// SDL's button names here are LABEL-based, not positional: SDL_CONTROLLER_
-// BUTTON_A is the button physically printed A on the pad. SDL applies its
-// Nintendo button-label mapping for this controller, so do not "correct" this
-// table on the assumption that SDL A means the bottom button -- it does not.
-// Verified by testing, after the positional assumption produced swapped
-// jump/attack.
-//
-// The layout mirrors the Wine build's bindings (see ~/Games/claw.sh) so both
-// versions play the same:
-//
-//   A  -> LCTRL   attack (sword)
-//   B  -> SPACE   jump
-//   X  -> unmapped
-//   Y  -> unmapped
-//   L  -> LSHIFT  change ammo type
-//   R  -> LALT    fire projectile
-//   +  -> ESCAPE  menu
-//   D-pad and left stick -> arrow keys
-//
-// X and Y are deliberately unmapped, for different reasons:
-//   X is "throw" in the original, and OpenClaw has no throw action at all.
-//   Y would be "pistol attack", but OpenClaw cannot fire a *specific* weapon.
-//
-// TODO: per-weapon fire buttons, to match the original's separate Pistol /
-// Magic / Dynamite Attack bindings and give Y a job.
-//
-// OpenClaw only models cycle-then-fire: ActionType is just {Fire, Attack,
-// Change_Ammo_Type}, and Fire always uses whatever ammo is active. Misleadingly,
-// EventData_Request_Change_Ammo_Type already takes an ammoType argument -- but
-// ClawGameLogic::RequestChangeAmmoTypeDelegate ignores it completely and
-// unconditionally does (active + 1) % AmmoType_Max.
-//
-// Sketch:
-//   1. Honour that argument: when it is not AmmoType_Max, pass it to
-//      AmmoComponent::SetActiveAmmo instead of cycling. ~3 lines.
-//   2. Give ActorController keys for select-and-fire, the way SDLK_LSHIFT maps
-//      to ActionType_Change_Ammo_Type today. The synthetic-key approach used
-//      here cannot carry "which ammo", so the action has to exist first -- a
-//      keycode alone is not enough.
-// Then map Y to pistol, and the spare buttons to magic and dynamite.
+// Il gioco capisce solo la tastiera: ogni pulsante diventa il tasto corrispondente. Nei menu e in pausa i
+// tasti sono fissi; in partita il pulsante vale il tasto dell'azione scelta nella pagina dei comandi.
 //---------------------------------------------------------------------------------------------------------------------
 
 static SDL_GameController* s_pGameController = NULL;
 
-static SDL_Keycode GamepadButtonToKey(Uint8 button)
+static SDL_Keycode GamepadButtonToKey(int button, bool bPlaying)
 {
+    if (bPlaying)
+    {
+        const KeyBindings* pBindings = g_pApp->GetKeyBindings();
+        const KeyBindingAction action = pBindings->GetPadAction(button);
+        if (action != KeyBindingAction_None)
+        {
+            return SDL_GetKeyFromScancode(pBindings->GetKey(action));
+        }
+        switch (button)
+        {
+            case SDL_CONTROLLER_BUTTON_DPAD_UP:    return SDL_GetKeyFromScancode(pBindings->GetKey(KeyBindingAction_Up));
+            case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  return SDL_GetKeyFromScancode(pBindings->GetKey(KeyBindingAction_Down));
+            case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  return SDL_GetKeyFromScancode(pBindings->GetKey(KeyBindingAction_MoveLeft));
+            case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return SDL_GetKeyFromScancode(pBindings->GetKey(KeyBindingAction_MoveRight));
+            case SDL_CONTROLLER_BUTTON_BACK:
+            case SDL_CONTROLLER_BUTTON_START:      return SDLK_ESCAPE;  // Aprono la pausa
+            default:                               return SDLK_UNKNOWN;
+        }
+    }
+
     switch (button)
     {
 #ifdef VITA
-        // Sulla Vita la SDL chiama A la croce, B il cerchio, X il quadrato e Y il triangolo.
-        // Nei menu la croce conferma (vedi OnEvent).
-        case SDL_CONTROLLER_BUTTON_A:             return SDLK_SPACE;   // salta
-        case SDL_CONTROLLER_BUTTON_B:             return SDLK_LCTRL;   // spada
-        case SDL_CONTROLLER_BUTTON_X:             return SDLK_LALT;    // spara
-        case SDL_CONTROLLER_BUTTON_Y:             return SDLK_z;       // solleva e lancia
-        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return SDLK_LSHIFT;  // cambia arma
-        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return SDLK_LCTRL;   // spada
-        case SDL_CONTROLLER_BUTTON_BACK:          return SDLK_ESCAPE;  // pausa
-        case SDL_CONTROLLER_BUTTON_START:         return SDLK_RETURN;  // conferma (in partita e' la pausa, vedi OnEvent)
+        case SDL_CONTROLLER_BUTTON_A:             return SDLK_SPACE;    // La croce conferma
+        case SDL_CONTROLLER_BUTTON_B:             return SDLK_ESCAPE;   // Il cerchio torna indietro
+        case SDL_CONTROLLER_BUTTON_START:         return SDLK_RETURN;
 #else
-        case SDL_CONTROLLER_BUTTON_A:             return SDLK_LCTRL;
-        case SDL_CONTROLLER_BUTTON_B:             return SDLK_SPACE;
-        case SDL_CONTROLLER_BUTTON_X:             return SDLK_UNKNOWN;
-        case SDL_CONTROLLER_BUTTON_Y:             return SDLK_UNKNOWN;
-        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return SDLK_LSHIFT;
-        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return SDLK_LALT;
+        case SDL_CONTROLLER_BUTTON_A:             return SDLK_RETURN;
+        case SDL_CONTROLLER_BUTTON_B:             return SDLK_ESCAPE;
         case SDL_CONTROLLER_BUTTON_START:         return SDLK_ESCAPE;
 #endif
+        case SDL_CONTROLLER_BUTTON_BACK:          return SDLK_ESCAPE;
         case SDL_CONTROLLER_BUTTON_DPAD_UP:       return SDLK_UP;
         case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     return SDLK_DOWN;
         case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     return SDLK_LEFT;
@@ -758,36 +722,47 @@ static void PushSyntheticKey(SDL_Keycode key, bool pressed)
     SDL_PushEvent(&ev);
 }
 
-// Analog stick -> arrow keys. The two thresholds differ deliberately: a
-// direction engages at ON and only releases once the stick falls back past the
-// lower OFF value, so a stick resting near the boundary cannot chatter out a
-// stream of press/release pairs.
-static void UpdateAxisAsKeys(Sint16 value, SDL_Keycode negKey, SDL_Keycode posKey,
-    bool& negHeld, bool& posHeld)
+// Un pulsante premuto o lasciato. Al rilascio si lascia lo stesso tasto di prima, anche se intanto si e' aperto un menu
+void BaseGameApp::OnPadButton(int button, bool bPressed)
+{
+    static SDL_Keycode s_PressedKeys[KeyBindings::PAD_BUTTONS_COUNT] = { };
+    if (button < 0 || button >= KeyBindings::PAD_BUTTONS_COUNT)
+    {
+        return;
+    }
+
+    if (bPressed)
+    {
+        if (ScreenElementMenuItem::CapturePadButton(button))
+        {
+            return;
+        }
+        const bool bPlaying = m_pGame != NULL && m_pGame->GetGameState() == GameState_IngameRunning && m_pGame->IsRunning();
+        s_PressedKeys[button] = GamepadButtonToKey(button, bPlaying);
+    }
+    PushSyntheticKey(s_PressedKeys[button], bPressed);
+    if (!bPressed)
+    {
+        s_PressedKeys[button] = SDLK_UNKNOWN;
+    }
+}
+
+// La levetta vale come la croce. Si accende oltre la prima soglia e si spegne sotto la seconda, piu' bassa:
+// cosi' vicino al limite non parte una raffica di pressioni
+void BaseGameApp::OnPadAxis(Sint16 value, int negButton, int posButton, bool& negHeld, bool& posHeld)
 {
     static const int AXIS_ON = 16000;
     static const int AXIS_OFF = 10000;
 
-    if (!negHeld && value < -AXIS_ON)
+    if (negHeld ? value > -AXIS_OFF : value < -AXIS_ON)
     {
-        negHeld = true;
-        PushSyntheticKey(negKey, true);
+        negHeld = !negHeld;
+        OnPadButton(negButton, negHeld);
     }
-    else if (negHeld && value > -AXIS_OFF)
+    if (posHeld ? value < AXIS_OFF : value > AXIS_ON)
     {
-        negHeld = false;
-        PushSyntheticKey(negKey, false);
-    }
-
-    if (!posHeld && value > AXIS_ON)
-    {
-        posHeld = true;
-        PushSyntheticKey(posKey, true);
-    }
-    else if (posHeld && value < AXIS_OFF)
-    {
-        posHeld = false;
-        PushSyntheticKey(posKey, false);
+        posHeld = !posHeld;
+        OnPadButton(posButton, posHeld);
     }
 }
 
@@ -835,15 +810,7 @@ void BaseGameApp::OnEvent(SDL_Event& event)
         case SDL_CONTROLLERBUTTONDOWN:
         case SDL_CONTROLLERBUTTONUP:
         {
-            SDL_Keycode key = GamepadButtonToKey(event.cbutton.button);
-#ifdef VITA
-            if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START && m_pGame != NULL &&
-                m_pGame->GetGameState() == GameState_IngameRunning)
-            {
-                key = SDLK_ESCAPE;      // In partita Start apre e chiude la pausa, come Select
-            }
-#endif
-            PushSyntheticKey(key, event.type == SDL_CONTROLLERBUTTONDOWN);
+            OnPadButton(event.cbutton.button, event.type == SDL_CONTROLLERBUTTONDOWN);
             break;
         }
 
@@ -852,11 +819,11 @@ void BaseGameApp::OnEvent(SDL_Event& event)
             // SDL's Y axis is negative upwards, hence UP as the "negative" key.
             if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTX)
             {
-                UpdateAxisAsKeys(event.caxis.value, SDLK_LEFT, SDLK_RIGHT, s_LeftHeld, s_RightHeld);
+                OnPadAxis(event.caxis.value, SDL_CONTROLLER_BUTTON_DPAD_LEFT, SDL_CONTROLLER_BUTTON_DPAD_RIGHT, s_LeftHeld, s_RightHeld);
             }
             else if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY)
             {
-                UpdateAxisAsKeys(event.caxis.value, SDLK_UP, SDLK_DOWN, s_UpHeld, s_DownHeld);
+                OnPadAxis(event.caxis.value, SDL_CONTROLLER_BUTTON_DPAD_UP, SDL_CONTROLLER_BUTTON_DPAD_DOWN, s_UpHeld, s_DownHeld);
             }
             break;
         }
@@ -1435,6 +1402,15 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
                 m_ControlOptions.keyBindings.SetKey(action, key);
             }
         }
+        if (TiXmlElement* pPadElem = pControlOptionsRootElem->FirstChildElement("PadButtons"))
+        {
+            for (TiXmlElement* pElem = pPadElem->FirstChildElement(); pElem != NULL; pElem = pElem->NextSiblingElement())
+            {
+                int button = -1;
+                ParseValueFromXmlElem(&button, pElem);
+                m_ControlOptions.keyBindings.SetPadButton(KeyBindings::ConfigNameToAction(pElem->Value()), button);
+            }
+        }
         if (TiXmlElement* pTouchScreenOptionsRootElem = pControlOptionsRootElem->FirstChildElement("TouchScreen"))
         {
             ParseValueFromXmlElem(&m_ControlOptions.touchScreen.enable,
@@ -1559,6 +1535,19 @@ void BaseGameApp::SaveGameOptions()
         SDL_Scancode key = m_ControlOptions.keyBindings.GetKey((KeyBindingAction)action);
         SetXmlChildElementText(pKeyBindingsElem, KeyBindings::GetActionConfigName((KeyBindingAction)action),
             KeyBindings::KeyToConfigName(key));
+    }
+    // Solo i pulsanti cambiati: chi non tocca niente tiene quelli di fabbrica, con due pulsanti per la spada sulla Vita
+    KeyBindings defaults;
+    defaults.SetDefaults(m_ControlOptions.useAlternateControls);
+    TiXmlElement* pPadElem = GetOrCreateXmlChildElement(pControlOptionsElem, "PadButtons");
+    pPadElem->Clear();
+    for (int button = 0; button < KeyBindings::PAD_BUTTONS_COUNT; button++)
+    {
+        const KeyBindingAction action = m_ControlOptions.keyBindings.GetPadAction(button);
+        if (action != KeyBindingAction_None && action != defaults.GetPadAction(button))
+        {
+            XML_ADD_TEXT_ELEMENT(KeyBindings::GetActionConfigName(action), ToStr(button).c_str(), pPadElem);
+        }
     }
 
     // Same indentation as the shipped config file so that only changed values differ

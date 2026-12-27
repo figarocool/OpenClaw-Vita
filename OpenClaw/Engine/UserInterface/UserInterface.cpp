@@ -1,5 +1,6 @@
 #include "UserInterface.h"
 #include "MenuEffects.h"
+#include "Cutscene.h"
 
 #include "../Graphics2D/Image.h"
 #include "../GameApp/BaseGameApp.h"
@@ -1150,7 +1151,9 @@ shared_ptr<ScreenElementMenuItem> ScreenElementMenuPage::GetActiveMenuItem()
 
 bool ScreenElementMenuPage::MoveToMenuItemIdx(int oldIdx, int idxIncrement, bool playSound)
 {
-    if (m_MenuItems.empty())
+    // Alcune pagine non hanno niente da scegliere
+    if (std::none_of(m_MenuItems.begin(), m_MenuItems.end(),
+        [](const shared_ptr<ScreenElementMenuItem>& pItem) { return pItem->CanBeFocused(); }))
     {
         return false;
     }
@@ -1201,6 +1204,7 @@ void ScreenElementMenuPage::OnPageLoaded()
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
     {
         pMenuItem->StopCapturingKey();
+        pMenuItem->UpdateState();
     }
 
     // Focus on first active button
@@ -1214,8 +1218,6 @@ int ScreenElementMenuPage::GetRowsInColumn() const
         case MenuPage_SinglePlayer_NewGame:
         case MenuPage_SinglePlayer_LoadGame:
             return 7;
-        case MenuPage_ReplayMovies:
-            return 5;
         default:
             return 0;
     }
@@ -1285,6 +1287,12 @@ ScreenElementMenuItem::ScreenElementMenuItem(SDL_Renderer* pRenderer)
     m_Type(MenuItemType_None),
     m_KeyBindingAction(KeyBindingAction_None),
     m_KeyColumnX(0),
+    m_PadColumnX(0),
+    m_pPadTexture(NULL),
+    m_ConditionLevel(-1),
+    m_ConditionCheckpoint(-1),
+    m_StartState(MenuItemState_None),
+    m_ConditionState(MenuItemState_None),
     m_bCapturingKey(false),
     m_CaptureTimeMs(0),
     m_pTextTexture(NULL),
@@ -1294,8 +1302,18 @@ ScreenElementMenuItem::ScreenElementMenuItem(SDL_Renderer* pRenderer)
 
 }
 
+ScreenElementMenuItem* ScreenElementMenuItem::s_pCapturingItem = NULL;
+
 ScreenElementMenuItem::~ScreenElementMenuItem()
 {
+    if (s_pCapturingItem == this)
+    {
+        s_pCapturingItem = NULL;
+    }
+    if (m_pPadTexture)
+    {
+        SDL_DestroyTexture(m_pPadTexture);
+    }
     if (m_pTextTexture)
     {
         SDL_DestroyTexture(m_pTextTexture);
@@ -1342,7 +1360,7 @@ std::string ScreenElementMenuItem::GetValueText() const
 
     if (m_bCapturingKey)
     {
-        return g_pApp->GetGameDataLanguage() == "pl" ? "Nacisnij klawisz..." : "Press a key...";
+        return g_pApp->GetGameDataLanguage() == "pl" ? "Nacisnij klawisz lub przycisk..." : "Press a key or a pad button...";
     }
 
     return KeyBindings::GetKeyCaption(g_pApp->GetKeyBindings()->GetKey(m_KeyBindingAction));
@@ -1411,6 +1429,18 @@ void ScreenElementMenuItem::VOnRender(uint32 msDiff)
             m_pValueTexture = CreateMenuTextTexture(m_pRenderer, valueText);
             m_ValueTextureText = valueText;
         }
+
+        const std::string padText = m_Type == MenuItemType_KeyBinding && m_PadColumnX > 0 ?
+            g_pApp->GetKeyBindings()->GetPadCaption(m_KeyBindingAction) : "";
+        if (padText != m_PadTextureText || hasFontChanged)
+        {
+            if (m_pPadTexture)
+            {
+                SDL_DestroyTexture(m_pPadTexture);
+            }
+            m_pPadTexture = CreateMenuTextTexture(m_pRenderer, padText);
+            m_PadTextureText = padText;
+        }
         m_pTexturesFont = pFont;
 
         SDL_Color color = m_State == MenuItemState_Active ? MENU_TEXT_COLOR_ACTIVE : MENU_TEXT_COLOR_INACTIVE;
@@ -1424,6 +1454,10 @@ void ScreenElementMenuItem::VOnRender(uint32 msDiff)
             {
                 RenderText(m_pValueTexture, m_KeyColumnX, (int)m_Position.y,
                     m_bCapturingKey ? MENU_TEXT_COLOR_CAPTURING : color);
+            }
+            if (!m_bCapturingKey)
+            {
+                RenderText(m_pPadTexture, m_PadColumnX, (int)m_Position.y, color);
             }
         }
 
@@ -1542,26 +1576,16 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
 
     if (TiXmlElement* pStateConditionElem = pElem->FirstChildElement("StateCondition"))
     {
-        std::string conditionForStateStr, conditionTypeStr;
+        std::string conditionForStateStr;
         ParseValueFromXmlElem(&conditionForStateStr, pStateConditionElem->FirstChildElement("ConditionForState"));
-        ParseValueFromXmlElem(&conditionTypeStr, pStateConditionElem->FirstChildElement("ConditionType"));
-        if (conditionTypeStr == "SoundOff" && !g_pApp->GetAudio()->IsSoundActive())
+        ParseValueFromXmlElem(&m_Condition, pStateConditionElem->FirstChildElement("ConditionType"));
+        ParseValueFromXmlElem(&m_ConditionLevel, pStateConditionElem->FirstChildElement("Level"));
+        ParseValueFromXmlElem(&m_ConditionCheckpoint, pStateConditionElem->FirstChildElement("Checkpoint"));
+        m_StartState = m_State;
+        m_ConditionState = StringToMenuItemStateEnum(conditionForStateStr);
+        if (IsConditionMet())
         {
-            m_State = StringToMenuItemStateEnum(conditionForStateStr);
-        }
-        if (conditionTypeStr == "CheckpointReached")
-        {
-            int level = -1;
-            int checkpoint = -1;
-            ParseValueFromXmlElem(&level, pStateConditionElem->FirstChildElement("Level"));
-            ParseValueFromXmlElem(&checkpoint, pStateConditionElem->FirstChildElement("Checkpoint"));
-            assert(level != -1 && checkpoint != -1);
-
-            if (g_pApp->GetGameLogic()->GetGameSaveMgr()->HasCheckpointSave(level, checkpoint))
-            {
-                ParseValueFromXmlElem(&menuItemStateStr, pStateConditionElem->FirstChildElement("ConditionForState"));
-                m_State = StringToMenuItemStateEnum(menuItemStateStr);
-            }
+            m_State = m_ConditionState;
         }
     }
 
@@ -1580,6 +1604,10 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
             {
                 m_bVisible = true;
             }
+        }
+        else if (conditionTypeStr == "TouchControls")
+        {
+            m_bVisible = g_pApp->GetControlOptions()->touchScreen.enable;
         }
         else if (conditionTypeStr == "SoundOff")
         {
@@ -1647,6 +1675,7 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
         {
             m_KeyColumnX = (int)m_Position.x + 200;
         }
+        ParseValueFromXmlElem(&m_PadColumnX, pElem->FirstChildElement("PadColumnX"));
     }
     else if (m_Type == MenuItemType_TextButton)
     {
@@ -1829,12 +1858,74 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
     return true;
 }
 
+bool ScreenElementMenuItem::IsConditionMet() const
+{
+    if (m_Condition == "SoundOff")
+    {
+        return !g_pApp->GetAudio()->IsSoundActive();
+    }
+    if (m_Condition == "NoMovies")
+    {
+        return !Cutscenes::AreAvailable();
+    }
+    if (m_Condition == "CheckpointReached")
+    {
+        return g_pApp->GetGameLogic()->GetGameSaveMgr()->HasCheckpointSave(m_ConditionLevel, m_ConditionCheckpoint);
+    }
+    if (m_Condition == "LevelFinished")
+    {
+        return g_pApp->GetGameLogic()->GetGameSaveMgr()->IsLevelFinished(m_ConditionLevel);
+    }
+    return false;
+}
+
+void ScreenElementMenuItem::UpdateState()
+{
+    // La voce del suono la cambiano gia' i suoi pulsanti
+    if (m_Condition.empty() || m_Condition == "SoundOff")
+    {
+        return;
+    }
+
+    const MenuItemState state = IsConditionMet() ? m_ConditionState : m_StartState;
+    if ((state == MenuItemState_Disabled) != (m_State == MenuItemState_Disabled))
+    {
+        SetState(state);
+    }
+}
+
+bool ScreenElementMenuItem::CapturePadButton(int button)
+{
+    if (s_pCapturingItem == NULL || !s_pCapturingItem->m_bCapturingKey)
+    {
+        return false;
+    }
+
+    if (button == SDL_CONTROLLER_BUTTON_BACK || button == SDL_CONTROLLER_BUTTON_START)
+    {
+        // Lascia tutto com'era
+        s_pCapturingItem->m_bCapturingKey = false;
+        return true;
+    }
+    if (!KeyBindings::IsPadBindable(s_pCapturingItem->m_KeyBindingAction, button))
+    {
+        return true;
+    }
+
+    s_pCapturingItem->m_bCapturingKey = false;
+    g_pApp->GetKeyBindings()->SetPadButton(s_pCapturingItem->m_KeyBindingAction, button);
+    g_pApp->SaveGameOptions();
+    Util::PlaySimpleSound(SOUND_MENU_SELECT_MENU_ITEM);
+    return true;
+}
+
 bool ScreenElementMenuItem::Press()
 {
     if (CanBeFocused() && m_Type == MenuItemType_KeyBinding)
     {
         Focus();
         m_bCapturingKey = true;
+        s_pCapturingItem = this;
         m_CaptureTimeMs = 0;
 
         SoundInfo soundInfo(SOUND_MENU_SELECT_MENU_ITEM);
@@ -1964,6 +2055,10 @@ SDL_Rect ScreenElementMenuItem::GetMenuItemRect()
         if (m_Type == MenuItemType_KeyBinding)
         {
             itemRect.w = max(itemRect.w, m_KeyColumnX + (int)GetMenuTextSize(m_pValueTexture).x - itemRect.x);
+            if (m_PadColumnX > 0)
+            {
+                itemRect.w = max(itemRect.w, m_PadColumnX + (int)GetMenuTextSize(m_pPadTexture).x - itemRect.x);
+            }
         }
 
         return itemRect;

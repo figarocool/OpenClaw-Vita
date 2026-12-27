@@ -865,6 +865,13 @@ void HumanView::PlayCutsceneDelegate(IEventDataPtr pEventData)
     shared_ptr<EventData_Play_Cutscene> pCastEventData =
         static_pointer_cast<EventData_Play_Cutscene>(pEventData);
 
+    // -1 vuol dire tutti quelli sbloccati
+    std::vector<int> movies = pCastEventData->GetMovies();
+    if (movies.size() == 1 && movies[0] < 0)
+    {
+        movies = Cutscenes::GetUnlockedMovies();
+    }
+
     m_ScreenElements.clear();
     m_pScene.reset();
     m_pHUD.reset();
@@ -880,7 +887,7 @@ void HumanView::PlayCutsceneDelegate(IEventDataPtr pEventData)
     }
 
     shared_ptr<ScreenElementCutscene> pCutscene(new ScreenElementCutscene(g_pApp->GetRenderer(),
-        pCastEventData->GetMovies(), pCastEventData->GetFinishedEvent()));
+        movies, pCastEventData->GetFinishedEvent()));
     VPushElement(pCutscene);
 }
 

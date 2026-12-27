@@ -662,9 +662,10 @@ void HumanView::RequestPlaySoundDelegate(IEventDataPtr pEventData)
             {
                 // Per le prove: con questa variabile ogni suono che parte finisce nel registro
                 static const bool s_bLogSounds = SDL_getenv("OPENCLAW_SOUND_LOG") != NULL;
-                if (s_bLogSounds)
+                if (s_bLogSounds && g_pApp->GetAudio()->IsSoundActive())
                 {
-                    LOG("SUONO " + ToStr((int)SDL_GetTicks()) + " " + pSoundInfo->soundToPlay);
+                    LOG("SUONO " + ToStr((int)SDL_GetTicks()) + " " + pSoundInfo->soundToPlay +
+                        " " + ToStr(soundProperties.volume) + " " + ToStr(soundProperties.pan));
                 }
                 shared_ptr<Mix_Chunk> pSound = WavResourceLoader::LoadAndReturnSound(pSoundInfo->soundToPlay.c_str());
                 if (pSound != nullptr)

@@ -20,6 +20,7 @@
 #include "EnemyAI/EnemyBrain.h"
 
 #include "../../GameApp/BaseGameApp.h"
+#include "../../Audio/Audio.h"
 #include "EncounterUtil.h"
 #include "../../GameApp/BaseGameLogic.h"
 #include "../../UserInterface/HumanView.h"
@@ -690,7 +691,9 @@ bool ClawControllableComponent::Say(int chance, const std::string& sound)
     {
         return false;
     }
-    Util::PlaySimpleSound(sound);
+    // Le frasi si sentono un po' piu' forti degli altri suoni: 20 punti in piu', fino a 100
+    const int volume = (std::max)(1, g_pApp->GetAudio()->GetSoundVolume());
+    Util::PlaySimpleSound(sound, 100 * (std::min)(100, volume + 20) / volume);
     m_pExclamationMark->Activate(Util::GetSoundDurationMs(sound));
     return true;
 }

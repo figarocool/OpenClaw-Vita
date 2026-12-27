@@ -279,6 +279,7 @@ void ClawGameLogic::RequestChangeAmmoTypeDelegate(IEventDataPtr pEventData)
 
     AmmoType newAmmoType = AmmoType((pAmmoComponent->GetActiveAmmoType() + 1) % AmmoType_Max);
     pAmmoComponent->SetActiveAmmo(newAmmoType);
+    Util::PlaySimpleSound("/GAME/SOUNDS/CLICK.WAV");
 
     shared_ptr<EventData_Updated_Ammo_Type> pEvent(new EventData_Updated_Ammo_Type(pCastEventData->GetActorId(), newAmmoType));
     IEventMgr::Get()->VTriggerEvent(pEvent);

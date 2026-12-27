@@ -439,7 +439,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
                     crateImageSet,
                     Point(wwdObject->x, wwdObject->y - crateIdx * 40),
                     { PickupType(items[crateIdx]) },
-                    5, zCoord + 1 + crateIdx, s_NextStackId, wwdObject->y));
+                    1, zCoord + 1 + crateIdx, s_NextStackId, wwdObject->y));
             }
         }
         else if (logic == "BreakPlank")

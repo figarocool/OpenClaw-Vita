@@ -87,7 +87,8 @@ void FloorSpikeComponent::VUpdate(uint32 msDiff)
 
 void FloorSpikeComponent::PlayMoveSound(const std::string& soundPath)
 {
-    if (soundPath.empty())
+    // Si sentono solo quelli che si vedono
+    if (soundPath.empty() || !EncounterUtil::IsOnScreen(m_pOwner.get()))
     {
         return;
     }

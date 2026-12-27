@@ -965,6 +965,11 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
                 IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
                     new EventData_Request_Play_Sound(soundInfo)));
             }
+            if (keyCode == SDL_SCANCODE_ESCAPE && m_PageType == MenuPage_Main)
+            {
+                // Qui nell'originale suona due volte: per il tasto e per la voce Quit
+                Util::PlaySimpleSound(SOUND_MENU_SELECT_MENU_ITEM);
+            }
             IEventMgr::Get()->VQueueEvent(m_KeyToEventMap[keyCode]);
             return true;
         }
@@ -1031,7 +1036,11 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
                 PlayDisabledSound();
                 return true;
             }
-            DeactivateAllMenuItems();
+            if (pMenuItem != GetActiveMenuItem())
+            {
+                Util::PlaySimpleSound(SOUND_MENU_CHANGE_MENU_ITEM);
+                DeactivateAllMenuItems();
+            }
             return pMenuItem->Press();
         }
     }
@@ -1848,9 +1857,10 @@ bool ScreenElementMenuItem::Press()
         {
             IEventMgr::Get()->VQueueEvent(pEvent);
         }
-        
+
+        // In coda dopo i comandi: chi spegne i suoni non si sente, chi li accende si'
         SoundInfo soundInfo(SOUND_MENU_SELECT_MENU_ITEM);
-        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(
             new EventData_Request_Play_Sound(soundInfo)));
 
         return true;

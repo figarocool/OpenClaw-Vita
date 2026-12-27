@@ -1039,25 +1039,17 @@ namespace ActorTemplates
         pActorElem->SetAttribute("Type", sound.c_str());
 
         pActorElem->LinkEndChild(CreatePositionComponent(position.x, position.y));
-        pActorElem->LinkEndChild(CreateTriggerComponent(enterCount, false, false));
-
-        ActorBodyDef bodyDef;
-        bodyDef.makeSensor = true;
-        bodyDef.bodyType = b2_staticBody;
-        bodyDef.fixtureType = FixtureType_Pickup;
-        bodyDef.position = position;
-        bodyDef.collisionFlag = CollisionFlag_Pickup;
-        bodyDef.collisionMask = CollisionFlag_Controller | CollisionFlag_InvisibleController;
-        bodyDef.fixtureType = FixtureType_Trigger;
-        bodyDef.size = size;
-
-        pActorElem->LinkEndChild(CreatePhysicsComponent(&bodyDef));
 
         // SoundTrigger specific
         TiXmlElement* pSoundTriggerElem = new TiXmlElement("SoundTriggerComponent");
 
         XML_ADD_TEXT_ELEMENT("EnterCount", ToStr(enterCount).c_str(), pSoundTriggerElem);
         XML_ADD_TEXT_ELEMENT("ActivateDialog", ToStr(activateDialog).c_str(), pSoundTriggerElem);
+
+        TiXmlElement* pSizeElem = new TiXmlElement("Size");
+        pSizeElem->SetAttribute("width", (int)size.x);
+        pSizeElem->SetAttribute("height", (int)size.y);
+        pSoundTriggerElem->LinkEndChild(pSizeElem);
 
         std::string soundPath = GetSoundPathFromClawPath(sound);
         XML_ADD_TEXT_ELEMENT("Sound", soundPath.c_str(), pSoundTriggerElem);
@@ -1067,7 +1059,7 @@ namespace ActorTemplates
         return pActorElem;
     }
 
-    TiXmlElement* CreateXmlData_SoundTriggerActor(const std::string& sound, const std::string& logicName, const Point& position, const SDL_Rect& presetPosition, int enterCount)
+    TiXmlElement* CreateXmlData_SoundTriggerActor(const std::string& sound, const std::string& logicName, const Point& position, int enterCount)
     {
         Point size;
         if (logicName.find("Tiny") != std::string::npos)
@@ -1100,16 +1092,6 @@ namespace ActorTemplates
         }
 
         bool activateDialog = logicName.find("ClawDialog") != std::string::npos;
-
-        // Position is already preset
-        if (presetPosition.x != 0)
-        {
-            //position.Set(presetPosition.x, presetPosition.y);
-            //size.Set(presetPosition.w - presetPosition.x, presetPosition.h - presetPosition.y);
-
-            size.x = std::min((int)size.x, presetPosition.w - presetPosition.x);
-            size.y = std::min((int)size.y, presetPosition.h - presetPosition.y);
-        }
 
         return CreateXmlData_SoundTriggerActor(sound, position, size, enterCount, activateDialog);
     }
@@ -2540,9 +2522,9 @@ namespace ActorTemplates
 
         if (animType == AnimationType_Explosion)
         {
-            // La dinamite ferisce alla terza immagine
+            // La dinamite ferisce alla terza immagine, che arriva dopo 150 millesimi
             TiXmlElement* pBlast = new TiXmlElement("BombBlastComponent");
-            XML_ADD_TEXT_ELEMENT("Delay", "120", pBlast);
+            XML_ADD_TEXT_ELEMENT("Delay", "150", pBlast);
             XML_ADD_TEXT_ELEMENT("Size", "100", pBlast);
             pActorElem->LinkEndChild(pBlast);
         }

@@ -6,6 +6,6 @@
 		<ToggleFrameIdx>1</ToggleFrameIdx>
         <TimeOn>150</TimeOn>
         <TimeOff>500</TimeOff>
-        <ToggleSound>/LEVEL8/SOUNDS/BOUYRISE.WAV</ToggleSound>
+        <ToggleSound>NONE</ToggleSound>
     </SteppingGroundComponent>
 </Actor>

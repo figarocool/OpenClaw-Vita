@@ -323,6 +323,12 @@ bool Audio::PlaySound(const char* soundData, size_t soundSize, const SoundProper
 bool Audio::PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties)
 {
 #ifndef __EMSCRIPTEN__
+    // A suoni spenti quelli brevi si perdono: non devono partire quando si riaccendono
+    if (!m_bSoundOn && soundProperties.loops == 0)
+    {
+        return true;
+    }
+
     int chunkVolume = (int)(PercentToGain(GetSoundVolume() * soundProperties.volume / 100) * MIX_MAX_VOLUME);
 
     Mix_VolumeChunk(sound, chunkVolume);
@@ -397,9 +403,16 @@ int Audio::GetSoundVolume()
     return ceil(((float)m_SoundVolume / (float)MIX_MAX_VOLUME) * 100.0f);
 }
 
-void Audio::StopAllSounds()
+void Audio::StopAllSounds(int fadeTime)
 {
-    Mix_HaltChannel(-1);
+    if (fadeTime > 0)
+    {
+        Mix_FadeOutChannel(-1, fadeTime);
+    }
+    else
+    {
+        Mix_HaltChannel(-1);
+    }
     StopMusic();
 }
 

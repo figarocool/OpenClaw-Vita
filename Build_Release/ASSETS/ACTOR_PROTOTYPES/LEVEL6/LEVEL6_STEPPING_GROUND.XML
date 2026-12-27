@@ -10,6 +10,6 @@
 		<ToggleFrameIdx>1</ToggleFrameIdx>
         <TimeOn>150</TimeOn>
         <TimeOff>500</TimeOff>
-        <ToggleSound>/LEVEL6/SOUNDS/STONERISE3.WAV</ToggleSound>
+        <ToggleSound>NONE</ToggleSound>
     </SteppingGroundComponent>
 </Actor>

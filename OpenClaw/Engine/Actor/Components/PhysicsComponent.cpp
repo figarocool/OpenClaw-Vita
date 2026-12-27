@@ -20,6 +20,9 @@
 
 const char* PhysicsComponent::g_Name = "PhysicsComponent";
 
+// Dopo un colpo puo' restare un tremolio in verticale: se Claw e' a terra non conta, altrimenti camminerebbe sul posto
+static const double STANDING_MAX_SPEED_Y = 0.5;
+
 PhysicsComponent::PhysicsComponent() :
     m_CanClimb(false),
     m_CanBounce(false),
@@ -1419,7 +1422,7 @@ set_velocity:
             {
                 m_pControllableComponent->VOnRun();
             }
-            else if (m_IsStopped && (((fabs(GetVelocity().y) < DBL_EPSILON) && (fabs(GetVelocity().x) < DBL_EPSILON)) || !m_OverlappingKinematicBodiesList.empty()) && IsOnGround())
+            else if (m_IsStopped && (((fabs(GetVelocity().y) < STANDING_MAX_SPEED_Y) && (fabs(GetVelocity().x) < DBL_EPSILON)) || !m_OverlappingKinematicBodiesList.empty()) && IsOnGround())
             {
                 m_pControllableComponent->VOnStopMoving();
             }

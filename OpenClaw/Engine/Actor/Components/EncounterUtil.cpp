@@ -89,6 +89,18 @@ namespace EncounterUtil
         return SDL_HasIntersection(&clawRect, &touching) == SDL_TRUE;
     }
 
+    bool IsOnScreen(Actor* pActor)
+    {
+        HumanView* pView = g_pApp->GetHumanView();
+        if (!pView || !pView->GetCamera())
+        {
+            return true;
+        }
+        const SDL_Rect camera = pView->GetCamera()->GetCameraRect();
+        const SDL_Rect image = pActor->GetRawComponent<ActorRenderComponent>(true)->VGetPositionRect();
+        return SDL_HasIntersection(&camera, &image) == SDL_TRUE;
+    }
+
     bool GetImageArea(Actor* pActor, int& left, int& top, int& right, int& bottom)
     {
         shared_ptr<Image> pImage = MakeStrongPtr(pActor->GetRawComponent<ActorRenderComponent>(true)->GetCurrentImage());

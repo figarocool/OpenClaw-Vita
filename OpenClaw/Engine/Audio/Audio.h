@@ -30,7 +30,7 @@ public:
     void StopMusic();
     void SetMusicVolume(int volumePercentage);
 
-    void StopAllSounds();
+    void StopAllSounds(int fadeTime = 0);
 
     void PauseAllSounds();
     void ResumeAllSounds();

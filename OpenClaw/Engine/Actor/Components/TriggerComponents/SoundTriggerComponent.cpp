@@ -1,46 +1,39 @@
 #include "SoundTriggerComponent.h"
 #include "../ControllableComponent.h"
-#include "../FollowableComponent.h"
+#include "../PositionComponent.h"
 
-#include "../../../Events/EventMgr.h"
 #include "../../../Events/Events.h"
-
-//=====================================================================================================================
-//
-// SoundTriggerComponent Implementation
-//
-//=====================================================================================================================
+#include "../../../GameApp/BaseGameApp.h"
+#include "../../../GameApp/BaseGameLogic.h"
+#include "../../../Util/Util.h"
 
 const char* SoundTriggerComponent::g_Name = "SoundTriggerComponent";
 
 SoundTriggerComponent::SoundTriggerComponent() :
     m_bActivateDialog(false),
     m_EnterCount(1),
-    m_bIsInfinite(false)
-{ }
+    m_State(State_Ready)
+{
+    IEventMgr::Get()->VAddListener(MakeDelegate(this, &SoundTriggerComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
+}
+
+SoundTriggerComponent::~SoundTriggerComponent()
+{
+    IEventMgr::Get()->VRemoveListener(MakeDelegate(this, &SoundTriggerComponent::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
+}
 
 bool SoundTriggerComponent::VInit(TiXmlElement* pData)
 {
     assert(pData);
 
+    Point size;
+    ParseValueFromXmlElem(&size, pData->FirstChildElement("Size"), "width", "height");
     ParseValueFromXmlElem(&m_bActivateDialog, pData->FirstChildElement("ActivateDialog"));
     ParseValueFromXmlElem(&m_EnterCount, pData->FirstChildElement("EnterCount"));
     ParseValueFromXmlElem(&m_TriggerSound, pData->FirstChildElement("Sound"));
+    m_HalfSize = Point(size.x / 2, size.y / 2);
 
-    assert(!m_TriggerSound.empty());
-
-    m_bIsInfinite = m_EnterCount == -1;
-
-    return true;
-}
-
-void SoundTriggerComponent::VPostInit()
-{
-    shared_ptr<TriggerComponent> pTriggerComponent =
-        MakeStrongPtr(m_pOwner->GetComponent<TriggerComponent>(TriggerComponent::g_Name));
-    assert(pTriggerComponent);
-
-    pTriggerComponent->AddObserver(this);
+    return !m_TriggerSound.empty();
 }
 
 TiXmlElement* SoundTriggerComponent::VGenerateXml()
@@ -49,31 +42,71 @@ TiXmlElement* SoundTriggerComponent::VGenerateXml()
     return NULL;
 }
 
-void SoundTriggerComponent::VOnActorEnteredTrigger(Actor* pActorWhoPickedThis, FixtureType triggerType)
+void SoundTriggerComponent::ClawDiedDelegate(IEventDataPtr pEvent)
 {
-    shared_ptr<ClawControllableComponent> pClaw =
-        MakeStrongPtr(pActorWhoPickedThis->GetComponent<ClawControllableComponent>(ClawControllableComponent::g_Name));
-    assert(pClaw != nullptr);
+    if (m_State == State_WaitForNewLife)
+    {
+        m_State = State_Ready;
+    }
+}
 
+void SoundTriggerComponent::VUpdate(uint32 msDiff)
+{
+    if (m_State == State_WaitForNewLife)
+    {
+        return;
+    }
+
+    StrongActorPtr pClaw = g_pApp->GetGameLogic()->GetClawActor();
+    if (!pClaw)
+    {
+        return;
+    }
+
+    // Conta il centro di Claw, non quanto e' largo
+    const Point clawPosition = pClaw->GetPositionComponent()->GetPosition();
+    const Point position = m_pOwner->GetPositionComponent()->GetPosition();
+    const bool bInside = std::abs((int)clawPosition.x - (int)position.x) <= (int)m_HalfSize.x &&
+        std::abs((int)clawPosition.y - (int)position.y) <= (int)m_HalfSize.y;
+
+    if (m_State == State_WaitForExit)
+    {
+        if (!bInside)
+        {
+            m_State = State_Ready;
+        }
+    }
+    else if (bInside)
+    {
+        Play(pClaw.get());
+    }
+}
+
+void SoundTriggerComponent::Play(Actor* pClaw)
+{
     if (m_bActivateDialog)
     {
         // Se Claw sta gia' parlando questa frase si perde
-        pClaw->Say(100, m_TriggerSound);
+        shared_ptr<ClawControllableComponent> pClawComponent =
+            MakeStrongPtr(pClaw->GetComponent<ClawControllableComponent>(ClawControllableComponent::g_Name));
+        if (pClawComponent)
+        {
+            pClawComponent->Say(100, m_TriggerSound);
+        }
     }
     else
     {
-        SoundInfo soundInfo(m_TriggerSound);
-        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
-            new EventData_Request_Play_Sound(soundInfo)));
+        Util::PlaySimpleSound(m_TriggerSound);
     }
 
-    if (!m_bIsInfinite)
+    if (m_EnterCount == 1)
+    {
+        IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(m_pOwner->GetGUID())));
+    }
+    else if (m_EnterCount > 1)
     {
         m_EnterCount--;
-        if (m_EnterCount == 0)
-        {
-            shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
-            IEventMgr::Get()->VQueueEvent(pEvent);
-        }
     }
+
+    m_State = m_EnterCount == -1 && !m_bActivateDialog ? State_WaitForExit : State_WaitForNewLife;
 }

@@ -25,8 +25,8 @@ static const int ROLL_EDGE = (int)(M_PI * ROLL_RADIUS) - ROLL_RADIUS;
 static const uint32 ROLL_TIME = 700;
 static const uint32 TITLE_FADE_TIME = 500;
 
-// La musica del menu sale da zero al 40% in due secondi
-static const int MUSIC_VOLUME = 40;
+// La musica del menu sale in due secondi a meta' del volume degli altri suoni
+static const int MUSIC_VOLUME = 50;
 static const int MUSIC_FADE_TIME = 2000;
 
 // Posti fra cui passeggia Claw, e la sua velocita' in punti al millesimo di secondo
@@ -231,7 +231,10 @@ void MenuEffects::SetPhase(Phase phase)
             break;
         case Phase_Title:
         {
-            PlayMenuSound("/STATES/ATTRACT/SOUNDS/TITLE.WAV");
+            // Un po' piu' forte degli altri
+            SoundInfo titleSound("/STATES/ATTRACT/SOUNDS/TITLE.WAV");
+            titleSound.soundVolume = 125;
+            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(titleSound)));
             // Il titolo resta finche' dura il suo suono
             int frequency = 44100, channels = 2;
             Uint16 format = AUDIO_S16SYS;
@@ -317,7 +320,7 @@ void MenuEffects::Update(uint32 msDiff)
             if (m_pTitleSound)
             {
                 const int percent = 100 - (std::min)(100, (int)(m_PhaseTime * 100 / TITLE_FADE_TIME));
-                const int volume = g_pApp->GetAudio()->GetSoundVolume() * percent / 100;
+                const int volume = g_pApp->GetAudio()->GetSoundVolume() * 125 / 100 * percent / 100;
                 Mix_VolumeChunk(m_pTitleSound.get(), (int)(Audio::PercentToGain(volume) * MIX_MAX_VOLUME));
             }
             if (m_PhaseTime >= TITLE_FADE_TIME) SetPhase(Phase_TitleCloses);

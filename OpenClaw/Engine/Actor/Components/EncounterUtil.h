@@ -23,6 +23,9 @@ namespace EncounterUtil
     // Toglie vita a Claw se tocca l'area. Vero se lo ha toccato
     // Riquadro dell'immagine attuale di un oggetto, relativo alla sua posizione
     bool GetImageArea(Actor* pActor, int& left, int& top, int& right, int& bottom);
+
+    // Vero se la sua immagine si vede, anche in parte
+    bool IsOnScreen(Actor* pActor);
     bool HitClaw(const SDL_Rect& area, int damage, int sourceActorId, DamageType damageType = DamageType_EnemyAura);
 
     // Suono che si sente meno da lontano

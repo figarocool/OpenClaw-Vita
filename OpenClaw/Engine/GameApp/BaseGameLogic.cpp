@@ -294,8 +294,8 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
     PROFILE_CPU("GAME LOADING");
     PROFILE_MEMORY("GAME LOADING");
 
-    // Stop all audio
-    g_pApp->GetAudio()->StopAllSounds();
+    // La musica del menu si spegne in un secondo
+    g_pApp->GetAudio()->StopAllSounds(1000);
 
     // Via immagini e suoni del livello di prima: sulla Vita dopo tre o quattro livelli finirebbe la memoria video
     g_pApp->GetResourceCache()->FlushLevel();

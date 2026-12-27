@@ -412,46 +412,12 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
     }
     else if (logic.find("SoundTrigger") != std::string::npos)
     {
-        std::string sound = wwdObject->sound;
-        if (true)//sound == "LEVEL_TRIGGER_PUDDLE2")
-        {
-            SDL_Rect predefinedPosition;
-            predefinedPosition.x = wwdObject->minX;
-            predefinedPosition.y = wwdObject->minY;
-            predefinedPosition.w = wwdObject->maxX;
-            predefinedPosition.h = wwdObject->maxY;
+        // Zero vuol dire senza limite. Se il suono non esiste nel gioco la zona resta muta, come nell'originale
+        const std::string sound = wwdObject->sound;
+        const int enterCount = wwdObject->smarts == 0 ? 99999 : wwdObject->smarts;
 
-            int enterCount = wwdObject->smarts;
-            // TODO: ...
-            if (enterCount == 0)
-            {
-                enterCount = 1;
-            }
-
-            if ((levelNumber == 3) && (sound == "LEVEL_TRIGGER_BIRDCALL2"))
-            {
-                sound = "LEVEL_AMBIENT_BIRDCALL2";
-            }
-            if ((levelNumber == 3) && (sound == "LEVEL_TRIGGER_1013"))
-            {
-                sound = "/LEVEL10/SOUNDS/TRIGGER/1013.WAV";
-            }
-            if ((levelNumber == 12))
-            {
-                if (sound == "LEVEL_TRIGGER_1044")
-                {
-                    sound = "/LEVEL11/SOUNDS/TRIGGER/1044.WAV";
-                } 
-                else if (sound == "LEVEL_TRIGGER_1005")
-                {
-                    sound = "/LEVEL11/SOUNDS/TRIGGER/1005.WAV";
-                }
-            }
-
-            SAFE_DELETE(pActorElem);
-            return ActorTemplates::CreateXmlData_SoundTriggerActor(sound, logic, Point(wwdObject->x, wwdObject->y), predefinedPosition, enterCount);
-        }
-        //pActorElem->LinkEndChild(SoundTriggerToXml(wwdObject));
+        SAFE_DELETE(pActorElem);
+        return ActorTemplates::CreateXmlData_SoundTriggerActor(sound, logic, Point(wwdObject->x, wwdObject->y), enterCount);
     }
     else if (logic.find("StackedCrates") != std::string::npos)
     {
@@ -472,9 +438,10 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
         if (wwdObject->userRect2.top > 0) { loot.push_back(PickupType(wwdObject->userRect2.top)); }
 
         SAFE_DELETE(pActorElem);
+        // Un colpo qualsiasi la rompe, anche il piu' debole
         // Senza profondita' indicata l'originale ne usa una fissa
         const int crateZ = wwdObject->z != 0 ? wwdObject->z : (logic == "FrontCrate" ? 5000 : 1100);
-        return ActorTemplates::CreateXmlData_CrateActor(tmpImageSet, Point(wwdObject->x, wwdObject->y), loot, 5, crateZ);
+        return ActorTemplates::CreateXmlData_CrateActor(tmpImageSet, Point(wwdObject->x, wwdObject->y), loot, 1, crateZ);
     }
     else if (logic.find("Statue") != std::string::npos)
     {

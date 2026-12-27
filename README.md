@@ -194,6 +194,6 @@ The program needs `CLAW.REZ`, `ASSETS.ZIP`, `MENU.xml`, `clacon.ttf`, `console02
 
 ## Credits
 
-Petr Jasicek and the OpenClaw contributors, theheroGAC (first Vita port), Adrian Ratiu, Mateusz Skowron, Synaps33. The small font of the credits page comes from the System font of [Wine](https://www.winehq.org) (LGPL). Captain Claw is by Monolith Productions; this project is not affiliated with them.
+[OpenClaw](https://github.com/pjasicek/OpenClaw), the project this one comes from: Petr Jasicek, Pavel Löbl, RicoRodriges, Denis Papec, BakasuraRCE, valpackett, krzema12. First Vita port: theheroGAC. Further improvements: Adrian Ratiu, Mateusz Skowron, Synaps33. The small font of the credits page comes from the System font of [Wine](https://www.winehq.org) (LGPL). Captain Claw is by Monolith Productions; this project is not affiliated with them.
 
 Licensed under the GPL-3.0, see [LICENSE.txt](LICENSE.txt).

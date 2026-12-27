@@ -148,6 +148,6 @@ Le istruzioni sono nel [README in inglese](README.md#building).
 
 ## Crediti
 
-Petr Jasicek e chi ha contribuito a OpenClaw, theheroGAC (primo port per Vita), Adrian Ratiu, Mateusz Skowron, Synaps33. Il carattere piccolo dei crediti viene dal font System di [Wine](https://www.winehq.org) (LGPL). Captain Claw è di Monolith Productions; questo progetto non è collegato a loro.
+[OpenClaw](https://github.com/pjasicek/OpenClaw), il progetto da cui nasce questo: Petr Jasicek, Pavel Löbl, RicoRodriges, Denis Papec, BakasuraRCE, valpackett, krzema12. Primo port per Vita: theheroGAC. Altri miglioramenti: Adrian Ratiu, Mateusz Skowron, Synaps33. Il carattere piccolo dei crediti viene dal font System di [Wine](https://www.winehq.org) (LGPL). Captain Claw è di Monolith Productions; questo progetto non è collegato a loro.
 
 Licenza GPL-3.0, vedi [LICENSE.txt](LICENSE.txt).

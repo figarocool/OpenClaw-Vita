@@ -232,17 +232,27 @@ void Credits::AddPhotos()
 void Credits::AddThanks()
 {
     static const int SPACE = 24;
-    static const char* const OTHERS[] = { "Adrian Ratiu", "RicoRodriges", "Mateusz Skowron", "Denis Papec", "synaps33", "BakasuraRCE" };
+    // Chi ha lavorato al progetto madre, e chi alle copie da cui abbiamo preso altre parti
+    static const char* const OPENCLAW[] = { "RicoRodriges", "Denis Papec", "BakasuraRCE", "valpackett", "krzema12" };
+    static const char* const FORKS[] = { "Adrian Ratiu", "Mateusz Skowron", "synaps33" };
 
     m_Height += SPACE * 2;
     AddTitle(Tr("THANKS TO"), true);
     AddTitle(Tr("THE PROGRAMMERS"), true);
     m_Height += SPACE;
     AddCentered(Tr("OpenClaw, Captain Claw written again from scratch"));
+    AddCentered("github.com/pjasicek/OpenClaw");
     m_Height += SPACE;
     AddPhotos();
     m_Height += SPACE;
-    for (const char* pName : OTHERS)
+    for (const char* pName : OPENCLAW)
+    {
+        AddCentered(pName);
+    }
+    m_Height += SPACE * 2;
+    AddCentered(Tr("Further improvements"));
+    m_Height += SPACE / 2;
+    for (const char* pName : FORKS)
     {
         AddCentered(pName);
     }

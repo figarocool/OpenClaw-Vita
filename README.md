@@ -16,7 +16,7 @@ Captain Claw (Monolith, 1997) for PS Vita, Windows, Linux and macOS. This is a f
 
 **The game data is not included.** You need `CLAW.REZ` (plus `CLAW4.SF2` for the music and `CLAW.FEC` for the movies) from your own copy of Captain Claw.
 
-> **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). Since 26 December 2026 the code in this repository **runs on a real PS Vita** in all 14 levels: an automatic player has crossed each of them from one end to the other at 60 frames per second. Nobody has yet played them all by hand on the console. **Release 0.3.1 and earlier do not start on a real console**: they stop at "Loading assets".
+> **Status: beta.** All 14 levels are in, but the port is not yet a 1:1 match of the original: see [What is still different](#what-is-still-different). Since version 0.3.2 the game **runs on a real PS Vita** in all 14 levels: an automatic player has crossed each of them from one end to the other at 60 frames per second. Nobody has yet played them all by hand on the console. **Release 0.3.1 and earlier do not start on a real console**: they stop at "Loading assets".
 
 ## Downloads
 
@@ -24,9 +24,9 @@ All files are in the [releases](../../releases).
 
 | System | File | Tested on |
 |---|---|---|
-| PS Vita | `openclaw.vpk` and `data.zip` | Vita3K emulator |
-| Windows 7, 10, 11 (64-bit) | `OpenClaw-0.3.1-windows-x64.zip` | Wine; version 0.3 also on Windows 7 and 10 in virtual machines; not on 11 |
-| Linux (64-bit PC) | `OpenClaw-0.3.1-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 and 24.04, Arch |
+| PS Vita | `openclaw.vpk` and `data.zip` | a real PS Vita (automatic player in all 14 levels) and the Vita3K emulator |
+| Windows 7, 10, 11 (64-bit) | `OpenClaw-0.3.2-windows-x64.zip` | Wine; version 0.3 also on Windows 7 and 10 in virtual machines; not on 11 |
+| Linux (64-bit PC) | `OpenClaw-0.3.2-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 and 24.04, Arch |
 | macOS (Apple Silicon) | `OpenClaw-macos-arm64.dmg` | built by GitHub, not tried on a real Mac by us |
 
 The Windows and Linux packages carry the libraries they need. There is no version for Android or ARM Linux.
@@ -55,7 +55,7 @@ Press **F11** or **Alt+Enter**, or double-click on the window, on Windows, Linux
 | `MOVIES/claw.fec` | `CLAW.FEC` | movies (optional) |
 | `MUSIC/CLAW4.SF2` | `CLAW4.SF2` | music instruments: without this file there is no music |
 
-If you are updating from an older version, always install the VPK **and** the new `ASSETS.ZIP` from `data.zip`: with an old `ASSETS.ZIP` the game closes while loading. From version 0.1 replace `config.xml` too.
+If you are updating from an older version, always install the VPK **and** the new `ASSETS.ZIP` from `data.zip`: with an old `ASSETS.ZIP` the game closes while loading. From version 0.3.1 or older replace `config.xml` too; keep your `SAVES.XML`, which holds your progress.
 
 ### Controls
 

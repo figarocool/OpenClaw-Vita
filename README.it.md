@@ -16,7 +16,7 @@ Captain Claw (Monolith, 1997) per PS Vita, Windows, Linux e macOS. È un fork di
 
 **I dati del gioco non sono inclusi.** Servono `CLAW.REZ` (più `CLAW4.SF2` per la musica e `CLAW.FEC` per i filmati) presi dalla tua copia di Captain Claw.
 
-> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Dal 26 dicembre 2026 il codice di questo repository **gira su una PS Vita vera** in tutti i 14 livelli (partite brevi, non livelli interi), a circa 57-60 immagini al secondo nei livelli misurati. **La versione 0.3.1 e le precedenti non partono su una console vera**: si fermano su "Loading assets".
+> **Stato: beta.** Ci sono tutti i 14 livelli, ma il gioco non è ancora identico all'originale: vedi [Cosa è ancora diverso](#cosa-è-ancora-diverso). Dalla versione 0.3.2 il gioco **gira su una PS Vita vera** in tutti i 14 livelli: un giocatore automatico li ha attraversati da un capo all'altro a 60 immagini al secondo. Nessuno li ha ancora giocati tutti a mano sulla console. **La versione 0.3.1 e le precedenti non partono su una console vera**: si fermano su "Loading assets".
 
 ## Download
 
@@ -24,9 +24,9 @@ Tutti i file sono nelle [release](../../releases).
 
 | Sistema | File | Provato su |
 |---|---|---|
-| PS Vita | `openclaw.vpk` e `data.zip` | emulatore Vita3K |
-| Windows 7, 10, 11 (64 bit) | `OpenClaw-0.3.1-windows-x64.zip` | Wine; la 0.3 anche su Windows 7 e 10 in macchina virtuale; non su 11 |
-| Linux (PC a 64 bit) | `OpenClaw-0.3.1-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 e 24.04, Arch |
+| PS Vita | `openclaw.vpk` e `data.zip` | una PS Vita vera (giocatore automatico in tutti i 14 livelli) e l'emulatore Vita3K |
+| Windows 7, 10, 11 (64 bit) | `OpenClaw-0.3.2-windows-x64.zip` | Wine; la 0.3 anche su Windows 7 e 10 in macchina virtuale; non su 11 |
+| Linux (PC a 64 bit) | `OpenClaw-0.3.2-linux-x64.tar.gz` | Debian 12, Ubuntu 22.04 e 24.04, Arch |
 | macOS (Apple Silicon) | `OpenClaw-macos-arm64.dmg` | compilato da GitHub, non provato da noi su un Mac vero |
 
 I pacchetti per Windows e Linux contengono già le librerie che servono. Non c'è una versione per Android o per Linux su ARM.
@@ -41,7 +41,7 @@ Su macOS segui [MACOS.md](MACOS.md).
 
 ### Schermo intero
 
-Premi **F11** oppure **Alt+Invio** su Windows, Linux e macOS, o usa il menu Options. La scelta viene salvata. L'immagine si ingrandisce senza deformarsi, con bande nere ai lati. Su PS Vita il gioco è sempre a schermo intero.
+Premi **F11** oppure **Alt+Invio**, o fai doppio clic sulla finestra, su Windows, Linux e macOS, o usa il menu Options. La scelta viene salvata. L'immagine si ingrandisce senza deformarsi, con bande nere ai lati. Su PS Vita il gioco è sempre a schermo intero.
 
 ## Installazione su PS Vita
 
@@ -55,7 +55,7 @@ Premi **F11** oppure **Alt+Invio** su Windows, Linux e macOS, o usa il menu Opti
 | `MOVIES/claw.fec` | `CLAW.FEC` | filmati (facoltativo) |
 | `MUSIC/CLAW4.SF2` | `CLAW4.SF2` | strumenti della musica: senza questo file la musica non si sente |
 
-Se hai già una versione più vecchia, installa sempre il VPK **e** il nuovo `ASSETS.ZIP` di `data.zip`: con un `ASSETS.ZIP` vecchio il gioco si chiude durante il caricamento. Dalla 0.1 sostituisci anche `config.xml`.
+Se hai già una versione più vecchia, installa sempre il VPK **e** il nuovo `ASSETS.ZIP` di `data.zip`: con un `ASSETS.ZIP` vecchio il gioco si chiude durante il caricamento. Dalla 0.3.1 o precedenti sostituisci anche `config.xml`; tieni invece il tuo `SAVES.XML`, che contiene i tuoi progressi.
 
 ### Comandi
 

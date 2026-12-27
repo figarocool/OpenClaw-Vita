@@ -201,6 +201,14 @@ bool TestPlayer::Update(uint32_t msDiff)
         return false;
     }
 
+    // Se il gioco si blocca, dal registro si capisce dove
+    static size_t s_Logged = 0;
+    if (m_Next / 10 != s_Logged)
+    {
+        s_Logged = m_Next / 10;
+        LOG("Giocatore automatico: posto " + ToStr((int)m_Next));
+    }
+
     const Place& place = m_Route[m_Next];
     Point target = place.position;
     StrongActorPtr pEnemy;

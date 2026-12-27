@@ -594,10 +594,20 @@ namespace Util
     // Solo per le misure: a ogni giro guarda se sullo schermo c'e' ancora l'immagine di prima
     static int CountRepeatedFrames(void*) {
         void* pLast = NULL;
+        int lastShown = 0, still = 0;
         while (true)
         {
             sceDisplayWaitVblankStart();
             sceKernelDelayThread(5000);
+            // Gioco fermo da 40 secondi: ci si chiude con un errore, cosi' la console salva che cosa faceva ogni filo
+            still = s_ShownAt == lastShown ? still + 1 : 0;
+            lastShown = s_ShownAt;
+            if (still > 40 * 60)
+            {
+                LOG_ERROR("Il gioco non disegna piu' niente da 40 secondi");
+                sceKernelDelayThread(2000000);
+                abort();
+            }
             SceDisplayFrameBuf frame;
             memset(&frame, 0, sizeof(frame));
             frame.size = sizeof(frame);

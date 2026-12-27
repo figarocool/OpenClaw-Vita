@@ -1,4 +1,5 @@
 #ifdef VITA
+#include <map>
 #include <psp2/display.h>
 #include <psp2/kernel/threadmgr.h>
 #endif
@@ -607,6 +608,7 @@ namespace Util
         void* pLast = NULL;
         int lastShown = 0, still = 0;
         unsigned short lastTurn = 0;
+        static int s_Skipped = 0;
         SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);    // Lavora pochissimo, ma deve arrivare in orario
         while (true)
         {
@@ -630,13 +632,25 @@ namespace Util
                 const unsigned short turn = (unsigned short)sceDisplayGetVcount();
                 const int turns = (unsigned short)(turn - lastTurn);
                 lastTurn = turn;
-                if (frame.base == pLast && turns == 1)
+                // Si impara in che ordine girano: dopo un salto si sa quale dovrebbe esserci
+                static std::map<void*, void*> s_Next;
+                if (turns == 1 && frame.base != pLast)
+                {
+                    s_Next[pLast] = frame.base;
+                }
+                void* pExpected = pLast;
+                for (int i = 0; i < turns && i < 1000; i++)
+                {
+                    pExpected = s_Next[pExpected];
+                }
+                if (turns == 1 ? frame.base == pLast : turns < 1000 && pExpected != NULL && frame.base != pExpected)
                 {
                     SpeedLog::Get().AddRepeatedFrame();
                 }
-                else if (turns > 1)
+                if (turns > 1)
                 {
-                    LOG("Schermo non controllato per " + ToStr(turns - 1) + " giri");
+                    s_Skipped += turns - 1;
+                    LOG("Schermo: " + ToStr(turns) + " giri insieme, immagini in giro " + ToStr((int)s_Next.size()) + (frame.base == pExpected ? ", giusta" : ", NON giusta") + ", saltati in tutto " + ToStr(s_Skipped));
                 }
                 pLast = frame.base;
             }

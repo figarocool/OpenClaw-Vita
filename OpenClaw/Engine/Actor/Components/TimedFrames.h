@@ -1,6 +1,8 @@
 #ifndef __TIMED_FRAMES_H__
 #define __TIMED_FRAMES_H__
 
+#include <algorithm>
+
 #include "../Actor.h"
 #include "AnimationComponent.h"
 #include "RenderComponent.h"
@@ -29,7 +31,7 @@ struct TimedCycle
 class FrameRunner
 {
 public:
-    FrameRunner() : m_pAnimation(NULL), m_pRender(NULL), m_FrameTime(50), m_Idx(0), m_Direction(0), m_Time(0) { }
+    FrameRunner() : m_pAnimation(NULL), m_pRender(NULL), m_FrameTime(50), m_Idx(0), m_Direction(0), m_Time(0), m_Hold(0), m_bEnding(false) { }
 
     void Init(Actor* pOwner, int frameTime)
     {
@@ -51,30 +53,65 @@ public:
         m_pRender->SetImage(m_pAnimation->GetCurrentAnimation()->GetAnimFrames()[idx].imageName);
     }
 
-    void Forward() { m_Direction = 1; m_Time = 0; Show(0); }
-    void Backward() { m_Direction = -1; m_Time = 0; Show(GetLast()); }
+    void Forward() { Start(1, 0); }
+    // All'indietro il primo scatto arriva un fotogramma piu' tardi
+    void Backward() { Start(-1, 2); }
 
-    // Vero quando la corsa e' finita. bPassedMiddle dice se ha gia' toccato la meta'
+    // Vero quando la corsa e' finita. bPassedMiddle dice se ha gia' toccato la meta'.
+    // Come nell'originale il conto riparte da zero a ogni immagine, e anche l'ultima dura il suo tempo
     bool Update(int msDiff, bool& bPassedMiddle)
     {
-        const int end = m_Direction > 0 ? GetLast() : 0;
-        m_Time += msDiff;
-        while (m_Time >= m_FrameTime && m_Idx != end)
+        const int steps = (std::max)(1, (msDiff + 8) / 17);
+        bool bFinished = false;
+        for (int i = 0; i < steps && !bFinished; i++)
         {
-            m_Time -= m_FrameTime;
-            Show(m_Idx + m_Direction);
+            bFinished = Advance(msDiff / steps + (i < msDiff % steps ? 1 : 0));
         }
         bPassedMiddle = m_Direction > 0 ? m_Idx >= GetMiddle() : m_Idx <= GetMiddle();
-        return m_Idx == end;
+        return bFinished;
     }
 
 private:
+    void Start(int direction, int hold)
+    {
+        m_Direction = direction;
+        m_Hold = hold;
+        // Il primo scatto e' immediato
+        m_Time = m_FrameTime;
+        m_bEnding = false;
+        Show(direction > 0 ? 0 : GetLast());
+    }
+
+    bool Advance(int msDiff)
+    {
+        if (m_bEnding)
+        {
+            return true;
+        }
+        m_Time += msDiff;
+        if ((m_Hold > 0 && --m_Hold > 0) || m_Time < m_FrameTime)
+        {
+            return false;
+        }
+        m_Time = 0;
+        if (m_Idx == (m_Direction > 0 ? GetLast() : 0))
+        {
+            // Se ne accorge al fotogramma dopo
+            m_bEnding = true;
+            return false;
+        }
+        Show(m_Idx + m_Direction);
+        return false;
+    }
+
     AnimationComponent* m_pAnimation;
     ActorRenderComponent* m_pRender;
     int m_FrameTime;
     int m_Idx;
     int m_Direction;
     int m_Time;
+    int m_Hold;
+    bool m_bEnding;
 };
 
 #endif

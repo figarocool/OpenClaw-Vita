@@ -641,7 +641,8 @@ bool EnemyBrain::HurtsByTouch() const
 // Quando non sta colpendo, l'originale lascia attivo un quadratino al centro del nemico: se Claw ci finisce sopra si fa male
 void EnemyBrain::HurtByTouch()
 {
-    if (!HurtsByTouch() || m_bHidden || m_State == State_Carried ||
+    // L'orso che stringe non ferisce anche col corpo: spezzerebbe la sua stessa presa
+    if (!HurtsByTouch() || m_bHidden || m_State == State_Carried || m_State == State_Hug ||
         m_pOwner->GetRawComponent<HealthComponent>(true)->GetHealth() <= 0)
     {
         return;

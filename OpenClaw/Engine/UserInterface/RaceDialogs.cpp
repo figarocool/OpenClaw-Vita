@@ -543,7 +543,7 @@ private:
         {
             return;
         }
-        const std::vector<Race::Racer> results = race.GetResults();
+        const std::vector<Race::Racer> results = race.GetResults(true);
         const bool bTime = race.GetOptions().goal == Race::Goal_Time;
         size_t finished = 0;
         for (size_t i = 0; i < results.size() || i < ROWS; i++)

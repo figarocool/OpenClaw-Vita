@@ -791,6 +791,7 @@ inline TiXmlElement* WwdObjectToXml(WwdObject* wwdObject, std::string& imagesRoo
              logic == "SpecialPowerup" ||
              logic == "TreasurePowerup" ||
              logic == "GlitterlessPowerup" ||
+             logic == "CursePowerup" ||
              logic == "HealthPowerup" ||
              logic == "BossWarp" ||
              logic == "EndOfLevelPowerup" ||

@@ -138,8 +138,7 @@ public:
     const std::deque<News>& GetNews() const { return m_News; }
 
     // I giocatori in ordine di arrivo o di punti
-    std::vector<Racer> GetResults() const;
-    bool HasEveryoneFinished() const;
+    std::vector<Racer> GetResults(bool bWithGone = false) const;
 
     void OnUpdate(uint32 msDiff);
 
@@ -193,6 +192,7 @@ private:
     bool m_bStarted = false;
     uint32 m_JoinTime = 0;
     std::vector<Racer> m_Racers;    // in ordine di arrivo nella stanza: il primo comanda
+    std::vector<Racer> m_Gone;      // chi ha finito la gara e se n'e' andato
     std::vector<std::string> m_Chat;
 
     int m_Level = 0;

@@ -706,6 +706,9 @@ void Dialog::OnEvent(SDL_Event& evt, const Point& scale)
 
 void Dialog::Render(SDL_Renderer* pRenderer, const Point& scale)
 {
+    // Gli effetti del gioco possono aver lasciato i colori che si sommano
+    SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_NONE);
+
     if (!m_FullScreenImage.empty())
     {
         if (shared_ptr<Image> pImage = PcxResourceLoader::LoadAndReturnImage(m_FullScreenImage.c_str()))

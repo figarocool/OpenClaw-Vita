@@ -479,6 +479,7 @@ void Race::Leave()
     m_Irc.Send("PART " + m_Channel);
     m_Channel.clear();
     m_Racers.clear();
+    m_Gone.clear();
     m_Chat.clear();
     m_News.clear();
     m_TakenCurses.clear();
@@ -564,6 +565,10 @@ void Race::OnGone(const std::string& nick)
     }
     const std::string name = pRacer->name;
     const bool bWasHost = pRacer == &m_Racers[0];
+    if (pRacer->bFinished)
+    {
+        m_Gone.push_back(*pRacer);
+    }
     m_Racers.erase(m_Racers.begin() + (pRacer - &m_Racers[0]));
     AddChat(name + " left the game");
     if (IsRacing())
@@ -619,6 +624,7 @@ void Race::BeginLevel(int level, int round)
     }
 
     m_bStarted = true;
+    m_Gone.clear();
     m_Level = level;
     m_Round = round;
     m_RoundWinner.clear();
@@ -1043,13 +1049,21 @@ void Race::EndRace()
 {
     m_State = State_Results;
     m_FreezeTime = 0;
-    m_bMustAnnounce = IsHost();
+    if (IsHost())
+    {
+        // Non ci si puo' piu' entrare
+        SendToLobby("@D " + m_Channel);
+    }
     IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
 }
 
-std::vector<Race::Racer> Race::GetResults() const
+std::vector<Race::Racer> Race::GetResults(bool bWithGone) const
 {
     std::vector<Racer> racers = m_Racers;
+    if (bWithGone)
+    {
+        racers.insert(racers.end(), m_Gone.begin(), m_Gone.end());
+    }
     const bool bTime = m_Options.goal == Goal_Time;
     std::stable_sort(racers.begin(), racers.end(), [bTime](const Racer& a, const Racer& b)
     {
@@ -1060,11 +1074,6 @@ std::vector<Race::Racer> Race::GetResults() const
         return a.score > b.score;
     });
     return racers;
-}
-
-bool Race::HasEveryoneFinished() const
-{
-    return std::all_of(m_Racers.begin(), m_Racers.end(), [](const Racer& racer) { return racer.bFinished; });
 }
 
 void Race::UpdateRanks()
@@ -1400,7 +1409,7 @@ void Race::OnUpdate(uint32 msDiff)
         return now - session.lastHeard > SESSION_LIFETIME;
     }), m_Sessions.end());
 
-    if (m_bMustAnnounce && IsHost() && now - m_LastAnnounce > ANNOUNCE_PAUSE)
+    if (m_bMustAnnounce && IsHost() && m_State != State_Results && now - m_LastAnnounce > ANNOUNCE_PAUSE)
     {
         Announce();
     }

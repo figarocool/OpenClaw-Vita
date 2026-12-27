@@ -1379,7 +1379,14 @@ void BaseGameLogic::VChangeState(GameState newState)
         if (!VLoadGame(wwdLevelPath.c_str()))
         {
             LOG_ERROR("Could not load level");
-            exit(1);
+            if (!m_pCurrentLevel->IsCustom())
+            {
+                exit(1);
+            }
+            // Un livello personalizzato rotto non deve chiudere il gioco
+            Race::Get().Leave();
+            IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Enter_Menu()));
+            IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Show_Message("=Invalid custom level file!")));
         }
     }
     else if (newState == GameState_ScoreScreen)

@@ -8,7 +8,7 @@ class AnimationComponent;
 
 // Funzioni comuni a trappole e boss: dove si trova Claw, se un colpo lo tocca,
 // spostamento degli attori e scossa dello schermo.
-// Le aree sono scritte come nel gioco originale: sinistra, alto, destra, basso rispetto al centro,
+// Le aree sono scritte cosi': sinistra, alto, destra, basso rispetto al centro,
 // con il nemico rivolto a sinistra.
 namespace EncounterUtil
 {

@@ -482,11 +482,11 @@ typedef struct
 {
     uint16_t triggeredEventFlag;
     uint16_t unk0;
-    uint16_t unk1;
+    uint16_t command;       /* cosa fare alla fine del fotogramma */
     uint16_t unk2;
     uint16_t imageFileId;
     uint16_t duration;
-    uint16_t unk3;
+    uint16_t signal;        /* colpo, sparo e altri segni */
     uint16_t unk4;
     uint16_t unk5;
     uint8_t unk6;
@@ -497,7 +497,7 @@ typedef struct
 typedef struct
 {
     uint32_t signature;
-    uint32_t unk0;
+    uint32_t isMuted;       /* 1 = senza suoni */
     uint32_t unk1;
     uint32_t animationFramesCount;
     uint32_t imageSetPathLength;

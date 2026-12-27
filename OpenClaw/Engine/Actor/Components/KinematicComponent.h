@@ -47,7 +47,7 @@ private:
     void MoveByClock();
     bool m_bFollowsClock;
 
-    // Quelli a comando avanzano a punti interi ogni 16 millesimi, come nell'originale
+    // Quelli a comando avanzano a punti interi ogni 16 millesimi
     Point m_Place;
     Point m_Step;
     uint32 m_StepTime = 0;

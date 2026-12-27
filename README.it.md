@@ -91,7 +91,7 @@ In `config.xml` (su PS Vita `ux0:data/openclaw/config.xml`):
 - Punti che fanno saltare i nemici da un piano all'altro. Seguono i dati originali; provati ai livelli 5 e 14.
 
 **Nemici**
-- I 13 tipi di nemici comuni seguono le regole lette dal `CLAW.EXE` originale: quando vedono Claw, quando attaccano, parano, schivano, rotolano, saltano indietro o lasciano perdere.
+- I 13 tipi di nemici comuni si comportano come nel gioco originale: quando vedono Claw, quando attaccano, parano, schivano, rotolano, saltano indietro o lasciano perdere.
 - Anche topi, topi cannonieri, camaleonti e pesci seguono l'originale. I nemici uccisi volano via ad arco.
 - Zone dei colpi, danni e misure del corpo originali, e velocità originale di quasi tutti i loro proiettili.
 - L'abbraccio dell'orso: toglie vita, e premendo i tasti in fretta ci si libera.

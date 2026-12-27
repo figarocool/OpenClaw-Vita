@@ -81,13 +81,13 @@ bool Animation::Initialize(WapAni* wapAni, const char* animationName, const char
         animFrame.imageId = aniAnimFrames[frameIdx].imageFileId;
         animFrame.imageName = "frame" + Util::ConvertToThreeDigitsString(animFrame.imageId);
         animFrame.duration = aniAnimFrames[frameIdx].duration;
-        animFrame.command = aniAnimFrames[frameIdx].unk1;
-        animFrame.isStrike = aniAnimFrames[frameIdx].unk3 == 1;
-        animFrame.signal = aniAnimFrames[frameIdx].unk3;
+        animFrame.command = aniAnimFrames[frameIdx].command;
+        animFrame.isStrike = aniAnimFrames[frameIdx].signal == 1;
+        animFrame.signal = aniAnimFrames[frameIdx].signal;
          
-        // if pWapAni->unk0 == 1, then skip all sounds in this animation
+        // Con questo segno l'animazione e' muta
         if (aniAnimFrames[frameIdx].eventFilePath != NULL &&
-            wapAni->unk0 != 1)
+            wapAni->isMuted != 1)
         {
             std::string resourcePathStr(resourcePath);
             std::string soundPath(aniAnimFrames[frameIdx].eventFilePath);
@@ -191,7 +191,7 @@ bool Animation::Initialize(int numAnimFrames, int animFrameTime, const char* ani
 
 void Animation::Update(uint32 msDiff)
 {
-    // A ogni immagine il conto dei millisecondi riparte da zero, come nell'originale: cosi' 25 ms
+    // A ogni immagine il conto dei millisecondi riparte da zero: cosi' 25 ms
     // sono sempre due sessantesimi. Se il gioco va piu' piano si fanno piu' passi, per non rallentare.
     const uint32 steps = (std::max)(1u, (msDiff + 8) / 17);
     for (uint32 i = 0; i < steps; i++)
@@ -243,9 +243,8 @@ void Animation::Advance(uint32 msDiff)
 
     _currentTime += msDiff;
 
-    // A loop-to-second frame ignores its own duration and lasts one tick: the
-    // original draws FALL.ANI's 282 for a single 16.7 ms frame despite the
-    // 80 ms the file gives it, then jumps back to frame 1.
+    // Questo fotogramma dura un solo passo, qualunque tempo ci sia scritto nel file,
+    // poi l'animazione riparte dal secondo
     int32 currentFrameDuration =
         _currentAnimationFrame.command == ANI_FRAME_LOOP_TO_SECOND
             ? 0 : _currentAnimationFrame.duration;
@@ -310,11 +309,8 @@ void Animation::SetNextFrame()
 
     uint32 nextFrameIdx = (_currentAnimationFrame.idx + delta) % countAnimationFrames;
 
-    // A loop-to-second frame jumps to frame 1 rather than wrapping to 0, so
-    // frame 0 is a lead-in that plays once and never comes round again. This is
-    // what makes the original's fall cycle 278, then 280,281,282 for good --
-    // measured by setting this command on other frames of the running
-    // original's FALL.ANI and watching the cycle move with it.
+    // Si riparte dal secondo fotogramma: il primo serve solo da ingresso e si vede una volta.
+    // E' cosi' che Claw, quando cade, resta a sventolare senza rifare l'inizio
     if (!_reversed && countAnimationFrames > 1 &&
         _currentAnimationFrame.command == ANI_FRAME_LOOP_TO_SECOND)
     {
@@ -350,7 +346,7 @@ void Animation::PlayFrameSound(const std::string& sound)
 
     //LOG("Sound: " + sound + ", Owner: " + m_pOwner->m_pOwner->GetName());
 
-    // Senza posizione: nell'originale si sente sempre al centro, finche' chi lo fa e' sveglio
+    // Senza posizione: si sente sempre al centro, finche' chi lo fa e' sveglio
     SoundInfo soundInfo(sound);
     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
         new EventData_Request_Play_Sound(soundInfo)));

@@ -80,13 +80,13 @@ bool AreaDamageComponent::VOnApply(Actor* pActorWhoPickedThis)
         SDL_Rect areaDamageAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(m_pOwner->GetGUID(), false);
         SDL_Rect actorAABB = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pActorWhoPickedThis->GetGUID(), true);
 
-        // Nell'originale i barili sentono solo proiettili ed esplosioni: la spada non li fa scoppiare
+        // I barili sentono solo proiettili ed esplosioni: la spada non li fa scoppiare
         if (m_DamageType == DamageType_MeleeAttack && MakeStrongPtr(pActorWhoPickedThis->GetComponent<PowderKegComponent>()))
         {
             return false;
         }
 
-        // I corpi fisici dei nemici sono piu' larghi di quelli dell'originale: gli scoppi guardano la misura vera
+        // I corpi fisici dei nemici sono un po' larghi: gli scoppi guardano la misura vera
         EnemyAIComponent* pEnemy = pActorWhoPickedThis->GetRawComponent<EnemyAIComponent>();
         if (m_DamageType == DamageType_Explosion && pEnemy && pEnemy->GetBrain())
         {

@@ -44,7 +44,7 @@
         <BossDialogAnimation>home</BossDialogAnimation>
     </MarrowAIStateComponent>
     <PhysicsComponent>
-        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <!-- Dalla testa ai piedi -->
         <CollisionSize width="50" height="112" />
         <BodyOffsetY>-4</BodyOffsetY>
     </PhysicsComponent>

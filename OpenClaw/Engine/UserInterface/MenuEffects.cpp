@@ -491,7 +491,7 @@ void MenuEffects::LoadParchment()
         return;
     }
 
-    // Servono i numeri dei colori, non i colori: la luce sui rotoli si legge da una tabella dell'originale
+    // Servono i numeri dei colori, non i colori: la luce sui rotoli si legge da una tabella
     shared_ptr<ResourceHandle> pPaper = LoadResource("/STATES/ROLLER/SCREENS/PAPER.PCX");
     const uint8* pData = (const uint8*)pPaper->GetDataBuffer();
     const uint32 dataEnd = pPaper->GetSize() - 768;
@@ -701,6 +701,7 @@ void MenuEffects::RenderSmallText(const Point& scale)
     SDL_SetRenderDrawColor(m_pRenderer, 0, 0, 0, 255);
 }
 
+// Disegna quello che si muove. In pausa restano solo le monete accanto alla voce scelta
 void MenuEffects::Render(const Point& scale, const SDL_Rect& items, const SDL_Rect& chosen, bool bNarrow)
 {
     if (IsRolling())

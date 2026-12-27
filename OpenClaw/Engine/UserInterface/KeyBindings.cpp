@@ -244,6 +244,7 @@ std::string KeyBindings::GetActionCaption(KeyBindingAction action)
     return IsPolish() ? s_ActionInfo[action].captionPl : Tr(s_ActionInfo[action].captionEn);
 }
 
+// Il nome del tasto da mostrare nel menu, nella lingua scelta
 std::string KeyBindings::GetKeyCaption(SDL_Scancode key)
 {
     static const std::map<SDL_Scancode, std::pair<const char*, const char*>> s_KeyCaptions =

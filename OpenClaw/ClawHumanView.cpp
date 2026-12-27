@@ -49,7 +49,7 @@ void ClawHumanView::VOnUpdate(uint32 msDiff)
     HumanView::VOnUpdate(msDiff);
 }
 
-// Prima che i personaggi si muovano, cosi' un tasto vale nello stesso fotogramma come nell'originale
+// Prima che i personaggi si muovano, cosi' un tasto vale nello stesso fotogramma
 void ClawHumanView::VReadControls(uint32 msDiff)
 {
     // Actor controller has higher priority

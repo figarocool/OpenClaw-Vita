@@ -63,6 +63,7 @@ void CheatCodes::OnKey(SDL_Keycode key)
     }
 }
 
+// Con MPKFA vita, munizioni e vite restano sempre al massimo
 void CheatCodes::Update()
 {
     if (!g_pApp->GetGameCheats()->clawGodMode)
@@ -180,7 +181,7 @@ void CheatCodes::Execute(const std::string& code)
     else if (code == "MPSTOPWATCH") { Toggle(cheats.showTime, "Elapsed Time Display", false); }
     else if (code == "MPNOINFO")
     {
-        // Nell'originale si sente solo il suono
+        // Qui si sente solo il suono, senza scritta
         cheats.noInfo = !cheats.noInfo;
         Util::PlaySimpleSound("/GAME/SOUNDS/MINORCHEAT.WAV");
     }

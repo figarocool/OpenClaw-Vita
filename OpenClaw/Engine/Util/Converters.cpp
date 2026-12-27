@@ -9,9 +9,9 @@
 
 void FixupWwdObject(WwdObject* pObj, int levelNumber);
 
-// Quanto lontano dal centro della telecamera l'oggetto resta sveglio, come nell'originale
-// Chi sta davanti e chi dietro, come nell'originale (valori letti nella sua memoria). I personaggi hanno sempre la
-// loro profondita'; gli altri oggetti usano quella scritta nel livello, e se e' zero una fissa per ogni tipo
+// Quanto lontano dal centro della telecamera l'oggetto resta sveglio
+// Chi sta davanti e chi dietro. I personaggi hanno sempre la loro profondita'; gli altri oggetti usano
+// quella scritta nel livello, e se e' zero una fissa per ogni tipo
 static void SetDepth(TiXmlElement* pActorElem, const std::string& logic, int levelDepth)
 {
     static const std::map<std::string, int> s_Always = {
@@ -102,7 +102,7 @@ static void SetZone(TiXmlElement* pActorElem, const std::string& logic)
     pActorElem->SetAttribute("ZoneHeight", bFar ? 960 : bMiddle ? 600 : 311);
 }
 
-// Dove poggia Claw su ogni piattaforma, livello per livello. Misure prese dall'originale
+// Dove poggia Claw su ogni piattaforma, livello per livello
 static void SetPlatform(TiXmlElement* pActorElem, const std::string& logic, const std::string& imageSet, int level)
 {
     struct Shape { int left; int top; int right; };
@@ -550,7 +550,7 @@ TiXmlElement* WwdToXml(WapWwd* wapWwd, int levelNumber)
     HUDElementDef def;
     def.imageSet = "/GAME/IMAGES/BOSSBAR/*";
     def.isPositionProtortional = true;
-    // Come nell'originale: 33 punti sopra il fondo dello schermo
+    // 33 punti sopra il fondo dello schermo
     def.positionProportion = Point(0.5, 1.0);
     def.offsetY = -33;
     def.isAnchoredRight = false;

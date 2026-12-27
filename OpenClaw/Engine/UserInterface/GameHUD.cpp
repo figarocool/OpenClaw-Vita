@@ -91,7 +91,7 @@ void ScreenElementHUD::VOnLostDevice()
 
 }
 
-// Posizioni e distanze dei numeri misurate sul gioco originale a 640x480
+// Posizioni e distanze dei numeri, in punti dello schermo da 640x480
 void ScreenElementHUD::VOnRender(uint32 msDiff)
 {
     if (g_pApp->GetGameCheats()->monolith)
@@ -290,7 +290,7 @@ void ScreenElementHUD::UpdateFPS(uint32 newFPS)
     m_Fps = newFPS;
 }
 
-// La riga delle informazioni (MPFPS, MPOBJECTS, MPPOS, MPSTOPWATCH), scritta come nell'originale
+// La riga delle informazioni (MPFPS, MPOBJECTS, MPPOS, MPSTOPWATCH)
 void ScreenElementHUD::UpdateInfoLine()
 {
     const GlobalOptions* pOptions = g_pApp->GetGlobalOptions();

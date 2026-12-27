@@ -43,7 +43,7 @@ namespace EncounterUtil
 
     SDL_Rect GetClawRect()
     {
-        // Misure prese dall'originale: 22 punti dietro e 15 davanti, al contrario quando e' abbassato
+        // Claw occupa 22 punti dietro e 15 davanti, al contrario quando e' abbassato
         const Point position = GetClawPosition();
         bool bWideLeft = true;
         bool bDucking = false;
@@ -84,7 +84,7 @@ namespace EncounterUtil
         }
 
         SDL_Rect clawRect = GetClawRect();
-        // Come nell'originale basta che i bordi si tocchino
+        // Basta che i bordi si tocchino
         const SDL_Rect touching = { area.x, area.y, area.w + 1, area.h + 1 };
         return SDL_HasIntersection(&clawRect, &touching) == SDL_TRUE;
     }

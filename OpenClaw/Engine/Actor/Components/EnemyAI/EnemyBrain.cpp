@@ -20,7 +20,7 @@
 #include <sstream>
 
 //=====================================================================================================================
-// Abitudini di ogni nemico, lette dal gioco originale
+// Abitudini di ogni nemico
 //=====================================================================================================================
 
 typedef std::vector<std::string> Sounds;
@@ -186,7 +186,7 @@ static const double PIXELS_PER_METER = 75.0;
 static const double JUMP_GRAVITY = 2000.0;
 static const int ATTACK_CHANCE = 99;
 static const int KNOCKBACK_SPEED = 200;
-// L'originale tira i dadi solo ogni 33 millesimi: negli altri fotogrammi nessuno para, salta o cambia idea
+// I dadi si tirano solo ogni 33 millesimi: negli altri fotogrammi nessuno para, salta o cambia idea
 static const int DICE_INTERVAL = 33;
 static const int NO_DICE = 0x1fffffff;
 
@@ -316,7 +316,7 @@ bool EnemyBrain::IsOnNarrowFloor() const
     return bLeftEnds && bRightEnds;
 }
 
-// Dove il pavimento finisce o c'e' un muro, l'originale torna al punto di prima e lo tiene come nuovo limite
+// Dove il pavimento finisce o c'e' un muro, torna al punto di prima e lo tiene come nuovo limite
 void EnemyBrain::TightenBorders()
 {
     const double x = X();
@@ -417,7 +417,7 @@ bool EnemyBrain::CanBeGrabbed() const
 {
     switch (m_State)
     {
-        // Come nell'originale si puo' afferrare anche chi colpisce, spara o sta per saltare: se e' gia' in aria
+        // Si puo' afferrare anche chi colpisce, spara o sta per saltare: se e' gia' in aria
         // lo esclude l'altezza dei piedi
         case State_StartHug: case State_Hug:
         case State_CrabFall: case State_PhaseOut: case State_PhaseIn:
@@ -469,7 +469,7 @@ int EnemyBrain::GetFeet() const
     }
 }
 
-// L'originale appoggia subito a terra i nemici, partendo da 32 punti piu' in alto
+// I nemici si appoggiano subito a terra, partendo da 32 punti piu' in alto
 void EnemyBrain::PutOnGround()
 {
     const int feet = GetFeet();
@@ -638,7 +638,7 @@ bool EnemyBrain::HurtsByTouch() const
     return m_pKind != NULL && m_pKind->kind != EnemyKind_Fish;
 }
 
-// Quando non sta colpendo, l'originale lascia attivo un quadratino al centro del nemico: se Claw ci finisce sopra si fa male
+// Anche quando non sta colpendo resta attivo un quadratino al centro del nemico: se Claw ci finisce sopra si fa male
 void EnemyBrain::HurtByTouch()
 {
     // L'orso che stringe non ferisce anche col corpo: spezzerebbe la sua stessa presa
@@ -696,7 +696,7 @@ void EnemyBrain::UpdateZone()
         return;
     }
 
-    // Chi lo ha ucciso continua a colpirlo finche' lo vede cadere, come nell'originale
+    // Chi lo ha ucciso continua a colpirlo finche' lo vede cadere
     if (!m_pClaw->IsDying() || m_pClaw->IsFallDying())
     {
         // Le zone non escono dal giro di guardia, se non per la larghezza della zona 3
@@ -770,7 +770,7 @@ bool EnemyBrain::SeesClaw()
             return false;
         }
     }
-    // L'originale guarda una casella ogni 32 punti, piu' quella dove sta Claw
+    // Guarda una casella ogni 32 punti, piu' quella dove sta Claw
     shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
     const int y = (int)Y();
     const int target = (int)floor(m_ClawPosition.x + 0.5);
@@ -1328,7 +1328,7 @@ void EnemyBrain::TickHug()
             m_pClaw->MoveHugged(Point(X() + (m_bFacingRight ? 10 : -10), m_ClawPosition.y), !m_bFacingRight);
             SetState(State_Hug);
             Play("strike3");
-            // Questo l'originale lo suona a volume pieno, e lo ferma quando l'orso lascia Claw
+            // Questo suona a volume pieno, e si ferma quando l'orso lascia Claw
             Util::PlaySimpleSound(m_LevelPath + BEAR_HUG_SOUND, 100 * 100 / (std::max)(1, g_pApp->GetAudio()->GetSoundVolume()));
             m_HugKeys = 0;
             m_NextHugDamage = m_Now;
@@ -1553,7 +1553,7 @@ void EnemyBrain::ShootFrame()
     }
     else if (m_bHighShot && m_pKind->kind == EnemyKind_RobberThief)
     {
-        // Nell'originale i due suoni sono scambiati: ARROWHIGH e' il tiro basso
+        // Nei dati del gioco i due suoni sono scambiati: ARROWHIGH e' il tiro basso
         Sound(Split("ARROWLOW"));
     }
     else if (m_pKind->kind != EnemyKind_Siren && m_pKind->kind != EnemyKind_Wolvington)
@@ -2023,6 +2023,7 @@ void EnemyBrain::DecideLaRaux()
     }
 }
 
+// Katherine a mezza distanza colpisce o si gira; da vicino colpisce basso oppure si allontana
 void EnemyBrain::DecideKatherine()
 {
     if (m_Zone >= 1 && m_Zone <= 3)
@@ -2285,6 +2286,8 @@ void EnemyBrain::DecideRedTailPirate()
     m_NextAttack = m_Now + 250;
 }
 
+// Gamba di legno: da lontano cammina o rotola verso Claw, a mezza distanza spara due volte,
+// da vicino scappa rotolando. Se viene colpito si arrabbia e spara subito
 void EnemyBrain::DecidePegLeg()
 {
     if (m_bAngry && SeesClaw())
@@ -2384,6 +2387,8 @@ void EnemyBrain::DecideSiren()
     }
 }
 
+// La tigre corre verso Claw, e quando e' il momento sceglie tra affondo, colpi di fila e capriola.
+// Se viene colpita risponde subito
 void EnemyBrain::DecideTiger()
 {
     if (m_bAngry && SeesClaw())
@@ -2418,6 +2423,7 @@ void EnemyBrain::DecideTiger()
     {
         return;
     }
+    // Tra un attacco e l'altro passano da 1,25 a 2 secondi
     m_NextAttack = m_Now + 1250 + Random(751);
     const int attack = Random(101);
     if (attack < 40) { Lunge(); }
@@ -2923,7 +2929,7 @@ void EnemyBrain::CrabMove(State state, double targetX, int speed)
 
 void EnemyBrain::TickCrab()
 {
-    // Come nell'originale la corsa finisce anche se un muro lo tiene fermo dove era
+    // La corsa finisce anche se un muro lo tiene fermo dove era
     const bool bStuck = m_Now - m_StateStart > 60 && fabs(X() - m_CrabLastX) < 0.5;
     m_CrabLastX = X();
     const bool bArrived = (m_Speed <= 0 && X() <= m_TargetX) || (m_Speed >= 0 && X() >= m_TargetX) || IsBlocked(m_Speed) ||

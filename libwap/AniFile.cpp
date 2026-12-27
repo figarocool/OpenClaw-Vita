@@ -28,7 +28,7 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
     InputStream aniFileStream(data, size);
     // Read first 32 bytes
     aniFileStream.read(wapAni->signature,
-        wapAni->unk0,
+        wapAni->isMuted,
         wapAni->unk1,
         wapAni->animationFramesCount,
         wapAni->imageSetPathLength,
@@ -61,11 +61,11 @@ WapAni* WAP_AniLoadFromDataImpl(char* data, size_t size)
 
         aniFileStream.read(animFrame.triggeredEventFlag,
             animFrame.unk0,
-            animFrame.unk1,
+            animFrame.command,
             animFrame.unk2,
             animFrame.imageFileId,
             animFrame.duration,
-            animFrame.unk3,
+            animFrame.signal,
             animFrame.unk4,
             animFrame.unk5,
             animFrame.unk6,

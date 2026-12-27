@@ -59,7 +59,7 @@ void CrumblingPegAIComponent::VPostInit()
         MakeStrongPtr(m_pOwner->GetComponent<AnimationComponent>(AnimationComponent::g_Name));
     assert(pAnimationComponent && pAnimationComponent->GetCurrentAnimation());
     pAnimationComponent->AddObserver(this);
-    // Diventa vuoto all'immagine di mezzo, come nell'originale
+    // Diventa vuoto all'immagine di mezzo
     m_Properties.crumbleFrameIdx = ((int)pAnimationComponent->GetCurrentAnimation()->GetAnimFramesSize() + 1) / 2 - 1;
     pAnimationComponent->SetDelay(IsInRow() ? 0 : m_Properties.crumbleDelay);
 }
@@ -109,7 +109,7 @@ bool CrumblingPegAIComponent::IsClawStandingInside() const
         return false;
     }
 
-    // Tutto dentro l'asse. Misure prese dall'originale, diverse nei due livelli che hanno le assi
+    // Tutto dentro l'asse. Le misure cambiano nei due livelli che hanno le assi
     const bool bLevel11 = g_pApp->GetGameLogic()->GetCurrentLevelData()->GetLevelNumber() == 11;
     const int left = bLevel11 ? -33 : -40;
     const int top = bLevel11 ? -87 : -88;
@@ -191,7 +191,7 @@ void CrumblingPegAIComponent::Crumble()
     pAnimationComponent->ResumeAnimation();
     if (!IsInRow())
     {
-        // Nell'originale la seconda immagine arriva tre fotogrammi dopo che Claw si e' posato
+        // La seconda immagine arriva tre fotogrammi dopo che Claw si e' posato
         pAnimationComponent->GetCurrentAnimation()->SetElapsed(30);
     }
 

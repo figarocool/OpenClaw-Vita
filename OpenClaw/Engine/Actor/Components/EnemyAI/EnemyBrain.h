@@ -12,7 +12,7 @@ class EnemyAIComponent;
 class ClawControllableComponent;
 struct AnimationFrame;
 
-// I nemici umani del gioco originale. Ognuno ha le sue abitudini
+// I nemici umani. Ognuno ha le sue abitudini
 enum EnemyKind
 {
     EnemyKind_Officer,
@@ -41,7 +41,7 @@ enum EnemyKind
 
 struct EnemyKindData;
 
-// Decide cosa fa un nemico, un sessantesimo di secondo alla volta, come nel gioco originale.
+// Decide cosa fa un nemico, un sessantesimo di secondo alla volta.
 //
 // Attorno al nemico ci sono cinque riquadri, uno dentro l'altro. Il numero del riquadro piu'
 // piccolo in cui si trova Claw e' la "zona": 4 e' a contatto, 0 e' lontano, 5 e' fuori da tutto
@@ -81,7 +81,7 @@ public:
     // Falso mentre colpisce, salta o abbraccia: Claw non riesce a sollevarlo
     bool CanBeGrabbed() const;
     bool IsFish() const;
-    // Corpo dell'originale attorno al centro: lati e piedi. Restituisce vero per le persone, falso per le bestie
+    // Misure del corpo attorno al centro: lati e piedi. Restituisce vero per le persone, falso per le bestie
     bool GetBody(int& left, int& right, int& feet) const;
     // Vero una volta sola, quando atterra da un salto su un altro piano: vanno rifatti i limiti del cammino
     bool TakeNeedsBorders();

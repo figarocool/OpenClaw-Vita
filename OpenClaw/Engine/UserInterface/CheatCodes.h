@@ -3,7 +3,7 @@
 
 #include "../SharedDefines.h"
 
-// I codici del gioco originale, da scrivere durante la partita (per esempio MPKFA)
+// I codici da scrivere durante la partita (per esempio MPKFA)
 class CheatCodes
 {
 public:

@@ -136,7 +136,7 @@ protected:
     uint32 m_Lifetime;
     uint32 m_LevelTime;
     ProcessMgr* m_pProcessMgr;
-    void UpdateActors(uint32 msDiff);
+    uint32 UpdateActors(uint32 msDiff);
     void AddToUpdateList(const StrongActorPtr& pActor);
     void RemoveFromUpdateList(uint32 actorId);
 

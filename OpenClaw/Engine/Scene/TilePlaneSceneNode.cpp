@@ -11,7 +11,7 @@ SDL2TilePlaneSceneNode::SDL2TilePlaneSceneNode(const uint32 actorId,
     RenderPass renderPass,
     Point position)
     // Le caselle si disegnano sempre prima degli oggetti dello stesso gruppo, qualunque profondita' abbiano:
-    // nell'originale i pali dell'arena del livello 13 stanno a -1000 e si vedono davanti allo sfondo
+    // i pali dell'arena del livello 13 stanno a -1000 e si devono vedere davanti allo sfondo
     : SceneNode(actorId, pRenderComponent, renderPass, position, INT32_MIN)
 {
 
@@ -52,7 +52,7 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     float movementRatioX = pProperties->movementPercentX / 100.0f;
     float movementRatioY = pProperties->movementPercentY / 100.0f;
 
-    // Come nel gioco originale la percentuale si applica al centro dello schermo, non all'angolo:
+    // La percentuale si applica al centro dello schermo, non all'angolo:
     // altrimenti nell'arena del livello 13 si vede il nero sotto lo sfondo
     float halfWidth = cameraRect.w / 2;
     float halfHeight = cameraRect.h / 2;
@@ -61,7 +61,7 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     if (!pProperties->isMainPlane)
     {
         // Gli altri strati seguono quello che si guarda anche quando l'inquadratura e' ferma al bordo del livello,
-        // e chi non si ripete si ferma al proprio bordo (posizioni lette nella memoria dell'originale)
+        // e chi non si ripete si ferma al proprio bordo
         const Point wanted = camera->GetWantedPosition();
         parallaxCameraPosX = std::floor((std::floor(wanted.x) + halfWidth) * movementRatioX - halfWidth);
         parallaxCameraPosY = std::floor((std::floor(wanted.y) + halfHeight) * movementRatioY - halfHeight);

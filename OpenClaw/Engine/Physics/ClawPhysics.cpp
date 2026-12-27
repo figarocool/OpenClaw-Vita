@@ -270,7 +270,7 @@ void ClawPhysics::VSyncVisibleScene()
             Point bodyPixelPosition = b2Vec2ToPoint(MetersToPixels(pActorBody->GetPosition()));
             Point actorPixelPosition = pPositionComponent->GetPosition();
 
-            // Claw sta sempre su punti interi, come nell'originale
+            // Claw sta sempre su punti interi
             if (pGameActor->GetPhysicsComponent() && pGameActor->GetPhysicsComponent()->FollowsTiles())
             {
                 bodyPixelPosition = Point(floor(bodyPixelPosition.x + 0.5), floor(bodyPixelPosition.y + 0.5));
@@ -1520,7 +1520,7 @@ void ClawPhysics::VSetTileHidden(int x, int y, bool bHidden)
 
 int ClawPhysics::VGetTileType(int x, int y)
 {
-    // Fuori dal livello vale la casella piu' vicina, come nell'originale
+    // Fuori dal livello vale la casella piu' vicina
     x = (std::min)((std::max)(x, 0), (m_LastTileX + 1) * m_TileWidth - 1);
     y = (std::min)((std::max)(y, 0), (m_LastTileY + 1) * m_TileHeight - 1);
     auto findIt = m_Tiles.find((uint32_t)(y / m_TileHeight) << 16 | (uint32_t)(x / m_TileWidth));

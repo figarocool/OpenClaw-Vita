@@ -14,7 +14,7 @@ class Image;
 
 // Tutto quello che nel menu si muove: la sciabola del mouse, le monete accanto alla voce scelta,
 // Claw che passeggia, le scintille sul logo, la schermata del titolo e la pergamena che si srotola.
-// Posizioni e tempi sono quelli dell'originale, sullo schermo da 640x480.
+// Le posizioni sono in punti dello schermo da 640x480.
 class MenuEffects
 {
 public:

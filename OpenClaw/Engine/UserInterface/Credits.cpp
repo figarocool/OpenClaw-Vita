@@ -146,7 +146,7 @@ void Credits::AddOriginalText()
     size_t start = 0;
     while (start < text.size())
     {
-        // L'originale ha un lungo vuoto prima di "More Special Thanx" e un altro dopo, seguito da frasi
+        // Il testo del gioco ha un lungo vuoto prima di "More Special Thanx" e un altro dopo, seguito da frasi
         // nascoste: i ringraziamenti vanno in questo secondo vuoto
         if (emptyRows == LONG_GAP_ROWS && ++longGaps == 2)
         {
@@ -418,6 +418,7 @@ void Credits::DrawText(const std::string& text, int x, int y, const Point& scale
     }
 }
 
+// Disegna solo le righe che si vedono. Quelle uscite dallo schermo liberano la memoria
 void Credits::Render(const Point& scale)
 {
     if (!m_bRunning)

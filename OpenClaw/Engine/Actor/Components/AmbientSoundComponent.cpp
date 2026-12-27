@@ -179,7 +179,7 @@ bool AmbientSoundComponent::VInit(TiXmlElement* pData)
     ParseValueFromXmlElem(&m_MinTimeOff, pData->FirstChildElement("MinTimeOff"));
     ParseValueFromXmlElem(&m_MaxTimeOff, pData->FirstChildElement("MaxTimeOff"));
 
-    // Qualche livello chiede suoni che non esistono: anche nell'originale non si sente niente
+    // Qualche livello chiede suoni che non esistono: li si salta
     shared_ptr<Mix_Chunk> pSound = WavResourceLoader::LoadAndReturnSound(m_Sound.c_str());
     if (pSound)
     {
@@ -309,6 +309,7 @@ void AmbientSoundComponent::UpdateTimed(uint32 msDiff)
     }
 }
 
+// A ogni giro decide se il suono si deve sentire, guardando dov'e' la telecamera
 void AmbientSoundComponent::VUpdate(uint32 msDiff)
 {
     if (!m_pVoice || m_bIsStopped)
@@ -327,6 +328,7 @@ void AmbientSoundComponent::VUpdate(uint32 msDiff)
         return;
     }
     const Point listener = pCamera->GetCenterPosition();
+    // Finche' la telecamera non si avvicina la prima volta, il suono dorme
     if (!m_bIsAwake)
     {
         m_bIsAwake = fabs(m_Position.x - listener.x) <= (m_bIsSpot ? 800 : 1280) &&

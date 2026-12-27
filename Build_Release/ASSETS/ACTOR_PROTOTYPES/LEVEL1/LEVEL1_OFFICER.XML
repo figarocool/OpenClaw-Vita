@@ -69,7 +69,7 @@
         <AnimationPath></AnimationPath>
     </FollowableComponent>
     <PhysicsComponent>
-        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <!-- Dalla testa ai piedi -->
         <CollisionSize width="50" height="111" />
         <BodyOffsetY>-4.5</BodyOffsetY>
         <BodyType>Dynamic</BodyType>

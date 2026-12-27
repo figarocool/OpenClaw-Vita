@@ -31,7 +31,7 @@ protected:
     virtual bool VDelegateInit(TiXmlElement* data) { return true; }
     virtual void VCreateInheritedXmlElements(TiXmlElement* pBaseElement) = 0;
 
-    // Vero se si prende con l'area dell'originale invece che con la fisica
+    // Vero se si prende guardando l'immagine invece che con la fisica
     virtual bool VUsesPickupArea() const { return true; }
     // Vero se ci riprova finche' Claw resta sopra (la vita, quando e' gia' piena)
     virtual bool VRetriesWhileInside() const { return false; }

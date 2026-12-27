@@ -51,7 +51,7 @@ public:
     bool IsInvulnerable() { return m_bInvulnerable || m_bMeleeProtected || m_bHazardProtected; }
     void SetInvulnerable(bool invulnerable) { m_bInvulnerable = invulnerable; }
 
-    // Dopo un colpo Claw e' protetto per un po'. Come nell'originale un colpo ravvicinato protegge solo
+    // Dopo un colpo Claw e' protetto per un po'. Un colpo ravvicinato protegge solo
     // dagli altri colpi ravvicinati, gli altri proteggono anche da punte ed esplosioni; i proiettili passano sempre
     void ProtectAfterHit(DamageType damageType, int sourceActorId);
     void EndProtection() { m_bMeleeProtected = m_bHazardProtected = false; }

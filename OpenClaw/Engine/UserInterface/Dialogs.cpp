@@ -757,7 +757,7 @@ void Dialog::RenderControl(SDL_Renderer* pRenderer, const Point& scale, int id)
         }
         case Type_Label:
         {
-            // Allineate a destra le scritte possono sporgere, come nell'originale
+            // Allineate a destra le scritte possono sporgere
             const std::string text = control.m_Align == Align_Right ? control.m_Text : FitText(control.m_Text, rect.w, scale, false);
             int x = rect.x;
             if (control.m_Align != Align_Left)

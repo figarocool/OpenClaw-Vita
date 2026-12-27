@@ -47,7 +47,7 @@
         </IdleSpeech>
     </PatrolEnemyAIStateComponent>
     <PhysicsComponent>
-        <!-- Dalla testa ai piedi, come nel gioco originale -->
+        <!-- Dalla testa ai piedi -->
         <CollisionSize width="50" height="121" />
         <BodyOffsetY>0.5</BodyOffsetY>
     </PhysicsComponent>

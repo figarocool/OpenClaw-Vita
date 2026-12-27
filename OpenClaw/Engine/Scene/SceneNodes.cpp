@@ -461,7 +461,7 @@ void CameraNode::CalcCameraRect()
     const int width = (int)(m_Width / m_ScaleX);
     const int height = (int)(m_Height / m_ScaleY);
 
-    // Come nell'originale l'inquadratura non esce mai dal livello: vicino al bordo si ferma, e Claw si sposta
+    // L'inquadratura non esce mai dal livello: vicino al bordo si ferma, e Claw si sposta
     // dal centro. Senza, cadendo in un fosso si vedeva quello che c'e' sotto il livello
     BaseGameLogic* pLogic = g_pApp->GetGameLogic();
     const Point levelSize = pLogic ? pLogic->GetLevelSize() : Point(0, 0);

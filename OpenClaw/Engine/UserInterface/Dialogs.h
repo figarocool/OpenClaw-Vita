@@ -11,7 +11,7 @@
 
 class Image;
 
-// Finestre del menu come quelle dell'originale: titolo, elenchi, caselle di testo e pulsanti.
+// Finestre del menu: titolo, elenchi, caselle di testo e pulsanti.
 // Le misure sono in punti dello schermo da 640x480; le finestre si muovono con tastiera, mouse e joypad.
 class Dialog
 {

@@ -8,6 +8,7 @@
 
 class AnimationComponent;
 
+// Fermo, in braccio a Claw, in volo, scoppiato
 enum PowderKegState
 {
     PowderKegState_Idle,
@@ -16,8 +17,8 @@ enum PowderKegState
     PowderKegState_Exploded
 };
 
-// Makes powder keg liftable and throwable by Claw. Like in the original game the thrown keg damages
-// enemies it flies through and explodes when it hits level geometry.
+// Permette a Claw di sollevare e lanciare un barile. Quando vola ferisce i nemici che incontra,
+// e scoppia appena tocca il livello.
 class PowderKegComponent : public LiftableComponent, public HealthObserver
 {
 public:

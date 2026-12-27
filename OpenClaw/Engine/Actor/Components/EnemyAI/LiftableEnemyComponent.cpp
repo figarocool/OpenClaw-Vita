@@ -19,8 +19,8 @@ LiftableEnemyComponent::LiftableEnemyComponent()
     m_ThrowPower(0),
     m_CarryOffset(Point(5, -78)),
     m_ThrowGravityScale(2000.0f / 75.0f / 9.8f),
-    // Original game: thrown enemy loses 4 health, hit enemy loses thrown enemy's attack damage (10 for
-    // most enemies)
+    // Chi viene lanciato perde 4, chi viene colpito perde quanto il lanciato toglie con un attacco
+    // (quasi sempre 10)
     m_ThrowDamage(10),
     m_ThrowSelfDamage(4),
     m_MaxFlyTime(2000),
@@ -325,8 +325,8 @@ void LiftableEnemyComponent::Recover()
     m_RecoveryTimeLeft = m_RecoveryTime;
     m_pEnemyAIComponent->SetLifted(false);
 
-    // ... and loses part of its health. Taking damage interrupts it like a regular hit, it can also die
-    // (con il cervello originale il danno non e' una sciabolata: non si puo' parare)
+    // ... e perde un po' di vita. Il danno lo interrompe come un colpo normale, e puo' anche ucciderlo
+    // (chi ha un EnemyBrain non lo puo' parare: non e' una sciabolata)
     EnemyBrain* pBrain = m_pEnemyAIComponent->GetBrain();
     if (!m_bDropped)
     {
@@ -363,7 +363,7 @@ bool LiftableEnemyComponent::VCanBeLifted()
         return m_pEnemyAIComponent->GetBrain()->CanBeGrabbed();
     }
 
-    // Original game does not let Claw grab an enemy in the middle of its strike or jump
+    // Non si afferra un nemico a meta' di un colpo o di un salto
     if (BaseEnemyAIStateComponent* pState = m_pEnemyAIComponent->GetCurrentState())
     {
         EnemyAIState stateType = pState->VGetStateType();
@@ -377,9 +377,8 @@ bool LiftableEnemyComponent::VCanBeLifted()
             stateType == EnemyAIState_DuckMeleeAttacking ||
             stateType == EnemyAIState_RangedAttacking ||
             stateType == EnemyAIState_DuckRangedAttacking;
-        // Original enemy leaves its strike state between two strikes, OpenClaw's enemy keeps striking.
-        // So only the swing (first half of the strike animation) protects it, the rest of the strike
-        // and the pause between strikes do not
+        // Lo protegge solo la prima meta' dell'animazione, quando la lama gira. Il resto del colpo
+        // e la pausa prima del prossimo no, se no non lo si prenderebbe mai
         if (bIsAttacking)
         {
             shared_ptr<Animation> pAnimation = m_pAnimationComponent->GetCurrentAnimation();

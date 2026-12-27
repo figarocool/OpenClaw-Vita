@@ -465,6 +465,8 @@ static Glyph MakeSign(char character, int letterHeight)
     return glyph;
 }
 
+// Il disegno di una lettera. Quasi tutte si ritagliano dalle immagini del menu; quelle che li' non ci sono
+// si ricavano da un'altra: la X da due V, la J dalla U, la Z dalla N, l'apostrofo dalla virgola
 static const Glyph* GetGlyph(CaptionFont font, char character)
 {
     static std::map<std::pair<int, char>, Glyph> s_Glyphs;
@@ -493,6 +495,7 @@ static const Glyph* GetGlyph(CaptionFont font, char character)
         const Glyph* pV = GetGlyph(font, 'V');
         return pV ? &(s_Glyphs[key] = MakeX(*pV, letterHeight)) : NULL;
     }
+    // I caratteri che mancano in una misura si prendono dall'altra, ingranditi o rimpiccioliti
     if (font == CaptionFont_Normal && character >= '3' && character <= '9')
     {
         const Glyph* pBig = GetGlyph(CaptionFont_Big, character);
@@ -686,7 +689,7 @@ static void DrawText(Picture& picture, const std::vector<TextLetter>& letters, C
     }
 }
 
-// Nell'originale l'alone dipende solo dalla distanza dalla lettera: questi sono i suoi colori
+// L'alone dipende solo dalla distanza dalla lettera: questi sono i suoi colori
 static void AddGlow(Picture& picture)
 {
     static const struct { int distance2; Color color; } s_Glow[] =
@@ -956,7 +959,7 @@ shared_ptr<Image> Captions::CreateHelp(const std::string& background, const std:
     page.Draw(shadow, 2, TITLE_Y + 2);
     page.Draw(titlePicture, 0, TITLE_Y);
 
-    // Le stesse righe dell'originale
+    // Le stesse righe dell'immagine inglese
     int bottom = 219;
     for (const auto& row : rows)
     {

@@ -21,13 +21,13 @@
 
 const char* BossStagerTriggerComponent::g_Name = "BossStagerTriggerComponent";
 
-// Tempi in millesimi e velocita' al secondo del gioco originale
+// Tempi in millesimi e velocita' al secondo
 static const int CAMERA_TO_BOSS_TIME = 950;
 static const int CAMERA_TO_CLAW_TIME = 850;
 static const int DIALOG_EXTRA_TIME = 100;
 static const int POPUP_WAIT_TIME = 200;
 static const int POPUP_STILL_TIME = 1500;
-// Come nell'originale gli spostamenti sono sempre di punti interi
+// Gli spostamenti sono sempre di punti interi
 static const uint32 CAMERA_SPEED = 500;
 static const uint32 POPUP_DOWN_SPEED = 200;
 static const uint32 POPUP_RIGHT_SPEED = 600;

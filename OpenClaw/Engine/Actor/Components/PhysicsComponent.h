@@ -97,7 +97,7 @@ public:
 
     // Falso se il salto e' arrivato in cima da solo: allora Claw tiene l'animazione del salto anche scendendo
     bool HasHitCeiling() const { return m_bHitCeiling; }
-    // In aria Claw segue le regole dell'originale (vedi MoveLikeOriginal)
+    // In aria Claw segue MoveClaw
     bool FollowsTiles() const { return m_bFollowsTiles; }
     bool IsMovedInAir() const { return m_AirState != AirState_None; }
     bool IsRunSpeed() const { return m_RunningSpeedTimerMs >= 1500; }
@@ -154,7 +154,7 @@ private:
     Point m_BodySize;
     int32 m_NumFootContacts;
 
-    // Regge Claw quando ha solo un piede sul terreno, come nell'originale
+    // Regge Claw quando ha solo un piede sul terreno
     void UpdateEdgeSupport();
     bool m_bOnEdge;
     double m_LastFeetY;
@@ -164,13 +164,9 @@ private:
     bool m_IsRunning;
     Direction m_Direction;
 
-    // Two-tier movement speed, as the 1997 original does it: time spent moving
-    // continuously in one direction, and the direction that time was earned in.
-    //
-    // NOTE m_IsRunning above is NOT usable for this. It is animation state and
-    // is forced false whenever m_IsJumping || m_IsFalling -- but measurement
-    // shows a jump must PRESERVE the accumulated time, so keying off it would
-    // reset the tier on every jump. This keys off m_CurrentSpeed.x instead.
+    // Da quanto tempo Claw va nella stessa direzione, e quale: dopo un po' passa dal passo alla corsa.
+    // Un salto non deve azzerare il conto, quindi non si puo' usare m_IsRunning, che in aria
+    // e' sempre falso: si guarda m_CurrentSpeed.x
     uint32 m_RunningSpeedTimerMs;
     Direction m_RunSpeedDirection;
 
@@ -204,14 +200,14 @@ private:
 
     // Spring caused us to go up
     bool m_bIsForcedUp;
-    // Movimento di Claw come nell'originale
+    // Movimento di Claw
     enum AirState { AirState_None, AirState_Jump, AirState_Fall };
-    void MoveLikeOriginal(uint32 msDiff);
+    void MoveClaw(uint32 msDiff);
     void StartJump(int height, int holdMs);
     void StartFall();
     void LeaveAir();
     void Land();
-    // Regole dell'originale per muri, soffitti e terra. Claw occupa da -16 a 16 e da -52 a 60 attorno al suo punto
+    // Muri, soffitti e terra. Claw occupa da -16 a 16 e da -52 a 60 attorno al suo punto
     bool IsWallAt(int x, int y);
     bool HasTileFloor(int x, int y);
     bool DieOnDeathTile(int x, int y);
@@ -219,7 +215,7 @@ private:
     void MoveThroughTiles(int& x, int& y, int targetX, int targetY);
     void StepThroughTiles(int& x, int& y, int targetX, int targetY);
     void HoldOnTiles(uint32 msDiff);
-    // Piattaforme: Claw ci poggia sopra con la regola dell'originale, senza contatti fisici
+    // Piattaforme: Claw ci poggia sopra senza contatti fisici
     void SetSupport(Actor* pPlatform);
     void UpdateSupport();
     bool IsOverPlatform(Actor* pPlatform, int x, int& standY);

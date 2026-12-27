@@ -128,7 +128,7 @@ private:
 
 enum class zIndexes : int32 {
     MinIndex = 0,
-    // Misurate sull'originale. Quelle degli oggetti messi nei livelli sono in Converters.cpp
+    // Misure di partenza. Quelle degli oggetti messi nei livelli sono in Converters.cpp
     ScorePopup = 8900,
     SingleAnimation = 4002,
     Glitter = 1010,

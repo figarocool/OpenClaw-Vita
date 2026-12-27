@@ -861,7 +861,7 @@ static bool IsFlyingThrough(b2Fixture* pThrown, b2Fixture* pOther)
     return pLiftable != NULL && pLiftable->VIsThrown();
 }
 
-// Contatti che le regole dell'originale decidono da sole: la fisica non deve fermare nessuno
+// Contatti gia' decisi altrove: la fisica non deve fermare nessuno
 static bool IsDecidedByRules(b2Contact* pContact, bool* pIsClawOnTile = NULL)
 {
     // Le caselle mortali non fermano Claw: decide PhysicsComponent quando ci e' arrivato
@@ -881,7 +881,7 @@ static bool IsDecidedByRules(b2Contact* pContact, bool* pIsClawOnTile = NULL)
     {
         return true;
     }
-    // Quando Claw segue le regole dell'originale, muri e soffitti li controlla PhysicsComponent
+    // I muri e i soffitti di Claw li controlla PhysicsComponent
     b2Fixture* pTile = pContact->GetFixtureA();
     b2Fixture* pOther = pContact->GetFixtureB();
     if (pOther->GetUserData() == (void*)FixtureType_Solid)

@@ -226,6 +226,7 @@ void ScreenElementCutscene::StopMovie()
     m_Decoder.Close();
 }
 
+// Collega l'audio del filmato alle casse, convertito nel formato che usa il gioco
 void ScreenElementCutscene::StartAudio()
 {
 #ifndef __EMSCRIPTEN__
@@ -348,6 +349,7 @@ void ScreenElementCutscene::AudioCallback(void* pUserData, Uint8* pStream, int l
     SDL_UnlockMutex(pThis->m_pAudioMutex);
 }
 
+// Copia l'immagine del filmato sullo schermo, passando dai 256 colori ai colori pieni
 void ScreenElementCutscene::UpdateTexture()
 {
     void* pPixels;

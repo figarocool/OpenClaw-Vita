@@ -9,7 +9,7 @@
 #include "../../GameApp/BaseGameApp.h"
 #include "../../GameApp/BaseGameLogic.h"
 
-// Come nell'originale, tutti gli oggetti a tempo leggono lo stesso orologio:
+// Tutti gli oggetti a tempo leggono lo stesso orologio:
 // cosi' una fila di pioli o di chiodi resta sempre in ordine.
 struct TimedCycle
 {
@@ -58,7 +58,7 @@ public:
     void Backward() { Start(-1, 2); }
 
     // Vero quando la corsa e' finita. bPassedMiddle dice se ha gia' toccato la meta'.
-    // Come nell'originale il conto riparte da zero a ogni immagine, e anche l'ultima dura il suo tempo
+    // Il conto riparte da zero a ogni immagine, e anche l'ultima dura il suo tempo
     bool Update(int msDiff, bool& bPassedMiddle)
     {
         const int steps = (std::max)(1, (msDiff + 8) / 17);

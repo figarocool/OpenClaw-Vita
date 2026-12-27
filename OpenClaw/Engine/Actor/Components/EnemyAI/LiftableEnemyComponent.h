@@ -8,6 +8,7 @@
 class AnimationComponent;
 class EnemyAIComponent;
 
+// Libero, in braccio a Claw, in volo, a terra dopo il lancio, morto
 enum LiftableEnemyState
 {
     LiftableEnemyState_Free,
@@ -17,13 +18,13 @@ enum LiftableEnemyState
     LiftableEnemyState_Dead
 };
 
-// Lets Claw lift a (non-boss) enemy above his head and throw it. Follows the original game (CLAW.EXE):
-//  - enemy cannot be lifted while striking / falling and for 1.5s after it recovered from a throw
-//  - every enemy the thrown one flies through loses the thrown enemy's attack damage
-//  - thrown enemy bounces off the ground twice (velocity * 1/3), stops on the third landing,
-//    lies for 0.5s, then loses 4 health - it dies or gets up and fights on
-//  - thrown enemy which is still in the air 2s after the throw (fell off) dies
-// Enemy uses its lifted / lifted1, lifted2 and thrown animations.
+// Permette a Claw di sollevare un nemico sopra la testa e lanciarlo (i boss no).
+//  - non si prende mentre colpisce o cade, ne' per 1,5 s dopo essersi rialzato da un lancio
+//  - chi si trova sulla sua strada perde quanto lui toglie con un attacco
+//  - rimbalza due volte, ogni volta a un terzo della velocita', e alla terza si ferma.
+//    Resta a terra mezzo secondo, perde 4 di vita, poi muore o si rialza
+//  - se dopo 2 s e' ancora in aria, e' finito in un burrone e muore
+// Usa le animazioni lifted / lifted1, lifted2 e thrown.
 class LiftableEnemyComponent : public LiftableComponent, public HealthObserver
 {
 public:

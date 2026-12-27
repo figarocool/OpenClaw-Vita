@@ -59,7 +59,7 @@ public:
     bool IsLifted() const { return m_bLifted; }
     bool IsDead() const { return m_bDead; }
 
-    // Chi ha il cervello originale decide tutto li', danni compresi
+    // Chi ha un EnemyBrain decide tutto li', danni compresi
     void SetBrain(EnemyBrain* pBrain) { m_pBrain = pBrain; }
     EnemyBrain* GetBrain() const { return m_pBrain; }
 

@@ -25,7 +25,7 @@ static const char* const DEFAULT_SERVER = "irc.quakenet.org:6667";
 static const char* const DEFAULT_ROOM = "#openclaw-vita";
 static const int DEFAULT_PORT = 6667;
 
-// Chi arriva primo prende un premio, come nell'originale
+// Chi arriva primo prende un premio
 static const int FINISH_BONUS = 5050;
 static const uint32 JOIN_TIMEOUT = 20000;
 // Chi non ha ancora caricato il livello non puo' tenere fermi gli altri per sempre
@@ -49,7 +49,7 @@ static const size_t MAX_NAME = 20;
 static const size_t MAX_CHAT = 200;
 static const int FREEZE_TIME = 5000;
 
-// Le maledizioni con i nomi, i suoni e le frasi dell'originale
+// Le maledizioni con i loro nomi, suoni e frasi
 static const struct { PickupType type; const char* pSound; const char* pText; } CURSES[] =
 {
     { PickupType_Curse_Ammo,     "/GAME/SOUNDS/CURSE3.WAV", "You lost all your ammo!" },
@@ -467,6 +467,7 @@ void Race::Join(const Session& session)
     m_Irc.Send("JOIN " + m_Channel);
 }
 
+// Esce dalla gara e torna all'elenco. Se chi l'ha creata era rimasto solo, avvisa che non c'e' piu'
 void Race::Leave()
 {
     if (m_Channel.empty())
@@ -599,6 +600,7 @@ void Race::Start()
     BeginLevel(m_Options.level, 1);
 }
 
+// Prepara il livello e aspetta gli altri. Un livello speciale deve essere uguale per tutti
 void Race::BeginLevel(int level, int round)
 {
     std::string customPath;

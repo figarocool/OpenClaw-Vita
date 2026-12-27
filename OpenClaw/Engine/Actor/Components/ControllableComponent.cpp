@@ -92,7 +92,7 @@ ClawControllableComponent::ClawControllableComponent()
     m_LastState = ClawState_None;
     m_Direction = Direction_Right;
     m_IdleTime = 0;
-    // Come nell'originale, dopo un colpo Claw non puo' essere ferito per un po'
+    // Dopo un colpo Claw non puo' essere ferito per un po'
     m_TakeDamageDuration = 850;
     m_TakeDamageTimeLeftMs = 0;
     m_KnockbackSpeed = 0.0;
@@ -262,7 +262,7 @@ void ClawControllableComponent::VPostPostInit()
 }
 
 // Quando lo uccide un nemico Claw resta un attimo fermo, poi precipita fuori dallo schermo davanti a tutto, e la
-// telecamera non lo segue. Tempi e velocita' misurati sull'originale
+// telecamera non lo segue
 static const int FALL_DEATH_STILL_MS = 736;
 static const int FALL_DEATH_TOTAL_MS = 1670;
 static const int FALL_DEATH_DEPTH = (int)zIndexes::DyingActor;
@@ -446,16 +446,9 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         SetMovementAnimation("stand");
     }
 
-    // Past 600 px of descent the original freezes Claw into image 401 for the
-    // rest of the fall -- which is exactly what "highfall" is, a single frame
-    // of image 401 held. The pose is authentic; the height it was gated on was
-    // not.
-    //
-    // It takes over from the JUMP animation as well as the fall one: forcing
-    // the original's FallHeight past 600 in the middle of a cut hop, while
-    // JUMP.ANI was still running, put image 401 on screen just the same. So
-    // this cannot be gated on "fall" alone now that a cut jump stays on
-    // "jump" (see VOnStartFalling).
+    // Dopo una caduta di 600 punti Claw cambia posa e la tiene fino a terra.
+    // Vale anche se stava ancora saltando: un salto interrotto resta "jump" (vedi VOnStartFalling),
+    // quindi non basta guardare se l'animazione e' "fall"
     const std::string fallingAnim = m_pClawAnimationComponent->GetCurrentAnimationName();
     if (m_pPhysicsComponent->IsFalling() && 
         (fallingAnim == "fall" || fallingAnim == "jump") &&
@@ -522,7 +515,7 @@ void ClawControllableComponent::VOnStartFalling()
         return;
     }
 
-    // Senza terreno sotto i piedi il peso gli scappa. Se stava camminando, nell'originale resta indietro
+    // Senza terreno sotto i piedi il peso gli scappa. Se stava camminando, resta indietro
     if (IsCarryingObject())
     {
         const double LEFT_BEHIND_SPEED = 110.0 / METERS_TO_PIXELS;
@@ -549,7 +542,7 @@ void ClawControllableComponent::VOnLandOnGround(float fromHeight)
         return;
     }
 
-    // >= , not >: the original's landing branch is a jge against 1000.
+    // A 1000 punti giusti la botta si sente gia'
     if (fromHeight >= g_pApp->GetGlobalOptions()->clawHardLandingHeight && !IsCarryingObject())
     {
         m_pClawAnimationComponent->SetAnimation("land");
@@ -797,8 +790,8 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
         }
         else if (LiftableComponent::GetLiftable(pActor->GetGUID()) != NULL)
         {
-            // Barile. La sua posizione qui e' il centro del corpo, non il punto dell'originale: i piedi
-            // si misurano dal corpo vero, altrimenti non lo si potrebbe mai sollevare
+            // Barile. La sua posizione e' il centro del corpo: i piedi si misurano dal corpo vero,
+            // altrimenti non lo si potrebbe mai sollevare
             right = 19;
             bottom = 20;
             // Mentre scoppia il corpo non c'e' piu'
@@ -852,7 +845,7 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
     return pTarget;
 }
 
-// Come nell'originale: addosso a una persona pugno, montante o calcio, a due passi la spada,
+// Addosso a una persona pugno, montante o calcio, a due passi la spada,
 // e quando non c'e' nessuno a caso
 void ClawControllableComponent::ChooseAttack()
 {
@@ -1143,7 +1136,7 @@ void ClawControllableComponent::OnFireEnded()
     m_bThrowWhenReady = m_pClawAnimationComponent->GetCurrentAnimationName().find("predynamite") != std::string::npos;
 }
 
-// Come nell'originale: partito il colpo, una direzione o il salto premuti adesso lo tagliano, e cosi'
+// Partito il colpo, una direzione o il salto premuti adesso lo tagliano, e cosi'
 // giu' tenuto premuto. I tasti gia' premuti prima aspettano la fine. Da accovacciato basta lasciare giu'
 void ClawControllableComponent::LoseGround()
 {
@@ -1265,7 +1258,7 @@ void ClawControllableComponent::Shoot(const std::string& animName)
         }
         if (m_Direction == Direction_Left) { offsetX *= -1; }
 
-        // Dinamite: velocita' come nell'originale, secondo quanto si e' tenuto premuto
+        // Dinamite: la velocita' dipende da quanto si e' tenuto premuto
         // (da 50 a 2000 ms, forza da 0 a 200). In salto vale sempre 500 ms.
         Point initialImpulse(0, 0);
         if (animName.find("dynamite") != std::string::npos)
@@ -1374,8 +1367,8 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
             }
             else
             {
-                // Damage values of the original game (CLAW.EXE): sword swipe, punch, kick
-                // and uppercut deal 5, ducking swipe deals 2, catnip doubles the damage
+                // Spada, pugno, calcio e montante tolgono 5, il colpo da accucciato 2.
+                // Con l'erba gatta il danno raddoppia
                 int damage = 5;
                 if (IsDucking())
                 {
@@ -1394,7 +1387,7 @@ void ClawControllableComponent::VOnAnimationFrameChanged(Animation* pAnimation, 
                     damage = 0;
                 }
 
-                // Riquadro colpito, dai valori dell'originale: spada, spada da accucciato, montante, pugno e calcio
+                // Riquadro colpito: spada, spada da accucciato, montante, pugno e calcio
                 SDL_Rect hit = { 30, -2, 112, 19 };
                 if (animName == "duckswipe") { hit = { 30, 19, 105, 37 }; }
                 else if (animName == "uppercut") { hit = { 0, -19, 56, 19 }; }
@@ -1924,7 +1917,7 @@ bool ClawControllableComponent::OnClawKilledEnemy(DamageType killDamageType, Act
 // Quello che serve ai nemici
 //=====================================================================================================================
 
-// Come nell'originale: i nemici vedono arrivare il colpo solo finche' non e' partito
+// I nemici vedono arrivare il colpo solo finche' non e' partito
 bool ClawControllableComponent::IsAttackingWithSword() const
 {
     return m_FramesSinceAttack < 0 && (m_State == ClawState_Attacking ||
@@ -1957,7 +1950,7 @@ bool ClawControllableComponent::IsOnFeet()
 
 bool ClawControllableComponent::CanBeHugged()
 {
-    // L'originale lo abbraccia anche mentre barcolla per un colpo
+    // L'orso lo abbraccia anche mentre barcolla per un colpo
     return !m_bHugged && !IsDying() && m_State != ClawState_Frozen && (m_State == ClawState_TakingDamage || !m_bFrozen);
 }
 

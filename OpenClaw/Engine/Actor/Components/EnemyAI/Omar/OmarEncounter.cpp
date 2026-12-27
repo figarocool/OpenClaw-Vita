@@ -18,7 +18,7 @@ const char* OmarAIStateComponent::g_Name = "OmarAIStateComponent";
 
 static const std::string OMAR_SOUNDS = "/LEVEL14/SOUNDS/OMAR/";
 
-// Posizioni del gioco originale
+// Posizioni nell'arena
 static const Point SHIELD_SPOT_RIGHT(42250, 2475);
 static const Point SHIELD_SPOT_LEFT(41400, 2475);
 static const Point MAGIC_SPOT_RIGHT(42320, 1067);

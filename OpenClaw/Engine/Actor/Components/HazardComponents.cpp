@@ -19,7 +19,7 @@ const char* LavaHandComponent::g_Name = "LavaHandComponent";
 const char* EarthquakeComponent::g_Name = "EarthquakeComponent";
 const char* StalactiteComponent::g_Name = "StalactiteComponent";
 
-static const double GRAVITY = 2000.0; // Pixel al secondo per secondo, come nell'originale
+static const double GRAVITY = 2000.0; // Pixel al secondo per secondo
 
 static void ParseArea(TiXmlElement* pElem, SDL_Rect& area)
 {
@@ -160,6 +160,7 @@ void CrateStackComponent::LeaveStack()
     m_StackId = -1;
 }
 
+// Quando si rompe una cassa della pila, quelle sopra cadono e rimbalzano un po'
 void CrateStackComponent::VUpdate(uint32 msDiff)
 {
     if (m_pOwner->GetRawComponent<HealthComponent>(true)->GetHealth() <= 0)
@@ -171,6 +172,7 @@ void CrateStackComponent::VUpdate(uint32 msDiff)
     if (m_StackId >= 0)
     {
         const std::vector<CrateStackComponent*>& crates = s_CrateStacks[m_StackId];
+        // Ogni cassa e' alta 40 punti e poggia su quella sotto
         double targetY = m_BaseY;
         for (size_t i = 1; i < crates.size() && crates[i - 1] != this; i++)
         {
@@ -693,7 +695,7 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
     else if (m_State == State_Falling)
     {
         double seconds = msDiff / 1000.0;
-        // Come nell'originale non scende mai piu' di 24 pixel per fotogramma
+        // Non scende mai piu' di 24 pixel per fotogramma
         m_Speed = (std::min)(1500.0, m_Speed + GRAVITY * seconds);
 
         Point position = m_pOwner->GetPositionComponent()->GetPosition();
@@ -704,7 +706,7 @@ void StalactiteComponent::VUpdate(uint32 msDiff)
             position.y = m_StopY;
         }
 
-        // Ferisce Claw una volta sola e continua a cadere: come nell'originale si rompe solo a terra
+        // Ferisce Claw una volta sola e continua a cadere: si rompe solo a terra
         if (!m_bHasHitClaw)
         {
             m_bHasHitClaw = EncounterUtil::HitClaw(

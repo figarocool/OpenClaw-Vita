@@ -91,7 +91,7 @@ In `config.xml` (`ux0:data/openclaw/config.xml` on PS Vita):
 - Points that make enemies jump from one platform to another. They follow the original's data and were tested in levels 5 and 14.
 
 **Enemies**
-- The 13 common enemy types follow the rules read from the original `CLAW.EXE`: when they see Claw, when they attack, block, dodge, roll, jump back or give up.
+- The 13 common enemy types behave as in the original game: when they see Claw, when they attack, block, dodge, roll, jump back or give up.
 - Rats, cannon rats, chameleons and fish follow the original too. Killed enemies fly off in an arc.
 - Original attack areas, damage, body sizes and speeds of most of their projectiles.
 - The bear sailor's hug: it drains health, and pressing keys quickly breaks free.

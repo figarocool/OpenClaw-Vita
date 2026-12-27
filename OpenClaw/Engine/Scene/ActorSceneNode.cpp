@@ -90,7 +90,7 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
         {
             return;
         }
-        // Come la tabella luce dell'originale: prima schiarisce in proporzione, poi aggiunge una base
+        // Prima schiarisce in proporzione, poi aggiunge una base
         SDL_Texture* pLight = actorImage->GetTexture();
         const SDL_RendererFlip flip = arc->IsMirrored() ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         // E' SDL_BLENDMODE_MUL, che le intestazioni piu' vecchie non hanno; se manca resta la sola base

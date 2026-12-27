@@ -142,6 +142,8 @@ bool SmackerDecoder::ReadAt(uint64_t position, void* pDest, size_t size)
     return fread(pDest, 1, size, m_pFile) == size;
 }
 
+// Quanto e' lungo il filmato che comincia in questo punto del file: intestazione piu' tutti i fotogrammi.
+// Restituisce falso se li' non comincia nessun filmato
 bool SmackerDecoder::GetStreamSize(FILE* pFile, uint64_t offset, uint64_t& outSize)
 {
     uint8_t header[SMK_HEADER_SIZE];

@@ -285,7 +285,7 @@ void ProjectileAIComponent::Detonate()
         pExplosion->GetRawComponent<BombBlastComponent>(true)->Start(m_Damage, INVALID_ACTOR_ID);
     }
 
-    // L'originale non crea un altro oggetto: lo scoppio resta alla profondita' del colpo
+    // Lo scoppio resta alla profondita' del colpo
     const auto placeExplosion = [&]()
     {
         ActorRenderComponent* pRender = pExplosion ? pExplosion->GetRawComponent<ActorRenderComponent>() : NULL;

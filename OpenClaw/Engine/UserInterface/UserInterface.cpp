@@ -117,7 +117,7 @@ std::map<std::string, MenuItemType> g_StringToMenuItemType =
     { "KeyBinding", MenuItemType_KeyBinding },
 };
 
-// In pausa l'originale scurisce il gioco annerendo un punto si' e uno no
+// In pausa il gioco si scurisce annerendo un punto si' e uno no
 static SDL_Texture* CreateCheckerTexture(SDL_Renderer* pRenderer, int width, int height)
 {
     std::vector<uint32> pixels(width * height);
@@ -1100,7 +1100,7 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
             }
             if (keyCode == SDL_SCANCODE_ESCAPE && m_PageType == MenuPage_Main)
             {
-                // Qui nell'originale suona due volte: per il tasto e per la voce Quit
+                // Suona due volte: per il tasto e per la voce Quit
                 Util::PlaySimpleSound(SOUND_MENU_SELECT_MENU_ITEM);
             }
             IEventMgr::Get()->VQueueEvent(m_KeyToEventMap[keyCode]);

@@ -58,7 +58,7 @@ private:
     bool m_bShotDone;
     bool m_bLeftSpot;
     int m_TeleportLeft;     // Maggiore di zero: si sta spostando e non si puo' colpire
-    int m_DiceTimer;        // I dadi dell'originale si tirano ogni 33 millesimi
+    int m_DiceTimer;        // I dadi si tirano ogni 33 millesimi
     int m_Invulnerable;
     uint32 m_VoiceEnd;
     int m_SwordTimer;

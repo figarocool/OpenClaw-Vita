@@ -167,8 +167,8 @@ bool BaseEnemyAIStateComponent::IsActorWithinLOS(Actor* pActor)
     return true;
 }
 
-// Like in the original game, enemies only attack once they are on screen, so that their
-// fixed-size agro sensors don't let them attack from outside of the view
+// I nemici attaccano solo quando sono sullo schermo: le loro zone hanno misura fissa,
+// e senza questo controllo colpirebbero da fuori
 bool BaseEnemyAIStateComponent::IsVisibleOnScreen()
 {
     HumanView* pHumanView = g_pApp->GetHumanView();

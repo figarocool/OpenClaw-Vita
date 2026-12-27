@@ -9,8 +9,8 @@
 
 class Image;
 
-// I titoli che salgono: prima il testo dell'originale, poi i ringraziamenti a chi ha riscritto il gioco.
-// Misure e tempi sono quelli dell'originale, sullo schermo da 640x480.
+// I titoli che salgono: prima il testo del gioco del 1997, poi i ringraziamenti a chi lo ha riscritto.
+// Le misure sono in punti dello schermo da 640x480.
 class Credits
 {
 public:
@@ -56,7 +56,7 @@ private:
     int m_Direction;        // 1 giu' tenuto, -1 su tenuto
     int m_WaitTime;         // fermo sull'ultimo nome
 
-    // La sorpresa dell'originale: un clic nell'angolo in alto a sinistra
+    // La sorpresa nascosta: un clic nell'angolo in alto a sinistra
     bool m_bDance;
     int m_DanceTime;
     int m_ColorTime;

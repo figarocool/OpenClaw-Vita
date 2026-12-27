@@ -209,7 +209,7 @@ void RopeComponent::VUpdate(uint32 msDiff)
 {
     m_TimeStanceAttach += msDiff;
 
-    // Come nell'originale: un numero intero di immagini al secondo
+    // Un numero intero di immagini al secondo
     const int framesPerSecond = 60000 / m_SwingTime;
     const int64_t startFrame = (int64_t)m_StartOffset * framesPerSecond / 1000;
     const int64_t elapsed = (int64_t)g_pApp->GetGameLogic()->GetLevelTime() * framesPerSecond / 1000;

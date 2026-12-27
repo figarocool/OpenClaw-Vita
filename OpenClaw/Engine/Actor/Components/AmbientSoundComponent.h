@@ -6,7 +6,7 @@
 
 struct AmbientVoice;
 
-// Suoni di ambiente, con le regole dell'originale. Tre tipi:
+// Suoni di ambiente. Ce ne sono di tre tipi:
 // - in tutto il livello
 // - in una o due zone: entrando il suono cresce in un secondo, uscendo cala in un secondo
 // - in un punto: piu' forte da vicino, spostato dal lato in cui si trova

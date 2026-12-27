@@ -211,7 +211,7 @@ void DamageAuraComponent::VOnAuraApply(Actor* pActorInAura)
             assert(pEnemyAIComponent != NULL);
             if (pEnemyAIComponent->GetBrain() && pEnemyAIComponent->GetBrain()->HurtsByTouch())
             {
-                // Il danno per contatto lo fa il cervello, con la regola dell'originale
+                // Il danno per contatto lo decide il cervello del nemico
                 return;
             }
             if (pEnemyAIComponent->GetCurrentState() == NULL ||

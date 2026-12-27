@@ -17,7 +17,7 @@ PowderKegComponent::PowderKegComponent()
     :
     m_ThrowSpeed(Point(7.0, -1.5)),
     m_ThrowPower(0),
-    // Original game: keg's damage is 20
+    // Danno del barile
     m_ThrowDamage(20),
     m_ThrowGravityScale(2000.0f / 75.0f / 9.8f),
     m_MaxFlyTime(5000),
@@ -138,7 +138,7 @@ void PowderKegComponent::VUpdate(uint32 msDiff)
 
     if (m_bPendingDrop)
     {
-        // Scappato di mano: cade dritto e scoppia quando tocca terra, come nell'originale
+        // Scappato di mano: cade dritto e scoppia quando tocca terra
         m_bPendingDrop = false;
         StartFlight(Point(m_DropSpeedX, 0));
     }
@@ -293,7 +293,7 @@ void PowderKegComponent::StartFlight(const Point& speed)
     m_State = PowderKegState_Thrown;
 }
 
-// In volo il corpo sta un po' piu' in basso, come nell'originale: il barile passa di misura sotto gli spigoli
+// In volo il corpo sta un po' piu' in basso: il barile passa di misura sotto gli spigoli
 void PowderKegComponent::SetFlightBody()
 {
     static const float FLIGHT_TOP = -15.0f;
@@ -322,7 +322,7 @@ void PowderKegComponent::SetFlightBody()
     }
 }
 
-// Nei livelli i barili sono segnati un po' sopra il pavimento. Come nell'originale si appoggiano subito,
+// Nei livelli i barili sono segnati un po' sopra il pavimento. Si appoggiano subito,
 // altrimenti li si vedrebbe scendere piano dall'alto
 void PowderKegComponent::PutOnFloor()
 {

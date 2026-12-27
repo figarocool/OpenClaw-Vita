@@ -99,7 +99,7 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
         }
     }
 
-    // Come nell'originale, MPKFA non salva da punte e burroni
+    // MPKFA non salva da punte e burroni
     if (g_pApp->GetGameCheats()->clawGodMode && health < 0 && damageType != DamageType_DeathTile &&
         m_pOwner->GetRawComponent<ClawControllableComponent>() != NULL)
     {
@@ -135,7 +135,7 @@ void HealthComponent::AddHealth(int32 health, DamageType damageType, Point impac
     m_CurrentHealth += health;
     if (m_IsController && m_CurrentHealth < 0)
     {
-        // La vita di Claw si ferma a zero, come nell'originale
+        // La vita di Claw si ferma a zero
         m_CurrentHealth = 0;
     }
     if (m_CurrentHealth > m_MaxHealth)

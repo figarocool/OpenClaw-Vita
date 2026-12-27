@@ -21,7 +21,7 @@ RedTailWindComponent* RedTailWindComponent::s_pInstance = NULL;
 
 static const std::string RED_TAIL_SOUNDS = "/LEVEL13/SOUNDS/REDTAIL/";
 
-// Misure dell'arena prese dal gioco originale
+// Misure dell'arena
 static const int ARENA_LEFT = 37100;
 static const int ARENA_RIGHT = 37900;
 static const int ARENA_TOP = 1920;
@@ -41,7 +41,7 @@ static const double KNOCKBACK_FRICTION = 25 * 60;
 //=====================================================================================================================
 // RedTailAIStateComponent
 //
-// Le regole, le probabilita' e i tempi vengono dal codice del gioco originale.
+// Cosa fa Red Tail, con quali probabilita' e per quanto tempo.
 //=====================================================================================================================
 
 RedTailAIStateComponent::RedTailAIStateComponent()

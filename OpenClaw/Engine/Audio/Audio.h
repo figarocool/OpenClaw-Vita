@@ -19,7 +19,7 @@ public:
     bool PlaySound(Mix_Chunk* sound, const SoundProperties& soundProperties);
     void SetSoundVolume(int volumePercentage); 
 
-    // Da 0-100 a quanto si sente davvero, come nell'originale: dimezzando il numero si perdono 10 decibel
+    // Da 0-100 a quanto si sente davvero: dimezzando il numero si perdono 10 decibel
     static float PercentToGain(int percent);
     // Da -100 (tutto a sinistra) a 100 (tutto a destra)
     static void SetChannelPan(int channel, int pan);

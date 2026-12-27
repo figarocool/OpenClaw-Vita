@@ -184,7 +184,7 @@ void MarrowParrotAIStateComponent::VPostInit()
     m_pOwner->GetRawComponent<HealthComponent>(true)->AddObserver(this);
     m_Perch = m_Position = m_pPositionComponent->GetPosition();
     SitOnPerch();
-    // Nell'originale e' in volo fin dall'inizio, col pavimento aperto: si posa e lo chiude solo dopo tre colpi
+    // E' in volo fin dall'inizio, col pavimento aperto: si posa e lo chiude solo dopo tre colpi
     FlyAbout();
     m_bFloorOpen = true;
 }

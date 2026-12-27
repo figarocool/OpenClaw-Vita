@@ -96,7 +96,7 @@ void PickupComponent::VPostInit()
     m_bIsWide = !bTouchOnly || m_pOwner->GetRawComponent<BouncingPickupComponent>() != NULL;
 }
 
-// Come nell'originale: il corpo di Claw contro l'immagine, allargata di 6 punti ai lati, 10 sopra e 2 sotto se m_bIsWide
+// Il corpo di Claw contro l'immagine, allargata di 6 punti ai lati, 10 sopra e 2 sotto se m_bIsWide
 bool PickupComponent::IsClawTouching()
 {
     if (m_PickupArea.w <= 0 || !EncounterUtil::IsClawAlive())
@@ -241,7 +241,7 @@ bool TreasurePickupComponent::VOnApply(Actor* pActorWhoPickedThis)
     return false;
 }
 
-// Il tesoro raccolto vola al forziere in alto a sinistra e ci arriva sempre in 400 ms, come nell'originale
+// Il tesoro raccolto vola al forziere in alto a sinistra e ci arriva sempre in 400 ms
 void TreasurePickupComponent::VUpdate(uint32 msDiff)
 {
     if (!m_IsPickedUp)

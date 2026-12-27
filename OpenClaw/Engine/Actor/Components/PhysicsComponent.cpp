@@ -292,15 +292,11 @@ TiXmlElement* PhysicsComponent::VGenerateXml()
 //-----------------------------------------------------------------------------
 // PhysicsComponent::VUpdate
 //
-//    Used to control movement of:
-//      - Controlled actor (Claw)
+// Muove l'attore comandato dal giocatore, cioe' Claw.
 //
-// TODO: HACK: (so I can easily search hacks and stuff): Note that this piece of code is absolutely terrible
-// since I dont know how to properly implement character control system. I really am aware that this
-// horrible state machine is pretty far from being acceptable. Given time this should be refactored.
+// TODO: gli stati di Claw sono intrecciati e andrebbero separati meglio.
 //
-// Movimento di Claw copiato dal gioco originale (CLAW.EXE): stesse velocita', stessa gravita',
-// stessi arrotondamenti a pixel interi. Le misure sono in punti, i tempi in secondi.
+// Claw si muove sempre di punti interi. Le misure sono in punti, i tempi in secondi.
 
 static const double CLAW_GRAVITY = 2250.0;
 static const double CLAW_AIR_SPEED = 225.0;
@@ -312,9 +308,9 @@ static const double CLAW_CARRY_SPEED = 30.0;
 static const int CLAW_JUMP_HOLD_MS = 250;
 static const int CLAW_MIN_JUMP = 45;
 
-// L'originale somma due volte la parte decimale: 3,6 punti a fotogramma ne fanno percorrere 4,2.
-// E' la velocita' vera del gioco, quindi va tenuta cosi'
-static int RoundLikeOriginal(double distance, double& rest)
+// La parte decimale si somma due volte: 3,6 punti a fotogramma ne fanno percorrere 4,2.
+// Sembra un errore, ma e' la velocita' giusta del gioco: non va corretto
+static int RoundToWholePixels(double distance, double& rest)
 {
     rest += distance - (int)distance;
     const int pixels = (int)(distance + rest);
@@ -454,7 +450,7 @@ void PhysicsComponent::StepThroughTiles(int& x, int& y, int targetX, int targetY
             }
             for (int free = row; free <= y + CLAW_TOP - 1; free++)
             {
-                // L'originale cerca il posto libero sempre dal lato sinistro
+                // Il posto libero si cerca sempre dal lato sinistro
                 if (m_pPhysics->VGetTileType(x - CLAW_SIDE, free) != CollisionType_Solid)
                 {
                     y = free - CLAW_TOP;
@@ -680,7 +676,7 @@ void PhysicsComponent::HoldOnTiles(uint32 msDiff)
     SetVelocity(Point(fabs(velocity.x) > DBL_EPSILON ? (newX - position.x) * toSpeed : 0.0, (y - position.y) * toSpeed));
 }
 
-void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
+void PhysicsComponent::MoveClaw(uint32 msDiff)
 {
     const uint32 actorId = m_pOwner->GetGUID();
     const double seconds = msDiff / 1000.0;
@@ -788,7 +784,7 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     m_ExternalConveyorBeltSpeed.Set(0.0, 0.0);
 
     Point velocity = GetVelocity();
-    velocity.x = RoundLikeOriginal(speedX * seconds, m_RestX) / seconds / METERS_TO_PIXELS;
+    velocity.x = RoundToWholePixels(speedX * seconds, m_RestX) / seconds / METERS_TO_PIXELS;
 
     if (m_AirState == AirState_None)
     {
@@ -849,7 +845,7 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     const double distance = (std::min)(32.0, (std::max)(-32.0, (m_AirSpeed + CLAW_GRAVITY * seconds / 2.0) * seconds));
     m_AirY += distance;
     m_AirSpeed = (std::min)(1000.0, m_AirSpeed + CLAW_GRAVITY * seconds);
-    double newY = y + RoundLikeOriginal(distance, m_RestY);
+    double newY = y + RoundToWholePixels(distance, m_RestY);
     const int oldTileY = tileY;
     if (m_AirState == AirState_Jump && (m_AirSpeed >= 0 || newY < m_JumpTargetY))
     {
@@ -883,9 +879,9 @@ void PhysicsComponent::MoveLikeOriginal(uint32 msDiff)
     }
 }
 
-// Nell'originale Claw resta in piedi finche' un punto qualunque entro 16 dal centro
-// tocca terra. Il suo corpo qui ha il fondo tondo: appena il centro passa l'orlo
-// scivolerebbe giu', quindi lo si tiene fermo all'altezza del terreno.
+// Claw resta in piedi finche' un punto qualunque entro 16 dal centro tocca terra.
+// Il suo corpo ha il fondo tondo: appena il centro passa l'orlo scivolerebbe giu',
+// quindi lo si tiene fermo all'altezza del terreno.
 void PhysicsComponent::UpdateEdgeSupport()
 {
     const int HALF_WIDTH = 16;
@@ -1348,7 +1344,7 @@ set_velocity:
         //=====================================================================
         // Set velocity here
         //=====================================================================
-        MoveLikeOriginal(msDiff);
+        MoveClaw(msDiff);
         Point velocity = GetVelocity();
 
         /*if (true && applyForce)
@@ -1475,7 +1471,7 @@ void PhysicsComponent::OnBeginFootContact()
 {
     if (m_AirState != AirState_None)
     {
-        // In aria l'atterraggio lo decide MoveLikeOriginal
+        // In aria l'atterraggio lo decide MoveClaw
         m_NumFootContacts++;
         return;
     }

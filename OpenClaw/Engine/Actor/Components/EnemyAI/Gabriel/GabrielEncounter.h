@@ -7,8 +7,8 @@
 class GabrielCannonComponent;
 class FollowableComponent;
 
-// Gabriel (livello 8), con le regole dell'originale: a ogni attesa sceglie alla pari
-// tra bombe, pirata e cannone. Lo feriscono solo le sue cannonate: ne servono cinque.
+// Gabriel (livello 8): a ogni attesa sceglie alla pari tra bombe, pirata e cannone.
+// Lo feriscono solo le sue cannonate: ne servono cinque.
 class GabrielAIStateComponent : public BaseBossAIStateComponennt, public AnimationObserver
 {
 public:

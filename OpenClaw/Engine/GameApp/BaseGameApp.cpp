@@ -108,8 +108,7 @@ bool BaseGameApp::Initialize(int argc, char** argv)
         }
         else if (arg == "--start-pos" && i + 1 < argc)
         {
-            // "X,Y" in world pixels, the same frame the Proton side's
-            // ObjectA X/Y uses, so one coordinate serves all three builds.
+            // "X,Y" in punti del livello
             std::string spec = argv[++i];
             size_t comma = spec.find(',');
             if (comma != std::string::npos)
@@ -450,13 +449,7 @@ void BaseGameApp::StepLoop() {
                         Point velocity = pPhys->GetVelocity();
                         Point intent = pPhys->GetCurrentSpeed();
 
-                        // The pose on screen, as an animation name and as the image
-                        // id of the frame being shown. The image id is what makes the
-                        // comparison three-way: the Proton builds have no animation
-                        // names to read, but they do hold the current image id in
-                        // ObjectA (+0x17C on the original), and all three builds draw
-                        // it from the same CLAW.REZ, so the numbers mean the same
-                        // thing on both sides.
+                        // Cosa si vede: il nome dell'animazione e il numero dell'immagine mostrata
                         std::string animName = "-";
                         int animImageId = -1;
                         if (pAnim && pAnim->GetCurrentAnimation())
@@ -512,7 +505,7 @@ void BaseGameApp::PressKey(SDL_Keycode key, bool bDown)
     OnEvent(event);
 }
 
-// Per le prove a confronto con l'originale: il gioco avanza solo quando riceve "passi N" e
+// Per le prove: il gioco avanza solo quando riceve "passi N" e
 // i tasti arrivano al fotogramma esatto ("giu NOME", "su NOME", "teleport X Y", "health N").
 // Restituisce falso se non c'e' piu' nessuno a comandare.
 bool BaseGameApp::WaitForStep()
@@ -1679,9 +1672,9 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");
     // Scegliendo il driver la SDL manda le figure una per una, e ognuna costa mezzo millesimo: tutte insieme
     SDL_SetHint(SDL_HINT_RENDER_BATCHING, "1");
-    // Stessa inquadratura del gioco originale: 640x480 punti, poi ingranditi sullo
-    // schermo senza deformarli (vedi Util::RenderPresent). Con WideScreen si vede
-    // la stessa altezza ma piu' livello ai lati, senza bande nere.
+    // Si disegna a 640x480 punti, poi si ingrandisce sullo schermo senza deformare
+    // (vedi Util::RenderPresent). Con WideScreen si vede la stessa altezza ma piu' livello
+    // ai lati, senza bande nere.
     gameOptions.windowWidth = gameOptions.wideScreen ? 848 : 640;
     gameOptions.windowHeight = 480;
     gameOptions.scale = 1.0;
@@ -1716,7 +1709,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
         return false;
     }
 
-    // Come nell'originale: nei menu c'e' la sciabola, in partita nessun puntatore
+    // Nei menu c'e' la sciabola, in partita nessuna freccia del mouse
     SDL_ShowCursor(SDL_DISABLE);
 
     if (gameOptions.isFullscreen)
@@ -1728,7 +1721,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
         SDL_SetWindowFullscreen(m_pWindow, SDL_WINDOW_FULLSCREEN_DESKTOP);
     }
     // La misura del gioco non cambia: a schermo intero l'immagine viene solo ingrandita
-    // (Util::RenderPresent), se no si vedrebbe piu' livello che nell'originale
+    // (Util::RenderPresent), se no si vedrebbe piu' livello del dovuto
 
     m_WindowSize.Set(gameOptions.windowWidth, gameOptions.windowHeight);
 

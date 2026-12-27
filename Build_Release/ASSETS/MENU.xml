@@ -3541,7 +3541,6 @@
     </MenuPage>
 
     <!-- DIFFICULTY PAGE -->
-    <!-- Original page only tells that difficulty depends on player profile -->
     <MenuPage>
         <PageName>MenuPage_Options_Difficulty</PageName>
         <KeyboardEvent>
@@ -3575,7 +3574,6 @@
     </MenuPage>
 
     <!-- DISPLAY PAGE -->
-    <!-- Original color depth / detail / foreground / area / movies options have no engine support -->
     <MenuPage>
         <PageName>MenuPage_Options_Display</PageName>
         <KeyboardEvent>

@@ -25,13 +25,13 @@ enum KeyBindingAction
     KeyBindingAction_None = KeyBindingAction_Count
 };
 
+// Quale tasto fa cosa. Si cambia da Opzioni, Comandi
 class KeyBindings
 {
 public:
     KeyBindings() { SetDefaults(false); }
 
-    // Classic layout is the one of the original game (arrows, Ctrl, Alt, Space, Shift),
-    // alternate layout is WASD + mouse
+    // Di solito frecce, Ctrl, Alt, Spazio e Maiusc; quelli alternativi sono WASD e mouse
     void SetDefaults(bool useAlternateControls);
 
     SDL_Scancode GetKey(KeyBindingAction action) const { return m_Keys[action]; }

@@ -100,7 +100,7 @@ public:
 
     void OnWorldFinishedLoading();
 
-    // Come nell'originale, lontano dalla telecamera l'oggetto dorme: resta com'e' e riprende da li'
+    // Lontano dalla telecamera l'oggetto dorme: resta com'e' e riprende da li'
     bool HasZone() const { return m_ZoneWidth > 0; }
     int GetZoneWidth() const { return m_ZoneWidth; }
     int GetZoneHeight() const { return m_ZoneHeight; }

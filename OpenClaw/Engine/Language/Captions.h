@@ -6,6 +6,7 @@
 
 class Image;
 
+// Come si vede una voce: normale, scelta o spenta
 enum CaptionStyle
 {
     CaptionStyle_Normal,
@@ -13,6 +14,7 @@ enum CaptionStyle
     CaptionStyle_Disabled
 };
 
+// Tutto quello che serve per comporre una scritta
 struct CaptionRequest
 {
     CaptionFont font = CaptionFont_Normal;
@@ -24,7 +26,7 @@ struct CaptionRequest
     bool bCanGrow = false;      // se la scritta e' lunga la parte tenuta si sposta a destra
 };
 
-// Scrive con le lettere dorate del gioco originale
+// Scrive con le lettere dorate del menu
 namespace Captions
 {
     shared_ptr<Image> Create(const CaptionRequest& request);

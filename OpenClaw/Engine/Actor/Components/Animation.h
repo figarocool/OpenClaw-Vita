@@ -8,20 +8,13 @@
 
 class Image;
 
-// A frame's command field, `unk1` in libwap's AniAnimationFrame. Almost every
-// frame in the game carries 0. Measured by patching the value in the running
-// original's own frame records and watching which image it drew:
+// Cosa fare alla fine di un fotogramma. Quasi tutti hanno 0:
 //
-//   0  plain frame: play for its duration, and wrap to frame 0 at the end
-//   7  play for a SINGLE tick whatever the stated duration, then jump to
-//      frame 1 -- so frame 0 is a lead-in that only ever plays once
-//   9  last frame of a one-shot animation: hold it, do not wrap
-//
-// 7 occurs exactly once in the whole game, on CLAW/ANIS/FALL.ANI's last frame,
-// which is why Claw's fall settles into a 280,281,282-flash cycle and never
-// shows 278 again. 9 is on the last frame of 44 of Claw's 54 animations;
-// OpenClaw does not act on it, driving those from its own state machine
-// instead, so it is recorded here but not yet used.
+//   0  dura il suo tempo, e dopo l'ultimo si ricomincia dal primo
+//   7  dura un solo passo, poi si torna al secondo: il primo si vede una volta sola.
+//      Lo usa soltanto la caduta di Claw
+//   9  ultimo fotogramma di un'animazione che non si ripete: resta fermo.
+//      Per ora non lo usiamo, perche' ci pensano gli stati di Claw
 #define ANI_FRAME_PLAIN          0
 #define ANI_FRAME_LOOP_TO_SECOND 7
 #define ANI_FRAME_HOLD_LAST      9
@@ -50,7 +43,7 @@ struct AnimationFrame
     uint32 command;
     // Il fotogramma in cui parte il colpo o il tiro
     bool isStrike;
-    // Segno dell'originale: 1 colpo, 2 sparo, 3 si puo' sparare di nuovo, 4 carica della dinamite
+    // Cosa succede in questo fotogramma: 1 colpo, 2 sparo, 3 si puo' sparare di nuovo, 4 carica della dinamite
     int signal;
 };
 

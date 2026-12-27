@@ -22,7 +22,7 @@ public:
     // Returns liftable component of given actor or NULL
     static LiftableComponent* GetLiftable(uint32 actorId);
 
-    // Velocita' del lancio secondo la forza, come nell'originale
+    // Velocita' del lancio secondo la forza
     static Point GetThrowSpeed(Direction direction, int power);
 
     uint32 GetLiftableActorId() const { return m_LiftableActorId; }

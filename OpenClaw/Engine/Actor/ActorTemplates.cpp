@@ -1474,8 +1474,7 @@ namespace ActorTemplates
         }
 
         std::string projectileTypeStr;
-        // Damage values of the original game (CLAW.EXE). Dynamite does not hurt by a direct hit,
-        // only its explosion does.
+        // Quanto fa male ogni arma. La dinamite non ferisce quando tocca: lo fa solo lo scoppio
         int32 damage = 0;
         int32 explosionDamage = 0;
         if (ammoType == AmmoType_Pistol) { projectileTypeStr = "DamageType_Bullet"; damage = 8; }
@@ -1631,7 +1630,7 @@ namespace ActorTemplates
         pActor->LinkEndChild(CreateAnimationComponent("/LEVEL1/ANIS/POWDERKEG/*", true));
         pActor->LinkEndChild(CreateDestroyableComponent(true, "explode", { SOUND_LEVEL1_KEG_EXPLODE }));
         pActor->LinkEndChild(CreateHealthComponent(1, 1));
-        // Original game: keg's explosion deals its damage (20) to Claw and to enemies
+        // Lo scoppio di un barile toglie 20 a tutti, Claw compreso
         TiXmlElement* pExplodeableElem = CreateExplodeableComponent(Point(92, 109), damage);
         XML_ADD_TEXT_ELEMENT("Delay", "120", pExplodeableElem);
         XML_ADD_TEXT_ELEMENT("IsRectangle", "true", pExplodeableElem);
@@ -1659,7 +1658,7 @@ namespace ActorTemplates
         uint32 collisionMask = 0;
         if (collisionFlag == CollisionFlag_ClawAttack)
         {
-            // Like in the original game any hit (including Claw's sword) sets a powder keg off
+            // Un barile scoppia con qualsiasi colpo
             collisionMask = (CollisionFlag_Crate | CollisionFlag_DynamicActor | CollisionFlag_PowderKeg);
         }
         else if (collisionFlag == CollisionFlag_EnemyAIAttack)
@@ -1897,8 +1896,7 @@ namespace ActorTemplates
         {
             TiXmlElement* pLiftableElem = new TiXmlElement("LiftableEnemyComponent");
 
-            // In the original game the enemy hit by a thrown enemy loses as much health as the thrown
-            // enemy's attack deals
+            // Chi viene colpito da un nemico lanciato perde quanto quel nemico toglie con un attacco
             TiXmlElement* pDamageElem = GetTiXmlElementFromPath(pActorElem,
                 "Actor.MeleeAttackAIStateComponent.Attacks.AttackAction.Damage");
             int attackDamage = 0;

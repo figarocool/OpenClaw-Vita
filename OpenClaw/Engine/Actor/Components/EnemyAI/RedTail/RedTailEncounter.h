@@ -44,7 +44,7 @@ private:
         Phase_Home, Phase_Run, Phase_Knives, Phase_Pistol, Phase_Kick, Phase_Slide, Phase_Wind,
         Phase_Jump, Phase_Fall, Phase_Block, Phase_Hurt,
     };
-    // Cosa fare quando finisce la corsa o il salto. I numeri sono quelli dell'originale
+    // Cosa fare quando finisce la corsa o il salto
     enum Action
     {
         Action_None = 0, Action_Wind = 1, Action_Pistol = 2, Action_Knives = 3,

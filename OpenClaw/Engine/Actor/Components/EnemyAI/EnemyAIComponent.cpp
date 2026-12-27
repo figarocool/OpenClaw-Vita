@@ -159,7 +159,7 @@ void EnemyAIComponent::VUpdate(uint32 msDiff)
                     shared_ptr<EventData_Destroy_Actor> pEvent(new EventData_Destroy_Actor(m_pOwner->GetGUID()));
                     IEventMgr::Get()->VQueueEvent(pEvent);
 
-                    // This is really weird... but it is in original game exactly like this
+                    // Sembra strano, ma nel gioco e' proprio cosi'
                     SoundInfo splashSound("/GAME/SOUNDS/SPLASH.WAV");
                     IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
                         new EventData_Request_Play_Sound(splashSound)));
@@ -592,7 +592,7 @@ bool EnemyAIComponent::IsOnScreen(int margin)
 
 bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSounds)
 {
-    // Unica regola dell'originale: parla un nemico alla volta
+    // Parla un nemico alla volta
     if (Util::RollDice(chance) && !FollowableComponent::IsEnemySpeaking() && IsOnScreen(150))
     {
         if (!g_pApp->GetGameConfig()->voiceOn)

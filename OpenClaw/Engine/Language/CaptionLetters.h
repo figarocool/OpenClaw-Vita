@@ -4,6 +4,7 @@
 // Dove si trova ogni lettera nelle scritte dei menu originali. Qui ci sono solo le posizioni:
 // i disegni si prendono dai dati del gioco
 
+// Le tre misure di lettere usate nei menu
 enum CaptionFont
 {
     CaptionFont_Big,        // i titoli delle pagine
@@ -13,6 +14,7 @@ enum CaptionFont
     CaptionFont_Count
 };
 
+// Il pezzo di immagine in cui sta una lettera
 struct CaptionLetter
 {
     CaptionFont font;

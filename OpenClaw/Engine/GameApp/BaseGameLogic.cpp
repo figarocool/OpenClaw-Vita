@@ -178,21 +178,11 @@ void RenderLoadingScreen(shared_ptr<Image> pBackground, SDL_Rect& renderRect, Po
 }
 
 //-----------------------------------------------------------------------------
-// Actor filter behind the debug-only --no-enemies flag.
+// Per l'opzione di prova --no-enemies: toglie i nemici dal livello.
 //
-// This is a NAME HEURISTIC, not a classification: it matches substrings of the
-// actor element's "Parent" (the ActorPrototype it derives from) and "Type"
-// (the imageSet name). It can both miss enemies whose imageSet is spelled
-// differently and drop harmless actors that happen to share a substring --
-// "Crab", for instance, would also match a decorative crab.
-//
-// That is tolerable only because the flag exists to clear a runway for
-// movement benchmarking and never affects a normal game. Do not build
-// anything load-bearing on it. A real fix would test for the presence of an
-// EnemyAIComponent in the actor XML instead of guessing from names.
-//
-// Kept as a table rather than the 24-clause boolean chain it used to be, so
-// adding a type is a data edit.
+// Li riconosce dal nome, quindi puo' sbagliare: "Crab" toglierebbe anche un granchio messo
+// per bellezza. Per le prove va bene, per il gioco vero no: li' bisognerebbe guardare se
+// l'attore ha un EnemyAIComponent.
 static bool IsEnemyOrHazardActorElem(TiXmlElement* pActorElem)
 {
     // Matched against the "Parent" attribute (ActorPrototype name).
@@ -585,7 +575,7 @@ bool BaseGameLogic::VLoadGame(const char* xmlLevelResource)
         defaultCheckpointSave.health = 100;
         // Nella maratona i punti passano da un livello all'altro
         defaultCheckpointSave.score = Race::Get().IsRacing() ? Race::Get().GetStartScore() : 0;
-        // Come nell'originale: si gioca anche con 0 vite di scorta
+        // Si gioca anche con 0 vite di scorta
         defaultCheckpointSave.lives = 2;
         defaultCheckpointSave.bulletCount = 10;
         defaultCheckpointSave.magicCount = 5;
@@ -1138,13 +1128,16 @@ void BaseGameLogic::UpdateSleepingActors()
     }
 }
 
-void BaseGameLogic::UpdateActors(uint32 msDiff)
+// Restituisce di quanti millesimi sono andati avanti i personaggi: zero se questo giro lo saltano
+uint32 BaseGameLogic::UpdateActors(uint32 msDiff)
 {
     // Al massimo 200 volte al secondo
     static int msAccumulation = 0;
-    msAccumulation += msDiff;
+    msAccumulation = (std::min)(msAccumulation + (int)msDiff, 100);     // Il massimo che fa la fisica in una volta
+    uint32 msDone = 0;
     if (msAccumulation >= 5)
     {
+        msDone = msAccumulation;
         if (m_GameState == GameState_IngameRunning)
         {
             UpdateSleepingActors();
@@ -1190,6 +1183,7 @@ void BaseGameLogic::UpdateActors(uint32 msDiff)
         }
         msAccumulation = 0;
     }
+    return msDone;
 }
 
 void BaseGameLogic::VOnUpdate(uint32 msDiff)
@@ -1310,17 +1304,20 @@ void BaseGameLogic::VOnUpdate(uint32 msDiff)
             if (m_pPhysics)
             {
                 //PROFILE_CPU("PHYSICS");
-                // Prima decidono i personaggi, poi si muovono: i comandi valgono subito, come nell'originale
+                // Prima decidono i personaggi, poi si muovono: i comandi valgono subito
                 for (auto &pGameView : m_GameViews)
                 {
                     pGameView->VReadControls(msDiff);
                 }
+                uint32 msDone = 0;
                 {
                     SpeedLog::Timer timer(SpeedLog::Part_Actors);
-                    UpdateActors(msDiff);
+                    msDone = UpdateActors(msDiff);
                 }
                 SpeedLog::Timer timer(SpeedLog::Part_Physics);
-                m_pPhysics->VOnUpdate(msDiff);
+                // Lo stesso tempo dei personaggi: sui computer veloci saltano qualche giro, e se la fisica
+                // andasse avanti da sola Claw passerebbe attraverso il pavimento
+                m_pPhysics->VOnUpdate(msDone);
                 m_pPhysics->VSyncVisibleScene();
                 break;
             }

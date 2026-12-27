@@ -162,7 +162,7 @@ public:
             }
             return result;
         };
-        // Le stesse animazioni dell'originale: quale immagine e per quanto
+        // Le animazioni: quale immagine e per quanto
         AddIcon(frames("TREASURECHEST",
             { "CHEST001", "CHEST002", "CHEST003", "CHEST004", "CHEST005", "CHEST006", "CHEST007", "CHEST008", "CHEST009", "CHEST010", "CHEST011", "CHEST012" },
             { {1, 1100}, {2, 200}, {3, 100}, {4, 100}, {5, 100}, {5, 1250}, {6, 100}, {7, 100}, {8, 100}, {9, 100}, {10, 100}, {11, 100}, {12, 100} }), 96, 66);

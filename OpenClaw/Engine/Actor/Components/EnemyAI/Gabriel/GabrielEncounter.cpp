@@ -26,7 +26,7 @@ const char* GabrielCannonComponent::g_Name = "GabrielCannonComponent";
 // GabrielAIStateComponent
 //=====================================================================================================================
 
-// Valori dell'originale: punti, punti al secondo e millisecondi
+// Misure in punti, punti al secondo e millisecondi
 static const double GRAVITY = 2000.0;
 static const double FLOOR_Y = 5234.0;
 static const int SPEECH_DELAY = 500;
@@ -473,7 +473,7 @@ void GabrielAIStateComponent::ClearHelpers()
 
 void GabrielAIStateComponent::VOnAnimationAtLastFrame(Animation* pAnimation)
 {
-    // Le animazioni si fermano sull'ultima immagine, come nell'originale
+    // Le animazioni si fermano sull'ultima immagine
     if (m_IsActive && m_bBossFightStarted && m_Phase != Phase_DeathTalk)
     {
         pAnimation->Pause();

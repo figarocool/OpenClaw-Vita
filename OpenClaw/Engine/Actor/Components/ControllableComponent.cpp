@@ -786,9 +786,15 @@ Actor* ClawControllableComponent::FindTarget(int& distance, bool& bPerson, int& 
         {
             // Barile. La sua posizione qui e' il centro del corpo, non il punto dell'originale: i piedi
             // si misurano dal corpo vero, altrimenti non lo si potrebbe mai sollevare
-            const SDL_Rect body = g_pApp->GetGameLogic()->VGetGamePhysics()->VGetAABB(pActor->GetGUID(), true);
             right = 19;
-            bottom = body.y + body.h - (int)position.y;
+            bottom = 20;
+            // Mentre scoppia il corpo non c'e' piu'
+            shared_ptr<IGamePhysics> pPhysics = g_pApp->GetGameLogic()->VGetGamePhysics();
+            if (pPhysics->VGetActorBody(pActor->GetGUID()) != NULL)
+            {
+                const SDL_Rect body = pPhysics->VGetAABB(pActor->GetGUID(), true);
+                bottom = body.y + body.h - (int)position.y;
+            }
         }
         else if (pActor->GetRawComponent<CrateStackComponent>() != NULL || pActor->GetRawComponent<DestroyableComponent>() != NULL)
         {

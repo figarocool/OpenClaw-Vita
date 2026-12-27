@@ -1,4 +1,5 @@
 #include "../Util/SpeedLog.h"
+#include "../Actor/Components/EnemyAI/EnemyAIComponent.h"
 #include "../Resource/ResourceCache.h"
 #include "../Audio/Audio.h"
 #include "../Events/EventMgr.h"
@@ -546,6 +547,17 @@ bool BaseGameApp::WaitForStep()
         {
             // Passi piu' lunghi: come su una macchina lenta
             s_StepTime = number;
+        }
+        else if (strncmp(line, "senza nemici", 12) == 0)
+        {
+            // Per provare gli oggetti da soli
+            for (const auto& entry : m_pGame->GetActors())
+            {
+                if (entry.second && entry.second->GetRawComponent<EnemyAIComponent>() != NULL)
+                {
+                    IEventMgr::Get()->VQueueEvent(IEventDataPtr(new EventData_Destroy_Actor(entry.first)));
+                }
+            }
         }
         else if (sscanf(line, "orologio %d", &number) == 1)
         {

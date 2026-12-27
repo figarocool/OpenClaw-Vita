@@ -924,14 +924,28 @@ void BaseGameApp::OnEvent(SDL_Event& event)
                 MapWindowPointToFrame(&event.button.x, &event.button.y);
             }
 
+            bool bUsed = false;
             if (m_pGame)
             {
                 for (GameViewList::reverse_iterator iter = m_pGame->m_GameViews.rbegin();
                     iter != m_pGame->m_GameViews.rend(); ++iter)
                 {
-                    (*iter)->VOnEvent(event);
+                    bUsed |= (*iter)->VOnEvent(event);
                 }
             }
+#ifndef VITA
+            // Doppio clic sulla finestra: schermo intero si' / no. Non vale se uno dei due clic e' servito
+            // a qualcosa, per esempio a scegliere una voce del menu
+            if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT)
+            {
+                static bool s_bFreeClick = false;
+                if (event.button.clicks == 2 && s_bFreeClick && !bUsed)
+                {
+                    SetFullscreen(!IsFullscreen());
+                }
+                s_bFreeClick = !bUsed;
+            }
+#endif
             break;
         }
         case SDL_FINGERUP:

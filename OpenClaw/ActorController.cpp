@@ -202,8 +202,9 @@ bool ActorController::VOnPointerButtonDown(SDL_MouseButtonEvent& mouseEvent)
         {
             HandleAction(ActionType_Fire);
         }
-        
-        return true;
+
+        // Se il clic non spara resta libero: il doppio clic cambia lo schermo intero
+        return g_pApp->GetControlOptions()->useAlternateControls;
     }
     else if (mouseEvent.button == SDL_BUTTON_RIGHT)
     {

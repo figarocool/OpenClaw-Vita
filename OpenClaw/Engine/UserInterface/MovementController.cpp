@@ -66,7 +66,7 @@ bool MovementController::VOnPointerButtonDown(SDL_MouseButtonEvent& mouseEvent)
     if (mouseEvent.button == SDL_BUTTON_LEFT)
     {
         m_MouseLeftButtonDown = true;
-        return true;
+        return false;       // Non comanda niente: il doppio clic resta libero per lo schermo intero
     }
     else if (mouseEvent.button == SDL_BUTTON_RIGHT)
     {

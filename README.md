@@ -41,7 +41,7 @@ On macOS follow [MACOS.md](MACOS.md).
 
 ### Full screen
 
-Press **F11** or **Alt+Enter** on Windows, Linux and macOS, or use the Options menu. The choice is saved. The picture is enlarged without distortion, with black bars at the sides. On PS Vita the game is always full screen.
+Press **F11** or **Alt+Enter**, or double-click on the window, on Windows, Linux and macOS, or use the Options menu. The choice is saved. The picture is enlarged without distortion, with black bars at the sides. On PS Vita the game is always full screen.
 
 ## Install on PS Vita
 

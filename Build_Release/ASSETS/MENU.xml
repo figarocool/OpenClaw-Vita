@@ -137,21 +137,6 @@
                 <PageName>MenuPage_QuitGame</PageName>
             </GeneratedEvent>
         </MenuItem>
-        <MenuItem>
-            <Name>TOUCHSCREEN_BUTTON</Name>
-            <Type>Button</Type>
-            <State>Active</State>
-            <VisibilityCondition>
-                <ConditionType>TouchControls</ConditionType>
-            </VisibilityCondition>
-            <InactiveImage>/CONTROLS/touchscreen_title.png</InactiveImage>
-            <ActiveImage>/CONTROLS/touchscreen_title.png</ActiveImage>
-            <Position x="325" y="452" />
-            <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Help_TouchScreen</PageName>
-            </GeneratedEvent>
-        </MenuItem>
     </MenuPage>
     
     <!-- MULTIPLAYER PAGE -->
@@ -939,7 +924,7 @@
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <PageName>MenuPage_Options_Controls</PageName>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
@@ -959,7 +944,7 @@
             <Position x="266" y="420" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <PageName>MenuPage_Options_Controls</PageName>
             </GeneratedEvent>
         </MenuItem>
     </MenuPage>
@@ -3035,6 +3020,20 @@
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options</PageName>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>TOUCHSCREEN_BUTTON</Name>
+            <Type>TextButton</Type>
+            <Text>Touch screen</Text>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <ConditionType>TouchControls</ConditionType>
+            </VisibilityCondition>
+            <Position x="0" y="420" />
+            <GeneratedEvent>
+                <Type>SwitchPage</Type>
+                <PageName>MenuPage_Help_TouchScreen</PageName>
             </GeneratedEvent>
         </MenuItem>
     </MenuPage>

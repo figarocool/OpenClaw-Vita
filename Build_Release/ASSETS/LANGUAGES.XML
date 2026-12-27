@@ -666,6 +666,7 @@
     <Text en="Left Shift" it="Maiusc sinistro" fr="Maj gauche" es="Mayús izquierda" />
     <Text en="Right Shift" it="Maiusc destro" fr="Maj droite" es="Mayús derecha" />
     <Text en="Press a key or a pad button..." it="Premi un tasto o un pulsante..." fr="Appuyez sur une touche..." es="Pulsa una tecla o un botón..." />
+    <Text en="Touch screen" it="Schermo tattile" fr="Écran tactile" es="Pantalla táctil" />
     <Text en="Restore defaults" it="Torna ai comandi iniziali" fr="Commandes par défaut" es="Controles iniciales" />
     <Text en="The Engage service closed many years ago" it="Il servizio Engage ha chiuso molti anni fa" fr="Le service Engage a fermé il y a longtemps" es="El servicio Engage cerró hace muchos años" />
     <Text en="Invalid custom level file!" it="Il file del livello speciale non è valido!" fr="Fichier de niveau invalide !" es="¡El archivo del nivel no es válido!" />

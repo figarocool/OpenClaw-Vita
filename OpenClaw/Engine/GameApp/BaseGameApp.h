@@ -548,8 +548,9 @@ private:
     SDL_Window* m_pWindow;
     SDL_Renderer* m_pRenderer;
     SDL_Texture* m_pFrameTexture;
+    SDL_Texture* m_pOtherFrameTexture;      // La stessa nell'altro formato, pronta per il cambio dal menu
     // L'immagine su cui disegna il gioco, grande come m_WindowSize
-    bool CreateFrameTexture();
+    bool CreateFrameTextures();
     WapPal* m_pPalette;
 
     bool m_IsRunning;

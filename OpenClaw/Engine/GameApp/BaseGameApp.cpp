@@ -65,6 +65,7 @@ BaseGameApp::BaseGameApp()
     m_pWindow = NULL;
     m_pRenderer = NULL;
     m_pFrameTexture = NULL;
+    m_pOtherFrameTexture = NULL;
     m_pPalette = NULL;
     m_pAudio = NULL;
     m_pConsoleFont = NULL;
@@ -217,6 +218,7 @@ void BaseGameApp::Terminate()
     }
     // Le immagini vanno liberate prima di chi le ha create, altrimenti il gioco puo' chiudersi con un errore
     SDL_DestroyTexture(m_pFrameTexture);
+    SDL_DestroyTexture(m_pOtherFrameTexture);
     SDL_DestroyRenderer(m_pRenderer);
     SDL_DestroyWindow(m_pWindow);
 
@@ -1760,7 +1762,7 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
 #if !defined(__EMSCRIPTEN__) && !defined(ANDROID)
     // Game is laid out for configured window size, so it is rendered into a frame of that size
     // which is then scaled into the (resizable) window - see Util::RenderPresent
-    if (CreateFrameTexture())
+    if (CreateFrameTextures())
     {
         SDL_SetWindowMinimumSize(m_pWindow, 320, 240);
     }
@@ -1911,23 +1913,26 @@ void BaseGameApp::ApplyLanguage()
     Language::Set(m_GameDataLanguage == "en" ? m_GameOptions.language : Language_English);
 }
 
-bool BaseGameApp::CreateFrameTexture()
+bool BaseGameApp::CreateFrameTextures()
 {
-    if (m_pFrameTexture)
-    {
-        SDL_SetRenderTarget(m_pRenderer, NULL);
-        SDL_DestroyTexture(m_pFrameTexture);
-    }
+    // Tutte e due subito, 4:3 e 16:9: sulla Vita un'immagine creata a gioco avviato restava nera
+    const int height = (int)m_WindowSize.y;
+    const int otherWidth = GetFrameWidth(height, (int)m_WindowSize.x == GetFrameWidth(height, false));
+
     // Scale quality hint applies to textures created after it is set
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
     m_pFrameTexture = SDL_CreateTexture(m_pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
-        (int)m_WindowSize.x, (int)m_WindowSize.y);
+        (int)m_WindowSize.x, height);
+    m_pOtherFrameTexture = SDL_CreateTexture(m_pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
+        otherWidth, height);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
-    if (m_pFrameTexture == NULL || SDL_SetRenderTarget(m_pRenderer, m_pFrameTexture) != 0)
+    if (m_pFrameTexture == NULL || m_pOtherFrameTexture == NULL || SDL_SetRenderTarget(m_pRenderer, m_pFrameTexture) != 0)
     {
         LOG_WARNING("Failed to create frame texture, resized window will not be scaled: " + std::string(SDL_GetError()));
         SDL_DestroyTexture(m_pFrameTexture);
+        SDL_DestroyTexture(m_pOtherFrameTexture);
         m_pFrameTexture = NULL;
+        m_pOtherFrameTexture = NULL;
         return false;
     }
     return true;
@@ -1955,7 +1960,24 @@ void BaseGameApp::ApplyScreenFormat()
         SDL_SetWindowPosition(m_pWindow, (std::max)(0, windowX - (newWidth - windowWidth) / 2), windowY);
     }
 #endif
-    CreateFrameTexture();
+    if (m_pFrameTexture)
+    {
+        int otherWidth = 0;
+        SDL_QueryTexture(m_pOtherFrameTexture, NULL, NULL, &otherWidth, NULL);
+        if (otherWidth == width)
+        {
+            std::swap(m_pFrameTexture, m_pOtherFrameTexture);
+            SDL_SetRenderTarget(m_pRenderer, m_pFrameTexture);
+        }
+        else
+        {
+            // In config.xml c'era una misura diversa dalle due solite: si rifanno
+            SDL_SetRenderTarget(m_pRenderer, NULL);
+            SDL_DestroyTexture(m_pFrameTexture);
+            SDL_DestroyTexture(m_pOtherFrameTexture);
+            CreateFrameTextures();
+        }
+    }
     SetScale(GetScale());
     if (GetHumanView() && GetHumanView()->GetCamera())
     {

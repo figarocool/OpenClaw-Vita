@@ -35,7 +35,7 @@
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/003_CLAWICIDE.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/004_CLAWICIDE.PID</ActiveImage>
-            <Position x="234" y="180" />
+            <Position x="234" y="183" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_EndLife</PageName>
@@ -49,7 +49,7 @@
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/005_OPTIONS.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/006_OPTIONS.PID</ActiveImage>
-            <Position x="238" y="215" />
+            <Position x="238" y="221" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options</PageName>
@@ -63,7 +63,7 @@
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/007_HELP.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/008_HELP.PID</ActiveImage>
-            <Position x="270" y="250" />
+            <Position x="270" y="259" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Help</PageName>
@@ -77,7 +77,7 @@
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/009_ENDGAME.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/010_ENDGAME.PID</ActiveImage>
-            <Position x="220" y="285" />
+            <Position x="220" y="297" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_EndGame</PageName>
@@ -91,8 +91,7 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
@@ -110,7 +109,7 @@
             <State>Active</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/001_YES.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/ENDGAME/002_YES.PID</ActiveImage>
-            <Position x="282" y="260" />
+            <Position x="282" y="268" />
             <GeneratedEvent>
                 <Type>EndGame</Type>
             </GeneratedEvent>
@@ -137,8 +136,7 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
@@ -156,7 +154,7 @@
             <State>Active</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/001_YES.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/CLAWICIDE/002_YES.PID</ActiveImage>
-            <Position x="282" y="260" />
+            <Position x="282" y="268" />
             <GeneratedEvent>
                 <Type>EndLife</Type>
             </GeneratedEvent>
@@ -184,8 +182,7 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
@@ -208,8 +205,7 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
@@ -240,19 +236,19 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Main</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
             <Name>CONTROLS_BUTTON</Name>
             <Type>Button</Type>
             <Hotkey lang="pl">S</Hotkey>
+            <Hotkey>C</Hotkey>
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/001_CONTROLS.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/002_CONTROLS.PID</ActiveImage>
             <DisabledImage>/MENU_OPTIONS/controls_disabled.png</DisabledImage>
-            <Position x="200" y="135" />
+            <Position x="220" y="164" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options_Controls</PageName>
@@ -261,12 +257,12 @@
         <MenuItem>
             <Name>DISPLAY_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>E</Hotkey>
             <Hotkey lang="pl">E</Hotkey>
+            <Hotkey>I</Hotkey>
             <State>Active</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/003_DISPLAY.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/004_DISPLAY.PID</ActiveImage>
-            <Position x="256" y="170" />
+            <Position x="240" y="203" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options_Display</PageName>
@@ -275,12 +271,12 @@
         <MenuItem>
             <Name>AUDIO_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>A</Hotkey>
             <Hotkey lang="pl">D</Hotkey>
+            <Hotkey>A</Hotkey>
             <State>Active</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/005_AUDIO.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/006_AUDIO.PID</ActiveImage>
-            <Position x="260" y="205" />
+            <Position x="260" y="242" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options_Audio</PageName>
@@ -289,12 +285,12 @@
         <MenuItem>
             <Name>BACK_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>B</Hotkey>
             <Hotkey lang="pl">P</Hotkey>
+            <Hotkey>B</Hotkey>
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/007_PREVIOUSMENU.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/008_PREVIOUSMENU.PID</ActiveImage>
-            <Position x="266" y="240" />
+            <Position x="266" y="281" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Main</PageName>
@@ -308,98 +304,222 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Options</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
 
         <MenuItem>
-            <Name>FULLSCREEN_ON_BUTTON</Name>
+            <Name>FRONTLAYER_ON_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>P</Hotkey>
-            <Hotkey lang="pl">P</Hotkey>
-            <State>Active</State>
+            <Hotkey>F</Hotkey>
+            <State>Inactive</State>
             <VisibilityCondition>
-                <ConditionType>FullscreenOn</ConditionType>
+                <Option>FrontLayer</Option>
+                <Value>1</Value>
             </VisibilityCondition>
-            <InactiveImage>/MENU_OPTIONS/fullscreen_inactive.png</InactiveImage>
-            <ActiveImage>/MENU_OPTIONS/fullscreen_active.png</ActiveImage>
-            <Position x="185" y="150" />
+            <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/001_FRONT.PID</InactiveImage>
+            <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/003_FRONT.PID</ActiveImage>
+            <Position x="144" y="164" />
             <GeneratedEvent>
-                <Type>ChangeFullscreenEnabled</Type>
-                <IsEnabled>false</IsEnabled>
+                <Type>ChangeOption</Type>
+                <Option>FrontLayer</Option>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
-                <MenuItemName>FULLSCREEN_ON_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_ON_BUTTON</MenuItemName>
                 <IsVisible>false</IsVisible>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemState</Type>
-                <MenuItemName>FULLSCREEN_ON_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_ON_BUTTON</MenuItemName>
                 <State>Inactive</State>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
-                <MenuItemName>FULLSCREEN_OFF_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_OFF_BUTTON</MenuItemName>
                 <IsVisible>true</IsVisible>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemState</Type>
-                <MenuItemName>FULLSCREEN_OFF_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_OFF_BUTTON</MenuItemName>
                 <State>Active</State>
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
-            <Name>FULLSCREEN_OFF_BUTTON</Name>
+            <Name>FRONTLAYER_OFF_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>O</Hotkey>
-            <Hotkey lang="pl">O</Hotkey>
-            <State>Active</State>
+            <Hotkey>F</Hotkey>
+            <State>Inactive</State>
             <VisibilityCondition>
-                <ConditionType>FullscreenOff</ConditionType>
+                <Option>FrontLayer</Option>
+                <Value>0</Value>
             </VisibilityCondition>
-            <InactiveImage>/MENU_OPTIONS/windowed_inactive.png</InactiveImage>
-            <ActiveImage>/MENU_OPTIONS/windowed_active.png</ActiveImage>
-            <Position x="263" y="150" />
+            <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/002_FRONT.PID</InactiveImage>
+            <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/004_FRONT.PID</ActiveImage>
+            <Position x="134" y="164" />
             <GeneratedEvent>
-                <Type>ChangeFullscreenEnabled</Type>
-                <IsEnabled>true</IsEnabled>
+                <Type>ChangeOption</Type>
+                <Option>FrontLayer</Option>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
-                <MenuItemName>FULLSCREEN_OFF_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_OFF_BUTTON</MenuItemName>
                 <IsVisible>false</IsVisible>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemState</Type>
-                <MenuItemName>FULLSCREEN_OFF_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_OFF_BUTTON</MenuItemName>
                 <State>Inactive</State>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
-                <MenuItemName>FULLSCREEN_ON_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_ON_BUTTON</MenuItemName>
                 <IsVisible>true</IsVisible>
             </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemState</Type>
-                <MenuItemName>FULLSCREEN_ON_BUTTON</MenuItemName>
+                <MenuItemName>FRONTLAYER_ON_BUTTON</MenuItemName>
+                <State>Active</State>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>GAME_AREA_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey>G</Hotkey>
+            <State>Inactive</State>
+            <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/005_AREA.PID</InactiveImage>
+            <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/006_AREA.PID</ActiveImage>
+            <Position x="46" y="203" />
+            <KeyEvents>
+                <KeyEvent>
+                    <Key>LeftArrow</Key>
+                    <Event>
+                        <Type>ChangeOption</Type>
+                        <Option>GameArea</Option>
+                        <Delta>-1</Delta>
+                    </Event>
+                </KeyEvent>
+                <KeyEvent>
+                    <Key>RightArrow</Key>
+                    <Event>
+                        <Type>ChangeOption</Type>
+                        <Option>GameArea</Option>
+                        <Delta>1</Delta>
+                    </Event>
+                </KeyEvent>
+            </KeyEvents>
+            <StateEnterEvents>
+                <Event>
+                    <ForState>Active</ForState>
+                    <Type>ModifyMenuItemState</Type>
+                    <MenuItemName>AREA_KNOB</MenuItemName>
+                    <State>Active</State>
+                </Event>
+            </StateEnterEvents>
+            <StateLeaveEvents>
+                <Event>
+                    <ForState>Active</ForState>
+                    <Type>ModifyMenuItemState</Type>
+                    <MenuItemName>AREA_KNOB</MenuItemName>
+                    <State>Inactive</State>
+                </Event>
+            </StateLeaveEvents>
+        </MenuItem>
+        <MenuItem>
+            <Name>STRETCHEDMOVIES_ON_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey>M</Hotkey>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>StretchedMovies</Option>
+                <Value>1</Value>
+            </VisibilityCondition>
+            <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/008_MOVIES.PID</InactiveImage>
+            <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/010_MOVIES.PID</ActiveImage>
+            <Position x="122" y="242" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>StretchedMovies</Option>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemVisibility</Type>
+                <MenuItemName>STRETCHEDMOVIES_ON_BUTTON</MenuItemName>
+                <IsVisible>false</IsVisible>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemState</Type>
+                <MenuItemName>STRETCHEDMOVIES_ON_BUTTON</MenuItemName>
+                <State>Inactive</State>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemVisibility</Type>
+                <MenuItemName>STRETCHEDMOVIES_OFF_BUTTON</MenuItemName>
+                <IsVisible>true</IsVisible>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemState</Type>
+                <MenuItemName>STRETCHEDMOVIES_OFF_BUTTON</MenuItemName>
+                <State>Active</State>
+            </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>STRETCHEDMOVIES_OFF_BUTTON</Name>
+            <Type>Button</Type>
+            <Hotkey>M</Hotkey>
+            <State>Inactive</State>
+            <VisibilityCondition>
+                <Option>StretchedMovies</Option>
+                <Value>0</Value>
+            </VisibilityCondition>
+            <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/007_MOVIES.PID</InactiveImage>
+            <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/009_MOVIES.PID</ActiveImage>
+            <Position x="117" y="242" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>StretchedMovies</Option>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemVisibility</Type>
+                <MenuItemName>STRETCHEDMOVIES_OFF_BUTTON</MenuItemName>
+                <IsVisible>false</IsVisible>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemState</Type>
+                <MenuItemName>STRETCHEDMOVIES_OFF_BUTTON</MenuItemName>
+                <State>Inactive</State>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemVisibility</Type>
+                <MenuItemName>STRETCHEDMOVIES_ON_BUTTON</MenuItemName>
+                <IsVisible>true</IsVisible>
+            </GeneratedEvent>
+            <GeneratedEvent>
+                <Type>ModifyMenuItemState</Type>
+                <MenuItemName>STRETCHEDMOVIES_ON_BUTTON</MenuItemName>
                 <State>Active</State>
             </GeneratedEvent>
         </MenuItem>
         <MenuItem>
             <Name>BACK_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>B</Hotkey>
             <Hotkey lang="pl">P</Hotkey>
+            <Hotkey>B</Hotkey>
             <State>Inactive</State>
             <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/011_PREVIOUSMENU.PID</InactiveImage>
             <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/DISPLAY/012_PREVIOUSMENU.PID</ActiveImage>
-            <Position x="240" y="185" />
+            <Position x="266" y="281" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options</PageName>
             </GeneratedEvent>
+        </MenuItem>
+        <MenuItem>
+            <Name>AREA_KNOB</Name>
+            <Type>Slider</Type>
+            <State>Inactive</State>
+            <InactiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/045_BLUEKNOB.PID</InactiveImage>
+            <ActiveImage>/GAME/IMAGES/INGAMEMENU/MAIN/OPTIONS/AUDIO/046_BLUEKNOB.PID</ActiveImage>
+            <Position x="366" y="205" />
         </MenuItem>
     </MenuPage>
 
@@ -409,8 +529,7 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Options</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         <MenuItem>
@@ -525,23 +644,22 @@
         <KeyboardEvent>
             <KeyType>Escape</KeyType>
             <GeneratedEvent>
-                <Type>SwitchPage</Type>
-                <PageName>MenuPage_Options</PageName>
+                <Type>ResumeGame</Type>
             </GeneratedEvent>
         </KeyboardEvent>
         
         <MenuItem>
             <Name>SOUND_ON_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>S</Hotkey>
             <Hotkey lang="pl">D</Hotkey>
+            <Hotkey>S</Hotkey>
             <State>Active</State>
             <VisibilityCondition>
                 <ConditionType>SoundOn</ConditionType>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/001_SOUNDON.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/003_SOUNDON.PCX</ActiveImage>
-            <Position x="48" y="150" />
+            <Position x="48" y="145" />
             <GeneratedEvent>
                 <Type>ChangeSoundEnabled</Type>
                 <IsEnabled>false</IsEnabled>
@@ -614,13 +732,6 @@
                         <DeltaVolume>-10</DeltaVolume>
                         <IsMusic>false</IsMusic>
                     </Event>
-                    <Event>
-                        <Type>PlaySound</Type>
-                        <SoundName>/STATES/MENU/SOUNDS/CLICK.WAV</SoundName>
-                        <Volume>100</Volume>
-                        <IsMusic>false</IsMusic>
-                        <Loops>-0</Loops>
-                    </Event>
                 </KeyEvent>
                 <KeyEvent>
                     <Key>RightArrow</Key>
@@ -629,28 +740,21 @@
                         <DeltaVolume>10</DeltaVolume>
                         <IsMusic>false</IsMusic>
                     </Event>
-                    <Event>
-                        <Type>PlaySound</Type>
-                        <SoundName>/STATES/MENU/SOUNDS/CLICK.WAV</SoundName>
-                        <Volume>100</Volume>
-                        <IsMusic>false</IsMusic>
-                        <Loops>-0</Loops>
-                    </Event>
                 </KeyEvent>
             </KeyEvents>
         </MenuItem>
         <MenuItem>
             <Name>SOUND_OFF_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>S</Hotkey>
             <Hotkey lang="pl">D</Hotkey>
+            <Hotkey>S</Hotkey>
             <State>Active</State>
             <VisibilityCondition>
                 <ConditionType>SoundOff</ConditionType>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/002_SOUNDOFF.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/004_SOUNDOFF.PCX</ActiveImage>
-            <Position x="48" y="150" />
+            <Position x="48" y="145" />
             <GeneratedEvent>
                 <Type>ChangeSoundEnabled</Type>
                 <IsEnabled>true</IsEnabled>
@@ -711,14 +815,23 @@
             <Type>Button</Type>
             <Hotkey>V</Hotkey>
             <Hotkey lang="pl">G</Hotkey>
-            <State>Active</State>
+            <State>Inactive</State>
+            <StateCondition>
+                <ConditionForState>Disabled</ConditionForState>
+                <ConditionType>SoundOff</ConditionType>
+            </StateCondition>
             <VisibilityCondition>
-                <ConditionType>VoiceOn</ConditionType>
+                <Option>Voice</Option>
+                <Value>1</Value>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/005_VOICEON.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/007_VOICEON.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/032_VOICEON.PCX</DisabledImage>
-            <Position x="214" y="185" />
+            <Position x="214" y="183" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Voice</Option>
+            </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
                 <MenuItemName>VOICE_ON_BUTTON</MenuItemName>
@@ -745,14 +858,23 @@
             <Type>Button</Type>
             <Hotkey>V</Hotkey>
             <Hotkey lang="pl">G</Hotkey>
-            <State>Active</State>
+            <State>Inactive</State>
+            <StateCondition>
+                <ConditionForState>Disabled</ConditionForState>
+                <ConditionType>SoundOff</ConditionType>
+            </StateCondition>
             <VisibilityCondition>
-                <ConditionType>VoiceOff</ConditionType>
+                <Option>Voice</Option>
+                <Value>0</Value>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/006_VOICDOFF.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/008_VOICEOFF.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/033_VOICEOFF.PCX</DisabledImage>
-            <Position x="214" y="185" />
+            <Position x="214" y="183" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Voice</Option>
+            </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
                 <MenuItemName>VOICE_OFF_BUTTON</MenuItemName>
@@ -780,14 +902,23 @@
             <Type>Button</Type>
             <Hotkey>A</Hotkey>
             <Hotkey lang="pl">T</Hotkey>
-            <State>Active</State>
+            <State>Inactive</State>
+            <StateCondition>
+                <ConditionForState>Disabled</ConditionForState>
+                <ConditionType>SoundOff</ConditionType>
+            </StateCondition>
             <VisibilityCondition>
-                <ConditionType>AmbientOn</ConditionType>
+                <Option>Ambient</Option>
+                <Value>1</Value>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/009_AMBIENTON.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/011_AMBIENTON.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/034_AMBIENTON.PCX</DisabledImage>
-            <Position x="188" y="220" />
+            <Position x="188" y="221" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Ambient</Option>
+            </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
                 <MenuItemName>AMBIENT_ON_BUTTON</MenuItemName>
@@ -814,14 +945,23 @@
             <Type>Button</Type>
             <Hotkey>A</Hotkey>
             <Hotkey lang="pl">T</Hotkey>
-            <State>Active</State>
+            <State>Inactive</State>
+            <StateCondition>
+                <ConditionForState>Disabled</ConditionForState>
+                <ConditionType>SoundOff</ConditionType>
+            </StateCondition>
             <VisibilityCondition>
-                <ConditionType>AmbientOff</ConditionType>
+                <Option>Ambient</Option>
+                <Value>0</Value>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/010_AMBIENTOFF.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/012_AMBIENTOFF.PCX</ActiveImage>
             <DisabledImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/035_AMBIENTOFF.PCX</DisabledImage>
-            <Position x="188" y="220" />
+            <Position x="188" y="221" />
+            <GeneratedEvent>
+                <Type>ChangeOption</Type>
+                <Option>Ambient</Option>
+            </GeneratedEvent>
             <GeneratedEvent>
                 <Type>ModifyMenuItemVisibility</Type>
                 <MenuItemName>AMBIENT_OFF_BUTTON</MenuItemName>
@@ -847,15 +987,15 @@
         <MenuItem>
             <Name>MUSIC_ON_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>M</Hotkey>
             <Hotkey lang="pl">M</Hotkey>
+            <Hotkey>M</Hotkey>
             <State>Active</State>
             <VisibilityCondition>
                 <ConditionType>MusicOn</ConditionType>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/013_MUSICON.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/015_MUSICON.PCX</ActiveImage>
-            <Position x="52" y="255" />
+            <Position x="52" y="259" />
             <GeneratedEvent>
                 <Type>ChangeSoundEnabled</Type>
                 <IsEnabled>false</IsEnabled>
@@ -921,15 +1061,15 @@
         <MenuItem>
             <Name>MUSIC_OFF_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>M</Hotkey>
             <Hotkey lang="pl">M</Hotkey>
+            <Hotkey>M</Hotkey>
             <State>Active</State>
             <VisibilityCondition>
                 <ConditionType>MusicOff</ConditionType>
             </VisibilityCondition>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/014_MUSICOFF.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/016_MUSICOFF.PCX</ActiveImage>
-            <Position x="52" y="255" />
+            <Position x="52" y="259" />
             <GeneratedEvent>
                 <Type>ChangeSoundEnabled</Type>
                 <IsEnabled>true</IsEnabled>
@@ -963,7 +1103,7 @@
             <State>Active</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/041_REDKNOB.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/042_REDKNOB.PCX</ActiveImage>
-            <Position x="367" y="152" />
+            <Position x="368" y="147" />
         </MenuItem>
         
         <MenuItem>
@@ -972,18 +1112,18 @@
             <State>Active</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/045_BLUEKNOB.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/AUDIO/046_BLUEKNOB.PCX</ActiveImage>
-            <Position x="363" y="257" />
+            <Position x="364" y="261" />
         </MenuItem>
 
         <MenuItem>
             <Name>BACK_BUTTON</Name>
             <Type>Button</Type>
-            <Hotkey>B</Hotkey>
             <Hotkey lang="pl">P</Hotkey>
+            <Hotkey>B</Hotkey>
             <State>Active</State>
             <InactiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/012_PREVIOUSMENU.PCX</InactiveImage>
             <ActiveImage>/STATES/MENU/IMAGES/MAIN/OPTIONS/013_PREVIOUSMENU.PCX</ActiveImage>
-            <Position x="266" y="290" />
+            <Position x="266" y="297" />
             <GeneratedEvent>
                 <Type>SwitchPage</Type>
                 <PageName>MenuPage_Options</PageName>

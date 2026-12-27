@@ -316,7 +316,11 @@ void ClawControllableComponent::VUpdate(uint32 msDiff)
         !IsCarryingObject())
     {
         m_IdleTime += msDiff;
-        if (m_IdleTime > g_pApp->GetGlobalOptions()->idleSoundQuoteIntervalMs)
+        if (m_IdleTime > g_pApp->GetGlobalOptions()->idleSoundQuoteIntervalMs && !g_pApp->GetGameConfig()->voiceOn)
+        {
+            m_IdleTime = 0;
+        }
+        else if (m_IdleTime > g_pApp->GetGlobalOptions()->idleSoundQuoteIntervalMs)
         {
             // This is to prevent the same sound to play multiple times in a row
             int idleQuoteSoundIdx = m_pIdleQuotesSequence->GetNext();
@@ -682,7 +686,7 @@ bool ClawControllableComponent::IsTeetering()
 // Una frase alla volta: se sta gia' parlando lascia perdere
 bool ClawControllableComponent::Say(int chance, const std::string& sound)
 {
-    if (IsDying() || m_pExclamationMark->IsActive() || !Util::RollDice(chance))
+    if (!g_pApp->GetGameConfig()->voiceOn || IsDying() || m_pExclamationMark->IsActive() || !Util::RollDice(chance))
     {
         return false;
     }

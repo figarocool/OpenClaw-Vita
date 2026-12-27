@@ -1068,6 +1068,47 @@ HumanView* BaseGameApp::GetHumanView() const
     return pView;
 }
 
+// Le scelte dei menu Audio e Display, con il nome usato in config.xml e nei menu
+struct MenuOption
+{
+    const char* m_pName;
+    int GameOptions::*m_pValue;
+    bool m_bAudio;
+};
+static const MenuOption s_MenuOptions[] =
+{
+    { "Voice", &GameOptions::voiceOn, true },
+    { "Ambient", &GameOptions::ambientOn, true },
+    { "Detail", &GameOptions::highDetail, false },
+    { "FrontLayer", &GameOptions::frontLayer, false },
+    { "StretchedMovies", &GameOptions::stretchedMovies, false },
+    { "GameArea", &GameOptions::gameArea, false }
+};
+
+int* BaseGameApp::GetMenuOption(const std::string& name)
+{
+    for (const MenuOption& option : s_MenuOptions)
+    {
+        if (name == option.m_pName)
+        {
+            return &(m_GameOptions.*option.m_pValue);
+        }
+    }
+    return NULL;
+}
+
+void BaseGameApp::ReadMenuOptions(TiXmlElement* pElem, bool bAudio)
+{
+    for (const MenuOption& option : s_MenuOptions)
+    {
+        if (option.m_bAudio == bAudio)
+        {
+            ParseValueFromXmlElem(&(m_GameOptions.*option.m_pValue), pElem->FirstChildElement(option.m_pName));
+        }
+    }
+    m_GameOptions.gameArea = (std::max)(1, (std::min)(10, m_GameOptions.gameArea));
+}
+
 bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
 {
     TiXmlDocument m_XmlConfiguration;
@@ -1108,6 +1149,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
             displayElem->FirstChildElement("IsFullscreen"));
         ParseValueFromXmlElem(&m_GameOptions.isFullscreenDesktop,
             displayElem->FirstChildElement("IsFullscreenDesktop"));
+        ReadMenuOptions(displayElem, false);
     }
 
 #ifdef __EMSCRIPTEN__
@@ -1176,6 +1218,7 @@ bool BaseGameApp::LoadGameOptions(const char* inConfigFile)
             audioElem->FirstChildElement("MusicVolume"));
         ParseValueFromXmlElem(&m_GameOptions.soundOn,
             audioElem->FirstChildElement("SoundOn"));
+        ReadMenuOptions(audioElem, true);
         ParseValueFromXmlElem(&m_GameOptions.musicOn,
             audioElem->FirstChildElement("MusicOn"));
     }
@@ -1500,6 +1543,10 @@ void BaseGameApp::SaveGameOptions()
     SetXmlChildElementText(pDisplayElem, "IsFullscreenDesktop", m_GameOptions.isFullscreenDesktop ? "true" : "false");
 
     TiXmlElement* pAudioElem = GetOrCreateXmlChildElement(pConfigRoot, "Audio");
+    for (const MenuOption& option : s_MenuOptions)
+    {
+        SetXmlChildElementText(option.m_bAudio ? pAudioElem : pDisplayElem, option.m_pName, ToStr(m_GameOptions.*option.m_pValue));
+    }
     SetXmlChildElementText(pAudioElem, "SoundVolume", ToStr(m_GameOptions.soundVolume));
     SetXmlChildElementText(pAudioElem, "MusicVolume", ToStr(m_GameOptions.musicVolume));
     SetXmlChildElementText(pAudioElem, "SoundOn", m_GameOptions.soundOn ? "true" : "false");
@@ -1642,6 +1689,9 @@ bool BaseGameApp::InitializeDisplay(GameOptions& gameOptions)
         LOG_ERROR("Failed to create main window");
         return false;
     }
+
+    // Come nell'originale: nei menu c'e' la sciabola, in partita nessun puntatore
+    SDL_ShowCursor(SDL_DISABLE);
 
     if (gameOptions.isFullscreen)
     {

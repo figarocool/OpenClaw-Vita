@@ -124,6 +124,8 @@ class ScreenElementMenuPage;
 typedef std::map<MenuPage, shared_ptr<ScreenElementMenuPage>> MenuPageMap;
 
 // This encapsulates menu background and its children (buttons)
+class MenuEffects;
+
 class ScreenElementMenu : public IScreenElement
 {
 public:
@@ -143,6 +145,8 @@ public:
     virtual bool VOnEvent(SDL_Event& evt);
 
     bool Initialize(TiXmlElement* pElem);
+    // Il menu principale sta per comparire; bNew se e' stato appena creato
+    void OnEnter(bool bNew);
 
 private:
     void SwitchPageDelegate(IEventDataPtr pEventData);
@@ -164,6 +168,10 @@ private:
 
     MenuPageMap m_MenuPageMap;
     shared_ptr<ScreenElementMenuPage> m_pActiveMenuPage;
+    // Solo nel menu principale
+    shared_ptr<MenuEffects> m_pEffects;
+    // Pagine aperte, dalla prima a quella che si vede
+    std::vector<MenuPage> m_OpenedPages;
 };
 
 class ScreenElementMenuItem;
@@ -196,8 +204,15 @@ public:
 
     shared_ptr<ScreenElementMenuItem> FindMenuItemByName(std::string name);
 
+    // Per le monete: spazio preso dalle voci che si possono scegliere, e la voce scelta.
+    // Torna true se le monete stanno strette alla voce, come negli elenchi dei livelli
+    bool GetChoiceRects(SDL_Rect& items, SDL_Rect& chosen);
+
 private:
     void DeactivateAllMenuItems();
+    // Voci per colonna negli elenchi a due colonne, altrimenti zero
+    int GetRowsInColumn() const;
+    void PlayDisabledSound();
     int GetActiveMenuItemIdx();
     bool MoveToMenuItemIdx(int oldIdx, int idxIncrement, bool playSound = true);
     shared_ptr<ScreenElementMenuItem> GetActiveMenuItem();
@@ -286,6 +301,9 @@ public:
     MenuItemState GetState() { return m_State; }
     bool SetState(MenuItemState state);
     bool Focus();
+    bool IsHotkey(const SDL_Event& evt) const { return m_bVisible && SDL_GetScancodeFromKey(evt.key.keysym.sym) == m_Hotkey; }
+    // Una voce che si puo' scegliere, anche se adesso e' spenta: non i titoli e le immagini
+    bool IsChoice() const { return m_Type == MenuItemType_Button || m_Type == MenuItemType_TextButton || m_Type == MenuItemType_KeyBinding; }
     bool CanBeFocused();
     bool Press();
     SDL_Rect GetMenuItemRect();

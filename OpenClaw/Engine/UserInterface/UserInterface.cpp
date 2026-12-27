@@ -1,4 +1,5 @@
 #include "UserInterface.h"
+#include "MenuEffects.h"
 
 #include "../Graphics2D/Image.h"
 #include "../GameApp/BaseGameApp.h"
@@ -108,6 +109,23 @@ std::map<std::string, MenuItemType> g_StringToMenuItemType =
     { "TextButton", MenuItemType_TextButton },
     { "KeyBinding", MenuItemType_KeyBinding },
 };
+
+// In pausa l'originale scurisce il gioco annerendo un punto si' e uno no
+static SDL_Texture* CreateCheckerTexture(SDL_Renderer* pRenderer, int width, int height)
+{
+    std::vector<uint32> pixels(width * height);
+    for (int y = 0; y < height; y++)
+    {
+        for (int x = 0; x < width; x++)
+        {
+            pixels[y * width + x] = (x + y) % 2 == 0 ? 0 : 0xFF000000u;
+        }
+    }
+    SDL_Texture* pTexture = SDL_CreateTexture(pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, width, height);
+    SDL_UpdateTexture(pTexture, NULL, pixels.data(), width * sizeof(uint32));
+    SDL_SetTextureBlendMode(pTexture, SDL_BLENDMODE_BLEND);
+    return pTexture;
+}
 
 static SDL_Rect GetScreenRect()
 {
@@ -324,6 +342,15 @@ static IEventDataPtr XmlElemToGeneratedEvent(TiXmlElement* pElem)
 
         pEventData.reset(new EventData_Fullscreen_Changed(isEnabled));
     }
+    else if (eventType == "ChangeOption")
+    {
+        std::string option;
+        int delta = 0;
+        ParseValueFromXmlElem(&option, pElem->FirstChildElement("Option"));
+        ParseValueFromXmlElem(&delta, pElem->FirstChildElement("Delta"));
+
+        pEventData.reset(new EventData_Change_Menu_Option(option, delta));
+    }
     else if (eventType == "ModifyMenuItemVisibility")
     {
         std::string menuItemName;
@@ -523,8 +550,21 @@ void ScreenElementMenu::VOnUpdate(uint32 msDiff)
         }
     }
 
+    if (m_pEffects)
+    {
+        m_pEffects->Update(msDiff);
+    }
+
     assert(m_pActiveMenuPage);
     m_pActiveMenuPage->VOnUpdate(msDiff);
+}
+
+void ScreenElementMenu::OnEnter(bool bNew)
+{
+    if (m_pEffects)
+    {
+        m_pEffects->Enter(bNew);
+    }
 }
 
 void ScreenElementMenu::VOnRender(uint32 msDiff)
@@ -535,11 +575,44 @@ void ScreenElementMenu::VOnRender(uint32 msDiff)
     assert(m_pBackground != nullptr);
     assert(m_pBackground->GetTexture() != NULL);
 
-    SDL_Rect backgroundRect = GetScreenRect();
-    SDL_RenderCopy(m_pRenderer, m_pBackground->GetTexture(), &backgroundRect, NULL);
+    // Della pagina si vede solo la parte gia' srotolata
+    int left = 0, right = MENU_WIDTH;
+    const bool bPageVisible = !m_pEffects || m_pEffects->GetVisiblePart(left, right);
+    if (m_pEffects && m_pEffects->IsBusy())
+    {
+        const SDL_Rect clip = { (int)(left * g_MenuScale.x), 0, (int)((right - left) * g_MenuScale.x), (int)(480 * g_MenuScale.y) };
+        SDL_SetRenderDrawColor(m_pRenderer, 0, 0, 0, 255);
+        SDL_RenderClear(m_pRenderer);
+        SDL_RenderSetClipRect(m_pRenderer, &clip);
+    }
 
-    assert(m_pActiveMenuPage);
-    m_pActiveMenuPage->VOnRender(msDiff);
+    if (bPageVisible)
+    {
+        SDL_Rect backgroundRect = GetScreenRect();
+        if (m_pEffects && m_pEffects->IsTitleVisible())
+        {
+            if (Image* pTitle = m_pEffects->GetTitle())
+            {
+                SDL_RenderCopy(m_pRenderer, pTitle->GetTexture(), &backgroundRect, NULL);
+            }
+        }
+        else
+        {
+            SDL_RenderCopy(m_pRenderer, m_pBackground->GetTexture(), &backgroundRect, NULL);
+
+            assert(m_pActiveMenuPage);
+            m_pActiveMenuPage->VOnRender(msDiff);
+        }
+    }
+
+    if (m_pEffects)
+    {
+        SDL_RenderSetClipRect(m_pRenderer, NULL);
+
+        SDL_Rect items, chosen;
+        const bool bNarrow = m_pActiveMenuPage->GetChoiceRects(items, chosen);
+        m_pEffects->Render(g_MenuScale, items, chosen, bNarrow);
+    }
 
     // Restore scale
     Point scale = Point(g_pApp->GetGameConfig()->scale, g_pApp->GetGameConfig()->scale);
@@ -548,6 +621,17 @@ void ScreenElementMenu::VOnRender(uint32 msDiff)
 
 bool ScreenElementMenu::VOnEvent(SDL_Event& evt)
 {
+    // Durante il titolo e la pergamena un tasto serve solo ad andare avanti
+    if (m_pEffects && m_pEffects->IsBusy())
+    {
+        if ((evt.type == SDL_KEYDOWN && evt.key.repeat == 0) || evt.type == SDL_MOUSEBUTTONDOWN)
+        {
+            m_pEffects->Skip();
+            return true;
+        }
+        return false;
+    }
+
     return m_pActiveMenuPage->VOnEvent(evt);
 }
 
@@ -575,6 +659,7 @@ void ScreenElementMenu::VSetVisible(bool visible)
 
         // Use SwitchPage event ?
         m_pActiveMenuPage = m_MenuPageMap[m_DefaultMenuPage];
+        m_OpenedPages.assign(1, m_DefaultMenuPage);
         m_pActiveMenuPage->OnPageLoaded();
     }
     else
@@ -628,7 +713,13 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem)
     // This is hack for now
     if (backgroundImagePath == "IngameMenuBackground")
     {
+#ifdef VITA
+        // Lo schermo della Vita non e' un multiplo esatto: la scacchiera farebbe delle righe
         m_pBackground = shared_ptr<Image>(new Image(Util::CreateSDLTextureRect(640, 480, COLOR_BLACK, m_pRenderer, 127)));
+#else
+        const SDL_Rect screen = GetScreenRect();
+        m_pBackground = shared_ptr<Image>(new Image(CreateCheckerTexture(m_pRenderer, screen.w, screen.h)));
+#endif
     }
     else
     {
@@ -677,12 +768,15 @@ bool ScreenElementMenu::Initialize(TiXmlElement* pElem)
     }
 
     m_pActiveMenuPage = m_MenuPageMap[m_DefaultMenuPage];
+    m_OpenedPages.assign(1, m_DefaultMenuPage);
     assert(m_pActiveMenuPage != nullptr);
 
     // Lets just assume that the background will take the whole screen
     // From that we can calculate current scale (can't use predefined scale here)
     Point windowSize = g_pApp->GetWindowSize();
-    g_MenuScale.Set(windowSize.x / m_pBackground->GetWidth(), windowSize.y / m_pBackground->GetHeight());
+    g_MenuScale.Set(windowSize.x / MENU_WIDTH, windowSize.y / 480.0);
+
+    m_pEffects.reset(new MenuEffects(m_pRenderer, m_MenuType != MenuType_MainMenu));
 
     return true;
 }
@@ -697,7 +791,18 @@ void ScreenElementMenu::SwitchPageDelegate(IEventDataPtr pEventData)
     if (findIt != m_MenuPageMap.end())
     {
         m_pActiveMenuPage = findIt->second;
-        m_pActiveMenuPage->OnPageLoaded();
+
+        // Tornando indietro resta scelta la voce da cui si era partiti
+        auto openedIt = std::find(m_OpenedPages.begin(), m_OpenedPages.end(), pageType);
+        if (openedIt != m_OpenedPages.end())
+        {
+            m_OpenedPages.erase(openedIt + 1, m_OpenedPages.end());
+        }
+        else
+        {
+            m_OpenedPages.push_back(pageType);
+            m_pActiveMenuPage->OnPageLoaded();
+        }
     }
     else
     {
@@ -838,6 +943,17 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
             MoveToMenuItemIdx(activeMenuItemIdx, -1);
             return true;
         }
+        else if ((keyCode == SDL_SCANCODE_LEFT || keyCode == SDL_SCANCODE_RIGHT) && GetRowsInColumn() > 0)
+        {
+            // Negli elenchi a due colonne si passa da una all'altra
+            const int target = activeMenuItemIdx + (keyCode == SDL_SCANCODE_LEFT ? -GetRowsInColumn() : GetRowsInColumn());
+            if (activeMenuItemIdx <= 2 * GetRowsInColumn() && target >= 1 && target <= 2 * GetRowsInColumn() &&
+                m_MenuItems[target]->CanBeFocused())
+            {
+                MoveToMenuItemIdx(target, 0);
+            }
+            return true;
+        }
         else if (m_KeyToEventMap.find(keyCode) != m_KeyToEventMap.end())
         {
             // HACK:
@@ -891,8 +1007,32 @@ bool ScreenElementMenuPage::VOnEvent(SDL_Event& evt)
                         pMenuItem->Press();
                         return true;
                     }
+                    if (pMenuItem->VIsVisible() && pMenuItem->IsChoice())
+                    {
+                        PlayDisabledSound();
+                        return true;
+                    }
                 }
             }
+        }
+    }
+
+    // La lettera di una voce la sceglie, e quella di prima si spegne
+    if (evt.type == SDL_KEYDOWN)
+    {
+        for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
+        {
+            if (!pMenuItem->IsHotkey(evt))
+            {
+                continue;
+            }
+            if (!pMenuItem->CanBeFocused())
+            {
+                PlayDisabledSound();
+                return true;
+            }
+            DeactivateAllMenuItems();
+            return pMenuItem->Press();
         }
     }
 
@@ -1058,6 +1198,55 @@ void ScreenElementMenuPage::OnPageLoaded()
     MoveToMenuItemIdx(m_MenuItems.size() - 1, 1, false);
 }
 
+int ScreenElementMenuPage::GetRowsInColumn() const
+{
+    switch (m_PageType)
+    {
+        case MenuPage_SinglePlayer_NewGame:
+        case MenuPage_SinglePlayer_LoadGame:
+            return 7;
+        case MenuPage_ReplayMovies:
+            return 5;
+        default:
+            return 0;
+    }
+}
+
+void ScreenElementMenuPage::PlayDisabledSound()
+{
+    IEventMgr::Get()->VTriggerEvent(IEventDataPtr(
+        new EventData_Request_Play_Sound(SoundInfo("/STATES/MENU/SOUNDS/DISABLE.WAV"))));
+}
+
+bool ScreenElementMenuPage::GetChoiceRects(SDL_Rect& items, SDL_Rect& chosen)
+{
+    items.x = MENU_WIDTH;
+    items.y = items.w = items.h = 0;
+    chosen.x = chosen.y = chosen.w = chosen.h = 0;
+
+    int right = 0;
+    shared_ptr<ScreenElementMenuItem> pChosen = GetActiveMenuItem();
+    shared_ptr<ScreenElementMenuItem> pLast;
+    for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
+    {
+        if (!pMenuItem->VIsVisible() || !pMenuItem->IsChoice())
+        {
+            continue;
+        }
+        const SDL_Rect rect = pMenuItem->GetMenuItemRect();
+        items.x = (std::min)(items.x, rect.x);
+        right = max(right, rect.x + rect.w);
+        pLast = pMenuItem;
+        if (pMenuItem == pChosen)
+        {
+            chosen = rect;
+        }
+    }
+    items.w = right - items.x;
+
+    return (m_PageType == MenuPage_SinglePlayer_NewGame || m_PageType == MenuPage_SinglePlayer_LoadGame) && pChosen != pLast;
+}
+
 shared_ptr<ScreenElementMenuItem> ScreenElementMenuPage::FindMenuItemByName(std::string name)
 {
     for (shared_ptr<ScreenElementMenuItem> pMenuItem : m_MenuItems)
@@ -1108,6 +1297,9 @@ ScreenElementMenuItem::~ScreenElementMenuItem()
     }
 }
 
+// Posti dei cursori lungo la barra, dal piu' basso al piu' alto
+static const int KNOB_PLACES[] = { 0, 18, 38, 58, 78, 98, 118, 138, 158, 178, 196 };
+
 void ScreenElementMenuItem::VOnUpdate(uint32 msDiff)
 {
     if (m_bCapturingKey)
@@ -1119,12 +1311,16 @@ void ScreenElementMenuItem::VOnUpdate(uint32 msDiff)
     if (m_Name == "SOUND_KNOB")
     {
         int soundVolume = g_pApp->GetAudio()->GetSoundVolume();
-        m_Position.SetX(m_DefaultPosition.x + (soundVolume / 10) * 20);
+        m_Position.SetX(m_DefaultPosition.x + KNOB_PLACES[(std::min)(10, soundVolume / 10)]);
     }
     else if (m_Name == "MUSIC_KNOB")
     {
         int musicVolume = g_pApp->GetAudio()->GetMusicVolume();
-        m_Position.SetX(m_DefaultPosition.x + (musicVolume / 2) * 20);
+        m_Position.SetX(m_DefaultPosition.x + KNOB_PLACES[(std::min)(10, musicVolume / 2)]);
+    }
+    else if (m_Name == "AREA_KNOB")
+    {
+        m_Position.SetX(m_DefaultPosition.x + KNOB_PLACES[g_pApp->GetGameConfig()->gameArea] + (g_pApp->GetGameConfig()->gameArea == 1 || g_pApp->GetGameConfig()->gameArea == 10 ? 2 : 0));
     }
 }
 
@@ -1340,6 +1536,10 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
         std::string conditionForStateStr, conditionTypeStr;
         ParseValueFromXmlElem(&conditionForStateStr, pStateConditionElem->FirstChildElement("ConditionForState"));
         ParseValueFromXmlElem(&conditionTypeStr, pStateConditionElem->FirstChildElement("ConditionType"));
+        if (conditionTypeStr == "SoundOff" && !g_pApp->GetAudio()->IsSoundActive())
+        {
+            m_State = StringToMenuItemStateEnum(conditionForStateStr);
+        }
         if (conditionTypeStr == "CheckpointReached")
         {
             int level = -1;
@@ -1393,6 +1593,14 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
                 m_bVisible = true;
             }
         }
+        else if (TiXmlElement* pOptionElem = pVisibilityConditionElem->FirstChildElement("Option"))
+        {
+            // Si vede quando la scelta ha il valore chiesto
+            int value = 1;
+            ParseValueFromXmlElem(&value, pVisibilityConditionElem->FirstChildElement("Value"));
+            const int* pOption = pOptionElem->GetText() ? g_pApp->GetMenuOption(pOptionElem->GetText()) : NULL;
+            m_bVisible = pOption != NULL && *pOption == value;
+        }
         else if (conditionTypeStr == "FullscreenOn")
         {
             if (g_pApp->IsFullscreen())
@@ -1406,23 +1614,6 @@ bool ScreenElementMenuItem::Initialize(TiXmlElement* pElem)
             {
                 m_bVisible = true;
             }
-        }
-        // TODO: Implement these ones
-        else if (conditionTypeStr == "VoiceOn")
-        {
-            m_bVisible = true;
-        }
-        else if (conditionTypeStr == "VoiceOn")
-        {
-            m_bVisible = false;
-        }
-        else if (conditionTypeStr == "AmbientOn")
-        {
-            m_bVisible = true;
-        }
-        else if (conditionTypeStr == "AmbientOff")
-        {
-            m_bVisible = false;
         }
     }
     std::string menuItemTypeStr;

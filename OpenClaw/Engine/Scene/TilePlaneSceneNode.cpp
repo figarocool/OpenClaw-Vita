@@ -32,7 +32,7 @@ void SDL2TilePlaneSceneNode::VRender(Scene* pScene)
     // MPTOPLESS, MPMIDLESS e MPBOTLESS
     const GameCheats* pCheats = g_pApp->GetGameCheats();
     if ((pProperties->isMainPlane && pCheats->hideMain) ||
-        (!pProperties->isMainPlane && pProperties->name == "Front" && pCheats->hideFront) ||
+        (!pProperties->isMainPlane && pProperties->name == "Front" && (pCheats->hideFront || !g_pApp->GetGameConfig()->frontLayer)) ||
         (!pProperties->isMainPlane && pProperties->name != "Front" && pCheats->hideBack))
     {
         return;

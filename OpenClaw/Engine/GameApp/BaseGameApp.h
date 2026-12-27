@@ -38,6 +38,12 @@ struct GameOptions
         musicVolume = 50; // In percents
         soundOn = true;
         musicOn = true;
+        voiceOn = true;
+        ambientOn = true;
+        highDetail = true;
+        frontLayer = true;
+        stretchedMovies = true;
+        gameArea = 10;
         midiRpcServerPath = "MidiProc.exe";
 
         fontNames.push_back("clacon.ttf");
@@ -83,6 +89,15 @@ struct GameOptions
     int musicVolume;
     bool soundOn;
     bool musicOn;
+
+    // Scelte dei menu Audio e Display dell'originale
+    int voiceOn;            // frasi di Claw e dei nemici
+    int ambientOn;          // suoni dell'ambiente
+    int highDetail;         // luci e luccichii
+    int frontLayer;         // piano davanti a tutto
+    int stretchedMovies;    // se no filmati a righe alterne
+    int gameArea;           // altezza del gioco, da 1 a 10
+
     std::string midiRpcServerPath;
 
     // Font
@@ -459,6 +474,8 @@ public:
     const GameCheats* GetGameCheats() const { return &m_GameCheats; }
     const ConsoleConfig* GetConsoleConfig() const { return &m_GameOptions.consoleConfig; }
     GameOptions* GetGameConfig() { return &m_GameOptions; }
+    // Scelte del menu per nome; NULL se il nome non esiste
+    int* GetMenuOption(const std::string& name);
     const GlobalOptions* GetGlobalOptions() const { return &m_GlobalOptions; }
     const ControlOptions* GetControlOptions() const { return &m_ControlOptions; }
     KeyBindings* GetKeyBindings() { return &m_ControlOptions.keyBindings; }
@@ -490,6 +507,7 @@ protected:
     std::string m_GameDataLanguage;
     FontMap m_FontMap;
 
+    void ReadMenuOptions(TiXmlElement* pElem, bool bAudio);
     GameOptions m_GameOptions;
 
 private:

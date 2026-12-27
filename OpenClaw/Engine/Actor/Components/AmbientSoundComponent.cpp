@@ -337,6 +337,15 @@ void AmbientSoundComponent::VUpdate(uint32 msDiff)
         }
     }
 
+    if (!g_pApp->GetGameConfig()->ambientOn)
+    {
+        if (m_bPlaying)
+        {
+            Stop(false);
+        }
+        return;
+    }
+
     if (m_bIsSpot)
     {
         UpdateSpot(listener);

@@ -2511,6 +2511,31 @@ private:
 };
 
 //---------------------------------------------------------------------------------------------------------------------
+// EventData_Change_Menu_Option - una scelta dei menu Audio e Display; delta 0 la capovolge
+//---------------------------------------------------------------------------------------------------------------------
+class EventData_Change_Menu_Option : public BaseEventData
+{
+public:
+    static const EventType sk_EventType;
+
+    EventData_Change_Menu_Option(const std::string& option = "", int delta = 0) : m_Option(option), m_Delta(delta) { }
+
+    virtual const EventType& VGetEventType(void) const { return sk_EventType; }
+    virtual IEventDataPtr VCopy() const { return IEventDataPtr(new EventData_Change_Menu_Option(m_Option, m_Delta)); }
+    virtual void VSerialize(std::ostringstream& out) const { out << m_Option << " " << m_Delta; }
+    virtual void VDeserialize(std::istringstream& in) { in >> m_Option >> m_Delta; }
+
+    const std::string& GetOption() const { return m_Option; }
+    int GetDelta() const { return m_Delta; }
+
+    virtual const char* GetName(void) const { return "EventData_Change_Menu_Option"; }
+
+private:
+    std::string m_Option;
+    int m_Delta;
+};
+
+//---------------------------------------------------------------------------------------------------------------------
 // EventData_Enter_Menu
 //---------------------------------------------------------------------------------------------------------------------
 class EventData_Enter_Menu : public BaseEventData

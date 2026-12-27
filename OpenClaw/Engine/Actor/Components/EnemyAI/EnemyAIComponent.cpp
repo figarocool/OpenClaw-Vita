@@ -598,8 +598,12 @@ bool EnemyAIComponent::TryPlaySpeechSound(int chance, const SoundList& speechSou
     if (Util::RollDice(chance) && (m_TimeSinceLastSpeechSound > m_MinTimeIntervalForSpeechSound) &&
         !FollowableComponent::IsEnemySpeaking() && IsOnScreen())
     {
-        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds);
         m_TimeSinceLastSpeechSound = 0;
+        if (!g_pApp->GetGameConfig()->voiceOn)
+        {
+            return true;
+        }
+        std::string playedSound = Util::PlayRandomSoundFromList(speechSounds);
 
         // Exclamation mark
         shared_ptr<FollowableComponent> pExclamationMark = 

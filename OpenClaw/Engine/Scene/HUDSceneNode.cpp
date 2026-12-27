@@ -1,6 +1,7 @@
 #include "Scene.h"
 #include "HUDSceneNode.h"
 #include "../Actor/Components/RenderComponent.h"
+#include "../UserInterface/HumanView.h"
 #include "../Graphics2D/Image.h"
 #include "../GameApp/BaseGameApp.h"
 
@@ -47,7 +48,11 @@ void SDL2HUDSceneNode::VRender(Scene* pScene)
     int32 y = (int)(m_Properties.GetPosition().y - actorImage->GetHeight() / 2 + offsetY);
     if (hrc->IsAnchoredBottom())
     {
-        y += (int)((pScene->GetCamera()->GetHeight()) / scale.y);
+        y += (int)((pScene->GetCamera()->GetHeight()) / scale.y) - HumanView::GetGameAreaBorder();
+    }
+    else
+    {
+        y += HumanView::GetGameAreaBorder();
     }
 
     // HACK: Pistol and magic first frame has incorrect offset...

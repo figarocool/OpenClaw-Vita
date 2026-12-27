@@ -447,6 +447,20 @@ void ScreenElementCutscene::VOnRender(uint32 msDiff)
     destRect.y = (int)((windowSize.y - destRect.h) / 2);
 
     SDL_RenderCopy(m_pRenderer, m_pTexture, NULL, &destRect);
+
+    // Filmati a righe alterne, come la scelta "Interlaced" del menu Display
+    if (!g_pApp->GetGameConfig()->stretchedMovies)
+    {
+        const double lineHeight = destRect.h / (movieHeight * 2);
+        SDL_SetRenderDrawColor(m_pRenderer, 0, 0, 0, 255);
+        for (int line = 1; line < movieHeight * 2; line += 2)
+        {
+            SDL_Rect rect = destRect;
+            rect.y = destRect.y + (int)(line * lineHeight);
+            rect.h = (std::max)(1, (int)lineHeight);
+            SDL_RenderFillRect(m_pRenderer, &rect);
+        }
+    }
 }
 
 bool ScreenElementCutscene::VOnEvent(SDL_Event& evt)

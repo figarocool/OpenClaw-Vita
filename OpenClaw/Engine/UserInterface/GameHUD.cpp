@@ -101,13 +101,14 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
     Point scale = g_pApp->GetScale();
     int cameraWidth = m_pCamera->GetWidth();
+    const int top = HumanView::GetGameAreaBorder();
 
     if (IsElementVisible("score"))
     {
         // Render score numbers
         for (int i = 0; i < SCORE_NUMBERS_COUNT; i++)
         {
-            SDL_Rect renderRect = { 30 + i * 11, 2, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
+            SDL_Rect renderRect = { 30 + i * 11, top + 2, m_ScoreNumbers[i]->GetWidth(), m_ScoreNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_ScoreNumbers[i]->GetTexture(), NULL, &renderRect);
         }
     }
@@ -119,7 +120,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 59 + i * 11 + m_HealthNumbers[i]->GetOffsetX(),
-                1 + m_HealthNumbers[i]->GetOffsetY(),
+                top + 1 + m_HealthNumbers[i]->GetOffsetY(),
                 m_HealthNumbers[i]->GetWidth(), 
                 m_HealthNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_HealthNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -133,7 +134,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 48 + i * 9 + m_AmmoNumbers[i]->GetOffsetX(), 
-                42 + m_AmmoNumbers[i]->GetOffsetY(), 
+                top + 42 + m_AmmoNumbers[i]->GetOffsetY(), 
                 m_AmmoNumbers[i]->GetWidth(), 
                 m_AmmoNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_AmmoNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -147,7 +148,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         {
             SDL_Rect renderRect = { 
                 (int)(cameraWidth / scale.x) - 36 + i * (m_LivesNumbers[i]->GetWidth() + m_LivesNumbers[i]->GetOffsetX()),
-                69 + m_LivesNumbers[i]->GetOffsetY(),
+                top + 69 + m_LivesNumbers[i]->GetOffsetY(),
                 m_LivesNumbers[i]->GetWidth(), 
                 m_LivesNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_LivesNumbers[i]->GetTexture(), NULL, &renderRect);
@@ -159,7 +160,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         // Render stopwatch numbers
         for (int i = 0; i < STOPWATCH_NUMBERS_COUNT; i++)
         {
-            SDL_Rect renderRect = { 30 + i * 11, 36, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };
+            SDL_Rect renderRect = { 30 + i * 11, top + 36, m_StopwatchNumbers[i]->GetWidth(), m_StopwatchNumbers[i]->GetHeight() };
             SDL_RenderCopy(m_pRenderer, m_StopwatchNumbers[i]->GetTexture(), NULL, &renderRect);
         }
     }
@@ -169,7 +170,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
         SDL_Rect renderRect;
         SDL_QueryTexture(m_pPositionTexture, NULL, NULL, &renderRect.w, &renderRect.h);
         renderRect.x = 0;
-        renderRect.y = (int)(m_pCamera->GetHeight() / scale.y - 28);
+        renderRect.y = (int)(m_pCamera->GetHeight() / scale.y - 28) - top;
         SDL_RenderCopy(m_pRenderer, m_pPositionTexture, NULL, &renderRect);
     }
 
@@ -181,7 +182,7 @@ void ScreenElementHUD::VOnRender(uint32 msDiff)
 
         pos.Set(
             (((windowSize.x * 0.5) / windowScale.x) - 114),
-            (windowSize.y / windowScale.y) - 33 - 3);
+            (windowSize.y / windowScale.y) - 33 - 3 - top);
 
         SDL_Rect renderRect;
         SDL_QueryTexture(m_pBossBarTexture, NULL, NULL, &renderRect.w, &renderRect.h);

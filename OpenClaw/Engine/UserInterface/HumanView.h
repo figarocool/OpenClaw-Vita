@@ -20,6 +20,7 @@ class CameraNode;
 class HumanView : public IGameView
 {
 public:
+    static int GetGameAreaBorder();
     HumanView(SDL_Renderer* renderer);
     virtual ~HumanView();
 
@@ -76,6 +77,7 @@ protected:
     void SetVolumeDelegate(IEventDataPtr pEventData);
     void SoundEnabledChangedDelegate(IEventDataPtr pEventData);
     void FullscreenChangedDelegate(IEventDataPtr pEventData);
+    void ChangeMenuOptionDelegate(IEventDataPtr pEventData);
     void RestoreDefaultKeyBindingsDelegate(IEventDataPtr pEventData);
     void ClawDiedDelegate(IEventDataPtr pEventData);
     void TeleportActorDelegate(IEventDataPtr pEventData);

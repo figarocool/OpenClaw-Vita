@@ -86,6 +86,10 @@ void SDL2ActorSceneNode::VRender(Scene* pScene)
 
     if (arc->IsGlow())
     {
+        if (!g_pApp->GetGameConfig()->highDetail)
+        {
+            return;
+        }
         // Come la tabella luce dell'originale: prima schiarisce in proporzione, poi aggiunge una base
         SDL_Texture* pLight = actorImage->GetTexture();
         const SDL_RendererFlip flip = arc->IsMirrored() ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;

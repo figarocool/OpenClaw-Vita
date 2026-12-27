@@ -1,4 +1,5 @@
 #include "GlitterComponent.h"
+#include "../../GameApp/BaseGameApp.h"
 #include "PositionComponent.h"
 #include "PhysicsComponent.h"
 #include "RenderComponent.h"
@@ -56,7 +57,7 @@ void GlitterComponent::VPostInit()
     m_pPositonComponent = m_pOwner->GetPositionComponent().get();
     assert(m_pPositonComponent);
 
-    if (m_SpawnImmediate)
+    if (m_SpawnImmediate && g_pApp->GetGameConfig()->highDetail)
     {
         m_pGlitter = ActorTemplates::CreateGlitter(m_GlitterType, m_pPositonComponent->GetPosition(),
             (zIndexes)(ActorRenderComponent::GetDepthOf(m_pOwner) + 1));
@@ -81,7 +82,7 @@ void GlitterComponent::VUpdate(uint32 msDiff)
         IEventMgr::Get()->VTriggerEvent(pEvent);
     }
     // Spawn glitter
-    else if (!m_pGlitter && m_Active)
+    else if (!m_pGlitter && m_Active && !m_SpawnImmediate && g_pApp->GetGameConfig()->highDetail)
     {
         shared_ptr<PhysicsComponent> pPhysicsComponent = m_pOwner->GetPhysicsComponent();
         assert(pPhysicsComponent && "Sparkle not spawned in post init and sparkle cannot be spawned in update");

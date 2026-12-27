@@ -69,6 +69,13 @@ void HumanView::RegisterConsoleCommandHandler(void(*handler)(const char*, void*)
     }
 }
 
+// Righe nere sopra e sotto il gioco: a ogni passo il due per cento dello schermo
+int HumanView::GetGameAreaBorder()
+{
+    const int steps = 10 - g_pApp->GetGameConfig()->gameArea;
+    return steps > 0 ? (int)(g_pApp->GetWindowSizeScaled().y * 0.02 * steps) : 0;
+}
+
 void HumanView::VOnRender(uint32 msDiff)
 {
     //PROFILE_CPU("HumanView Render");
@@ -102,7 +109,20 @@ void HumanView::VOnRender(uint32 msDiff)
         {
             if (screenElement->VIsVisible())
             {
+                // Il gioco si puo' abbassare dal menu Display, i menu restano a schermo intero
+                const int border = GetGameAreaBorder();
+                const bool bIsGame = border > 0 && (screenElement == m_pScene || screenElement == m_pHUD);
+                if (bIsGame)
+                {
+                    const Point size = g_pApp->GetWindowSizeScaled();
+                    const SDL_Rect area = { 0, border, (int)size.x, (int)size.y - 2 * border };
+                    SDL_RenderSetClipRect(renderer, &area);
+                }
                 screenElement->VOnRender(msDiff);
+                if (bIsGame)
+                {
+                    SDL_RenderSetClipRect(renderer, NULL);
+                }
             }
         }
         //LOG("SCREEN ELEMENTS: " + ToStr(m_ScreenElements.size()))
@@ -233,7 +253,8 @@ void HumanView::VOnLostDevice()
 
 bool HumanView::EnterMenu(TiXmlElement* pMenuData)
 {
-    if (m_pMenu == nullptr)
+    const bool bNew = m_pMenu == nullptr;
+    if (bNew)
     {
         m_pMenu.reset(new ScreenElementMenu(g_pApp->GetRenderer()));
         if (!m_pMenu->Initialize(pMenuData))
@@ -245,6 +266,7 @@ bool HumanView::EnterMenu(TiXmlElement* pMenuData)
 
     m_ScreenElements.clear();
     VPushElement(m_pMenu);
+    m_pMenu->OnEnter(bNew);
 
     return true;
 }
@@ -339,6 +361,8 @@ void HumanView::RegisterAllDelegates()
     IEventMgr::Get()->VAddListener(MakeDelegate(
         this, &HumanView::FullscreenChangedDelegate), EventData_Fullscreen_Changed::sk_EventType);
     IEventMgr::Get()->VAddListener(MakeDelegate(
+        this, &HumanView::ChangeMenuOptionDelegate), EventData_Change_Menu_Option::sk_EventType);
+    IEventMgr::Get()->VAddListener(MakeDelegate(
         this, &HumanView::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
     IEventMgr::Get()->VAddListener(MakeDelegate(
         this, &HumanView::TeleportActorDelegate), EventData_Teleport_Actor::sk_EventType);
@@ -382,6 +406,8 @@ void HumanView::RemoveAllDelegates()
         this, &HumanView::SoundEnabledChangedDelegate), EventData_Sound_Enabled_Changed::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
         this, &HumanView::FullscreenChangedDelegate), EventData_Fullscreen_Changed::sk_EventType);
+    IEventMgr::Get()->VRemoveListener(MakeDelegate(
+        this, &HumanView::ChangeMenuOptionDelegate), EventData_Change_Menu_Option::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
         this, &HumanView::ClawDiedDelegate), EventData_Claw_Died::sk_EventType);
     IEventMgr::Get()->VRemoveListener(MakeDelegate(
@@ -894,12 +920,14 @@ void HumanView::SetVolumeDelegate(IEventDataPtr pEventData)
 
     if (pCastEventData)
     {
+        bool bChanged = false;
         if (pCastEventData->GetIsMusicVolume())
         {
             if (pCastEventData->GetIsDelta())
             {
                 int currentVolume = g_pApp->GetAudio()->GetMusicVolume();
                 g_pApp->GetAudio()->SetMusicVolume(currentVolume + pCastEventData->GetVolume());
+                bChanged = g_pApp->GetAudio()->GetMusicVolume() != currentVolume;
             }
             else
             {
@@ -912,11 +940,20 @@ void HumanView::SetVolumeDelegate(IEventDataPtr pEventData)
             {
                 int currentVolume = g_pApp->GetAudio()->GetSoundVolume();
                 g_pApp->GetAudio()->SetSoundVolume(currentVolume + pCastEventData->GetVolume());
+                bChanged = g_pApp->GetAudio()->GetSoundVolume() != currentVolume;
             }
             else
             {
                 g_pApp->GetAudio()->SetSoundVolume(pCastEventData->GetVolume());
             }
+        }
+
+        // Il cursore suona solo se si e' mosso: a fine corsa resta zitto
+        if (bChanged)
+        {
+            SoundInfo soundInfo(pCastEventData->GetIsMusicVolume() ? "/STATES/MENU/MUSIC/CHORD.XMI" : SOUND_MENU_CHANGE_MENU_ITEM);
+            soundInfo.isMusic = pCastEventData->GetIsMusicVolume();
+            IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(soundInfo)));
         }
 
         g_pApp->SaveGameOptions();
@@ -941,6 +978,32 @@ void HumanView::SoundEnabledChangedDelegate(IEventDataPtr pEventData)
 
         g_pApp->SaveGameOptions();
     }
+}
+
+void HumanView::ChangeMenuOptionDelegate(IEventDataPtr pEventData)
+{
+    shared_ptr<EventData_Change_Menu_Option> pCastEventData =
+        static_pointer_cast<EventData_Change_Menu_Option>(pEventData);
+
+    int* pValue = g_pApp->GetMenuOption(pCastEventData->GetOption());
+    if (pValue == NULL)
+    {
+        LOG_ERROR("Unknown menu option: " + pCastEventData->GetOption());
+        return;
+    }
+
+    const int delta = pCastEventData->GetDelta();
+    const int value = delta == 0 ? !*pValue : (std::max)(1, (std::min)(10, *pValue + delta));
+    if (value == *pValue)
+    {
+        return;
+    }
+    *pValue = value;
+    if (delta != 0)
+    {
+        IEventMgr::Get()->VTriggerEvent(IEventDataPtr(new EventData_Request_Play_Sound(SoundInfo(SOUND_MENU_CHANGE_MENU_ITEM))));
+    }
+    g_pApp->SaveGameOptions();
 }
 
 void HumanView::FullscreenChangedDelegate(IEventDataPtr pEventData)

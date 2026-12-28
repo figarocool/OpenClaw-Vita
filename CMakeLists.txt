@@ -134,9 +134,9 @@ else (Emscripten)
             SDL2_gfx
             )
     if (MINGW)
-        # SDL2main davanti a SDL2, e niente finestra nera dietro al gioco
+        # SDL2main davanti a SDL2, e niente finestra nera dietro al gioco. ws2_32 e' la rete, per le gare
         list(INSERT TARGET_LIBS 0 mingw32 SDL2main)
-        list(APPEND TARGET_LIBS SDL2 -mwindows -static-libgcc -static-libstdc++ -Wl,-Bstatic winpthread -Wl,-Bdynamic)
+        list(APPEND TARGET_LIBS SDL2 ws2_32 -mwindows -static-libgcc -static-libstdc++ -Wl,-Bstatic winpthread -Wl,-Bdynamic)
     endif (MINGW)
     if (MSVC)
         list(APPEND TARGET_LIBS

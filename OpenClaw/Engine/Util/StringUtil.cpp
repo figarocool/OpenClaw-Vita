@@ -87,6 +87,12 @@ string ToStr(unsigned long num, int base)
     return std::to_string(num);
 }
 
+// Su Windows a 64 bit le dimensioni (size_t) sono di questo tipo
+string ToStr(unsigned long long num, int base)
+{
+    return std::to_string(num);
+}
+
 string ToStr(float num)
 {
     return std::to_string(num);
